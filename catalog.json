@@ -112,6 +112,7 @@
       "evidence": "explained",
       "sources": [
         "tendriller:docs/SESSION_BOOTSTRAP.md",
+        "tendriller:docs/LOCAL_FIRST.md",
         "tendriller:docs/PERFORMANCE_PLAN.md",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:packages/peer-session/src/http-sync.ts",
