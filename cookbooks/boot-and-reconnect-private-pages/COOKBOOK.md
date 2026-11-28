@@ -115,9 +115,10 @@ expect provisional snapshots unless a history policy is scheduled.
 
 After the first visit the service worker opens the saved release and the
 retained profile opens its session from local genesis, so a weak network never
-blocks launch. Pass `profileId` with `persistKey` to `createLiveView` so the
-last snapshot is kept in the profile's IndexedDB and painted, marked stale,
-before the Worker opens. A first open that fails for a transient reason (host
+blocks launch. Pass `storage: liveViewStorage(profileId)` (the starter's
+`persisted-view.mjs`) with `persistKey` to `createLiveView` so the last snapshot
+is kept in the profile's IndexedDB and painted, marked stale, before the Worker
+opens. A first open that fails for a transient reason (host
 unreachable, timeout, 429, 5xx) retries by itself with backoff; show the wait
 from `openBrowserOwner`'s `onRetry` rather than parking on a retry button. A Worker
 that fails to load or boot (`WORKER_LOAD_FAILED`, `BOOT_TIMEOUT`) is retried the same
@@ -137,7 +138,10 @@ and one change notice, so live views re-derive without a manual refresh.
 
 An expired sign-in is not lost access: the page keeps working locally under a
 "Sign in to sync" notice and syncs after sign-in. Only a confirmed on-log
-removal of this device wipes its local copy. Never request persistent storage
+removal of this device wipes its local copy. From the moment that wipe starts
+(`tendril.local.closed`), nothing in the document writes local data again: keep
+drafts in the starter's `openPageStorage()` storage, which then stops writing,
+and stop views from `tendril.local.onClose`. Never request persistent storage
 at boot; the runtime asks on install or when writes cannot be delivered. See
 [local-first page loading](https://github.com/werg/tendriller/blob/HEAD/docs/LOCAL_FIRST.md).
 
@@ -171,7 +175,8 @@ which phase is slow. It makes no network request.
   results. Repeat through a forced relay and through the mailbox.
 - Revoke a device, rotate keys, and verify the remaining members can author
   and the removed device lacks the new epoch key. Once the removal is
-  confirmed, check that the removed browser deleted its local copy.
+  confirmed, check that the removed browser deleted its local copy, and that
+  closing its tab leaves no `chronolog-*` database and no page key behind.
 - Let the page sign-in expire and reload: the saved release opens, local Save
   still works, and the "Sign in to sync" notice appears without a reload loop.
 
