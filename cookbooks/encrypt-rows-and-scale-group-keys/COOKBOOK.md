@@ -1,98 +1,203 @@
 ---
 id: "encrypt-rows-and-scale-group-keys"
-title: "Compartmentalize secrets with Private Vaults, SQL RLS crypto, TreeKEM, and anonymous envelopes"
-summary: "Encrypt individual SQL rows or deal rooms inside a shared log with chronolog/vaults and chronolog/rls, harden metadata with hybrid PQ X-Wing and padded anonymous envelopes, and scale large group rotations to O(log N) with Key-Tagged TreeKEM."
+title: "Encrypt topics and rows with key groups, and scale group rotation"
+summary: "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and rotate large groups in O(log N) with Key-Tagged TreeKEM."
 group: "Access and identity"
-tags: ["encryption", "vaults", "rls", "treekem", "post-quantum", "privacy", "compartments"]
-choices: ["Whole-log E2EE vs $keys.topicRings compartments vs row-level Private Vaults / sealFor()", "Flat HPKE epochs vs O(log N) Key-Tagged TreeKEM (distribution: 'tree')", "Standard envelopes vs hybrid PQ X-Wing + padded anonymous envelopes (hideEnvelopeAuthor)"]
+tags: ["encryption", "key-groups", "rls", "treekem", "post-quantum", "privacy"]
+choices: ["Separate private log vs envelope key group vs private group row boxes vs sealFor()", "Flat lockboxes vs O(log N) Key-Tagged TreeKEM (distribution: 'tree')", "Default envelopes vs X-Wing minSuite with padded anonymous envelopes"]
 capabilities: []
 evidence: "explained"
-related: ["choose-page-governance", "manage-sensitive-data", "collect-private-responses", "setup-social-recovery"]
-sources: ["https://github.com/werg/chronolog/blob/a320a63969c6006cb6adb331f07e8dd70903a82e/docs/SUBLINEAR_GROUP_ROTATION.md", "https://github.com/werg/chronolog/blob/a320a63969c6006cb6adb331f07e8dd70903a82e/docs/CRDT_CONTRACT.md"]
+related: ["choose-page-governance", "manage-sensitive-data", "collect-private-responses", "setup-social-recovery", "seal-rules-and-enforce-invariants"]
+sources: ["https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/SUBLINEAR_GROUP_ROTATION.md", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/groups.ts", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/peer-session/src/key-groups.test.ts"]
 ---
 
-# Compartmentalize secrets with Private Vaults, SQL RLS crypto, TreeKEM, and anonymous envelopes
+# Encrypt topics and rows with key groups, and scale group rotation
 
-Whole-log end-to-end encryption (`privateLog: true`) keeps blind hosts out of your data, but real workspaces often need finer boundaries inside one shared page—like confidential deal rooms, HR notes, facilitator-only survey answers, metadata-hardened anonymous posting, or large teams that outgrow $O(N)$ key rotations.
+A private page (`privateLog: true`) keeps the host out of its data. Many
+workspaces also need boundaries inside one page: HR notes only two people may
+read, a confidential deal room, facilitator-only survey answers, or a large team
+whose key rotations should stay small. Chronolog uses one model for all of
+these: the **key group**. Every distributed key belongs to a group, and the
+standard module `chronolog/groups` validates every rotation, grant and lockbox.
 
-## 1. Pick the right cryptographic privacy tier
+## Pick the boundary
 
-| Need | Primitive | Who can read | Blind host sees |
+| Need | Mechanism | Who can read | What the host sees |
 | --- | --- | --- | --- |
-| Complete audience & metadata isolation | Separate `privateLog: true` pages | Only that log's `$admission` readers | Separate blind control planes |
-| Topic-level sub-group (e.g. `admin_notes`) | `$keys.topicRings` (`session.createCompartment`) | Only members of that ring (enforced fail-closed by `TopicKernel`) | Ring name & epoch metadata in `$keys` |
-| Dynamic per-project / per-row sharing (e.g. `deal:acme`) | **Private Capability Vaults (`chronolog/vaults` + `session.vaults`)** | Only members of that vault; $O(1)$ adds, per-vault forward-secret removals | **Nothing** — vaults live inside the encrypted partition! |
-| Ad-hoc 1:1 or small-group field encryption | `session.sealFor(recipients, payload)` / `session.unseal()` | Only the listed recipient public keys | **Nothing** — sealed inside an ordinary encrypted op |
+| Separate audience and metadata | Another `privateLog: true` page | That page's `$admission` readers | A separate log and control plane |
+| Whole topics for a subset, such as `payroll` | Envelope key group: `session.groups.create({ members, topics })` | Holders of that group's current epoch | An opaque 64-hex group id and its epochs in `$keys`; never the topic name or label |
+| Individual rows or projects, such as `deal:acme` | Private group in an encrypted registry topic (`chronolog/groups` `privateGroups`) | The private group's members | Nothing: membership, admins and rotations stay inside the encrypted partition |
+| A one-off field for named people | `session.sealFor(recipients, payload)` / `session.unseal(box)` | The listed public keys | Nothing beyond the ordinary encrypted op |
 
-## 2. Encrypt SQL rows with Private Capability Vaults + write-time `chronolog/rls`
+`default` is the log key. Every other envelope group id is an opaque 64-hex id;
+readable labels are rejected, so keep labels in your own encrypted state. A
+topic binds to a group through `$reducers.topics[t].group`. On a private log
+that binding is immutable (`reducers:group_binding_immutable`), so create a
+topic with its group rather than planning to move it later.
 
-Bind a private `vaults: { module: 'chronolog/vaults' }` topic alongside your `chronolog/sql` (or custom `chronolog:sqlite`) topic. Because `vaults` is a non-`$` topic, blind hosts never learn vault IDs, project topology, or vault ACLs.
+The kernel enforces the boundary. An encrypted op of group `g` may write only
+topics bound to `g` (`group:mismatch`) and sees only `$*` topics plus its own
+group's state. A replica without the key keeps the topic as `null` and cannot
+author to it. Assumptions cannot reach into another group
+(`group:foreign_assumption`).
 
-Enforce encryption at write time using `vaultBoxPolicy` or `sealRecipientsPolicy` from `chronolog/rls` so reducers reject plaintext or mis-addressed writes before they ever commit:
+## Give a topic its own envelope group
 
 ```js
-// Inside your SQLite reducer setup:
-import { applyRls, vaultBoxPolicy, sealRecipientsPolicy } from 'chronolog/rls';
+// Alice creates a group with Bob and binds a new topic to it in one operation.
+const { groupId, operation } = await session.groups.create({
+  members: [bobPublicKey],
+  topics: { payroll: { module: 'chronolog/crdt', export: 'lwwMap' } },
+});
+await operation.materialized();
+
+session.groups.groupOf('payroll');      // groupId
+session.groups.hasKey(groupId);         // true on Alice and Bob, false elsewhere
+await (await session.command('payroll:set', { key: 'alice', value: 100 })).materialized();
+
+// O(1) grant of every held epoch, then a forward-secret removal.
+await (await session.groups.addMember(groupId, carolPublicKey)).materialized();
+const { epoch } = await session.groups.removeMember(groupId, carolPublicKey);
+```
+
+`removeMember` rotates the group: the new epoch is sealed only to the remaining
+members. Removing someone from the page itself (`session.removeMember(pk)`)
+always rotates every group whose latest epoch they hold. `$admission` rejects a
+reader removal that skips that rotation (`rotation_required`).
+
+## Seal rows to private groups and enforce it in SQL
+
+Bind a private registry topic beside your SQL topic. Because the registry is an
+ordinary encrypted topic, the host learns no group ids, members or project
+structure.
+
+```js
+const topics = {
+  db: { module: 'chronolog/sql' },
+  groups: { module: 'chronolog/groups', export: 'privateGroups' },
+};
+```
+
+In a custom SQL reducer, reject plaintext or misaddressed writes before they
+commit with `groupBoxPolicy(column, groupIdColumn, groupsTopic)` from
+`chronolog/rls`. `sealRecipientsPolicy` does the same for `sealFor()` boxes.
+
+```js
+import { applyRls, groupBoxPolicy, sealRecipientsPolicy } from 'chronolog/rls';
 
 applyRls(db, {
   deal_docs: {
-    insert: vaultBoxPolicy('payload', 'vault_id', 'vaults'),
-    update: vaultBoxPolicy('payload', 'vault_id', 'vaults'),
+    insert: groupBoxPolicy('payload', 'group_id', 'groups'),
+    update: groupBoxPolicy('payload', 'group_id', 'groups'),
   },
   direct_notes: {
-    insert: sealRecipientsPolicy('secret_box', "SELECT public_key FROM allowed_viewers WHERE note_id = NEW.id"),
+    insert: sealRecipientsPolicy('secret_box', 'SELECT public_key FROM allowed_viewers WHERE note_id = NEW.id'),
   },
 });
 ```
 
-On admitted peers, create vaults, seal rows, hydrate queries with `unsealRows()`, add members in $O(1)$, and revoke members with per-vault forward secrecy:
+On an admitted peer, pass the registry topic name as `registry`:
 
 ```js
-// 1. Create a private vault for [me, alice] (Bob & blind host cannot decrypt or write to it)
-await (await session.vaults.create('deal:acme', { members: [alicePk] })).materialized();
+const { groupId } = await session.groups.create({ registry: 'groups', members: [alicePublicKey] });
+const box = await session.groups.seal(groupId, { price: 2_000_000, terms: 'Net 30' }, { registry: 'groups' });
+await (await session.command('putDealDoc', { id: 'd1', groupId, payload: JSON.stringify(box) })).materialized();
 
-// 2. Seal row payload and write it to SQL (enforced by vaultBoxPolicy!)
-const box = await session.vaults.seal('deal:acme', { price: '$2M', terms: 'Net 30' });
-await (await session.command('putDealDoc', { id: 'd1', vaultId: 'deal:acme', payload: JSON.stringify(box) })).materialized();
+// Cells this device can open become plaintext; others become null; plain columns are untouched.
+const rows = await session.groups.unsealRows(
+  await session.query('db', { sql: 'SELECT id, group_id, payload FROM deal_docs', format: 'objects' }),
+);
 
-// 3. Query & hydrate authorized cells transparently (unauthorized vaults become null; plain text is untouched)
-const res = await session.query('db', { sql: 'SELECT id, vault_id, payload FROM deal_docs', format: 'objects' });
-const hydrated = await session.vaults.unsealRows(res.value);
-
-// 4. O(1) add Bob -> Bob immediately unseals historical vault docs
-await (await session.vaults.addMember('deal:acme', bobPk)).materialized();
-
-// 5. Remove Bob -> rotates vault to epoch 1 -> Bob cannot unseal future epoch-1 docs
-await session.vaults.removeMember('deal:acme', bobPk);
+await (await session.groups.addMember(groupId, bobPublicKey, { registry: 'groups' })).materialized();
+await session.groups.removeMember(groupId, bobPublicKey, { registry: 'groups' });
 ```
 
-## 3. Harden against quantum harvest-now and host metadata leaks (`$keys.policy`)
+A `chronolog-group-box/v1` box binds the log, registry, group, epoch and
+encoding into its associated data, so it cannot be replayed into another row
+context. After a removal, the former member can still open boxes from epochs
+they held. Plaintext that was already read cannot be revoked.
 
-Configure `$keys.policy` at genesis (`keysPolicy`) or live via `session.setKeysPolicy(...)`:
+Private groups are flat. Their keys follow the default group's `minSuite`.
+
+## Harden envelopes per group
+
+Each envelope group has its own policy. Set it at genesis (`keysPolicy` applies
+to `default`), in `groups.create({ policy })`, or later with
+`session.setKeysPolicy(policy, { group })`:
 
 ```js
 await (await session.setKeysPolicy({
-  minSuite: 'hpke-xwing-aes256gcm',   // Require hybrid post-quantum X-Wing (ML-KEM-768 + X25519)
-  hideEnvelopeAuthor: true,           // Zero outer envelope.author (ANONYMOUS_AUTHOR) + verify via mailboxTag
-  paddingBucketBytes: 512,            // Power-of-2 bucket padding hides payload length from relays & blind hosts
-  distribution: 'tree',               // O(log N) Key-Tagged TreeKEM rotations over structural-sharing CAS DAG
-  rotateOnRemove: true,               // Automatically rotate epoch key on removeMember()
-  maxOpsPerEpoch: 10000,              // Flag keysNeedsRotation() after 10k encrypted ops in one epoch
-})).materialized();
+  minSuite: 'hpke-xwing-aes256gcm', // hybrid post-quantum X-Wing (ML-KEM-768 + X25519)
+  hideEnvelopeAuthor: true,         // outer author zeroed, mailboxTag proves membership
+  paddingBucketBytes: 1024,         // ciphertext lengths fall into fixed buckets
+  rotateOnRemove: true,
+  maxOpsPerEpoch: 10_000,           // kernel rejects more ops in one epoch until rotation
+}, { group: groupId })).materialized();
 ```
 
-- **Hybrid post-quantum X-Wing:** Every device holds persistent Ed25519 + X25519 + X-Wing (`pqWrapKey`) keys and can self-rotate via `session.rotateWrapKey(...)`. `minSuite: 'hpke-xwing-aes256gcm'` is enforced consistently across `$keys`, compartments, and `chronolog/vaults`.
-- **Anonymous padded envelopes:** Every encrypted envelope derives a unique 192-bit HKDF per-operation AES-256-GCM subkey (`hkdf-aes-256-gcm`). When `hideEnvelopeAuthor: true`, Tendriller's blind mailbox authenticates uploads using `mailboxTag` against `$keys` `mailboxVerifyKeys` without learning which member wrote the operation or its exact byte size.
+- **X-Wing lockboxes.** Every device and agent carries Ed25519, X25519 and
+  X-Wing keys (`pqWrapKey`). Lockboxes use an RFC 9180 HPKE key schedule and
+  always name their suite. A box below the group's `minSuite` is rejected
+  (`box_suite_invalid`, `suite_below_minimum`), never relabeled.
+- **One AEAD suite.** Envelopes use `hkdf-aes-256-gcm`: a per-operation
+  HKDF-SHA256 subkey with a 24-byte nonce. The envelope carries its group id,
+  bound into the AAD (`chronolog/envelope-aad/v2`), and no author timestamp.
+- **Anonymous padded envelopes.** With `hideEnvelopeAuthor`, the host verifies
+  each upload's `mailboxTag` against the epoch's `mailboxVerifyKey` without
+  learning which member wrote it. Padding hides the exact payload length. The
+  host still sees the uploading account or agent, timing, group id, epoch and
+  bucket size. The signed inner operation still names its author for members.
+- **Epoch budget.** With `maxOpsPerEpoch`, extra ops in that epoch fail with
+  `epoch_op_budget_exhausted`. `session.keysNeedsRotation()` reports
+  `staleGroups`, `staleMembers` and per-group counts so an online administrator
+  rotates.
 
-## 4. Scale large groups to $O(\log N)$ with Key-Tagged TreeKEM
+`session.wipeSecrets()` zeroes every held key on a device you are retiring.
 
-Flat HPKE epochs scale well up to a few hundred members, but removing a member from a large hybrid-PQ group would otherwise publish $O(N)$ 1.2 KiB lockboxes. Setting `distribution: 'tree'` (or calling `session.rotateTreeEpoch()`) switches `$keys` to **Key-Tagged TreeKEM** (`chronolog-keytree-dag/v1`):
-- Writes only $O(\log N)$ small structural-sharing CAS nodes and $O(\log N)$ `targetPubKeyHash`-tagged copath boxes (plus 1 updater self-box for stateless cold boot).
-- Works with zero Delivery Service under Chronolog's flat leaderless undo-do-redo order: concurrent offline removals never fork the group—`await session.keysNeedsRotation()` deterministically detects any stale member (or `maxOpsPerEpoch` threshold) so the next online admin emits a single $O(\log N)$ healing rotation.
+## Rotate large groups in O(log N)
+
+Flat epochs seal one lockbox per member. With hybrid X-Wing boxes over 1 KiB
+each, rotating a group of thousands publishes megabytes. Set
+`distribution: 'tree'` on an envelope group, or call
+`session.rotateTreeEpoch({ group })` or `session.groups.rotate(groupId, { mode: 'tree' })`,
+to switch it to Key-Tagged TreeKEM (`chronolog-keytree/v1`):
+
+- A rotation writes O(log N) structural-sharing CAS nodes and O(log N)
+  `targetPubKeyHash`-tagged copath boxes, plus one self-box for the updater.
+- It needs no delivery service. Concurrent offline removals do not fork the
+  group; `keysNeedsRotation()` deterministically names stale members, and the
+  next online administrator heals them with one rotation.
+- A cold device pulls missing tree nodes from peers or the CAS mirror before it
+  can open its path.
+
+## Check what replicas agree on
+
+State and history digests are per partition: `public` plus one per group.
+`session.partitionRoots()` returns a state root and history digest for each
+partition this replica holds. Two replicas agree on every partition they share,
+whatever other groups either can decrypt. The blind host holds only `public`
+and matches every replica there. Compare `partitionRoots()`, not the combined
+`revision().stateRoot`, when replicas hold different groups.
 
 ## Verify
 
-1. Create a Private Capability Vault for Alice only, write an encrypted SQL row guarded by `vaultBoxPolicy`, and verify Bob's `unsealRows()` yields `null` AND Bob's forged write to that `vault_id` is rejected by SQLite RLS.
-2. Add Bob (`vaults.addMember`) and verify Bob unseals epoch 0; remove Bob (`vaults.removeMember`) and verify Bob cannot unseal epoch 1 while Alice can.
-3. Enable `hideEnvelopeAuthor: true` + `paddingBucketBytes: 512` and inspect exported encrypted envelopes: verify outer `author` is `00..00`, ciphertext lengths align to buckets, and Tendriller's blind host accepts valid `mailboxTag` uploads while rejecting tampered tags.
-4. Rotate a multi-member group with `distribution: 'tree'` (`rotateTreeEpoch()`), verify `copathBoxes` grows as $O(\log N)$, remove a member offline, and confirm `keysNeedsRotation()` reports the stale member until healed.
+1. Create an envelope group with a bound topic. A non-member replica reports
+   `hasKey(groupId) === false`, sees the topic as `null`, cannot author to it,
+   and `$keys` never contains the topic name.
+2. Insert a plaintext row into a table guarded by `groupBoxPolicy` and confirm
+   SQLite rejects it. Insert a sealed row and confirm `unsealRows()` returns
+   plaintext for members and `null` for others.
+3. Add a member and confirm they open existing epochs. Remove them and confirm
+   they cannot open a box sealed after the removal, while remaining members can.
+4. With `hideEnvelopeAuthor` and `paddingBucketBytes`, inspect exported
+   envelopes: the outer author is all zeros, a 64-byte `mailboxTag` is present,
+   ciphertext lengths align to the bucket, and the host rejects a tampered tag.
+5. Rotate a large tree group and confirm the copath box count grows as O(log N).
+   Remove a member offline on two devices and confirm `keysNeedsRotation()`
+   reports them until one rotation heals the group.
+6. Compare `partitionRoots()` between a member and a non-member: `public` and
+   `default` match, and only the member has the group partition.
+
+The [packed peer check](../run-a-peer-application/checks/README.md) exercises the
+envelope group, private group removal and partition roots on two native
+replicas.

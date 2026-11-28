@@ -55,11 +55,9 @@ The runner starts a private loopback test page, an actual owning DedicatedWorker
 and a disposable Node peer. The Worker opens its browser device, creates the
 application session and owner, and attaches the page facade over a MessagePort.
 Only the Worker holds the browser's private signer and durable device store. The
-Node authority signer and epoch key are generated afresh for this synthetic test;
-they are not authored assets. The test-only two-lane bridge carries encrypted
+fixture creates fresh genesis and provisions its temporary epoch key directly to the Worker. The test-only two-lane bridge carries encrypted
 Node ↔ page ↔ Worker frames; it is not another production transport or lifecycle.
-Both peers use the same declared test definition and signed membership, with
-explicit `finalityPolicy: { kind: 'none' }`. An injected browser
+Both peers use the same declared definition, genesis roster and open history admission. An injected browser
 geolocation fix travels through the cookbook controller/publisher and signed
 session signals. Stop sensors invalidates that controller. A native request
 renders the actual card without acquiring media. Playwright's trusted click

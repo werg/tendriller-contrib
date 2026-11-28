@@ -7,8 +7,8 @@ tags: ["data-model", "authority", "retention"]
 choices: ["Current value versus ordered history", "Authority, privacy, and record lifetime", "View checkpoints versus handled-agent-work checkpoints"]
 capabilities: []
 evidence: "explained"
-related: ["recover-outdated-work", "collect-private-responses", "reconcile-concurrent-edits", "export-and-restore-work", "run-a-peer-application"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/docs/EXPERIENCES.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/stream-view.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/field-notebook/model.mjs", "https://github.com/werg/tendriller/blob/2cbc6b9be59efad6fe8fdf3353e1858a8729f40e/contract/blobs.mjs", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/BROWSER_API.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/PROTOCOL.md"]
+related: ["recover-outdated-work", "collect-private-responses", "reconcile-concurrent-edits", "export-and-restore-work", "run-a-peer-application", "guard-crdt-assumptions", "encrypt-rows-and-scale-group-keys"]
+sources: ["https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/docs/EXPERIENCES.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/stream-view.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/field-notebook/model.mjs", "https://github.com/werg/tendriller/blob/2cbc6b9be59efad6fe8fdf3353e1858a8729f40e/contract/blobs.mjs", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/BROWSER_API.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/PROTOCOL.md"]
 ---
 
 # Choose the right home for application data
@@ -28,10 +28,10 @@ Keep display choices such as filters and expanded panels separate from shared do
 | Unsubmitted draft | Page-owned state with an explicit local persistence policy. | Storage failure and shared-device privacy remain visible. |
 | Typing, cursor or replaceable live reading | Session live signals with bounded expiry. | No durable replay, history or completion guarantee. |
 | Commands, conversation and retained events | One application definition and owned session journal. | Applied outcomes belong to selected recoverable history. |
-| Relational guards, FTS5 and vector search | `chronolog-db` (`chronolog/sql` Merkle-paged SQLite-CAS + `chronolog/rls` write triggers) pinned in `$reducers`. | Deterministic replay across browser, Node 22.15+, and hosted MCP. |
+| Relational guards, FTS5 and vector search | `chronolog-db` (`chronolog/sql` Merkle-paged SQLite-CAS + `chronolog/rls` write triggers) pinned in `$reducers`. | Deterministic, fuel-metered replay across browser, Node 22.15+ and hosted MCP. |
 | Immutable application bytes | Unified lazy `session.content` (`put`/`get` with `public` or encrypted `private` visibility and optional dedup). | A reference in JSON/SQL does not itself retain another usable copy; peers pull chunks on demand. |
 | Membership, governance, seals, and keys | Public `$*` control topics (`$admission`, `$seals`, `$keys`, `$reducers`, `$publications`, `$mounts`, `$builders`) replayed by the blind host. | Choose `attestedAdmission`, `openAdmission`, `multisigAdmission`, or custom `createAdmission` a-la-carte; lock rules irreversibly with `$seals`. |
-| Fine-grained private rows or subgroups | Private Capability Vaults (`chronolog/vaults` + `session.vaults`), `session.sealFor()`, or `$keys.topicRings` compartments. | Encrypted inside the private partition (invisible to blind hosts) and enforced at write time with `chronolog/rls` (`vaultBoxPolicy`, `sealRecipientsPolicy`). |
+| Confidential topics, rows or subgroups | Key groups: an envelope group bound to topics (`session.groups.create({ topics })`), private group row boxes (`chronolog/groups` `privateGroups`), or `session.sealFor()`. | The kernel scopes each group's topics to its key holders; private groups stay inside the encrypted partition. Enforce row boxes at write time with `chronolog/rls` (`groupBoxPolicy`, `sealRecipientsPolicy`). |
 | Authored page code | Signed `$publications` control-topic release with exact SHA-256 file hashes. | Independent from application data; pruned host R2 cache versions remain P2P-recoverable by hash. |
 | Irreversible external action | An explicit protected checkpoint or durable action capability. | Ordinary applied/shared outcomes cannot authorize irreversible replay. |
 
@@ -41,6 +41,20 @@ Event-only applications avoid an unnecessary SQL engine. SQL adds transactional 
 
 Use a coherent `session.query` or captured read view for review. Retain its application revision and any domain versions or values that influenced the decision. Submit a stable operation ID with signed `assumptions` (`afterOps`, `requiresRejected`, `topic_revision`, `query_match`) or SQL `preconditions` (`based_on_row`, `row_matches`) for the application ordering prerequisite. The definition must still check the authenticated author, domain predicates and allowed transition inside actual execution.
 
+This is guarded optimistic concurrency. A write names the row state it was based on. If a late earlier operation changed that row, replay rejects the write, or self-heals it when the precondition still holds, at its signed position. Nothing is locked while the person reviews. Record unresolved outcomes in the `chronolog/sql` conflicts table so a view or agent can offer an explicit follow-up.
+
+SQL write predicates and preconditions can read the operation context deterministically on every replica:
+
+| Function or table | Returns |
+| --- | --- |
+| `actor()`, `op_id()`, `op_time()` | The signing key, stable `opId` and signed author time of the executing operation |
+| `chronolog_can('writer')`, `chronolog_can('scope:review')` | Whether the actor holds that `$admission` capability at `op_time()` |
+| `chronolog_topic(name)`, `chronolog_topic_last_op(name)`, `chronolog_topic_query(name, input)` | Another topic's state, last op id or query result, as of this position in history |
+| `chronolog_op(opId)`, `chronolog_author_last_op(author)` | An earlier operation's outcome, or an author's latest op |
+| `chronolog_tx`, `chronolog_topics` (read-only), `chronolog_history` (queries only) | The executing operation, the topic list, and history for local inspection |
+
+These reads see only `$*` topics and the executing operation's own key group. They never depend on arrival order. `random()` is disabled and `datetime('now')` is pinned to `op_time()`.
+
 A field-value guard permits unrelated edits and may permit change-and-change-back. A record version can reject every relevant intervening mutation if the definition advances it consistently. Choose the domain policy deliberately. The [editing guide](../reconcile-concurrent-edits/COOKBOOK.md) and [guarded SQL definition](../run-a-peer-application/snippets/peer-task-board.mjs) show that common boundary.
 
 A command can assert prerequisites, change SQL and emit its domain event atomically. An event-only definition can make its chosen deterministic transition through the same command contract. Independent commands, membership changes, content retention and external effects are not automatically one transaction. Model an explicit intermediate state and recovery when a decision crosses those boundaries.
@@ -49,18 +63,18 @@ A command can assert prerequisites, change SQL and emit its domain event atomica
 
 Distinguish a local draft, a stored signed intent, a revisable materialized accepted/rejected result, peer retention and a separately completed effect. Inspect original operations after reopening. Exact retry preserves the signed attempt; a new decision needs new reviewed input. Do not build another mutation outbox merely to display pending work.
 
-Merge authenticated operation sets and derive one coherent snapshot. Late earlier operations can change current results, events and schema. Keep signed `opId` identities and original intent inspectable while rederiving views. Stored, materialized and retained do not imply optional finality; sealed-time exclusion is a separate explicit policy with visible original intent.
+Merge authenticated operation sets and derive one coherent snapshot. Late earlier operations can change current results, events and schema. Keep signed `opId` identities and original intent inspectable while rederiving views. Stored, materialized and retained do not imply finality; history admission that closes author time is a separate explicit `$admission.schedule` policy with visible original intent. Preview a consequential write with `session.simulate()`, which runs the same authorization, reducer, RLS, `$seals` and `verify()` pipeline without signing or storing anything.
 
 New typing remains a different draft. A delayed result updates its original submitted snapshot and cannot clear newer work. A view replacement should preserve useful focus, selection and explanatory context while removing claims that no longer hold at the current materialized revision.
 
 ## Keep privacy in the reader boundary
 
-All readers authorized for a plain unencrypted table or topic may obtain its replicated plaintext. Query filters and hidden panels are not private collections. Chronolog gives you three real cryptographic privacy boundaries—choose the right tier:
-1. **Whole-log E2EE (`privateLog: true`):** Separate logs with independent membership and keys when metadata and audience isolation must be complete.
-2. **Fail-closed topic compartments (`$keys.topicRings`):** Bind sensitive topics to dedicated key rings enforced directly by `TopicKernel`.
-3. **Row/field-level encryption inside one shared log:** Use **Private Capability Vaults (`chronolog/vaults` + `session.vaults`)** or **`session.sealFor()`/`unseal()`**, enforced at write time with SQL `chronolog/rls` (`vaultBoxPolicy`, `sealRecipientsPolicy`). See [Compartmentalize secrets with Private Vaults, SQL RLS crypto, TreeKEM, and anonymous envelopes](../encrypt-rows-and-scale-group-keys/COOKBOOK.md) and [private responses](../collect-private-responses/COOKBOOK.md).
+All readers of a topic in the default key group can obtain its replicated plaintext. Query filters and hidden panels are not private collections. Choose a real cryptographic boundary:
+1. **A separate private log (`privateLog: true`):** Independent membership and keys when audience and metadata isolation must be complete.
+2. **An envelope key group:** Bind sensitive topics to their own group when you create them (`session.groups.create({ members, topics })`). The kernel scopes writes and reads to that group, and `$keys` names only an opaque group id.
+3. **Row or field encryption inside one log:** Seal values to a private group (`session.groups.seal(groupId, value, { registry })`) or to named recipients (`session.sealFor()`), and enforce the shape at write time with `chronolog/rls` (`groupBoxPolicy`, `sealRecipientsPolicy`). See [Encrypt topics and rows with key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md) and [private responses](../collect-private-responses/COOKBOOK.md).
 
-Verified authorship, permission to submit, finality eligibility, publication authority, page ownership and external-tool credentials are separate roles. A payload field called `owner` cannot grant authority. Preserve verified requester provenance through agent work and recheck required rights at the actual action boundary. Revocation limits future authorized access; it cannot erase plaintext already obtained.
+Verified authorship, permission to submit, history-admission signing, publication authority, page ownership and external-tool credentials are separate roles. A payload field called `owner` cannot grant authority. Preserve verified requester provenance through agent work and recheck required rights at the actual action boundary. Revocation limits future authorized access; it cannot erase plaintext already obtained.
 
 ## Preserve content and cursor identity
 

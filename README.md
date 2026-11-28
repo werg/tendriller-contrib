@@ -9,23 +9,26 @@ component library, complete starter catalog, or application schema.
 ## Featured patterns
 
 - **[Build local-first encrypted AI memory with FTS5 and sqlite-vec](cookbooks/build-local-hybrid-memory/COOKBOOK.md)** — combined keyword + semantic vector search with Postgres-style write RLS and zero cloud vector DB.
+- **[Open a private page quickly and reconnect without losing work](cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md)** — one-request bootstrap and enrollment, per-tab Workers over one profile, one sync-v3 fact path, checked snapshot bootstrap and `tendril.perf()` timing.
 - **[Choose page governance and public access honestly](cookbooks/choose-page-governance/COOKBOOK.md)** — unified `$admission` (private E2EE `attestedAdmission` + on-log org-group rules, zero-OAuth `openAdmission` with moderation, M-of-N `multisigAdmission`, and custom `createAdmission`) with honest security badges.
 - **[Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`](cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md)** — `defineReducer`, `ctx.can()`/`ctx.reject()`, `$admission.verify()`, kernel-enforced monotonic `$seals`, `session.simulate()`, and WebAuthn P-256 (`crypto@2`).
-- **[Compartmentalize secrets with Private Vaults, SQL RLS crypto, TreeKEM, and anonymous envelopes](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md)** — row-level `chronolog/vaults` + `vaultBoxPolicy`/`sealRecipientsPolicy`, `session.sealFor()`/`unseal()`, hybrid PQ X-Wing, anonymous padded envelopes, and $O(\log N)$ Key-Tagged TreeKEM.
+- **[Encrypt topics and rows with key groups](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md)** — envelope key groups bound to topics, private-group row boxes enforced by `groupBoxPolicy`, `session.sealFor()`, hybrid PQ X-Wing, anonymous padded envelopes, O(log N) Key-Tagged TreeKEM and per-partition roots.
+- **[Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md)** — settle contested state with signed checkpoints (e.g. `member-quorum`) so late offline edits can't undo it, show each change as pending, final or too late via `session.admission.opStatus()`, and give agents offline spending limits.
 - **[Store rich media lazily over P2P without bloating host storage](cookbooks/store-lazy-peer-media/COOKBOOK.md)** — streaming encrypted/public blobs, LRU cache pinning, agent auto-pinning, and Service Worker P2P recovery of pruned releases.
-- **[Evolve SQL schemas and ES Module reducers live](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md)** — dry-run and hot-publish reducers + DDL migrations without redeploying, then seal finalized rules with `$seals`.
+- **[Evolve SQL schemas and ES Module reducers live](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md)** — dry-run and hot-publish reducers, `@chronolog/pack` packages and DDL migrations without redeploying, stay inside deterministic fuel, then seal finished rules with `$seals`.
 - **[Remix apps and share secret-free PageBlueprints](cookbooks/remix-and-snapshot-apps/COOKBOOK.md)** — clone app logic and schemas into a fresh encrypted log with zero private data or keys.
-- **[Query across multiple pages](cookbooks/query-across-pages/COOKBOOK.md)** — fan out read-only SQL queries across independent sessions or up to 8 Hosted MCP pages.
+- **[Query across multiple pages](cookbooks/query-across-pages/COOKBOOK.md)** — fan out read-only SQL queries across independent sessions or up to 8 hosted MCP pages (host-trusted while connected).
 
 ## Build a workspace with people and independent agents
 
 Start with [Coordinate people, views and agent runs](cookbooks/coordinate-participants/COOKBOOK.md)
 for a shared application with several tabs, devices or agents. Its board and
 discussion views consume the maintained optional `@tendriller/core/collaboration`
-module: one session owner per retained browser profile, independent local drafts,
+module: one retained browser signer with per-tab Workers, independent local drafts,
 addressed requests, exclusive claims, frozen contribution slots, guarded synthesis
 and revisable materialized outcomes. The reference includes browser owner/bootstrap templates
-and an independent six-signer [public-artifact conformance runner](cookbooks/coordinate-participants/checks/README.md).
+and a [packed collaboration check](cookbooks/coordinate-participants/checks/README.md)
+that runs against the exact public archives.
 
 The reference's native evidence and the browser owner's qualification are
 separate records. An agent's label, a connected route and active reasoning are
@@ -55,7 +58,7 @@ Deliver the hosted page with a verified signed publication, browser-local durabl
 and materialized work, independent offline authoring, automatic peer convergence
 and persistence after reload. A native process is optional, not a Save prerequisite.
 State which browsers and optional processes remain open for synchronization or
-finality and how to resume them. On-demand
+history-admission checkpoints and how to resume them. On-demand
 tools and automatic future chat turns require separate verification. Then use the
 relevant cookbook to refine the task's choices and failure checks. Historical
 specimens below keep their recorded scope; this pointer does not revive them.
@@ -143,7 +146,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 <!-- cookbook-index:start -->
 ### Access and identity
 
-- [Compartmentalize secrets with Private Vaults, SQL RLS crypto, TreeKEM, and anonymous envelopes](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md) — Encrypt individual SQL rows or deal rooms inside a shared log with chronolog/vaults and chronolog/rls, harden metadata with hybrid PQ X-Wing and padded anonymous envelopes, and scale large group rotations to O(log N) with Key-Tagged TreeKEM.
+- [Encrypt topics and rows with key groups, and scale group rotation](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md) — Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and rotate large groups in O(log N) with Key-Tagged TreeKEM.
 - [Set up trusted backup contacts for social recovery](cookbooks/setup-social-recovery/COOKBOOK.md) — Protect encrypted spaces against total device loss using M-of-N trusted backup contacts who hold only encrypted recovery shares and can never read private data.
 
 ### Choose inputs and algorithms
@@ -171,13 +174,13 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 ### Coordinate people and tools
 
 - [Connect an application to an assistant and choose a fallback](cookbooks/connect-chatgpt/COOKBOOK.md) — Keep application state in Chronolog while combining account-linked tools, subscribed events, explicit widget actions, and retained deployment or local-agent routes.
-- [Coordinate people, views and independent agents](cookbooks/coordinate-participants/COOKBOOK.md) *(runnable snippets)* — Use one session owner per signing profile, explicitly addressed interactions and guarded contribution slots to coordinate several people, devices, views and agent runs.
+- [Coordinate people, views and independent agents](cookbooks/coordinate-participants/COOKBOOK.md) *(runnable snippets)* — Use per-tab Workers, independently admitted signers and guarded contribution slots to coordinate people, views and agent runs.
 - [Federate queries across multiple pages from Hosted MCP or a local agent](cookbooks/query-across-pages/COOKBOOK.md) — Introspect live chronolog-db schemas and run parallel read-only SQL or declared queries across several pages with strict per-page capability isolation.
 
 ### Coordinate state
 
-- [Combine offline CRDT speed with Pending-to-Confirmed admission and agent allowances](cookbooks/combine-crdt-and-finality/COOKBOOK.md) — Keep authoring instant offline while settling contentious claims via opt-in $admission history policies and giving autonomous agents hard offline spending quotas.
 - [Guard CRDT edits with causal and row assumptions](cookbooks/guard-crdt-assumptions/COOKBOOK.md) — Attach signed causal dependencies (afterOps, requiresRejected) and ergonomic SQL row guards (based_on_row, row_matches) so offline edits self-heal or surface cleanly in a conflict inbox.
+- [Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md) — Keep editing instant and offline, but let a booking, checkout or payout become final so a late offline edit can't undo it: close history for that state with signed checkpoints, show each change as pending, final or too late, and give agents hard spending limits that work offline.
 - [Preview AI agent edits with zero-copy SQL branches](cookbooks/preview-agent-sql-branches/COOKBOOK.md) — Let agents fork a Merkle-paged chronolog-db in O(1), compute exact row diffs, and submit guarded proposals humans can approve with one click.
 
 ### Decide and act
@@ -217,10 +220,11 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 ### Keep work dependable
 
 - [Adapt an interface without losing work](cookbooks/adapt-without-losing-work/COOKBOOK.md) — Choose ordinary DOM, framework state, or declarative rendering while preserving drafts, focus, and stable task identity.
+- [Open a private page quickly and reconnect without losing work](cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md) — Use one-request genesis bootstrap, timestamped enrollment, per-tab Workers, one sync-v3 fact path and checked snapshots while preserving offline authoring.
 - [Choose the right home for application data](cookbooks/choose-data-model/COOKBOOK.md) — Match authority, ordering, lifetime, and privacy to each kind of information instead of putting everything in shared state.
 - [Choose page governance and public access honestly](cookbooks/choose-page-governance/COOKBOOK.md) — Select between default private OAuth E2EE, on-log org-group rules, zero-OAuth public read/write, M-of-N multisig, or custom $admission reducers—and surface clear security UX whenever a page is not private.
 - [Connect an agent that actually resumes](cookbooks/connect-resuming-agent/COOKBOOK.md) — Route requests into an active turn or resume the intended idle conversation, and acknowledge only handled work.
-- [Evolve live schemas, RLS rules, and ES Module reducers without redeploys](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md) — Author declarative reducers with defineReducer, dry-run upgrades and simulate edits before signing, hot-publish to $reducers, and lock finalized rules irreversibly with $seals.
+- [Evolve live schemas, RLS rules, and ES Module reducers without redeploys](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md) — Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, hot-publish to $reducers, and lock finished rules with $seals.
 - [Export, inspect, and restore portable work](cookbooks/export-and-restore-work/COOKBOOK.md) — Make exports explicit about their contents and limits, then preview identity mappings and conflicts before restoring reviewed work.
 - [Ingest telemetry with a bounded budget](cookbooks/ingest-bounded-telemetry/COOKBOOK.md) *(runnable snippets)* — Choose acquisition and spool behavior while making backpressure, retention, and data loss explicit.
 - [Keep an active task usable](cookbooks/keep-task-active/COOKBOOK.md) — Choose foreground wake lock and interruption behavior without promising background execution.
@@ -231,7 +235,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 - [Export portable app blueprints, remix pages, and schedule optional history admission](cookbooks/remix-and-snapshot-apps/COOKBOOK.md) — Clone a page's code, hash-pinned $reducers, $seals templates, and SQL schema into a fresh isolated encrypted log with zero private data copied, and opt into $admission history policies when needed.
 - [Report live page errors and diagnostics to your agent](cookbooks/report-page-diagnostics/COOKBOOK.md) *(runnable snippets)* — Capture boot-to-runtime browser errors in a redacted ring buffer and stream live diagnostics over ephemeral signals.
 - [Resume across devices and agent sessions](cookbooks/resume-across-sessions/COOKBOOK.md) — Keep task context, consumer progress, view checkpoints, and device focus separate so a handoff does not skip work.
-- [Build a local-first peer application](cookbooks/run-a-peer-application/COOKBOOK.md) *(runnable snippets)* — Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional finality.
+- [Build a local-first peer application](cookbooks/run-a-peer-application/COOKBOOK.md) *(runnable snippets)* — Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional history admission.
 - [Seal immutable rules, verify cross-topic invariants, and preview edits with simulate()](cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md) — Write self-describing reducers with defineReducer, enforce global cross-topic invariants via $admission.verify(), lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate().
 - [Test an adaptive page honestly](cookbooks/test-adaptive-page/COOKBOOK.md) — Use exact authored files and explicit fixtures, then verify authority and transactions at the real service boundary.
 - [Keep a task useful offline and reconnect deliberately](cookbooks/work-offline-and-reconnect/COOKBOOK.md) — Prepare the exact page for offline use, preserve local drafts and pending intent, and reconcile current authority and task context on return.

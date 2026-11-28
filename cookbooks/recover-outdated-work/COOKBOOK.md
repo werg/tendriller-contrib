@@ -96,6 +96,6 @@ Disconnect before storage and after storage but before the reply. Reload the
 same identity and inspect/retry the same proposal. Deliver an earlier operation
 that flips an outcome or schema. Verify that later domain changes do not silently
 retimestamp old work. Type a newer draft before a delayed result. Test missing
-keys, stopped finalizer, actual sealed-time exclusion, interrupted content resume
+keys, an offline checkpoint signer, actual closed-frontier exclusion, interrupted content resume
 and uncertain signed publication. Reconcile an actual external effect after
 process failure; an application receipt alone cannot prove exactly-once dispatch.

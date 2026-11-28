@@ -16,7 +16,7 @@ operation set, not a merge of independently modified SQL database files.
 ## Local work does not require an agent
 
 An initialized browser can save and materialize ordinary work without an agent,
-native process, peer connection or finalizer. An unavailable agent affects only
+native process, peer connection or checkpoint signer. An unavailable agent affects only
 features that actually invoke it. Retained local identity, permissions, keys and
 state reopen before remote discovery or authority refresh.
 
@@ -39,10 +39,11 @@ immutable composition.
 | An unsent draft, focus or selected tab | Per-view local state | Separate from replicated domain state; persistence is explicit. |
 | Presence, typing, readings or disposable progress | Session signals | Live delivery only; no durable journal or finality. |
 | Shared observations or conversation | Authored event transactions | Local durable identity and deterministic derived events; outcomes can be provisional. |
-| Relational state and business guards | Ordinary SQLite transaction programs (`chronolog/sql` + `chronolog/rls`) | DDL, DML, write RLS (including `vaultBoxPolicy`/`sealRecipientsPolicy`), and effective emits are atomic at their authored-time position. |
-| Fine-grained row or topic confidentiality | Private Capability Vaults (`chronolog/vaults`), `session.sealFor()`, or `$keys.topicRings` | Encrypted-partition vaults with $O(1)$ adds and forward-secret removals, or fail-closed topic compartments; blind hosts never see vault topology. |
+| Relational state and business guards | Ordinary SQLite transaction programs (`chronolog/sql` + `chronolog/rls`) | DDL, DML, write RLS (including `groupBoxPolicy`/`sealRecipientsPolicy`), guarded preconditions and effective emits are atomic at their authored-time position. |
+| Topic or row confidentiality | Key groups: envelope groups bound to topics (`session.groups.create({ topics })`), private groups for row boxes (`chronolog/groups` `privateGroups`), or `session.sealFor()` | The kernel scopes each group's topics to its key holders (`group:mismatch`); private groups keep membership inside the encrypted partition with O(1) adds and forward-secret removals. |
 | Irreversible rule locks & cross-topic invariants | Kernel-enforced `$seals` & `$admission.verify()` | Monotonic reducer hash + transitive import locks, `frozen`/`append-only` JSON paths, and atomic multi-topic post-conditions enforced by `TopicKernel`. |
-| Pre-flight preview without signing | `session.simulate()` | Runs the exact reducer, RLS, `$seals`, and `$admission.verify()` pipeline against current state without mutating the log. |
+| Pre-flight preview without signing | `session.simulate()` | Runs the exact `$admission.authorize()`, reducer, RLS, `$seals` and `$admission.verify()` pipeline against current state without signing or storing anything. |
+| Membership checks inside reducers | `ctx.can('writer')`, `ctx.can('scope', actor, { scope })`; SQL `chronolog_can('scope:<name>')` | Answered by `$admission` at the operation's signed time, identically on every replica. |
 | Independent offline editing | Operation-set replication | Each device authors locally; reconnect merges facts and replays affected suffixes. |
 | Retention on another device | Authenticated retention evidence | A named peer retained the specified operation; this is not finality. |
 | Closed history against late first inclusion | Explicit optional `$admission.schedule` policy | Verified admission and author-time closure (`signed-frontier`, `threshold-quorum`, `member-quorum`, `optimistic-challenge`, `merkle-anchor`, `pinned-checkpoint`), with declared authority and clock assumptions. |
@@ -52,8 +53,22 @@ An events-only application needs no SQL engine. A SQL application binds the
 built-in `chronolog/sql` reducer (`chronolog-db` — Merkle-paged `sqlite-cas.wasm`
 with FTS5, `sqlite-vec`, and Postgres-style `chronolog/rls` write triggers) or a
 custom QuickJS-NG ES Module pinned in `$reducers`; never infer or freeze its
-schema from host metadata. Every peer — browser, Node 22.15+ agent, and opt-in
-RAM-only hosted MCP — runs the exact same hash-pinned ES Module reducers.
+schema from host metadata. Larger reducers ship as `chronolog-pkg/v1` packages
+built by `@chronolog/pack`, with an optional `chronolog-drv/v1` build derivation.
+Every peer (browser, Node 22.15+ agent, and opt-in hosted MCP) runs the exact
+same hash-pinned code.
+
+Execution is deterministic by construction. Each consensus call runs in a fresh
+runtime under one fuel meter covering QuickJS, nested queries, host bridges and
+SQLite work, bounded by `GenesisLimits.maxFuel`. Exhaustion is the same
+rejection everywhere (`vm:fuel_exhausted`), as is deep recursion
+(`vm:stack_exhausted`). WASM modules are metered and restricted to deterministic
+features. No consensus call has a wall-clock timeout.
+
+Hosted MCP is host-trusted. The server generates each grant's wrap key and
+seals it under its own OAuth signing key, so the host operator could unwrap the
+page keys of a page connected to hosted MCP. Browsers, the agent program, sync
+and the mailbox stay blind. Tell people that before they connect a private page.
 
 ## Ordinary schema and permission transactions
 
@@ -108,33 +123,41 @@ These are facts, not a required ladder:
 | Stored locally | The exact signed proposal, timestamp and identity are durable on this device. |
 | Materialized locally | This replica has a coherent current result at a projection revision. Success/rejection can change after earlier facts arrive. |
 | Retained by peers | Authenticated availability evidence identifies independent holders. Two tabs sharing one device store are not two copies. |
-| Finalized | The configured policy proves admission/closed time and the relevant final materialization has its bodies, keys and replay complete. |
+| Finalized | A scheduled history admission policy has verified checkpoint evidence covering it, and the final materialization has its bodies, keys and replay complete. `session.admission.opStatus()` also reports `excluded` and `equivocated`. |
 
 Submission acknowledges local durable storage without waiting for a remote peer
 or SQL warm-up. Inspect current operation facts or subscribe to changes. An
 aborted waiter says nothing about the operation's existence; retry the exact
-original proposal instead of generating another ID or timestamp.
+original proposal (`session.operations.retry`) instead of generating another ID
+or timestamp. Every rejection except `operation_conflict` consumes the
+idempotency key.
 
 A different body under the same author/operation handle is a conflict. Encryption
 wrappers and forwarding peers do not become new authors or new logical proposals.
 Do not maintain a second command outbox in a UI, cookbook or hosted adapter.
 
-## Optional finality is not an operation sorter
+## Optional history admission is not an operation sorter
 
 Ordinary offline-first applications default to `open` history admission in `$admission.schedule`. Valid eligible
 operations can merge arbitrarily late, so local outcomes remain revisable.
 
-An application can explicitly schedule a supported history admission policy (`signed-frontier`,
-`threshold-quorum`, `member-quorum`, `optimistic-challenge`, `merkle-anchor`, `pinned-checkpoint`,
-plus locally pinned non-rewinding `pinnedFrontier`). Its authenticated configuration names
-authorities, parameters and clock assumptions. An eligible browser can act as a finality
-authority; a native or host provider is a deployment choice, not a privileged operation sequencer.
+An application can explicitly schedule a supported history admission policy
+with `session.admission.schedulePolicy()`: `signed-frontier` (one named signer),
+`threshold-quorum` (weighted validators), `member-quorum` (a threshold of
+administrators, or of members holding a scope such as `admission:attest`),
+`optimistic-challenge`, `merkle-anchor` or `pinned-checkpoint`. A replica can
+also pin a non-rewinding frontier locally (`pinFrontier`). The schedule names
+the signers, parameters and clock assumptions. An eligible browser can sign
+checkpoints (`session.admission.createCheckpoint()`); a native agent or the host
+notary is a deployment choice, not a privileged operation sequencer.
 
-A provider can prove inclusion and close an author-time range. It cannot choose
-which transaction executes next, rewrite a timestamp or provide a comparator.
-Missing finality pauses finality only: local authoring and provisional reads keep
-working. A browser being closed or suspended can pause its provider; do not
-promise background execution that the platform cannot provide.
+A checkpoint signer can prove inclusion and close an author-time range. It
+cannot choose which transaction executes next, rewrite a timestamp or provide a
+comparator. A missing signer pauses closing only: local authoring and
+provisional reads keep working. A browser being closed or suspended can pause
+its signer; do not promise background execution that the platform cannot
+provide. Conflicting checkpoints from one signer become self-evidencing proofs
+in `session.admission.equivocations()`.
 
 Sealing has a real consequence: an unseen operation first delivered behind the
 closed frontier can be excluded even if it was genuinely authored offline. Keep
@@ -168,9 +191,13 @@ revision. New reads use the replacement revision. Missing-table/column errors ar
 explicit view errors; retained old data must not masquerade as current, and an
 outdated view must not disable unrelated local authoring.
 
-Show network health separately from storage/materialization and optional finality.
+Show network health separately from storage/materialization and optional history admission.
+Same-profile tabs each run their own Worker over one shared device store; one tab
+leads host sync and relay while every tab keeps local reads and Save. Facts reach
+the host over one HTTP sync-v3 link per session; a `429 sync_busy` or a refused
+fact is a delivery status, never a reason to open another path.
 Keep locally available content visible offline. Enable ordinary Save from signing
-and storage prerequisites, not from a connection flag, remote refresh or finalizer.
+and storage prerequisites, not from a connection flag, remote refresh or checkpoint signer.
 
 ## Claims, tools and external effects
 
@@ -186,10 +213,10 @@ not operation-order authority. Existing uncertain work keeps its original signer
 and request identity when providers become unavailable.
 
 Payload properties named `author`, `role` or `instruction` are data. Only verified
-signatures, capabilities and explicit approvals confer authority. Finalizer,
-publisher, writer and DDL privileges are independent.
+signatures, capabilities and explicit approvals confer authority. Checkpoint
+signing, publisher, writer and DDL privileges are independent.
 
-Before irreversible work, choose a supported finality/retention policy and an
+Before irreversible work, choose a supported history admission and retention policy and an
 idempotent external-effect protocol. Do not drive payments, email or deletion by
 imperatively reacting to provisional event arrivals. Finalized forwarding uses
 stable event identities; provisional consumers must handle rederivation, resets
@@ -201,8 +228,9 @@ Use the [application cookbook](../cookbooks/run-a-peer-application/COOKBOOK.md)
 and its [checks](../cookbooks/run-a-peer-application/checks/README.md). Required
 scenarios include independent offline writers, arbitrary delivery permutations,
 duplicates, late earlier operations, mutable DDL and permissions, outcome changes,
-browser finalization with the agent absent, Worker/native restart and explicit
-missing-dependency/finality failures.
+browser checkpoint signing with the agent absent, late-op exclusion, key-group
+boundaries, Worker/native restart and explicit missing-dependency and fuel
+failures.
 
 A source build, synthetic report or method name does not establish a connected
 application or a published composition. Bind actual source commits, execution

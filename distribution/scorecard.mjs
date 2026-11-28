@@ -15,9 +15,7 @@ const verifyOnly = process.argv.includes('--verify-only');
 const tendrillerRoot = process.env.TENDRILLER_ROOT ? resolve(process.env.TENDRILLER_ROOT) : resolve(root, '../tendriller');
 const chronologRoot = process.env.CHRONOLOG_ROOT
   ? resolve(process.env.CHRONOLOG_ROOT)
-  : existsSync(resolve(root, '../chronolog'))
-    ? resolve(root, '../chronolog')
-    : resolve(root, '../chronolog-db');
+  : resolve(root, '../chronolog');
 
 const CLOUD_AGENT_PLATFORMS = [
   { id: 'meta-muse', name: 'Meta Muse', mode: 'outbound-https-mcp-or-polling-gateway' },

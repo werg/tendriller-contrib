@@ -90,11 +90,23 @@ Name the four independent facts (stored, materialized and revisable, peer-retain
 finalized) rather than "saved" or "synced", treat `open` as the default `$admission`
 history policy, and describe schema, `$seals`, and `$admission` changes as ordinary
 authorized transactions. Explain that a late earlier operation can revise outcomes and that
-a sealed admission frontier can exclude late-delivered original intent without
+a closed history-admission frontier can exclude late-delivered original intent without
 retimestamping it. Preserve operation ID, author time and signed bytes on retry.
-One account-level agent (one credential and signing key) maintains many granted
-pages; its optional program carries control traffic only. `npm run check` rejects
-retired API names only in the peer-application specimens; keep all prose equally current.
+Call every distributed key a key group: `default` is the log key, other envelope
+groups have opaque ids and bound topics, and private groups live in an encrypted
+registry topic. One account-level agent (one credential, one Ed25519 signer and
+one X25519 and X-Wing wrap key bundle) maintains many granted pages; its optional
+program carries control traffic only. Facts reach the host over one sync-v3
+link per session. The host is blind on every path except opt-in hosted MCP,
+which is host-trusted; never describe hosted MCP as blind.
+
+`npm run check` rejects retired hosted-signal calls and removed finality,
+vault, ring and provisioning APIs in all executable code and active Markdown
+fences. In the `run-a-peer-application`, `coordinate-participants` and
+`capture-reviewed-evidence` directories it also rejects removed ordering,
+authority and schema-admission names anywhere in the file, prose included. Quote removed code only in a `text` fence
+when it is truly needed; this is pre-release, so prefer describing only the
+current API. Keep all prose equally current.
 
 ## Review and maintain
 

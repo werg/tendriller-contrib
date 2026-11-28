@@ -28,6 +28,9 @@ export function publicSourceViolations(source, { markdown = false } = {}) {
   if (/\btendrilSnippets\b|\bTendrilWorkflows\b|\bsessions\s*\.\s*activate\b|\btendril\s*\.\s*control\b|\bconnectHostedSignals\b|\bconnectSignals\b/u.test(code)) {
     errors.push('retains a retired API');
   }
+  if (/\bsession\.(?:finality|vaults)\b|\b(?:finalityStatus|equivocationProofs|closeAuthorTime|voteAuthorTime|vaultBoxPolicy|createCompartment|topicRings|createProvisioningRequest|importProvisioning|exportProvisioning|openWrapKey)\b|['"]chronolog\/(?:vaults|keys)['"]|\bkind\s*:\s*['"](?:fixed-validator|blockchain-anchor)['"]|ctx\.query\(\s*['"]\$permissions/u.test(code)) {
+    errors.push('retains a removed Chronolog API');
+  }
   if (/(?:\.\.\/)+(?:tendriller|chronolog|chronolog-db)\/(?:server|runtime|contract|packages)\//u.test(code)) {
     errors.push('imports private sibling source');
   }

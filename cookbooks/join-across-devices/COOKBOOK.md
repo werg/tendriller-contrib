@@ -59,19 +59,25 @@ that browser's signer. Check the session in the browser actually being used;
 sign-in elsewhere does not authenticate an agent-controlled browser.
 
 Enrollment authenticates the account, exact page origin and the browser's own
-device-key proof. It is not a transfer of the old device's private keys. An
-additional device needs an explicit grant from an authorized owner and explicit,
-authenticated key provisioning (a recipient-encrypted package) before it can read
-or author. An empty local store cannot invent keys it was never given. Keep the
-retained request identity and private recipient-agreement key in the owning
-device store across reload and retry. A copied link, successful sign-in or
-granted metadata alone gives none of those rights.
+device-key proof: one timestamped, single-use proof carrying its signing key and
+its X25519 and X-Wing wrap keys. It is not a transfer of the old device's private
+keys. The host returns an attestation bound to this page's log and an expiry. An
+online administrator, or the agent program, then admits the device and seals the
+page key's current and retained epochs to its wrap keys in one signed operation.
+Only then can it read or author. An empty local store cannot invent keys it was
+never given. Keep the retained signing and wrap keys in the owning device store
+across reload and retry. A copied link, successful sign-in or granted metadata
+alone gives none of those rights.
+
+On the device that is already signed in, show the join link as a QR code
+(`tendril.qrSvg(url, { label })` renders it locally as SVG) with the link text
+beside it as the fallback. The code carries only the page URL.
 
 Enrollment does not pause the source device or select application history. A
 device that is already initialized keeps storing and materializing its own work
 locally while another device waits for review or keys. Do not show a keyless
 device as ready to Save or as an empty current application; show the actual
-pending provisioning step instead. Retained devices open their cached local state
+pending admission step instead. Retained devices open their cached local state
 first and refresh authority in the background.
 
 Resume a lost reply with the same signed request and browser key. Do not create a
@@ -103,7 +109,7 @@ The sender's progress indicator should be calm and precise: waiting for an autho
 | Change the purpose or role-looking URL parameter. | Permissions do not change with presentation hints. |
 | Reload after requesting enrollment or lose the enrollment response. | The same request, browser key and signed intent resume; no second grant or page is created. |
 | Leave the owner review unanswered, let a request expire, or revoke an enrolled key. | The UI names the actual pending, expired or revoked state; refresh never silently restores authority. An initialized device keeps authoring locally. |
-| Open an enrolled browser that has no application keys. | It shows the provisioning path and no Save-ready state; it never fabricates an empty application. |
+| Open an enrolled browser that has no application keys. | It shows that it waits for admission and has no Save-ready state; it never fabricates an empty application. |
 | Disconnect during draft transfer, then edit the source. | The original snapshot, receipt, and newer draft remain distinguishable. |
 | Open a stale task or publication link. | The person sees an accurate stale/expired explanation and a deliberate continuation path. |
 | Inspect QR contents, logs, and copied instructions. | They contain the intended user-facing URL and no agent secret or private draft. |

@@ -1,20 +1,21 @@
 ---
 id: "run-a-peer-application"
 title: "Build a local-first peer application"
-summary: "Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional finality."
+summary: "Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional history admission."
 group: "Keep work dependable"
-tags: ["peers", "events", "sql", "offline", "finality"]
-choices: ["Events or permissioned SQL", "Provisional reads or configured finality", "Local durability and independent peer retention"]
+tags: ["peers", "events", "sql", "offline", "history-admission", "key-groups"]
+choices: ["Events or permissioned SQL", "Open history or a scheduled history admission policy", "Local durability and independent peer retention"]
 capabilities: []
 evidence: "explained"
-related: ["choose-data-model", "reconcile-concurrent-edits", "recover-outdated-work", "resume-across-sessions", "observe-long-running-process", "manage-sensitive-data", "publish-coherent-updates"]
+related: ["choose-data-model", "reconcile-concurrent-edits", "recover-outdated-work", "resume-across-sessions", "observe-long-running-process", "manage-sensitive-data", "publish-coherent-updates", "make-results-final", "encrypt-rows-and-scale-group-keys"]
+sources: ["https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md"]
 ---
 
 # Build a local-first peer application
 
 Use the public `@chronolog/peer-session` composition for browser and native
 participants. Each authorized author durably stores their signed transaction
-without another participant, application server, or finalizer. Replicas union
+without another participant, application server or checkpoint signer. Replicas union
 immutable authenticated operations and derive their own application views.
 
 The only application order is signed author timestamp, signing public-key bytes,
@@ -29,54 +30,36 @@ adds conversation, attachment ownership, and claim/result domain primitives.
 These examples remain independently installed public consumers, not another
 application database or production connection manager.
 
-## Choose the data model and finality policy
+## Choose the data model and history policy
 
 | Need | Starting point | Important boundary |
 | --- | --- | --- |
 | Typing, cursors, disposable progress | [Live signals](../share-live-signals/COOKBOOK.md) | No durable history or finality. |
 | Durable conversation or observations | [Conversation definition](snippets/peer-conversation.mjs) | Lazy event materialization; no SQL engine required. |
-| Guarded tasks or schema/data programs | [Task-board definition](snippets/peer-task-board.mjs) | Explicit compatible SQL engine factory; atomic permissioned SQL and emits. |
+| Guarded tasks or schema/data programs | [Task-board definition](snippets/peer-task-board.mjs) | The built-in SQLite-CAS topic handles atomic writes and emits. |
 
 Ordinary offline-first applications choose `{ kind: 'open' }` in `$admission.schedule`. Local authoring and
 provisional reads do not depend on a provider. `operation.finalized()` explicitly
 rejects as unsupported under this policy; it never reports fake finality.
 
 Applications that need admission or closed-time evidence explicitly schedule
-`signed-frontier`, `threshold-quorum`, `member-quorum`, `optimistic-challenge`, `merkle-anchor`, or `pinned-checkpoint` admission. Browser and native actors use the
-same verified proof contract. Unavailable finality does not block durable local
-writes. A genuinely offline operation first seen behind a sealed time frontier
-can be excluded. Keep its original ID, timestamp, and signed intent inspectable;
-do not silently change its time or submit a replacement. Finality neither
-promises retention nor makes an external effect exactly once.
+`signed-frontier`, `threshold-quorum`, `member-quorum`, `optimistic-challenge`, `merkle-anchor`, or `pinned-checkpoint` admission with `session.admission.schedulePolicy()`, and close ranges with `session.admission.createCheckpoint()`. Browser and native signers use the
+same verified checkpoint contract, and the blind host evaluates it identically.
+An offline checkpoint signer does not block durable local writes. A genuinely
+offline operation first seen behind a closed frontier is `excluded`
+(`session.admission.opStatus(opId)`). Keep its original ID, timestamp, and signed
+intent inspectable; do not silently change its time or submit a replacement.
+Closed history neither promises retention nor makes an external effect exactly
+once. See [history admission](../make-results-final/COOKBOOK.md).
 
 ## Separate device, host, and application permissions
 
-1. Explicitly create or resume the real device store. A missing or busy device
-   must not silently become a new identity. Use `identity.publicKey` as the public
-   signing identity, not a device-ID alias.
-2. Supply a verified signed descriptor and membership bundle, including its epoch
-   key commitment. Creation of a host page alone supplies none of these data keys.
-3. On first enrollment, the authenticated browser proves its own device key and
-   creates or receives its actual private data keys. Additional devices explicitly
-   call `createProvisioningRequest`, `exportProvisioning`, and `importProvisioning`
-   under their session's `provisioning` API. Enrollment is not key invention.
-4. Reopen retained identity, cached authority, and local data before remote
-   refresh or discovery. Keep private handles, signing identities, and epoch keys
-   outside authored assets. An offline reload needs the actual immutable asset
-   graph cached, not a cosmetic readiness label.
-5. Treat publication authority, data reading/writing, application administration,
-   retention evidence, and finalizer eligibility as separate permissions.
+1. Create or resume the retained device store. Use `identity.publicKey` as the signing identity.
+2. Pin the exact `LogGenesis` with the reducer imports, topic bindings, initial rights and history policy.
+3. On a private log, an administrator creates the initial epoch with `rotateEpoch()` or by admitting a reader (`admitMember`). An enrolled device opens its lockbox in `$keys.groups.default` locally. Topics that need a narrower audience get their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md). Use the selected service’s admission helper for hosted pages.
+4. Reopen the retained identity, genesis, keys and facts before starting remote discovery. An offline browser reload also needs the immutable application assets cached.
 
-`createApplicationSession({ device, definition, authority?, applicationId?,
-epochKeys?, createMaterializer? })` is the sole session entry. Events use its lazy
-default materializer. SQL supplies the explicit factory from the public `/sql`
-entry and the appropriate native or browser engine capability.
-
-There is no fixed application schema in a definition. Submit
-`initializeTaskBoard` as a normal authorized transaction, then submit permitted
-`CREATE`, `ALTER`, `DROP`, indexes, views, triggers, grants, and data changes through
-the same author-time replay path. Do not reorder DDL ahead of its signed time.
-Engine manifests pin deterministic execution, not an immutable database schema.
+Use `createApplicationSession({ device, definition, genesis, casNodes })` for initial open and the retained log ID for reopening. SQL binds the built-in `chronolog/sql` topic. Apply `initializeTaskBoard` as an ordinary signed command. Its migration installs write predicates that bind task claims to `actor()`. After a disconnected claim race the earlier eligible operation wins by authored time, and the other intent remains inspectable.
 
 ## Observe four independent facts
 
@@ -87,12 +70,16 @@ Engine manifests pin deterministic execution, not an immutable database schema.
   accepted or rejected outcome at a coherent revision. This can change.
 - **Retained by peers:** `operation.retained()` observes authenticated availability
   evidence from independent named stores. It is not finality.
-- **Finalized:** `operation.finalized()` observes verified configured evidence
-  after bodies, keys, and replay are available.
+- **Finalized:** `operation.finalized()` observes verified checkpoint evidence
+  under a scheduled history admission policy, after bodies, keys, and replay are
+  available. `session.admission.opStatus(opId)` summarizes it as `local`,
+  `synced`, `finalized`, `excluded` or `equivocated`.
 
 Inspect all these facts rather than collapsing them into one success label.
-Repeat the exact original command with the same operation ID after an uncertain
-reply. The session owns its durable journal; an application must not build a
+Retry the exact original operation (`session.operations.retry(operationId)`)
+after an uncertain reply. Every rejection except `operation_conflict` consumes
+the operation ID, so a new decision needs a new ID. Preview a risky command with
+`session.simulate()`, which signs and stores nothing. The session owns its durable journal; an application must not build a
 second retry queue or regenerate signed time on retry.
 
 ## Render snapshots, preserve local drafts
@@ -105,25 +92,22 @@ and links while earlier facts revise the view. Unsent text and keyboard focus
 remain local. Schema invalidation exposes an explicit view error without
 corrupting state or disabling unrelated offline authoring.
 
-Production host discovery, RTC/relay retry and transport lifetime belong to the
-public host `participateApplication` composition. The independent qualification
-fixtures use explicit framed topology and `session.connectPeer`; their SDP
-mailbox and deliberate cuts are test infrastructure, not an alternative lifecycle.
+Production host discovery, RTC and relay retry use the public
+`participateApplication` composition. Facts reach the host over one HTTP sync-v3
+link per session (`connectHttpSync`). The independent package check merges signed
+facts directly to exercise the authored operation set and local storage.
 
 ## Qualify the exact artifact graph
 
-Follow the [checks guide](checks/README.md). The runners install exact archives in
-empty directories with scripts disabled, verify their hashes and clean source,
-record fixture/dependency identities, and exercise actual native RTC, Chromium
-Worker/OPFS, Workerd relay, native/browser WASM SQL, content transfer, restart,
-offline writers, exact retries, revisable outcomes, and optional finality.
-
-The current CRDT report formats are new. Historical reports cannot qualify them,
-and passing synthetic validator unit tests is not runtime qualification. Release
-readiness requires fresh successful raw reports for all composition gates. An
-installed package, static preview, or renamed historical report is insufficient.
+Run the [packed peer check](checks/README.md) with the candidate archive. Its
+native scenario covers SQL, X-Wing lockboxes, anonymous envelopes, exact retry,
+`simulate()`, `member-quorum` checkpoints and late-op exclusion, an envelope key
+group, private-group removal, partition roots, blind control replay and durable
+reopen. Use the selected Tendriller
+composition’s first-app and browser gates for physical transports and host
+publication. Record the actual artifact identities with the observed results.
 
 Keep participating pages or native processes open for live synchronization. They
-are not required to save local work. A configured finality actor must be available
+are not required to save local work. A history-admission checkpoint signer must be online
 to advance its frontier; its absence does not prevent local provisional writes.
 No page residency promise implies wake-up of an existing assistant conversation.
