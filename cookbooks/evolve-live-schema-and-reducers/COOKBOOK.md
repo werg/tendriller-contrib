@@ -17,7 +17,7 @@ In Chronolog, application logic and database schema live directly inside the log
 
 ## Author clean reducers with `defineReducer`, `ctx.can()`, and `ctx.reject()`
 
-Prefer `defineReducer` (`chronolog/reducer`) for JSON/KV topics and `defineSqlReducer` (`chronolog/sqlite-helpers`) or `chronolog/sql` for SQL topics:
+Prefer `defineReducer` (`chronolog/reducer`) for small, bounded JSON/KV topics and `defineSqlReducer` (`chronolog/sqlite-helpers`) or `chronolog/sql` for SQL topics. Put any collection that grows in SQLite: a topic's JSON state crosses the VM boundary whole and is re-hashed on every op, so copying a growing collection per op slows every write and every replay.
 - Inputs (`state`, `tx`, `ctx.config`, `ctx.topic()`) are deep-frozen per invocation so accidental mutation cannot leak.
 - Check capabilities monotonically via `ctx.can('writer')` / `ctx.can('scope', tx.author, { scope })` on top of fail-closed `$admission.authorize()`.
 - Reject domain-invalid requests cleanly with `ctx.reject('code', 'detail')` so callers distinguish intentional business rejections from unexpected `reducer:crash` bugs.

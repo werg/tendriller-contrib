@@ -41,6 +41,10 @@ Never let a visitor type personal or confidential information into an unencrypte
 - **Attested admission is bound to the log.** Host attestations use `chronolog/host-attestation/v2`: the signed payload names the log id, the device keys (including `wrapKey` and `pqWrapKey`) and an expiry. `$admission` rejects an attestation for another log (`attestation_log_mismatch`), an expired one (`attestation_expired`), or one whose wrap key differs from the member record (`attestation_wrap_key_mismatch`). Each admitted member records `admittedBy`.
 - **Metadata-hardened private spaces:** Each key group in `$keys.groups` carries its own policy: `minSuite: 'hpke-xwing-aes256gcm'` for hybrid post-quantum X-Wing lockboxes, `hideEnvelopeAuthor` and `paddingBucketBytes` for anonymous padded envelopes checked against each epoch's `mailboxVerifyKey`, and `distribution: 'tree'` for O(log N) Key-Tagged TreeKEM. See [Encrypt topics and rows with key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
 
+## Decide whose snapshots a new device trusts
+
+`$admission.snapshotTrust` is part of governance. `verify` (the default) adopts a peer's snapshot provisionally and checks it by replay; a forged one is discarded with a visible notice. `administrators` skips the replay for administrator-sealed bundles: fast, but it trusts administrators not to forge state, including content attributed to others, so keep it for single-owner pages. `none` always replays. Administrators change it with `setSnapshotTrust { mode }` (`tendril page snapshot-trust <slug> <mode>`).
+
 ## Keep host-level administration isolated
 
 Opening a page with `openAdmission` (`openRead: true`) allows anonymous browsers to load page files and sync the public Chronolog log peer-to-peer, but it must **never** expose owner management (`_tendril/manage`), Hosted MCP (`_tendril/mcp/*`), outbound OAuth connections (`_tendril/connections/*`), or organization group rules (`_tendril/groups/*`). Keep those endpoints strictly authenticated and owner-gated (`403` for anonymous `openPublic` callers).
