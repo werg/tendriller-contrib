@@ -29,8 +29,10 @@ waits. Once enrolled, the phone has the same offline path.
    (`issuedAt` + single-use `nonce`) with its Ed25519 signing key and its X25519
    and X-Wing wrap keys. There is no other proof form. The host signs a
    `chronolog/host-attestation/v2` attestation bound to this log and an expiry.
-   Any online administrator (or the agent program) admits the device and seals
-   the default group's current and retained epochs to it in one signed operation.
+   Any online member (or the agent program) admits the device with exactly the
+   grant the page's signed policy names for it, and seals the default group's
+   current and retained epochs to it in one signed operation. Strict mode, an
+   unknown account or a used-up invite waits for an administrator instead.
 4. Open admitted browsers from their retained stores before starting remote
    discovery. Keep drafts scoped to the individual view.
 
