@@ -26,6 +26,16 @@
       ]
     },
     {
+      "id": "boot-and-reconnect-private-pages",
+      "sources": [
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/SESSION_BOOTSTRAP.md",
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/PERFORMANCE_PLAN.md",
+        "https://github.com/werg/chronolog/blob/a424c637edf3dc2502af35d93ac640d61c48816a/docs/CRDT_CONTRACT.md",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/peer-session/src/http-sync.ts",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/peer-session/src/browser-tab-owner.ts"
+      ]
+    },
+    {
       "id": "build-correctable-forms",
       "sources": [
         "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/CAPTURES.md",
@@ -58,6 +68,7 @@
     {
       "id": "choose-data-model",
       "sources": [
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md",
         "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/docs/EXPERIENCES.md",
         "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/stream-view.js",
         "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/field-notebook/model.mjs",
@@ -80,8 +91,9 @@
     {
       "id": "choose-page-governance",
       "sources": [
-        "https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/docs/MEMBERSHIP.md",
-        "https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/session/admission.mjs"
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/MEMBERSHIP.md",
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/session/admission.mjs",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/admission.ts"
       ]
     },
     {
@@ -106,12 +118,6 @@
       "sources": [
         "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/collaborative-canvas/index.html",
         "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/input-kit.js"
-      ]
-    },
-    {
-      "id": "combine-crdt-and-finality",
-      "sources": [
-        "https://github.com/werg/tendriller/blob/f637d182075b5b734dd3c216a0fa3eed78f6d2e1/docs/tutorial/shared/helpers/finality-ux.mjs"
       ]
     },
     {
@@ -201,14 +207,18 @@
     {
       "id": "encrypt-rows-and-scale-group-keys",
       "sources": [
-        "https://github.com/werg/chronolog/blob/a320a63969c6006cb6adb331f07e8dd70903a82e/docs/SUBLINEAR_GROUP_ROTATION.md",
-        "https://github.com/werg/chronolog/blob/a320a63969c6006cb6adb331f07e8dd70903a82e/docs/CRDT_CONTRACT.md"
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/SUBLINEAR_GROUP_ROTATION.md",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/groups.ts",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/peer-session/src/key-groups.test.ts"
       ]
     },
     {
       "id": "evolve-live-schema-and-reducers",
       "sources": [
-        "https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/docs/STATE_MODELS.md"
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/STATE_MODELS.md",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/PACKAGES_AND_DERIVATIONS.md",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/wasm-sandbox.ts"
       ]
     },
     {
@@ -304,6 +314,15 @@
       ]
     },
     {
+      "id": "make-results-final",
+      "sources": [
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/tutorial/shared/helpers/finality-ux.mjs",
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/tutorial/shared/helpers/allowances.mjs",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/admission.ts",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md"
+      ]
+    },
+    {
       "id": "manage-sensitive-data",
       "sources": [
         "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/PROTOCOL.md",
@@ -396,7 +415,7 @@
     {
       "id": "remix-and-snapshot-apps",
       "sources": [
-        "https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/docs/AUTHORITY_AND_PUBLICATIONS.md"
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/AUTHORITY_AND_PUBLICATIONS.md"
       ]
     },
     {
@@ -421,7 +440,9 @@
     },
     {
       "id": "run-a-peer-application",
-      "sources": []
+      "sources": [
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md"
+      ]
     },
     {
       "id": "run-measurement-experiment",
@@ -448,8 +469,8 @@
     {
       "id": "seal-rules-and-enforce-invariants",
       "sources": [
-        "https://github.com/werg/chronolog/blob/a320a63969c6006cb6adb331f07e8dd70903a82e/docs/CRDT_CONTRACT.md",
-        "https://github.com/werg/chronolog/blob/a320a63969c6006cb6adb331f07e8dd70903a82e/packages/materializer/src/std/seals.ts"
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/seals.ts"
       ]
     },
     {

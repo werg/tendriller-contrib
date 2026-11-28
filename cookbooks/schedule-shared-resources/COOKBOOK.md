@@ -66,7 +66,7 @@ The command, not the page, must check the complete bounded unique slot set and w
 
 Retain the operation ID separately from the domain reservation ID. After a lost reply use the session journal and exact retry; do not create another reservation merely because the UI timed out. Changed terms or policy require new review and new intent. A resource label remains a display value, not identity or authority.
 
-During a partition, two authors can each see provisional local success. After exchanging the same operation set, chronological replay produces the same current accepted reservation, potentially revising a previous success. Ordinary no-finality mode does not promise irrevocable booking. Choose supported finality with verified complete prerequisites, or an external booking system whose actual receipt is authoritative. A finalizer may close author time, never sort reservations. Qualify external conflicts and idempotency at that real boundary; otherwise label the calendar advisory.
+During a partition, two authors can each see provisional local success. After exchanging the same operation set, chronological replay produces the same current accepted reservation, potentially revising a previous success. Open history, the default, does not promise an irrevocable booking. Schedule a history admission policy and wait for the booking to report `finalized`, or use an external booking system whose actual receipt is authoritative. A checkpoint signer may close author time; it never sorts reservations. See [history admission](../make-results-final/COOKBOOK.md). Qualify external conflicts and idempotency at that real boundary; otherwise label the calendar advisory.
 
 ## Make pending states actionable
 
@@ -97,4 +97,4 @@ For offline use, allow a local proposed booking if useful, but label it as uncon
 | Change races with another booking | The old and new occupancy follow the real transaction policy without a hidden gap or double booking. |
 | One editor extends a reservation while another moves or cancels its older snapshot | The whole-record guard rejects the stale operation; no newly added slot remains occupied outside the accepted reservation. |
 
-Only actual command execution and, where selected, configured finality or external-service checks establish the declared booking guarantee. Include disconnected competing successes, late predecessors and optional closed-time exclusion in that qualification. A fixture calendar can exercise the interface but cannot prove exclusivity.
+Only actual command execution and, where selected, a `finalized` status under scheduled history admission or external-service checks establish the declared booking guarantee. Include disconnected competing successes, late predecessors and optional closed-time exclusion in that qualification. A fixture calendar can exercise the interface but cannot prove exclusivity.

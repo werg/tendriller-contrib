@@ -13,7 +13,7 @@ sources: ["https://github.com/werg/tendriller/blob/f637d182075b5b734dd3c216a0fa3
 
 # Set up trusted backup contacts for social recovery
 
-End-to-end encrypted spaces should never have a host password-reset backdoor — yet losing every phone and laptop shouldn't mean losing your data forever. Chronolog supports threshold social recovery built directly into `$admission` and `$keys` (supporting both X25519 `wrapKey` and hybrid post-quantum X-Wing `pqWrapKey`, and restoring epoch keys, compartment rings, and Private Capability Vault keys), with zero cryptographic jargon exposed to humans.
+End-to-end encrypted spaces should never have a host password-reset backdoor — yet losing every phone and laptop shouldn't mean losing your data forever. Chronolog supports threshold social recovery built directly into `$admission` and `$keys` (supporting both X25519 `wrapKey` and hybrid post-quantum X-Wing `pqWrapKey`, and restoring the keys of every key group, including private groups), with zero cryptographic jargon exposed to humans.
 
 ## 1. Configure trusted contacts (zero-read guarantee)
 
@@ -32,11 +32,11 @@ await setupTrustedContacts(session, {
 });
 ```
 
-Under the hood, Chronolog encrypts all epoch and compartment keys inside a recovery vault, splits the 32-byte recovery key into `N` Shamir shares (`M`-of-`N`), and HPKE-seals each share to its contact's wrap key. Backup contacts **cannot decrypt any page content** unless they are also admitted readers.
+Under the hood, Chronolog encrypts every held key-group epoch key inside a recovery vault, splits the 32-byte recovery key into `N` Shamir shares (`M`-of-`N`), and HPKE-seals each share to its contact's wrap key. Backup contacts **cannot decrypt any page content** unless they are also admitted readers.
 
 ## 2. Recover cleanly with a 6-digit match code
 
 Mount `mountRecoveryPanel` from `shared/ui/recovery-panel.mjs`:
 1. On a replacement device, the owner taps **Request access recovery** and gets a 6-digit match code to share verbally or by text.
 2. Any `M` trusted contacts verify the code and tap **Approve recovery** in their browser — atomically approving the new device and re-sealing their Shamir share to it.
-3. The replacement device taps **Unlock my recovered space** (`finishDeviceRecovery`), reconstructs the vault key locally, restores every epoch key, and resumes normal operation.
+3. The replacement device taps **Unlock my recovered space** (`finishDeviceRecovery`), reconstructs the vault key locally, restores every group's epoch keys (`completeSocialRecovery()` returns `restoredEpochs` and `restoredGroups` counts), and resumes normal operation.

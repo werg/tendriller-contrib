@@ -1,7 +1,7 @@
 ---
 id: coordinate-participants
 title: Coordinate people, views and independent agents
-summary: "Use one session owner per signing profile, explicitly addressed interactions and guarded contribution slots to coordinate several people, devices, views and agent runs."
+summary: "Use per-tab Workers, independently admitted signers and guarded contribution slots to coordinate people, views and agent runs."
 group: Coordinate people and tools
 tags: ["collaboration", "agents", "claims", "finality", "participants"]
 choices: ["Shared local owner or independently enrolled signer", "One executor or frozen contribution slots", "Durable outcome or disposable progress"]
@@ -20,16 +20,14 @@ results informed the final decision. Closing the discussion does not cancel work
 
 The optional `@tendriller/core/collaboration` module provides the application
 definition, guarded commands and client helpers. Chronolog owns every signed
-proposal, coherent projection, replica and optional finality proof. This cookbook adds the
+proposal, coherent projection, replica and optional history-admission checkpoint. This cookbook adds the
 review policy and editable example UI; it adds no session owner or retry queue.
 Use the exact compatible public archives identified by the qualification report.
 A current source checkout does not establish what a deployed host supports.
 
-The [independent qualification runners](checks/README.md) require a fresh public
-operation-set session, standalone authority, matching SDK and rebuilt SQL engine.
-Their authored-operation report formats reject historical reports. **This source
-port is not yet a qualified new-protocol native/browser composition.** Retain new
-raw reports, exact archive hashes and separate deployed-device/provider evidence.
+The [packed collaboration check](checks/README.md) runs against the exact
+public session and SDK archives. Use the corresponding Tendriller release
+checks for host, browser and attachment qualification.
 
 ## Choose identities deliberately
 
@@ -82,16 +80,15 @@ snapshots plus independent local drafts, never append arrivals into a second UI
 state database. Ordinary Save waits only for durable local signing/storage.
 
 History admission defaults to `open`: local materialization continues without any agent or
-finalizer, and explicit finality waits fail as unsupported. Irreversible effects
-require separately verified configured finality plus provider-idempotency and
-receipt reconciliation. An unavailable finalizer may delay those effects, not
-ordinary browser writes. `collab.finalize` means a domain synthesis, not a proof.
+checkpoint signer, and explicit finality waits fail as unsupported. Irreversible effects
+require a scheduled history admission policy that reports the prerequisite
+`finalized`, plus provider idempotency and receipt reconciliation. An offline
+checkpoint signer may delay those effects, not ordinary browser writes. `collab.finalize` means a domain synthesis, not a proof.
 
-`reviewWorkspace({administrators, members})` returns `{definition,
-initializationProgram}`. The root principal submits that ordinary DDL and explicit
-per-signer INSERT grants once, with a retained operation ID. Crypto enrollment is
-not a SQL grant. Later DDL and grant/revoke edits use ordinary authorized programs;
-there is no signed initializer/schema-freezing channel or publication requirement.
+`reviewWorkspace({administrators})` returns the definition, reducer imports
+and topic bindings. The collaboration reducer initializes its journal inside an
+ordinary operation and enforces role and claim checks at execution. The page’s
+`$admission` grants still determine who may write to the log.
 
 ## Separate shared work from local presentation
 
@@ -131,11 +128,9 @@ are distinct facts.
 
 ## Adapt the supplied reference
 
-The [reference checks](checks/README.md) consume packed public artifacts in a new
-directory. Their native fixture uses separately retained signers and a
-test-only authenticated star topology (no ordering role); local attachments exercise the same owner API used
-by browser pages. This establishes native and attachment semantics, not physical
-phone, browser suspension, deployed relay or conversational resumption claims.
+The [reference check](checks/README.md) uses independently installed SDK and
+session packages. A second signer reads the replicated message and its
+authenticated operation reference.
 
 The reference deliberately uses reviewed evidence and independent review slots.
 Adapt the domain inputs, recipient selection and synthesis policy to the task.
@@ -147,13 +142,9 @@ share [one page module](page/app.mjs). Each view keeps its request, conversation
 contribution and synthesis drafts under its owner-allocated view ID. Saved-operation
 references remain individually inspectable after an uncertain response. The UI
 offers explicit handoff and cancellation acknowledgment; it never takes a second
-claim on behalf of an observer. Follow the build instructions above to supply the
-real authenticated owner/bootstrap graph and browser SQL engine. For a new
-application, adapt the current service starter's owner-facing `connection.mjs`
-and explicit recipient-bound provisioning controls around that bootstrap. The reference bootstrap expects a
-retained, enrolled profile; `createProfile()` alone does not grant membership.
-Keep the service review and return flow instead of building another enrollment
-or idle polling loop.
+claim on behalf of an observer. Use the current service starter’s page Worker, SQL WASM loader, browser
+profile and admission helpers. Each same-profile tab keeps its own draft and
+attachment. Independently enrolled reviewers use their own signer stores.
 
 The supplied [native reviewers](snippets/reviewer-cli.mjs) attach to separately
 enrolled supervisors and run the [evidence and clarity policies](snippets/reviewer.mjs).
@@ -166,32 +157,3 @@ The reviewer discovers eligible open work across captured task pages, releases
 its read view before claiming, and suppresses duplicate failed claims until the
 shared task projection changes. A newly freed claim quota can then admit work;
 an unrelated rejected proposal cannot create a hot retry loop.
-
-The unqualified replacement scale fixture targets eight distinct retained signers and 32
-simultaneous views, with endpoint quotas that leave a sibling usable. Its report
-includes timing distributions, memory, CPU and exact grants. Treat those measured
-local results as a bounded composition profile; physical devices, public Internet routes
-and provider quotas require their own observations and limits.
-
-## Rehearse interruption before claiming completion
-
-| Starting condition and action | Required observation |
-| --- | --- |
-| Two views submit the same action name | Different endpoint/source contexts; replies remain tied to their own interaction |
-| One attachment detaches or sends malformed RPC | Its own waits stop; the sibling still queries and submits |
-| Disconnected agents race for one slot | Both can provisionally accept; merge revises the loser. Neither infers global exclusivity or finality |
-| Two runs share signer, topic and channel | Both signed stream scopes survive filtering and coalescing |
-| An old worker completes after handoff | Its fence is superseded; the new claim remains the only accepted owner |
-| A result is retried with the same ID | Same content is idempotent; changed content conflicts |
-| A new agent joins during collection | The existing slot set and denominator do not change |
-| A request is cancelled while an effect is in flight | Request, acknowledgment and uncertain external outcome stay distinct |
-| An earlier claim arrives late | Current guard/results and counts rederive; old captures stay coherent and unsent drafts survive |
-| A tab reloads after a timeout | Its original full operation reference can be inspected; no automatic resubmission |
-| Another view writes while someone browses a continuation | Existing pages remain coherent; explicit refresh shows the newer revision without changing local drafts |
-| A named-query-only or events-only attachment requests raw SQL | The maintained owner rejects the request and releases the denied capture without closing siblings |
-| One agent binding is revoked | That binding stops; unrelated consumers and signing grants remain intact |
-
-Record exact source commits, archive hashes, engine identity, actual topology and
-failure injections in the report. Preserve physical-device and provider evidence
-separately. A passing native fixture must not silently qualify a later source
-tuple or claim real-world latency and availability.

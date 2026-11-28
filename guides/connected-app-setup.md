@@ -68,7 +68,12 @@ profile; they do not replace first-visit enrollment. Retained profiles reopen lo
 state before background host access; a cold browser needs real enrollment and key
 provisioning.
 
-Choose an event (`defineReducer`), declarative `chronolog/sql` (`chronolog-db`), or local hybrid FTS5 + `sqlite-vec` memory state model (`templates/knowledge/`), a unified `$admission` authority model (default private OAuth E2EE `attestedAdmission` + on-log `groupPolicy`, zero-OAuth public `openAdmission`, or M-of-N `multisigAdmission`), optional `$seals` locks, optional `$keys.policy` (hybrid PQ X-Wing `minSuite`, `distribution: 'tree'` Key-Tagged TreeKEM, `hideEnvelopeAuthor` + `paddingBucketBytes`), and an explicit history admission policy (default `open`). Engine manifests pin execution semantics, not the application schema. Initial application DDL, write RLS rules (including `vaultBoxPolicy` / `sealRecipientsPolicy`), and `$reducers` ES Module updates are ordinary authored transactions; later authorized DDL and grants use that same flow. Owners can also remix existing pages or import a portable `PageBlueprint` directly from `/dashboard`.
+Choose an event (`defineReducer`), declarative `chronolog/sql` (`chronolog-db`), or local hybrid FTS5 + `sqlite-vec` memory state model (`templates/knowledge/`), a unified `$admission` authority model (default private OAuth E2EE `attestedAdmission` + on-log `groupPolicy`, zero-OAuth public `openAdmission`, or M-of-N `multisigAdmission`), optional `$seals` locks, optional key groups with per-group policy (hybrid PQ X-Wing `minSuite`, `distribution: 'tree'` Key-Tagged TreeKEM, `hideEnvelopeAuthor` + `paddingBucketBytes`), and an explicit history admission policy (default `open`). Engine manifests pin execution semantics, not the application schema. Initial application DDL, write RLS rules (including `groupBoxPolicy` / `sealRecipientsPolicy`), and `$reducers` ES Module or `chronolog-pkg/v1` package updates are ordinary authored transactions; later authorized DDL and grants use that same flow. Owners can also remix existing pages or import a portable `PageBlueprint` directly from `/dashboard`.
+
+Read [private-page bootstrap and reconnect](../cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md)
+when adding enrollment, offline readiness or cross-tab diagnostics. The starter
+already hydrates public control in one request and keeps a retained device’s
+open and Save independent of a network round trip.
 
 ## Register the workspace agent and prepare the ready page
 
@@ -84,7 +89,7 @@ owner sign-in → initialize browser locally → author and replicate → verify
 
 | Route | Use when | Result |
 | --- | --- | --- |
-| `npx tendril workspace key`, MCP `register_agent` with exactly the printed public `name` and `publicKey`, then `npx tendril workspace adopt --credential FILE` | An account-linked MCP connector with `tendrils:create` is configured and granted | An agent under the linked account; the host derives the owner, so no email is needed |
+| `npx tendril workspace key`, MCP `register_agent` with exactly the printed `handle`, `bio`, `publicKey`, `wrapKey` and `pqWrapKey`, then `npx tendril workspace adopt --credential FILE` | An account-linked MCP connector with `tendrils:create` is configured and granted | An agent under the linked account; the host derives the owner, so no email is needed |
 | `npx tendril workspace init --service ORIGIN --owner EMAIL` | The actual owner's verified login email is known and no account-linked creation exists | An unclaimed agent; the owner claims it, and every page it created, by signing in to any one of them |
 | **Dashboard → Your agents → Add agent**, then `npx tendril workspace join --service ORIGIN --code CODE` | A signed-in owner invites a new agent | An agent under that account; the single-use code expires in ten minutes and is a credential |
 
@@ -107,7 +112,7 @@ receive account-wide access implicitly, and the grant is not an application
 device or assistant permission.
 
 Keep preparing without waiting for a "claimed" reply: initialize with
-`npm run init -- <slug>`, configure the application and finality policy, build and
+`npm run init -- <slug>`, configure the application and history admission policy, build and
 publish the first signed UI with `npm run deploy -- <slug>` (or
 `npx tendril --page <slug> publish pages/<slug>/dist`), and prepare any optional
 tool-access proposal. The agent program is not needed for any of this. Then give
@@ -133,7 +138,7 @@ consent or switch routes to work around an installed catalog.
 
 Code publication is independent of data ownership: its authorized publisher may
 prepare the UI before the first browser creates the data root. A host credential,
-device data grant, finalizer role, SQL permission and publication right are not
+device data grant, checkpoint-signing eligibility, SQL permission and publication right are not
 interchangeable.
 
 ## Initialize and provision browsers explicitly
@@ -142,19 +147,19 @@ interchangeable.
 | --- | --- | --- |
 | Agent registration and page grant | The agent credential can create, publish to and open the page. | The browser device has its own retained signer and an application grant. |
 | Owner sign-in and claim | The intended authenticated account owns the already-prepared page. | Application encryption keys, an enrolled browser or a running agent. |
-| Device-key proof | The account/origin-bound browser proves possession of its retained device identity; epoch commitment is inside the signed proof. | Possession of an existing application's private epoch keys. |
-| Explicit data grant and key provisioning | An authorized reader provisions the enrolled recipient through a recipient-encrypted package, validated against authenticated key commitments. | SQL namespace/object privileges, finality or publication rights. |
+| Device-key proof | The account/origin-bound browser proves possession of its retained signing key and X25519/X-Wing wrap keys with one timestamped, single-use proof; the host returns an attestation bound to this log and an expiry. | Possession of an existing application's private epoch keys. |
+| Admission and key grant | An online administrator (or the agent program) admits the device into `$admission` and seals the default group's current and retained epochs to its wrap keys in one signed operation, validated against on-log key commitments. | SQL namespace/object privileges, other key groups, checkpoint signing or publication rights. |
 | Assistant permission review | The account approves the displayed queries, commands and optional events. | That the agent program is running, an adapter is online, a tool provider works or this conversation can wake later. |
 
 The first authorized browser durably creates its identity and bootstrap key before
 an uncertain enrollment response. It must reconcile the same signed intent after
-reply loss. Additional devices require explicit authenticated key transfer;
+reply loss. Additional devices require explicit admission and lockboxes;
 creating an empty local store cannot invent absent keys or replace application
 history. Retain request identities and private recipient agreement keys in the
 owning device store across reload and retry.
 
-Use the supplied owner review for independent reader/writer/administrator,
-publisher and finalizer grants. Host membership metadata does not overwrite
+Use the supplied owner review for independent reader/writer/administrator
+and publisher grants and scopes. Host membership metadata does not overwrite
 application SQL membership or grants: those are ordinary authorized authored
 transactions. Provisioning keeps raw encryption keys and signing keys outside the
 host, authored assets, public URLs and repository.
@@ -193,19 +198,20 @@ host-delivery bridge has its own supervised lifetime. The native owner may stay
 connected when that worker is stopped; it must not advertise the worker's request
 topics or renew its listening state.
 
-Cold browsers bootstrap genesis + public control state in 1 RTT (`GET _tendril/application?bootstrap=1`) and enroll in 1 RTT with a fresh timestamped proof carrying their Ed25519 signing key, X25519 `wrapKey`, and hybrid post-quantum X-Wing `pqWrapKey` (falling back to 2-RTT challenge only on legacy hosts). The agent's shared key joins a page's data session only through explicit host grants and administrator admission into `$admission` / `$keys`, and the owner reviews the exact rights before an authorized device seals epoch keys to that recipient. No step pauses application ordering or selects history, and an initialized browser keeps saving while it waits. A host token alone never grants data access, and there is no shortcut that bypasses owner review.
+Cold browsers bootstrap genesis + public control state in 1 RTT (`GET _tendril/application?bootstrap=1`) and enroll in 1 RTT with a fresh timestamped proof (`issuedAt` + single-use `nonce`) carrying their Ed25519 signing key, X25519 `wrapKey`, and hybrid post-quantum X-Wing `pqWrapKey`. That is the only proof form. After bootstrap, facts reach the host over one HTTP sync-v3 link per session; agents use it with the `participants:connect` scope. The agent's key bundle (Ed25519 plus X25519 and X-Wing wrap keys, read with `workspace.wrapKeys()`) is shared by all its pages. The agent's shared key joins a page's data session only through explicit host grants and administrator admission into `$admission` / `$keys`, and the owner reviews the exact rights before an authorized device seals epoch keys to that recipient. No step pauses application ordering or selects history, and an initialized browser keeps saving while it waits. A host token alone never grants data access, and there is no shortcut that bypasses owner review.
 
 ### Continue after a lost credential or device
 
-`.tendriller/agent/` (credential and shared signer) and
+`.tendriller/agent/` (credential, shared signer, and X25519 and X-Wing wrap keys) and
 `.tendriller/pages/<page-id>/` (device store, descriptor, signed publication and
-provisioning intents) are the workspace's private checkpoint. Restore them from a verified
-checkpoint; there is no reissue of a lost key and no converter from older
+page keys) are the workspace's private state. Move them with
+`tendril checkpoint export FILE` and `tendril checkpoint restore FILE`, which
+retires the old copy; there is no reissue of a lost key and no converter from older
 projects. If only the token is lost or revoked, the owner can add the agent again
 from **Dashboard → Your agents → Add agent** and `workspace join` a fresh folder.
 Page access follows the signed application grants of the key, so a new key also
-needs explicit signed enrollment and recipient-bound key provisioning through
-surviving authorized devices. Core's
+needs explicit signed enrollment and admission, with lockboxes sealed by a
+surviving administrator device. Core's
 [continuation guide](https://github.com/werg/tendriller/blob/master/docs/BUILD_AN_APP.md#continue-after-a-lost-credential-or-device)
 is authoritative; confirm that the selected host supports each route. Keep the
 original page identity, descriptor and device stores.
@@ -263,19 +269,20 @@ Demonstrate all of the following with real participants:
   with late earlier facts correctly revising domain views and operation outcomes.
 - Persistence after reload of identity, keys, local state and exact uncertain
   operations; no silently retimestamped retry.
-- Honest independent stored, materialized, retained and configured-finality facts.
-- If requested, an authorized assistant round trip and actual browser finality
-  proof generation—not just a configured role or a connected socket.
+- Honest independent stored, materialized, retained and finalized facts.
+- If requested, an authorized assistant round trip and an actual browser-signed
+  history checkpoint, not just a configured role or a connected socket.
 
 Use reactively derived domain views, not a JSON editor or appended arrival log.
 Keep unsent drafts, stable selection, keyboard focus and deep links while incoming
 facts reorder rows or change schema. Exercise desktop and phone widths, Back,
 empty/error/loading states and the second-pass flow matrix in core delivery.
 
-Finality is optional admission/closed-time evidence, never an operation sorter.
-If enabled, explain that unseen offline work first delivered behind a sealed
+History admission is optional closed-time evidence, never an operation sorter.
+If enabled, explain that unseen offline work first delivered behind a closed
 frontier can be excluded. Retain the original intent visibly; do not silently
-retimestamp it. Missing finality cannot block ordinary local provisional work.
+retimestamp it. A missing checkpoint signer cannot block ordinary local
+provisional work.
 
 If an assistant round trip was requested, verify an authorized query or command
 through its adapter and keep the original operation identity through an uncertain
@@ -286,7 +293,7 @@ observation.
 ## State actual lifetimes and limits
 
 State which browser tabs, Workers and optional processes must stay open for live
-synchronization, an assistant or finality progress, where `.tendriller/` persists
+synchronization, an assistant or history-admission progress, where `.tendriller/` persists
 and how it is resumed. They are not required to save local work. A page does not
 host a resident native participant or reasoning process, and browser suspension
 does not promise future execution. On-demand MCP tools can work without automatic
@@ -309,7 +316,9 @@ provide the honest on-demand/manual path from
 In the pinned starter the optional assistant adapter runs inside the same agent
 program (`npm run assistant:prepare` proposes the declared capabilities); the
 hosted MCP route is separate and evolving, so confirm what the selected host
-supports. A CLI or page attachment detaches from the owner and must not shut down
+supports. Hosted MCP is host-trusted: the server generates each grant's wrap key
+and seals it under its own OAuth signing key, so the host operator could unwrap
+the keys of a page connected to it. Say so when offering it. A CLI or page attachment detaches from the owner and must not shut down
 sibling clients; stopping the program closes every page owner. Optional event
 forwarding is an explicit reviewed choice, separate from ordinary queries and
 commands. It creates neither a subscription nor a future chat turn.

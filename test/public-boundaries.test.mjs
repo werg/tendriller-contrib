@@ -32,3 +32,13 @@ test('current installed-session examples pass and private source imports remain 
   assert.deepEqual(publicSourceViolations(privateImport), ['imports private sibling source']);
   assert.deepEqual(publicSourceViolations(`~~~js\n${privateImport}\n~~~`, markdown), ['imports private sibling source']);
 });
+
+test('removed Chronolog finality, vault and provisioning APIs fail in active examples only', () => {
+  for (const call of ['session.finality.closeAuthorTime(t)', 'session.vaults.seal(id, v)', "import { vaultBoxPolicy } from 'chronolog/vaults'", "policy: { kind: 'fixed-validator' }", "ctx.query('$permissions', { check })", 'session.provisioning.createProvisioningRequest()']) {
+    assert.deepEqual(publicSourceViolations(call), ['retains a removed Chronolog API'], call);
+    assert.deepEqual(publicSourceViolations('```js\n' + call + '\n```', markdown), ['retains a removed Chronolog API'], call);
+    assert.deepEqual(publicSourceViolations('```text\n' + call + '\n```', markdown), [], call);
+  }
+  const current = "session.groups.seal(id, v, { registry: 'groups' }); groupBoxPolicy('body', 'group_id', 'groups'); session.admission.opStatus(opId); ctx.can('scope', actor, { scope: 'x' });";
+  assert.deepEqual(publicSourceViolations(current), []);
+});

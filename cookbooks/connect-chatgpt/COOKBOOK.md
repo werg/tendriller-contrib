@@ -310,8 +310,8 @@ and real transaction guards. A read followed by a command can race.
 The native fallback can use the existing public
 `createApplicationTools(session)` or `serveApplicationToolLines(...)` facade,
 which exposes declared query, command, operation, wait and exact-retry semantics.
-Do not copy every local tool into the remote model allowlist: finalizer signing,
-role management, key provisioning and publication have separate trust
+Do not copy every local tool into the remote model allowlist: checkpoint signing,
+role management, device admission and publication have separate trust
 requirements. A tool listing is a capability description, not a grant.
 
 For a custom application domain, use the current native bootstrap and hosted

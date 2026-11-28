@@ -1,0 +1,164 @@
+---
+id: "make-results-final"
+title: "Make bookings, checkouts and payouts final while editing stays offline"
+summary: "Keep editing instant and offline, but let a booking, checkout or payout become final so a late offline edit can't undo it: close history for that state with signed checkpoints, show each change as pending, final or too late, and give agents hard spending limits that work offline."
+group: "Coordinate state"
+tags: ["admission", "history", "checkpoints", "crdt", "ledger", "allowances", "agents"]
+choices: ["Open history vs a scheduled history admission policy", "Which checkpoint evidence closes author time (signed-frontier, threshold-quorum, member-quorum, optimistic-challenge, merkle-anchor, pinned-checkpoint)", "Offline Escrow CRDT allowances via chronolog/ledger instead of consensus per spend"]
+capabilities: []
+evidence: "explained"
+related: ["guard-crdt-assumptions", "choose-page-governance", "work-offline-and-reconnect", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
+sources: ["https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/tutorial/shared/helpers/finality-ux.mjs", "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/tutorial/shared/helpers/allowances.mjs", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/admission.ts", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md"]
+---
+
+# Make bookings, checkouts and payouts final while editing stays offline
+
+Shared state normally stays revisable: a device that comes back online with an
+older offline edit can still change the outcome. That is right for notes and
+lists, and wrong for a room booking, an equipment checkout or a payout, where at
+some point the result must be settled. This cookbook keeps editing instant and
+offline everywhere, and makes only the contested state final once members sign
+a checkpoint.
+
+Chronolog orders every operation by `(authorTimestampMs, author, opId)` and
+nothing else. History admission never changes that order. It decides only
+whether an operation authored before some time is still eligible once that
+time is closed. So you can keep offline authoring instant and still settle a
+room booking, an equipment checkout or a payout.
+
+## Leave ordinary history open
+
+`$admission.schedule` defaults to `{ kind: 'open' }`. Every valid operation can
+merge however late it arrives, and outcomes stay revisable. Notes, comments,
+drafts and most shared lists should stay open.
+
+## Schedule a policy for contentious state
+
+Schedule a history policy that takes effect after an author time. The schedule
+is append-only and each later entry starts only once the previous scope has
+been closed through its start.
+
+```js
+await (await session.admission.schedulePolicy({
+  effectiveAfterMs: BigInt(Date.now() + 5_000),
+  policy: { kind: 'member-quorum', threshold: 2 },
+})).materialized();
+```
+
+| Kind | Evidence that closes a range |
+| --- | --- |
+| `signed-frontier` | One named signer's checkpoint signature (`signer`). |
+| `threshold-quorum` | Weighted `validators` signatures reaching `threshold`. |
+| `member-quorum` | `threshold` signatures from administrators, or from members holding `scope`. By convention the scope is `admission:attest`. |
+| `optimistic-challenge` | A `proposers` signature that survives `challengeWindowMs` without a valid challenge from `challengers`. |
+| `merkle-anchor` | A Merkle inclusion proof under a root signed by `anchorSigners` or listed in `trustedRoots`. |
+| `pinned-checkpoint` | A fixed `{ closedThroughMs, stateRoot, historyDigest, includedOpIds }` written into the schedule. |
+
+The CLI covers the common cases: `tendril admission schedule --kind member-quorum --threshold 2`.
+Seal `$admission.schedule` as `append-only` with `$seals` when nobody should be
+able to rewrite past policy (see [Seal rules](../seal-rules-and-enforce-invariants/COOKBOOK.md)).
+
+## Close author time with checkpoints
+
+An eligible signer closes a range with a checkpoint over every admitted
+operation it holds up to `throughMs`:
+
+```js
+import { signAdmissionCheckpoint } from '@chronolog/authority';
+
+// One eligible signer (signed-frontier, or member-quorum with threshold 1):
+await session.admission.createCheckpoint({ throughMs: closedThrough });
+
+// Quorum kinds: put every co-signer's signature over the same payload in `data`.
+const { evidence } = await session.admission.createCheckpoint({
+  throughMs: closedThrough,
+  data: async payload => ({ signatures: [
+    await signAdmissionCheckpoint(payload, session.identity),
+    ...(await collectCoSignatures(payload)), // your out-of-band or peer request
+  ] }),
+});
+
+// Evidence received from elsewhere goes through the same admit() check:
+await session.admission.submitEvidence([evidence]);
+```
+
+The checkpoint names the log, scope, closed time, included op ids, state root,
+history digest and `seenOpsRoot`. Every replica, and the blind host, evaluates
+it with the same `$admission.admit()`. `tendril admission close --through MS`,
+`admission notarize` (a host-signed frontier when the schedule names the host)
+and `admission submit <record>` do the same from the CLI. A new device can start
+from a checkpoint with `session.admission.bootstrapFromCheckpoint(evidence, snapshot)`
+and replay only the suffix.
+
+Closing time has a real cost. An operation authored offline before the closed
+time but first delivered afterward is **excluded**, even though it was genuine.
+Ask for explicit consent before scheduling or closing, keep the excluded intent
+inspectable, and let the person author a new intent if they still want it.
+Never retimestamp it.
+
+## Show each operation's status calmly
+
+`session.admission.opStatus(opId)` returns one of five values. The starter's
+`describeOpSettlement(session, opId)` (`shared/helpers/finality-ux.mjs`) maps them to UI copy:
+
+| Status | Meaning | Suggested label |
+| --- | --- | --- |
+| `local` | Authored and stored on this device only. | Saved locally |
+| `synced` | Retained by another peer; not yet behind a closed frontier. | Pending confirmation |
+| `finalized` | Included by verified checkpoint evidence. | Confirmed |
+| `excluded` | Authored before a closed frontier but not included in it. | Needs attention |
+| `equivocated` | A signer produced conflicting checkpoints; `session.admission.equivocations()` holds the self-evidencing proof. | Witness conflict detected |
+
+`session.admission.status()` returns `closedThroughMs`, the schedule, included
+and excluded ids, equivocations and any locally pinned frontier. The starter's
+`mountHistoryAdmission({ root, session })` (`shared/helpers/admission-view.mjs`)
+renders status, a consent-gated schedule control and a checkpoint form. Pair
+`excluded` with the SQL conflicts table so a person or agent can offer an
+alternative (`listUnresolvedConflicts`, `resolveConflictEntry`).
+
+`session.admission.pinFrontier(frontier)` pins a non-rewinding frontier on one
+replica only, for surgical local descent; `pinCheckpoint` writes a
+`pinned-checkpoint` into the schedule for everyone.
+
+## Give agents offline allowances instead of consensus
+
+When several agents or kiosks draw from one budget or stock pool, reserve an
+allowance with `chronolog/ledger` through `shared/helpers/allowances.mjs`. Each
+holder spends offline without a checkpoint per spend and cannot overspend its
+reservation.
+
+```js
+import { grantAgentAllowance, spendAgentAllowance } from '../../shared/helpers/allowances.mjs';
+
+const { allowanceId } = await grantAgentAllowance(adminSession, {
+  fromAccount: 'treasury', grantee: agentPublicKey, amount: 2000,
+});
+
+await spendAgentAllowance(agentSession, {
+  allowanceId, toAccount: 'api-vendor', amount: 450, memo: 'Search batch',
+});
+```
+
+Reclaim an unused remainder with `reclaimAgentAllowance`. An external payment
+still needs a confirmed (`finalized`) prerequisite and an idempotent effect
+protocol; an allowance bounds the amount, not the delivery.
+
+## Verify
+
+1. With open history, author on two disconnected devices and confirm both
+   operations remain eligible after merge.
+2. Schedule `member-quorum` with `threshold: 2`. One administrator's checkpoint
+   leaves `closedThroughMs` unchanged; a second signature over the same payload
+   closes it, and an earlier op reports `finalized`.
+3. Author an op offline with a time before the closed frontier, reconnect, and
+   confirm it reports `excluded` on every replica while its signed intent stays
+   inspectable.
+4. Replay public control facts and the evidence on a blind host and confirm it
+   reaches the same `closedThroughMs`.
+5. Submit two conflicting checkpoints from one signer and confirm
+   `equivocations()` is non-empty and statuses read `equivocated`.
+6. Spend an allowance to zero offline and confirm the next spend is rejected
+   locally before any reconnect.
+
+The [packed peer check](../run-a-peer-application/checks/README.md) runs steps
+2 to 4 with a one-administrator `member-quorum`.

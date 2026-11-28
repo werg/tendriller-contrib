@@ -67,9 +67,9 @@ export function selectRelease(distDir) {
   cleanSource(composition.core, 'werg/tendriller', 'Core source');
   if (composition.core.source !== manifest.source_commit || composition.core.sourceTree !== manifest.source_tree)
     fail('SOURCE_MISMATCH', 'The composition core source must equal the manifest source.');
-  cleanSource(composition.chronolog?.authority, 'werg/chronolog-db', 'Chronolog authority source');
+  cleanSource(composition.chronolog?.authority, 'werg/chronolog', 'Chronolog authority source');
   for (const role of ['session', 'authority', 'session-sql-browser']) {
-    cleanSource(composition.chronolog?.[role], 'werg/chronolog-db', `Chronolog ${role} source`);
+    cleanSource(composition.chronolog?.[role], 'werg/chronolog', `Chronolog ${role} source`);
     if (composition.chronolog[role].source !== composition.chronolog.authority.source ||
         composition.chronolog[role].sourceTree !== composition.chronolog.authority.sourceTree)
       fail('SOURCE_MISMATCH', 'The Chronolog session, authority and SQL archives must come from one source.');

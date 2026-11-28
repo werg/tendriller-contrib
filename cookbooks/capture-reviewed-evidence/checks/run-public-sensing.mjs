@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { publicTransport } from './public-transport.mjs';
-import { sensingDefinition } from './public-definition.mjs';
+import { evidenceImports, evidenceTopics, sensingDefinition } from './public-definition.mjs';
 const coreRoot = process.argv[2] && resolve(process.argv[2]);
 if (!coreRoot) throw Error('Supply the explicitly selected core checkout with built public artifacts.');
 const reportPath = process.argv[3] && resolve(process.argv[3]), requireCore = createRequire(join(coreRoot, 'package.json'));
@@ -50,9 +50,10 @@ const workerBundle = await build({ stdin: { contents: `
   let owner, ownerReady;
   const ready=new Promise(resolve=>ownerReady=resolve);
   // Test provisioning is evaluated directly in the Worker, never in the page.
-  self.initializeWorker=async ({authority,key,nativeId})=>{
-    for(const membership of authority.memberships) membership.payload.authorTimeAfterMs=BigInt(membership.payload.authorTimeAfterMs);
-    const session=await createApplicationSession({device,definition:sensingDefinition(peer),authority,epochKeys:new Map([[0,new Uint8Array(key)]])});
+  self.initializeWorker=async ({genesis,casNodes,key,nativeId})=>{
+    const wasmModule=await WebAssembly.compileStreaming(fetch('/quickjs.wasm'));
+    const session=await createApplicationSession({device,definition:sensingDefinition(peer),genesis:new Uint8Array(genesis),
+      casNodes:casNodes.map(node=>({...node,bytes:new Uint8Array(node.bytes)})),wasmModule,epochKeys:new Map([[0,new Uint8Array(key)]])});
     owner=createApplicationOwner(session);ownerReady();
     await session.connectPeer({connection:transport.connection,peerIdentity:nativeId});
   };
@@ -116,7 +117,13 @@ const bundle = await build({ stdin: { contents: `
   format: 'esm', platform: 'browser', target: 'es2022', alias: { '@tendriller/runtime/kernel': runtimeEntry } });
 const cleanup = [], errors = [], seen = [];
 try {
+  const quickJsWasm = await readFile(requireCore.resolve('@jitl/quickjs-ng-wasmfile-release-sync/wasm'));
   const server = createServer((request,response)=>{
+    if (request.url === '/quickjs.wasm') {
+      response.setHeader('Content-Type', 'application/wasm');
+      response.end(quickJsWasm);
+      return;
+    }
     response.setHeader('Cache-Control','no-store'); response.setHeader('Content-Type',request.url.endsWith('.mjs')?'text/javascript':'text/html');
     response.end(request.url==='/worker.mjs'?workerBundle.outputFiles[0].text:request.url==='/app.mjs'?bundle.outputFiles[0].text:'<!doctype html><meta charset="utf-8"><title>Cookbook sensing check</title><button id="location-start">Start location</button><button id="location-stop">Stop sensors</button><main></main><script type="module" src="/app.mjs"></script>');
   });
@@ -133,21 +140,24 @@ try {
   const owningWorker=await workerCreated;
   const browserId = await page.evaluate(()=>window.identity), device = await openDisposableNativeDevice({});
   cleanup.push(()=>device.close());
-  const signer = await peer.createSigningIdentity(), key = crypto.getRandomValues(new Uint8Array(32)), definition = sensingDefinition(peer);
-  const manifest = await peer.executionManifestArtifacts(await peer.eventExecutionManifest());
-  const applicationId='d4'.repeat(32);
-  const descriptor = await peer.signAppDescriptor({applicationId,rootPrincipal:device.identity.publicKey,
-    authorityPublicKey:signer.publicKey,executionManifestDigest:peer.bytesToHex(manifest.executionManifestDigest),finalityPolicy:{kind:'none'}},signer);
-  const membership = await peer.signMembership({applicationId,revision:0,previous:null,authorTimeAfterMs:-1n,
-    epoch:0,epochKeyDigest:await peer.epochKeyCommitment(applicationId,0,key),
-    members:[device.identity.publicKey,browserId].map((publicKey,index)=>({publicKey,reader:true,writer:true,administrator:index===0,publisher:index===0,finalizer:false}))},signer);
-  const authority={descriptor,memberships:[membership]};
-  const session = await peer.createApplicationSession({device,definition,authority,epochKeys:new Map([[0,key]])});
+  const definition = sensingDefinition(peer);
+  const created = await peer.createLogGenesis({
+    creator: { publicKey: device.identity.publicKey, reader: true, writer: true, administrator: true },
+    members: [{ publicKey: browserId, reader: true, writer: true }],
+    privateLog: true, imports: evidenceImports, topics: evidenceTopics,
+  });
+  const applicationId = created.logId;
+  const session = await peer.createApplicationSession({
+    device, definition, genesis: created.genesisBytes, casNodes: created.casNodes, epochKeys: new Map([[0, created.epoch0Key]]),
+  });
   cleanup.push(()=>session.close());
   const owner = new AbortController(); cleanup.push(async()=>owner.abort());
   const observing = (async()=>{for await(const event of session.signals.subscribe({topics:['location/fix','evidence/response'],mode:'all',signal:owner.signal}))seen.push(event);})();
   observing.catch(()=>{});
-  const workerSetup = owningWorker.evaluate(value=>self.initializeWorker(value),{authority:{descriptor,memberships:[{...membership,payload:{...membership.payload,authorTimeAfterMs:'-1'}}]},key:[...key],nativeId:session.identity.publicKey});
+  const workerSetup = owningWorker.evaluate(value=>self.initializeWorker(value), {
+    genesis: [...created.genesisBytes], casNodes: created.casNodes.map(node=>({...node,bytes:[...node.bytes]})),
+    key: [...created.epoch0Key], nativeId: session.identity.publicKey,
+  });
   await Promise.all([session.connectPeer({connection:transport.connection,peerIdentity:browserId}),workerSetup]);
   await page.evaluate(value=>window.setup(value),{applicationId,nativeId:session.identity.publicKey});
   const until = async predicate => { const end=Date.now()+15_000; while(!await predicate()){
@@ -213,8 +223,8 @@ try {
     session:{version:sessionPackage.version,entrySha256:await digest(sessionEntry),source:provenance.source,dirty:provenance.dirty,provenanceSha256:await digest(provenancePath)},
     harness:{runnerSha256:await digest(fileURLToPath(import.meta.url)),definitionSha256:await digest(resolve(here,'public-definition.mjs')),transportSha256:await digest(resolve(here,'public-transport.mjs')),
       workerBundleSha256:createHash('sha256').update(workerBundle.outputFiles[0].text).digest('hex'),pageBundleSha256:createHash('sha256').update(bundle.outputFiles[0].text).digest('hex')},
-    operation:{operationId:operationState.operationId,proposalId:operationState.proposalId,stored:operationState.stored,materialized:operationState.materialized,
-      retainedPeers:operationState.retained.map(evidence=>evidence.payload.peer),finalized:operationState.finalized,finalityPolicy:'none'},
+    operation:{operationId:operationState.operationId,opId:operationState.opId,stored:operationState.stored,materialized:operationState.materialized,
+      retainedPeers:operationState.retained.map(evidence=>evidence.payload.peer),finalized:operationState.finalized,historyPolicy:'open'},
     content:{reviewedMicrophone:expected,chunkBoundaryFixture:{bytes:fixtureBytes.length,sha256:createHash('sha256').update(fixtureBytes).digest('hex')}},
     snippets:Object.fromEntries(await Promise.all(Object.values(snippets).map(async path=>[relative(contribRoot,path),await digest(path)]))),
     checks:['filtered no-prompt discovery','trusted geolocation to signed native signal','Stop sensors invalidation','remote request only renders','trusted synthetic audio capture and local review','64 KiB encrypted content transport','correlated response','explicit declared retention command'],

@@ -19,7 +19,7 @@ Use this when a task must remain useful through weak connectivity: a field check
 
 For a field inspection, the person may need the procedure, previously authorized context, an unsent note, and a reviewed photograph while disconnected. They cannot assume that a new reservation, private authorization, remote agent response, or live stream append will succeed. Write that boundary into the interface before departure.
 
-Separate five states: the page's exact publication is saved, the application has the required local data, a draft is persisted, a command is saved, and the operation has a current local materialized outcome. Peer retention and configured finality are separate facts. A single “Offline ready” badge should not imply all five. Show which optional features need a connection, which evidence remains only on this device, and which application revision was last observed.
+Separate five states: the page's exact publication is saved, the application has the required local data, a draft is persisted, a command is saved, and the operation has a current local materialized outcome. Peer retention and history-admission status (`session.admission.opStatus`) are separate facts. A single “Offline ready” badge should not imply all five. Show which optional features need a connection, which evidence remains only on this device, and which application revision was last observed.
 
 | Offline need | Useful approach | Limitation to expose |
 | --- | --- | --- |

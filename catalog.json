@@ -101,6 +101,49 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/ask-about-evidence/COOKBOOK.md. Bind questions and replies to specific sources and distinguish observation from interpretation. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "boot-and-reconnect-private-pages",
+      "title": "Open a private page quickly and reconnect without losing work",
+      "summary": "Use one-request genesis bootstrap, timestamped enrollment, per-tab Workers, one sync-v3 fact path and checked snapshots while preserving offline authoring.",
+      "group": "Keep work dependable",
+      "tags": [
+        "offline",
+        "admission",
+        "encryption",
+        "peers",
+        "sync",
+        "snapshots",
+        "performance"
+      ],
+      "choices": [
+        "Retained profile or fresh enrollment",
+        "Direct peer sync or the host sync-v3 path",
+        "Full replay or a checked snapshot bootstrap",
+        "Padded envelopes or exact payload lengths"
+      ],
+      "capabilities": [
+        "Chronolog application session",
+        "Tendriller participation controller"
+      ],
+      "evidence": "explained",
+      "sources": [
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/SESSION_BOOTSTRAP.md",
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/PERFORMANCE_PLAN.md",
+        "https://github.com/werg/chronolog/blob/a424c637edf3dc2502af35d93ac640d61c48816a/docs/CRDT_CONTRACT.md",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/peer-session/src/http-sync.ts",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/peer-session/src/browser-tab-owner.ts"
+      ],
+      "related": [
+        "join-across-devices",
+        "work-offline-and-reconnect",
+        "encrypt-rows-and-scale-group-keys",
+        "run-a-peer-application"
+      ],
+      "path": "cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md. Use one-request genesis bootstrap, timestamped enrollment, per-tab Workers, one sync-v3 fact path and checked snapshots while preserving offline authoring. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "build-correctable-forms",
       "title": "Build forms people can complete and correct",
       "summary": "Choose progressive fields, validation, saved drafts, review, and submission recovery that preserve meaning and user-entered work.",
@@ -259,9 +302,12 @@
         "collect-private-responses",
         "reconcile-concurrent-edits",
         "export-and-restore-work",
-        "run-a-peer-application"
+        "run-a-peer-application",
+        "guard-crdt-assumptions",
+        "encrypt-rows-and-scale-group-keys"
       ],
       "sources": [
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md",
         "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/docs/EXPERIENCES.md",
         "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/stream-view.js",
         "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/field-notebook/model.mjs",
@@ -340,8 +386,9 @@
         "encrypt-rows-and-scale-group-keys"
       ],
       "sources": [
-        "https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/docs/MEMBERSHIP.md",
-        "https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/session/admission.mjs"
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/MEMBERSHIP.md",
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/session/admission.mjs",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/admission.ts"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
       "runnable": false,
@@ -452,41 +499,6 @@
       "runnable": false,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/collect-sketch/COOKBOOK.md. Choose a drawing model, preserve local work, and submit a reviewed snapshot with meaningful context. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "combine-crdt-and-finality",
-      "title": "Combine offline CRDT speed with Pending-to-Confirmed admission and agent allowances",
-      "summary": "Keep authoring instant offline while settling contentious claims via opt-in $admission history policies and giving autonomous agents hard offline spending quotas.",
-      "group": "Coordinate state",
-      "tags": [
-        "finality",
-        "admission",
-        "crdt",
-        "ledger",
-        "allowances",
-        "agents",
-        "consensus"
-      ],
-      "choices": [
-        "Provisional CRDT writes with Pending -> Confirmed badges",
-        "Offline Escrow CRDT quotas via chronolog/ledger",
-        "Graduated decentralization from open to signed-frontier, threshold-quorum, member-quorum, or pinned-checkpoint"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "guard-crdt-assumptions",
-        "choose-page-governance",
-        "work-offline-and-reconnect",
-        "seal-rules-and-enforce-invariants"
-      ],
-      "sources": [
-        "https://github.com/werg/tendriller/blob/f637d182075b5b734dd3c216a0fa3eed78f6d2e1/docs/tutorial/shared/helpers/finality-ux.mjs"
-      ],
-      "path": "cookbooks/combine-crdt-and-finality/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/combine-crdt-and-finality/COOKBOOK.md. Keep authoring instant offline while settling contentious claims via opt-in $admission history policies and giving autonomous agents hard offline spending quotas. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "compare-options",
@@ -699,7 +711,7 @@
     {
       "id": "coordinate-participants",
       "title": "Coordinate people, views and independent agents",
-      "summary": "Use one session owner per signing profile, explicitly addressed interactions and guarded contribution slots to coordinate several people, devices, views and agent runs.",
+      "summary": "Use per-tab Workers, independently admitted signers and guarded contribution slots to coordinate people, views and agent runs.",
       "group": "Coordinate people and tools",
       "tags": [
         "collaboration",
@@ -728,14 +740,13 @@
       "path": "cookbooks/coordinate-participants/COOKBOOK.md",
       "runnable": true,
       "snippets": [
-        "cookbooks/coordinate-participants/snippets/bootstrap-authority.mjs",
         "cookbooks/coordinate-participants/snippets/bootstrap.mjs",
         "cookbooks/coordinate-participants/snippets/review-workspace.mjs",
         "cookbooks/coordinate-participants/snippets/reviewer-cli.mjs",
         "cookbooks/coordinate-participants/snippets/reviewer.mjs",
         "cookbooks/coordinate-participants/snippets/worker.mjs"
       ],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/coordinate-participants/COOKBOOK.md. Use one session owner per signing profile, explicitly addressed interactions and guarded contribution slots to coordinate several people, devices, views and agent runs. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/coordinate-participants/COOKBOOK.md. Use per-tab Workers, independently admitted signers and guarded contribution slots to coordinate people, views and agent runs. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "detect-meaningful-changes",
@@ -845,22 +856,21 @@
     },
     {
       "id": "encrypt-rows-and-scale-group-keys",
-      "title": "Compartmentalize secrets with Private Vaults, SQL RLS crypto, TreeKEM, and anonymous envelopes",
-      "summary": "Encrypt individual SQL rows or deal rooms inside a shared log with chronolog/vaults and chronolog/rls, harden metadata with hybrid PQ X-Wing and padded anonymous envelopes, and scale large group rotations to O(log N) with Key-Tagged TreeKEM.",
+      "title": "Encrypt topics and rows with key groups, and scale group rotation",
+      "summary": "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and rotate large groups in O(log N) with Key-Tagged TreeKEM.",
       "group": "Access and identity",
       "tags": [
         "encryption",
-        "vaults",
+        "key-groups",
         "rls",
         "treekem",
         "post-quantum",
-        "privacy",
-        "compartments"
+        "privacy"
       ],
       "choices": [
-        "Whole-log E2EE vs $keys.topicRings compartments vs row-level Private Vaults / sealFor()",
-        "Flat HPKE epochs vs O(log N) Key-Tagged TreeKEM (distribution: 'tree')",
-        "Standard envelopes vs hybrid PQ X-Wing + padded anonymous envelopes (hideEnvelopeAuthor)"
+        "Separate private log vs envelope key group vs private group row boxes vs sealFor()",
+        "Flat lockboxes vs O(log N) Key-Tagged TreeKEM (distribution: 'tree')",
+        "Default envelopes vs X-Wing minSuite with padded anonymous envelopes"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -868,21 +878,24 @@
         "choose-page-governance",
         "manage-sensitive-data",
         "collect-private-responses",
-        "setup-social-recovery"
+        "setup-social-recovery",
+        "seal-rules-and-enforce-invariants"
       ],
       "sources": [
-        "https://github.com/werg/chronolog/blob/a320a63969c6006cb6adb331f07e8dd70903a82e/docs/SUBLINEAR_GROUP_ROTATION.md",
-        "https://github.com/werg/chronolog/blob/a320a63969c6006cb6adb331f07e8dd70903a82e/docs/CRDT_CONTRACT.md"
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/SUBLINEAR_GROUP_ROTATION.md",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/groups.ts",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/peer-session/src/key-groups.test.ts"
       ],
       "path": "cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md. Encrypt individual SQL rows or deal rooms inside a shared log with chronolog/vaults and chronolog/rls, harden metadata with hybrid PQ X-Wing and padded anonymous envelopes, and scale large group rotations to O(log N) with Key-Tagged TreeKEM. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md. Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and rotate large groups in O(log N) with Key-Tagged TreeKEM. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "evolve-live-schema-and-reducers",
       "title": "Evolve live schemas, RLS rules, and ES Module reducers without redeploys",
-      "summary": "Author declarative reducers with defineReducer, dry-run upgrades and simulate edits before signing, hot-publish to $reducers, and lock finalized rules irreversibly with $seals.",
+      "summary": "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, hot-publish to $reducers, and lock finished rules with $seals.",
       "group": "Keep work dependable",
       "tags": [
         "schema",
@@ -891,10 +904,14 @@
         "rls",
         "evolution",
         "seals",
-        "simulate"
+        "simulate",
+        "packages",
+        "determinism",
+        "wasm"
       ],
       "choices": [
         "Admin SQL migrations vs non-admin user-owned dynamic tables",
+        "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack",
         "Hot-evolving $reducers vs selective kernel-enforced $seals",
         "Pre-flight session.simulate() and dryRunReducerModule before signing"
       ],
@@ -907,12 +924,14 @@
         "seal-rules-and-enforce-invariants"
       ],
       "sources": [
-        "https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/docs/STATE_MODELS.md"
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/STATE_MODELS.md",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/PACKAGES_AND_DERIVATIONS.md",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/wasm-sandbox.ts"
       ],
       "path": "cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md. Author declarative reducers with defineReducer, dry-run upgrades and simulate edits before signing, hot-publish to $reducers, and lock finalized rules irreversibly with $seals. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md. Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, hot-publish to $reducers, and lock finished rules with $seals. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "explore-what-if-scenarios",
@@ -1330,6 +1349,45 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/localize-an-interaction/COOKBOOK.md. Keep language, locale, time zone, source values, plural messages, and bidirectional layout consistent without losing drafts or changing meaning. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "make-results-final",
+      "title": "Make bookings, checkouts and payouts final while editing stays offline",
+      "summary": "Keep editing instant and offline, but let a booking, checkout or payout become final so a late offline edit can't undo it: close history for that state with signed checkpoints, show each change as pending, final or too late, and give agents hard spending limits that work offline.",
+      "group": "Coordinate state",
+      "tags": [
+        "admission",
+        "history",
+        "checkpoints",
+        "crdt",
+        "ledger",
+        "allowances",
+        "agents"
+      ],
+      "choices": [
+        "Open history vs a scheduled history admission policy",
+        "Which checkpoint evidence closes author time (signed-frontier, threshold-quorum, member-quorum, optimistic-challenge, merkle-anchor, pinned-checkpoint)",
+        "Offline Escrow CRDT allowances via chronolog/ledger instead of consensus per spend"
+      ],
+      "capabilities": [],
+      "evidence": "explained",
+      "related": [
+        "guard-crdt-assumptions",
+        "choose-page-governance",
+        "work-offline-and-reconnect",
+        "seal-rules-and-enforce-invariants",
+        "remix-and-snapshot-apps"
+      ],
+      "sources": [
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/tutorial/shared/helpers/finality-ux.mjs",
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/tutorial/shared/helpers/allowances.mjs",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/admission.ts",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md"
+      ],
+      "path": "cookbooks/make-results-final/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/make-results-final/COOKBOOK.md. Keep editing instant and offline, but let a booking, checkout or payout become final so a late offline edit can't undo it: close history for that state with signed checkpoints, show each change as pending, final or too late, and give agents hard spending limits that work offline. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "manage-sensitive-data",
       "title": "Give people control over sensitive information",
       "summary": "Minimize collection, keep private and shared representations distinct, and make redaction, export, retention, and deletion reflect actual authority.",
@@ -1707,8 +1765,7 @@
         "blueprint",
         "remix",
         "fork",
-        "finality",
-        "admission",
+        "history-admission",
         "snapshots"
       ],
       "choices": [
@@ -1722,10 +1779,10 @@
         "export-and-restore-work",
         "guide-explicit-checkpoints",
         "publish-coherent-updates",
-        "combine-crdt-and-finality"
+        "make-results-final"
       ],
       "sources": [
-        "https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/docs/AUTHORITY_AND_PUBLICATIONS.md"
+        "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/AUTHORITY_AND_PUBLICATIONS.md"
       ],
       "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
       "runnable": false,
@@ -1836,18 +1893,19 @@
     {
       "id": "run-a-peer-application",
       "title": "Build a local-first peer application",
-      "summary": "Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional finality.",
+      "summary": "Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional history admission.",
       "group": "Keep work dependable",
       "tags": [
         "peers",
         "events",
         "sql",
         "offline",
-        "finality"
+        "history-admission",
+        "key-groups"
       ],
       "choices": [
         "Events or permissioned SQL",
-        "Provisional reads or configured finality",
+        "Open history or a scheduled history admission policy",
         "Local durability and independent peer retention"
       ],
       "capabilities": [],
@@ -1859,7 +1917,12 @@
         "resume-across-sessions",
         "observe-long-running-process",
         "manage-sensitive-data",
-        "publish-coherent-updates"
+        "publish-coherent-updates",
+        "make-results-final",
+        "encrypt-rows-and-scale-group-keys"
+      ],
+      "sources": [
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md"
       ],
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
       "runnable": true,
@@ -1867,7 +1930,7 @@
         "cookbooks/run-a-peer-application/snippets/peer-conversation.mjs",
         "cookbooks/run-a-peer-application/snippets/peer-task-board.mjs"
       ],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional finality. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional history admission. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "run-measurement-experiment",
@@ -1987,12 +2050,12 @@
       "related": [
         "evolve-live-schema-and-reducers",
         "choose-page-governance",
-        "combine-crdt-and-finality",
+        "make-results-final",
         "guard-crdt-assumptions"
       ],
       "sources": [
-        "https://github.com/werg/chronolog/blob/a320a63969c6006cb6adb331f07e8dd70903a82e/docs/CRDT_CONTRACT.md",
-        "https://github.com/werg/chronolog/blob/a320a63969c6006cb6adb331f07e8dd70903a82e/packages/materializer/src/std/seals.ts"
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md",
+        "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/seals.ts"
       ],
       "path": "cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md",
       "runnable": false,

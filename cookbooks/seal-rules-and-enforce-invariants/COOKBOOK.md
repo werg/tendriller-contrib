@@ -7,8 +7,8 @@ tags: ["seals", "immutability", "invariants", "admission", "reducers", "simulate
 choices: ["Mutable $reducers vs selective kernel-enforced $seals (frozen / append-only)", "Per-topic ctx.can() attenuation vs cross-topic $admission.verify(before, after) post-conditions", "Ed25519 device signers vs WebAuthn P-256 (crypto@2) hardware/passkey proofs"]
 capabilities: []
 evidence: "explained"
-related: ["evolve-live-schema-and-reducers", "choose-page-governance", "combine-crdt-and-finality", "guard-crdt-assumptions"]
-sources: ["https://github.com/werg/chronolog/blob/a320a63969c6006cb6adb331f07e8dd70903a82e/docs/CRDT_CONTRACT.md", "https://github.com/werg/chronolog/blob/a320a63969c6006cb6adb331f07e8dd70903a82e/packages/materializer/src/std/seals.ts"]
+related: ["evolve-live-schema-and-reducers", "choose-page-governance", "make-results-final", "guard-crdt-assumptions"]
+sources: ["https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/seals.ts"]
 ---
 
 # Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`
@@ -71,11 +71,13 @@ await (await session.seal({
 })).materialized();
 ```
 
-By default, sealing any JSON path on topic `T` also seals `reducers[T]` so an admin cannot bypass a path lock by swapping the reducer (override explicitly with `allowMutableReducer: true` only when intended). Once your seal configuration itself is complete, you can even seal `$seals` itself.
+By default, sealing any JSON path on topic `T` also seals `reducers[T]` so an admin cannot bypass a path lock by swapping the reducer (override explicitly with `allowMutableReducer: true` only when intended). Sealing a reducer freezes the whole import map it resolves through. Once your seal configuration itself is complete, you can even seal `$seals` itself.
+
+On a private log, public `$seals.paths` may name only `$*` topics (`seal:private_path_public`), so the host never learns application paths. `session.seal()` routes an application path seal automatically to the encrypted `chronolog.seals.<group>` topic of that topic's key group, where the kernel enforces it inside the group's partition (`seal:private_path_foreign_group` for a topic of another group). Read them with `session.privateSeals(group)`; `session.seals()` shows the public ones. Reducer pins stay public because topic names in `$reducers` are already public.
 
 ## 4. Verify WebAuthn P-256 passkeys and HMAC proofs inside reducers (`crypto@2`)
 
-`chronolog:crypto` (`crypto@2`) exposes deterministic `verifyP256(publicKeyHex, messageBytes, signatureHex)` (accepting both DER and 64-byte compact signatures) and `hmacSha256(keyHex, messageBytes)` inside QuickJS-NG reducers—making hardware passkey approvals, FIDO2/WebAuthn step-up checks, and signed voucher verification 100% deterministic across browsers, Node, and blind hosts.
+`chronolog:crypto` (`crypto@2`) exposes deterministic SHA-256, HMAC-SHA256 (`hmacSha256(keyHex, messageBytes)`), strict Ed25519 verification and `verifyP256(publicKeyHex, messageBytes, signatureHex, 'der' | 'compact')` inside QuickJS-NG reducers. Name the signature format explicitly: WebAuthn assertions are DER, raw 64-byte signatures are `compact`. This makes hardware passkey approvals, FIDO2/WebAuthn step-up checks, and signed voucher verification 100% deterministic across browsers, Node, and blind hosts.
 
 ## 5. Preview mutations safely with `session.simulate()`
 

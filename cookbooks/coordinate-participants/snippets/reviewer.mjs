@@ -22,7 +22,7 @@ const policies = {
 };
 
 function sameFence(a, b) {
-  return !!a && !!b && ['claimant', 'runId', 'endpointIncarnation', 'claimProposalId', 'claimEpoch'].every(key => a[key] === b[key]);
+  return !!a && !!b && ['claimant', 'runId', 'endpointIncarnation', 'claimOpId', 'claimEpoch'].every(key => a[key] === b[key]);
 }
 
 /** Reversible local computation only. Provider calls require a separate effect
@@ -58,13 +58,13 @@ export async function reviewAssignedTask({ session, endpoint = session.endpoint,
   if (!sameFence(fence, latest)) return { status: 'superseded', claim: latest };
   if (current.task.status === 'cancelRequested') {
     const stopped = await submit('acknowledgeCancel', { taskId, slotId, actionId: `${claimId}:stopped`, claimEpoch: fence.claimEpoch,
-      claimProposalId: fence.claimProposalId, runId: fence.runId, endpointIncarnation: fence.endpointIncarnation }, `${claimId}:ack`);
+      claimOpId: fence.claimOpId, runId: fence.runId, endpointIncarnation: fence.endpointIncarnation }, `${claimId}:ack`);
     return { status: stopped.outcome === 'accepted' ? 'cancelled' : 'needs-review', operation: stopped };
   }
   if (current.task.status !== 'open' || latest.status !== 'active') return { status: 'needs-review', claim: latest };
   const resultId = `${claimId}:result`;
   const operation = await submit('result', { taskId, slotId, resultId, claimEpoch: fence.claimEpoch, taskVersion: 1,
-    claimProposalId: fence.claimProposalId, runId: fence.runId, endpointIncarnation: fence.endpointIncarnation, outcome: 'succeeded', content }, `${claimId}:result`);
+    claimOpId: fence.claimOpId, runId: fence.runId, endpointIncarnation: fence.endpointIncarnation, outcome: 'succeeded', content }, `${claimId}:result`);
   const captured = await captureCollaborationReader(session, { signal });
   let result;
   try {
@@ -104,7 +104,7 @@ export async function runReviewer({ session, endpoint = session.endpoint, runId,
             for (const slot of task.slots) {
               const claim = current.value.claims.find(value => value.taskId === task.taskId && value.slotId === slot.slotId);
               if (!(!claim && slot.eligibleSigners.includes(session.identity.publicKey) || claim?.status === 'offered' && claim.claimant === session.identity.publicKey)) continue;
-              const key = JSON.stringify([task.taskId, slot.slotId, claim?.claimEpoch ?? 0, claim?.claimProposalId ?? null]);
+              const key = JSON.stringify([task.taskId, slot.slotId, claim?.claimEpoch ?? 0, claim?.claimOpId ?? null]);
               eligible.add(key); candidates.push({ taskId: task.taskId, slotId: slot.slotId, key });
             }
           }

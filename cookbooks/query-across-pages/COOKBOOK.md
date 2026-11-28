@@ -13,7 +13,9 @@ sources: ["https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b254
 
 # Federate queries across multiple pages from Hosted MCP or a local agent
 
-Users naturally keep separate Tendriller pages for separate privacy boundaries (for example, a personal knowledge base, a family kitchen list, and a team project tracker). With Chronolog's RAM-only Hosted MCP engine and multi-page local workspaces, an assistant can inspect live `chronolog-db` schemas and fan out read-only queries across up to 8 pages in parallel while keeping each page's encryption keys, membership, and read permissions strictly isolated.
+Users naturally keep separate Tendriller pages for separate privacy boundaries (for example, a personal knowledge base, a family kitchen list, and a team project tracker). With opt-in hosted MCP and multi-page local workspaces, an assistant can inspect live `chronolog-db` schemas and fan out read-only queries across up to 8 pages in parallel while keeping each page's membership and read permissions isolated.
+
+Choose the route deliberately. Hosted MCP is **host-trusted**: the server generates each grant's wrap key and seals it under its own OAuth signing key, so the host operator could unwrap the keys of every page connected to that grant. Keys exist only in RAM during a request and the grant is revocable, but this is not the blind-host model the rest of the page uses. The local workspace agent keeps keys on the person's own machine.
 
 ## Inspect live schemas before querying
 

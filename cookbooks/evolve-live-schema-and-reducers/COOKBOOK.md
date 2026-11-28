@@ -1,14 +1,14 @@
 ---
 id: "evolve-live-schema-and-reducers"
 title: "Evolve live schemas, RLS rules, and ES Module reducers without redeploys"
-summary: "Author declarative reducers with defineReducer, dry-run upgrades and simulate edits before signing, hot-publish to $reducers, and lock finalized rules irreversibly with $seals."
+summary: "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, hot-publish to $reducers, and lock finished rules with $seals."
 group: "Keep work dependable"
-tags: ["schema", "reducers", "sql", "rls", "evolution", "seals", "simulate"]
-choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Hot-evolving $reducers vs selective kernel-enforced $seals", "Pre-flight session.simulate() and dryRunReducerModule before signing"]
+tags: ["schema", "reducers", "sql", "rls", "evolution", "seals", "simulate", "packages", "determinism", "wasm"]
+choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack", "Hot-evolving $reducers vs selective kernel-enforced $seals", "Pre-flight session.simulate() and dryRunReducerModule before signing"]
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "run-a-peer-application", "publish-coherent-updates", "seal-rules-and-enforce-invariants"]
-sources: ["https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/docs/STATE_MODELS.md"]
+sources: ["https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/STATE_MODELS.md", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/PACKAGES_AND_DERIVATIONS.md", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/wasm-sandbox.ts"]
 ---
 
 # Evolve live schemas, RLS rules, and ES Module reducers without redeploys
@@ -22,6 +22,39 @@ Prefer `defineReducer` (`chronolog/reducer`) for JSON/KV topics and `defineSqlRe
 - Check capabilities monotonically via `ctx.can('writer')` / `ctx.can('scope', tx.author, { scope })` on top of fail-closed `$admission.authorize()`.
 - Reject domain-invalid requests cleanly with `ctx.reject('code', 'detail')` so callers distinguish intentional business rejections from unexpected `reducer:crash` bugs.
 
+## Package larger reducers deterministically
+
+A single ES Module source in `imports` is enough for small reducers. For
+multi-file code, npm dependencies or WASM, build a `chronolog-pkg/v1` package
+with `@chronolog/pack` (`packReducers()`, `packNpmTarball()`). It bundles with
+esbuild, runs a determinism linter, detects the minimal `builtins`, and emits
+the package, a `chronolog-drv/v1` build derivation and `chronolog.lock.json`.
+Pass the result to `createLogGenesis({ bundle })` or `packages`, or install it
+live with `session.installPackage(...)`. From the CLI,
+`tendril reducers publish <spec> <file> --pack` does the same.
+
+- A package resolves relative imports only inside itself and bare imports only
+  through its own `dependencies`. It may import a `chronolog:*` builtin only
+  when both `$reducers` and the package's `builtins` allow it.
+- The derivation link records how the package was built. Replay never needs the
+  build sources, and anyone can rebuild and compare the output hash.
+- Pure WASM runs through `chronolog:wasm` or a `runtime: 'wasm-pure'` reducer.
+  Modules are instrumented for fuel with a call depth cap of 1024, must declare a
+  maximum memory, have NaNs canonicalized, and may not use SIMD, threads or
+  non-`chronolog` imports. Rejected modules fail with `vm:module_rejected`.
+
+## Stay inside deterministic fuel
+
+Every consensus call runs in a fresh runtime under one fuel meter. QuickJS
+execution, nested `ctx.query` calls, host bridges (charged per byte) and SQLite
+work (VDBE steps and page reads) all draw from `GenesisLimits.maxFuel`; genesis
+fills in a default when you leave it out. Running out rejects the operation
+with `vm:fuel_exhausted` at the same point on every replica. Deep recursion
+fails with `vm:stack_exhausted`, also deterministically. There is no wall-clock
+timeout for consensus calls; a watchdog applies only to local reads
+(`local: true`). Keep per-operation work bounded, page large queries, and test
+the largest realistic input with `session.simulate()` before shipping.
+
 ## Always dry-run candidate reducers and simulate edits first
 
 - **Dry-run module upgrades:** Before publishing any custom ES Module to `$reducers`, run `dryRunReducerModule` (from `shared/helpers/live-evolution.mjs`) or `dryRunReducerUpgrade` (`@chronolog/peer-session/kernel`) in an ephemeral in-memory QuickJS-NG + SQLite-CAS sandbox to verify syntax, exports, imports, and sample execution.
@@ -29,7 +62,7 @@ Prefer `defineReducer` (`chronolog/reducer`) for JSON/KV topics and `defineSqlRe
 
 ## Lock finished rules selectively with kernel-enforced `$seals`
 
-Instead of freezing all of `$reducers` forever at genesis, you can iterate freely during early rollout and then lock individual topics or subtrees permanently via `$seals` (`session.seal({ reducers: ['ledger'], paths: [{ topic: '$admission', path: 'schedule', mode: 'append-only' }] })`). See [Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`](../seal-rules-and-enforce-invariants/COOKBOOK.md).
+Instead of freezing all of `$reducers` forever at genesis, you can iterate freely during early rollout and then lock individual topics or subtrees permanently via `$seals` (`session.seal({ reducers: ['ledger'], paths: [{ topic: '$admission', path: 'schedule', mode: 'append-only' }] })`). Sealing a topic's reducer freezes the whole import map it resolves through, so a sealed topic keeps its exact code. To keep upgrading other topics after that, bind them to direct `cas:sha256-…` refs in `$reducers.topics`. See [Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`](../seal-rules-and-enforce-invariants/COOKBOOK.md).
 
 ## Separate admin migrations from personal user tables
 
@@ -45,3 +78,5 @@ Never hard-code assumptions that a table's columns are immutable forever. Subscr
 1. Pass syntactically broken reducer JS into `dryRunReducerModule` and verify it throws `REDUCER_DRYRUN_FAILED` without touching the live log.
 2. Publish a valid new ES Module topic reducer live via `publishReducerModule` (or `tendril reducers publish`), preview a write with `session.simulate()`, submit an operation to the new topic, and verify a second peer converges on the exact same state without any UI redeploy.
 3. Run a live `ALTER TABLE` + RLS update via `evolveSqlSchema`, then have a non-admin writer create a personal table and confirm they cannot drop an admin-owned table.
+4. Pack a reducer with an npm dependency, install it, and confirm a second peer replays it to the same state root. Rebuild it from its derivation and compare the package hash.
+5. Submit an operation that loops without bound and confirm every replica rejects it with `vm:fuel_exhausted`; `session.simulate()` reports the same code first.

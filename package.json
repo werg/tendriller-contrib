@@ -24,15 +24,6 @@
     "check:content": "node distribution/check.mjs",
     "test": "node --test test/*.test.mjs cookbooks/*/checks/*.test.mjs",
     "check": "npm run check:generated && npm run check:content && npm test",
-    "test:operation-set": "node cookbooks/run-a-peer-application/checks/run-operation-set.mjs",
-    "test:collaboration": "node cookbooks/coordinate-participants/checks/run.mjs",
-    "test:operation-set:browser": "node cookbooks/run-a-peer-application/checks/run-operation-set-browser.mjs",
-    "test:operation-set:host": "node cookbooks/run-a-peer-application/checks/run-operation-set-host.mjs",
-    "check:operation-set-composition": "node cookbooks/run-a-peer-application/checks/peer-composition.mjs",
-    "test:collaboration:browser": "node cookbooks/coordinate-participants/checks/run-browser.mjs",
-    "check:collaboration-composition": "node cookbooks/coordinate-participants/checks/composition.mjs"
-  },
-  "devDependencies": {
-    "es-module-lexer": "3.0.5"
+    "test:packed-peer": "node cookbooks/run-a-peer-application/checks/run-packed.mjs"
   }
 }

@@ -62,8 +62,14 @@ receiver adapter may turn a pending-work notice into a wake for the intended
 conversation; cookbooks must explain that receiver and keep delivered and
 handled checkpoints separate.
 
-Tendriller hosts the page and supplies explicit lifecycle operations and the
-filtered Chronolog participant transport for control, publication, discovery and
-invitations. Ordinary application events and live signals travel through the
-peer session. Agent wake adapters consume that session without adding another
+Tendriller hosts the page and supplies explicit lifecycle operations,
+publication, discovery and invitations. Facts reach the host over one Chronolog
+HTTP sync-v3 link per session: public control facts and opaque encrypted
+mailbox envelopes. Ordinary application events and live signals travel through
+the peer session. Agent wake adapters consume that session without adding another
 application event log, cursor HTTP service or WebSocket command protocol.
+
+The host stays blind on every path except opt-in hosted MCP. Hosted MCP is
+host-trusted: the server generates each grant's wrap key and seals it under its
+own OAuth signing key, so the host operator could unwrap a connected page's
+keys. Guides must say so wherever they offer it.

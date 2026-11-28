@@ -1,0 +1,133 @@
+---
+id: boot-and-reconnect-private-pages
+title: "Open a private page quickly and reconnect without losing work"
+summary: "Use one-request genesis bootstrap, timestamped enrollment, per-tab Workers, one sync-v3 fact path and checked snapshots while preserving offline authoring."
+group: Keep work dependable
+tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "performance"]
+choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
+capabilities: ["Chronolog application session", "Tendriller participation controller"]
+evidence: explained
+sources: ["https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/SESSION_BOOTSTRAP.md", "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/PERFORMANCE_PLAN.md", "https://github.com/werg/chronolog/blob/a424c637edf3dc2502af35d93ac640d61c48816a/docs/CRDT_CONTRACT.md", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/peer-session/src/http-sync.ts", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/peer-session/src/browser-tab-owner.ts"]
+related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
+---
+
+# Open a private page quickly and reconnect without losing work
+
+A signed-in owner opens a page on a new phone. The phone needs the log's genesis,
+the public control records and an admitted reader's lockbox. The owner's
+existing laptop can open its retained store and keep editing while the phone
+waits. Once enrolled, the phone has the same offline path.
+
+## Use the starter's bootstrap and admission controller
+
+1. Keep the page selection, Chronolog log ID and device signing key distinct.
+2. On a cold open, use `application?bootstrap=1` to fetch genesis, public CAS,
+   control operations and checkpoint evidence in one request. Preserve the
+   returned control revision with the bundle. Keep the exact locally retained
+   genesis and key material when an initialization reply is lost.
+3. A new browser sends one timestamped, nonce-bound enrollment proof
+   (`issuedAt` + single-use `nonce`) with its Ed25519 signing key and its X25519
+   and X-Wing wrap keys. There is no other proof form. The host signs a
+   `chronolog/host-attestation/v2` attestation bound to this log and an expiry.
+   Any online administrator (or the agent program) admits the device and seals
+   the default group's current and retained epochs to it in one signed operation.
+4. Open admitted browsers from their retained stores before starting remote
+   discovery. Keep drafts scoped to the individual view.
+
+The selected service's first-app kit supplies this lifecycle. Keep a visible
+waiting-for-approval or waiting-for-keys status for a new device. A returning
+device can show its current local projection and author new work during an outage.
+
+## Link a new device
+
+When the person adds a phone from a signed-in laptop, show the link as a QR code
+with `tendril.qrSvg(url, { label })` and always show the link text beside it.
+The phone still enrolls with its own keys; the QR code carries no secret.
+
+## Let tabs share one profile
+
+`openBrowserOwner` gives each tab its own dedicated Worker. Same-profile tabs
+share the retained IndexedDB identity and signed facts, and broadcast new facts
+to each other. One tab at a time is the network leader for host sync and relay
+traffic; another tab takes over when the leader closes. Every tab keeps local
+reads and Save. Each tab owns its own view, drafts, media and direct RTC
+handles. Chronolog's `connectTabWorkerOwner` and `serveTabWorkerOwner` provide
+this; use the starter's owner rather than adding a tab lock.
+
+## Keep one fact path to the host
+
+After bootstrap, each session holds one HTTP sync-v3 link to the host
+(`connectHttpSync`, composed by Tendriller's `session/host-sync.mjs`).
+`sync/control` exchanges public control facts and the public CAS they name.
+`sync/mailbox` exchanges opaque encrypted envelopes and requires reader
+membership. Each envelope must name this log and an epoch it has reached;
+anonymous authors need a valid `mailboxTag`. The reply reports
+`controlRevision`, `mailboxRevision`, `casWant`, `factsRejected`,
+`casRejected` and `refused`. The link re-sends retryable refusals and surfaces
+permanent ones. A busy host answers `429 sync_busy`; back off rather than
+opening a second path. Agents use the same link with the `participants:connect`
+scope.
+
+Direct RTC and encrypted relay carry the same signed facts between peers. A
+host mailbox reply records delivery progress. A retention receipt is a separate
+signed statement from a member peer that actually holds the operation. Track
+both independently of the local render and checkpoint status.
+
+## Start from a checked snapshot
+
+A fresh device can adopt an encrypted materialized snapshot instead of
+replaying the whole log. The bundle's plaintext header states what it covers:
+state and history roots, partition roots, the covered op ids and envelope
+digests, and the admission evidence that attests it. Trust comes from the bundle
+alone, with two outcomes:
+
+- **Verified:** its last evidence record is a checkpoint that the log's
+  `$admission` policy verifies, and the checkpoint's roots and inclusion set
+  match the header. The state is adopted as an attested frontier.
+- **Provisional:** anything else. The state is shown as a first paint
+  (`session.snapshotProvisional`) but never re-exported, and replay of the
+  covered ops settles it (`settleProvisionalSnapshot()`): matching roots promote
+  it, a mismatch drops it (`rejectedSnapshots`) and replays from genesis.
+
+The bundle's seal identifies who sealed it and detects tampering; it does not
+make the bundle trusted, and neither do membership signatures. A device's own
+local cache is the same bundle sealed by its own key. Snapshots are not exported
+while non-default key groups are bound. A device waiting for its key prefetches
+the snapshot and holds back the mailbox until the snapshot is adopted. Label a
+provisional first paint as such. Under open history there is no checkpoint, so
+expect provisional snapshots unless a history policy is scheduled.
+
+## Harden what the host sees
+
+For sensitive private logs, set the default key group's policy to X-Wing
+(`minSuite: 'hpke-xwing-aes256gcm'`), padding (`paddingBucketBytes`) and
+`hideEnvelopeAuthor`. The signed inner operation still names its author. The
+mailbox checks the epoch's `mailboxTag` and still sees the upload account or
+agent, timing, group id, epoch and padding bucket. Put confidential topics in
+their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
+
+## Measure boot honestly
+
+`tendril.perf()` returns the local boot timeline (`tendril:*` marks and spans
+for the runtime, owner, session Worker, admission and participation steps).
+Record it for cold open, warm reload and a waiting device rather than guessing
+which phase is slow. It makes no network request.
+
+## Verify the actual failure paths
+
+- Capture the cold bootstrap and enrollment requests. Confirm one request for
+  each stage and check that an admitted device can reload with the host offline.
+- Open two same-profile tabs. Keep editing in both, reload one, then close the
+  network leader and confirm the other tab takes over sync and catches up.
+- Force a `429 sync_busy` and a refused fact; confirm the link backs off and the
+  UI shows the permanent refusal.
+- Bootstrap a fresh device from a snapshot and confirm it is labelled
+  provisional until replay settles it.
+- Disconnect the peers, author distinct work, reconnect and compare coherent
+  results. Repeat through a forced relay and through the mailbox.
+- Revoke a device, rotate keys, and verify the remaining members can author
+  and the removed device lacks the new epoch key.
+
+Use the [peer checks](../run-a-peer-application/checks/README.md) to qualify the
+native operation-set path. Execute the first-app browser gates from the same
+service composition for actual enrollment, offline reload and transport behavior.

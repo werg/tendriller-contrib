@@ -1,5 +1,5 @@
 // A small declared application for the public-package qualification only.
-export function sensingDefinition({ defineApplication, defineCommand, defineQuery, program, emit }) {
+export function sensingDefinition({ defineApplication, defineCommand, defineQuery }) {
   return defineApplication({ id: 'cookbook-sensing-check', version: '1', commands: {
     retainEvidence: defineCommand({ description: 'Keep the reviewed response.',
       input: { type: 'object', properties: {
@@ -9,7 +9,7 @@ export function sensingDefinition({ defineApplication, defineCommand, defineQuer
           epoch: { type: 'integer' }, bytes: { type: 'integer' }, mediaType: { type: 'string' },
         }, required: ['profile', 'applicationId', 'id', 'epoch', 'bytes', 'mediaType'], additionalProperties: false }] }, observedAt: { anyOf: [{ type: 'null' }, { type: 'number' }] },
       }, required: ['requestId', 'recipient', 'operationId', 'text', 'reference', 'observedAt'], additionalProperties: false },
-      prepare(input) { return program(emit('retained-evidence', input)); },
+      prepare(input) { return [{ topic: 'evidence', input }]; },
     }),
   }, queries: {
     evidence: defineQuery({ description: 'Read retained evidence.', input: { type: 'null' },
@@ -17,3 +17,12 @@ export function sensingDefinition({ defineApplication, defineCommand, defineQuer
     }),
   } });
 }
+
+export const evidenceImports = { 'app/evidence': `
+export default {
+  reduce(state, tx) {
+    return { ok: true, state: [...(state ?? []), tx.payload], events: [{ topic: 'retained-evidence', payload: tx.payload }] };
+  },
+};
+` };
+export const evidenceTopics = { evidence: { module: 'app/evidence', initialState: [] } };

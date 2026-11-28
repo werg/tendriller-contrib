@@ -1,6 +1,8 @@
 {
   "format": "tendriller-qualification-matrix/v1",
   "generatedAt": "2026-11-21T23:48:12.246Z",
+  "qualificationScope": "historical-unbound-local-report",
+  "historicalNote": "Not regenerated. Observations from 2026-11-21 carry no exact source or artifact bindings and qualify no current release; several gate descriptions name retired files and profiles.",
   "localTelemetry": {
     "recordedAt": "2026-11-21T23:48:12.246Z",
     "host": {
@@ -54,7 +56,7 @@
         "id": 2,
         "name": "Pure-JS SQL WASM fallback (no silent downgrade to events)",
         "status": "passed_local_linux_x64",
-        "evidence": "Built Emscripten 4.0.20 DoltLite WASM (2.63 MB); passed 6/6 wasm-conformance and 3/3 chronolog-node-fs VFS host-disk persistence tests."
+        "evidence": "Built Emscripten 4.0.20 SQLite WASM (2.63 MB); passed 6/6 wasm-conformance and 3/3 chronolog-node-fs VFS host-disk persistence tests."
       },
       {
         "id": 3,
@@ -102,13 +104,13 @@
         "id": 10,
         "name": "Node 22.15+ / 24+ / Bun / Deno compatibility matrix",
         "status": "passed_local_linux_x64",
-        "evidence": "Verified locally on Linux x64 across Node v22.22.1, Bun 1.4.5, and deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu) (archive, probe, bootstrapper, and real DoltLite WASM SQL); .github/workflows/runtime-matrix.yml covers macOS/Windows & Node 24."
+        "evidence": "Verified locally on Linux x64 across Node v22.22.1, Bun 1.4.5, and deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu) (archive, probe, bootstrapper, and real SQLite WASM SQL); .github/workflows/runtime-matrix.yml covers macOS/Windows & Node 24."
       },
       {
         "id": 11,
         "name": "Encrypted device checkpoint + anti-split-brain retirement + secret-free source handoff",
         "status": "passed_local_linux_x64",
-        "evidence": "chronolog-db checkpoint.ts + tendril handoff/checkpoint verified with 100% recovery & DEVICE_RETIRED_BY_CHECKPOINT."
+        "evidence": "chronolog checkpoint.ts + tendril handoff/checkpoint verified with 100% recovery & DEVICE_RETIRED_BY_CHECKPOINT."
       },
       {
         "id": 12,
@@ -118,7 +120,7 @@
       },
       {
         "id": 13,
-        "name": "chronolog-db fast pure-JS test lane & AGENTS.md",
+        "name": "chronolog fast pure-JS test lane & AGENTS.md",
         "status": "passed_local_linux_x64",
         "evidence": "pnpm test:fast ran 59 pure-JS files in 33.53s."
       },
@@ -266,6 +268,5 @@
         }
       }
     }
-  ],
-  "qualificationScope": "historical-local-report-without-source-bindings-not-current-release-qualification"
+  ]
 }

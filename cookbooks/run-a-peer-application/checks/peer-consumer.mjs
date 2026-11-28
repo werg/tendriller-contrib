@@ -1,0 +1,162 @@
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { createApplicationSession, createLogGenesis, decodeEncryptedEnvelope, decodeSignedOperation, verifySignedOperation } from '@chronolog/peer-session';
+import { replayBlindHostControl } from '@chronolog/peer-session/kernel';
+import { openNativeDevice } from '@chronolog/peer-session/native';
+import { conversationImports, conversationTopics } from './peer-conversation.mjs';
+import { taskBoard, taskTopics } from './peer-task-board.mjs';
+
+const output = process.argv[2];
+const path = name => join(output, name + '.sqlite');
+const seed = (device, administrator = false) => ({
+  publicKey: device.identity.publicKey, wrapKey: device.wrapKey.publicKey, pqWrapKey: device.pqWrapKey.publicKey,
+  reader: true, writer: true, administrator,
+});
+const a = await openNativeDevice({ path: path('alice'), create: true });
+const b = await openNativeDevice({ path: path('bob'), create: true });
+const aliceKey = a.identity.publicKey;
+const bobKey = b.identity.publicKey;
+const created = await createLogGenesis({
+  creator: seed(a, true), members: [seed(b)], privateLog: true,
+  imports: conversationImports,
+  topics: { ...conversationTopics, ...taskTopics, groups: { module: 'chronolog/groups', export: 'privateGroups' } },
+  keysPolicy: { minSuite: 'hpke-xwing-aes256gcm', hideEnvelopeAuthor: true, paddingBucketBytes: 1024 },
+  seals: { reducers: ['conversation'] },
+});
+const options = { definition: taskBoard, genesis: created.genesisBytes, casNodes: created.casNodes };
+const sessions = [];
+try {
+  const alice = await createApplicationSession({ ...options, device: a });
+  sessions.push(alice);
+  const bob = await createApplicationSession({ ...options, device: b });
+  sessions.push(bob);
+  const submit = (session, command, input, operationId, time) =>
+    session.command(command, input, { operationId, authorTimestampMs: BigInt(time) });
+  const accepted = async operation => {
+    const { outcome, rejectionCode } = await operation.materialized();
+    assert.equal(outcome, 'accepted', rejectionCode ?? undefined);
+  };
+  const { operation: rotation } = await alice.rotateEpoch({ authorTimestampMs: 1n });
+  await accepted(rotation);
+  await accepted(await submit(alice, 'initializeTaskBoard', null, 'schema', 10));
+  await accepted(await submit(alice, 'addTask', { taskId: 'shared', title: 'Review the evidence' }, 'task', 20));
+  const initialFacts = await alice.exportFacts();
+  assert.equal(initialFacts.encryptedEnvelopes.length, 2);
+  for (const raw of initialFacts.encryptedEnvelopes) {
+    const envelope = decodeEncryptedEnvelope(raw);
+    assert.ok(envelope.author.every(byte => byte === 0));
+    assert.equal(envelope.mailboxTag.length, 64);
+    assert.equal(envelope.ciphertext.length % 1024, 16);
+  }
+  await bob.mergeFacts(initialFacts);
+  assert.equal(bob.hasEpochKey(0), true);
+
+  const late = await submit(alice, 'claimTask', { taskId: 'shared' }, 'alice-claim', 40);
+  const early = await submit(bob, 'claimTask', { taskId: 'shared' }, 'bob-claim', 30);
+  await accepted(late);
+  await accepted(early);
+  await accepted(await submit(alice, 'postMessage', { text: 'From Alice' }, 'alice-message', 50));
+  await accepted(await submit(bob, 'postMessage', { text: 'From Bob' }, 'bob-message', 45));
+
+  await alice.mergeFacts(await bob.exportFacts());
+  await bob.mergeFacts(await alice.exportFacts());
+  assert.equal(alice.inspectOperation(late.id).materialized.outcome, 'rejected');
+  assert.equal((await alice.operations.retry('alice-claim')).id, late.id);
+  assert.deepEqual((await alice.query('board', null)).value, [
+    { id: 'shared', title: 'Review the evidence', claimant: bobKey, status: 'open' },
+  ]);
+  // A dry run evaluates the same pipeline without signing or storing anything.
+  const storedBefore = (await alice.exportFacts()).encryptedEnvelopes.length;
+  const preview = await alice.simulate({ updates: [{ topic: 'tasks', input: {
+    preconditions: [{ sql: "SELECT claimant=actor() AND status='open' FROM tasks WHERE id=?", params: ['shared'], expect: { firstValue: 1 }, code: 'claim_required' }],
+    statements: [{ sql: "UPDATE tasks SET status='done' WHERE id=?", params: ['shared'] }],
+  } }] });
+  assert.equal(preview.ok, false);
+  assert.equal((await alice.exportFacts()).encryptedEnvelopes.length, storedBefore);
+  const wrongSigner = await submit(alice, 'finishTask', { taskId: 'shared' }, 'wrong-signer', 60);
+  assert.equal((await wrongSigner.materialized()).outcome, 'rejected');
+  await accepted(await submit(bob, 'finishTask', { taskId: 'shared' }, 'finish', 61));
+  await alice.mergeFacts(await bob.exportFacts());
+  await bob.mergeFacts(await alice.exportFacts());
+  assert.equal(alice.revision().stateRoot, bob.revision().stateRoot);
+
+  // Optional history admission: one administrator signature closes author time.
+  await accepted(await alice.admission.schedulePolicy({
+    effectiveAfterMs: 100n, policy: { kind: 'member-quorum', threshold: 1 }, authorTimestampMs: 70n,
+  }));
+  await bob.mergeFacts(await alice.exportFacts());
+  const confirmed = await submit(alice, 'postMessage', { text: 'Before the frontier' }, 'confirmed', 110);
+  await accepted(confirmed);
+  const lateOffline = await submit(bob, 'postMessage', { text: 'Late offline' }, 'late-offline', 120);
+  await accepted(lateOffline);
+  await alice.admission.createCheckpoint({ throughMs: 150n });
+  assert.equal(alice.admission.status().closedThroughMs, 150n);
+  assert.equal(alice.admission.opStatus(confirmed.id), 'finalized');
+  await alice.mergeFacts(await bob.exportFacts());
+  await bob.mergeFacts(await alice.exportFacts());
+  for (const session of [alice, bob]) {
+    assert.equal(session.admission.opStatus(lateOffline.id), 'excluded');
+    assert.deepEqual(session.admission.equivocations(), []);
+  }
+  assert.notEqual(bob.inspectOperation(lateOffline.id), null);
+  assert.equal(alice.revision().stateRoot, bob.revision().stateRoot);
+
+  const { value: { messages } } = await alice.query('conversation', null);
+  assert.deepEqual(messages.map(({ author, text }) => ({ author, text })), [
+    { author: bobKey, text: 'From Bob' }, { author: aliceKey, text: 'From Alice' },
+    { author: aliceKey, text: 'Before the frontier' },
+  ]);
+
+  // Key groups: an envelope group bound to a new topic, and a private row-box group.
+  const envelope = await alice.groups.create({
+    members: [], topics: { privateNotes: { module: 'app/conversation' } }, authorTimestampMs: 200n,
+  });
+  await accepted(envelope.operation);
+  await accepted(await alice.submit({ updates: [{ topic: 'privateNotes', input: { text: 'Only Alice' } }], authorTimestampMs: 210n }));
+  const rows = await alice.groups.create({ registry: 'groups', members: [bobKey], authorTimestampMs: 220n });
+  await accepted(rows.operation);
+  const firstBox = await alice.groups.seal(rows.groupId, { note: 'shared row' }, { registry: 'groups' });
+  await bob.mergeFacts(await alice.exportFacts());
+  assert.equal(bob.groups.groupOf('privateNotes'), envelope.groupId);
+  assert.equal(bob.groups.hasKey(envelope.groupId), false);
+  assert.equal(bob.topic('privateNotes'), null);
+  assert.ok(!JSON.stringify(bob.topic('$keys')).includes('privateNotes'));
+  assert.deepEqual(await bob.groups.unseal(firstBox), { note: 'shared row' });
+  const removed = await alice.groups.removeMember(rows.groupId, bobKey, { registry: 'groups', authorTimestampMs: 230n });
+  await accepted(removed.operation);
+  const laterBox = await alice.groups.seal(rows.groupId, { note: 'after removal' }, { registry: 'groups' });
+  await bob.mergeFacts(await alice.exportFacts());
+  assert.equal(await bob.groups.unseal(laterBox), null);
+  const rootsA = alice.partitionRoots(), rootsB = bob.partitionRoots();
+  assert.deepEqual(Object.keys(rootsB).sort(), ['default', 'public']);
+  assert.ok(Object.hasOwn(rootsA, envelope.groupId));
+  assert.deepEqual(rootsB.public, rootsA.public);
+  assert.deepEqual(rootsB.default, rootsA.default);
+  const control = await alice.exportPublicControlFacts();
+  const blind = await replayBlindHostControl({
+    genesis: created.genesis,
+    publicOps: await Promise.all(control.publicOps.map(async raw => verifySignedOperation(decodeSignedOperation(raw)))),
+    publicCasNodes: control.casNodes,
+    evidence: control.evidence,
+  });
+  assert.deepEqual(blind.topics.$seals, alice.topic('$seals'));
+  assert.equal(blind.topics.conversation, undefined);
+  assert.equal(blind.admission.closedThroughMs, 150n);
+  const root = alice.revision().stateRoot;
+  await alice.close();
+  const reopened = await createApplicationSession({
+    device: await openNativeDevice({ path: path('alice') }), applicationId: created.logId, definition: taskBoard,
+  });
+  sessions.push(reopened);
+  assert.equal(reopened.identity.publicKey, aliceKey);
+  assert.deepEqual((await reopened.query('conversation', null)).value.messages, messages);
+  assert.equal(reopened.revision().stateRoot, root);
+  console.log(JSON.stringify({
+    logId: created.logId, stateRoot: root, messages: messages.length, claimsConverged: true,
+    simulatedRejection: preview.rejectionCode, historyClosedThroughMs: '150', lateOfflineExcluded: true,
+    envelopeGroup: envelope.groupId, privateGroupRemovalForwardSecret: true, reopened: true,
+  }));
+} finally {
+  await Promise.allSettled(sessions.reverse().map(session => session.close()));
+  await Promise.allSettled([a.close(), b.close()]);
+}

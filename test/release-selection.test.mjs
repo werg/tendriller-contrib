@@ -22,7 +22,7 @@ function release(mutate = () => {}) {
     writeFileSync(join(dir, file), bytes);
     return { role, file, sha256: sha(bytes), size: bytes.length };
   });
-  const source = { repository: 'werg/chronolog-db', source: KERNEL, sourceTree: KERNEL_TREE, dirty: false };
+  const source = { repository: 'werg/chronolog', source: KERNEL, sourceTree: KERNEL_TREE, dirty: false };
   const body = {
     format: 'tendriller-release-composition-v1', version: VERSION, contract: 3, core: { repository: 'werg/tendriller', source: CORE, sourceTree: CORE_TREE, dirty: false },
     runtime: 'e'.repeat(64), chronolog: { session: source, authority: source, 'session-sql-browser': source },

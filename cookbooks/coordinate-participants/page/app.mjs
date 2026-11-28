@@ -2,8 +2,6 @@
 // session lifetime, operation persistence and guarded state transitions.
 import { captureCollaborationReader, createCollaborationClient, mountParticipantPanel, operationReference, receiptModel } from '@tendriller/core/collaboration';
 import { createViewStore } from '@chronolog/peer-session';
-import { encodeRecord, decodeRecord } from '@chronolog/authority';
-import { authorityRecord, authorityRecordBytes } from '@tendriller/core/authority';
 import { createLiveRun } from './domain/live-run.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -102,7 +100,7 @@ function paintOperations() {
         retainDraft(); $('#request-title').focus();
       }));
     }
-    if (state === null || state?.materialized) row.append(action('Remove this view’s reference', async () => { if(reference.proposalId)store.removeOperation(reference);retirePendingIntent(reference.operationId);paintOperations(); }));
+    if (state === null || state?.materialized) row.append(action('Remove this view’s reference', async () => { if(reference.opId)store.removeOperation(reference);retirePendingIntent(reference.operationId);paintOperations(); }));
     const details = node('details', ''), summary = node('summary', 'Operation details');
     details.append(summary, node('pre', JSON.stringify({ reference, state }, null, 2))); row.append(details);
     return row;
@@ -141,7 +139,7 @@ function paintTasks(value, taskId = selectedTask) {
           ? 'This accepted contribution is retained. Browse the evidence pages below to read its content.'
           : 'Open this conversation to read its accepted contributions.', 'muted'));
         row.append(diagnostics('Contribution origin', { resultId: acceptedResult.resultId, author: acceptedResult.author,
-          runId: acceptedResult.runId, claimEpoch: acceptedResult.claimEpoch, claimProposalId: acceptedResult.claimProposalId,
+          runId: acceptedResult.runId, claimEpoch: acceptedResult.claimEpoch, claimOpId: acceptedResult.claimOpId,
           operation: acceptedResult.operation ?? null }));
       }
       const eligible = !claim ? slot.eligibleSigners.includes(session.identity.publicKey) : claim.status === 'offered' && claim.claimant === session.identity.publicKey;
@@ -170,7 +168,7 @@ function paintTasks(value, taskId = selectedTask) {
           form.onsubmit = event => {
             event.preventDefault(); if (!input.value.trim()) return; button.disabled = true;
             void submit('result', { taskId: task.taskId, slotId: slot.slotId, resultId: freshId(),
-              claimEpoch: claim.claimEpoch, taskVersion: 1, claimProposalId: claim.claimProposalId,
+              claimEpoch: claim.claimEpoch, taskVersion: 1, claimOpId: claim.claimOpId,
               runId: claim.runId, endpointIncarnation: claim.endpointIncarnation, outcome: 'succeeded',
               content: { text: input.value.trim() } }, `Contribute to ${task.title}`).catch(report).finally(() => { button.disabled = false; });
           };
@@ -181,7 +179,7 @@ function paintTasks(value, taskId = selectedTask) {
           if (!currentEndpoint) row.append(node('p', 'The original local endpoint is gone. Acknowledge only after confirming its work has stopped.', 'review-note'));
           row.append(action('Acknowledge stopped work', () => submit('acknowledgeCancel', {
           taskId: task.taskId, slotId: slot.slotId, actionId: freshId(), claimEpoch: claim.claimEpoch,
-          claimProposalId: claim.claimProposalId, runId: claim.runId, endpointIncarnation: claim.endpointIncarnation,
+          claimOpId: claim.claimOpId, runId: claim.runId, endpointIncarnation: claim.endpointIncarnation,
         }, 'Acknowledge cancellation')));
         }
       }
@@ -217,7 +215,7 @@ function paintTasks(value, taskId = selectedTask) {
       for (const result of value.results) evidence.append(diagnostics(
         `${label(result.author)} · ${result.slotId} · ${result.disposition}`,
         { resultId: result.resultId, content: result.content, disposition: result.disposition,
-          author: result.author, operation: result.operation, claimEpoch: result.claimEpoch, claimProposalId: result.claimProposalId }));
+          author: result.author, operation: result.operation, claimEpoch: result.claimEpoch, claimOpId: result.claimOpId }));
       const previous = action('Previous evidence page', () => navigate(resultPages, 'previous'));
       const next = action('Next evidence page', () => navigate(resultPages, 'next'));
       previous.dataset.resultPage = 'previous'; next.dataset.resultPage = 'next'; evidence.append(previous, next);
@@ -277,7 +275,7 @@ function paintRuns() {
     if (value.expiresAtMs !== null) expiresAt = Math.min(expiresAt, value.expiresAtMs);
     const details = node('details', ''); details.append(node('summary', 'Run identity'), node('pre', JSON.stringify({
       signer: claim.claimant, runId: claim.runId, endpointIncarnation: claim.endpointIncarnation,
-      claimEpoch: claim.claimEpoch, claimProposalId: claim.claimProposalId }, null, 2))); row.append(details);
+      claimEpoch: claim.claimEpoch, claimOpId: claim.claimOpId }, null, 2))); row.append(details);
     return row;
   }));
   $('#runs-empty').hidden = liveRuns.size > 0;
@@ -582,12 +580,14 @@ for (const [name, pager] of [['tasks', taskPages], ['thread', threadPages]]) {
 }
 
 function mountProvisioning(){
-  const section=node('details',''),summary=node('summary','Authorize another device’s encrypted keys');section.append(summary);
-  section.append(node('p','Device enrollment and data keys are separate. Only an explicitly enrolled reader can receive keys. Never paste private signing keys or a raw epoch key.'));
-  const input=node('textarea','');input.rows=5;input.setAttribute('aria-label','Signed provisioning request or encrypted package');section.append(input);
-  section.append(action('Create this device’s request',async()=>{input.value=JSON.stringify(authorityRecord(encodeRecord(await session.provisioning.createProvisioningRequest())));}));
-  section.append(action('Prepare package for enrolled recipient',async()=>{const request=decodeRecord(authorityRecordBytes(JSON.parse(input.value)));input.value=JSON.stringify(authorityRecord(encodeRecord(await session.provisioning.exportProvisioning(request))));say('Encrypted package prepared for that exact authenticated recipient; transfer it explicitly.');}));
-  section.append(action('Import this device’s package',async()=>{await session.provisioning.importProvisioning(decodeRecord(authorityRecordBytes(JSON.parse(input.value))));await refresh({force:true});say('Recipient-bound keys installed durably. Original pending intents retain their identities.');}));
+  const section=node('details',''),summary=node('summary','Add another device');section.append(summary);
+  section.append(node('p','Device enrollment and data keys are separate. A new device signs in to this page and waits. An online administrator then admits it in one signed operation that seals the current key epochs to its wrap keys. Never paste private signing keys or a raw epoch key.'));
+  const status=node('p','','muted');section.append(status);
+  section.append(action('Check this device’s page key',async()=>{
+    status.textContent=await session.groups.hasKey('default')
+      ?'This device holds the page key. Earlier pending intents keep their identities.'
+      :'This device is waiting for an administrator to admit it. Its local drafts stay on this device.';
+  }));
   document.querySelector('.sidebar').prepend(section);
 }
 try {

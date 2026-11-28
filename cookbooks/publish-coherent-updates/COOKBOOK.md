@@ -41,8 +41,8 @@ A publisher can sign the complete UI before any browser has created the data
 root, and a later data operation never requires a new code release.
 
 The signing key needs the current signed `publisher` grant. That right is
-independent of `administrator`, reader/writer data access, finalizer eligibility
-and application SQL permissions. A publisher can release code without controlling
+independent of `administrator`, reader/writer data access, history-admission
+checkpoint signing and application SQL permissions. A publisher can release code without controlling
 membership, and an administrator without the publisher grant cannot release code.
 Keep the publisher's private signing identity outside authored assets and the
 repository.

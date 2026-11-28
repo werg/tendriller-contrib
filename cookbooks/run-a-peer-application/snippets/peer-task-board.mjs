@@ -1,42 +1,69 @@
-// Domain declarations only; initializeTaskBoard is a separate ordinary authored transaction.
-import { GROUP_COLLECTIVE_ID, defineApplication, defineCommand, defineQuery,
-  emit, program, sqlStatement } from '@chronolog/peer-session';
+import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session';
 import { conversation } from './peer-conversation.mjs';
 
+export const taskTopics = { tasks: { module: 'chronolog/sql' } };
 const input = properties => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const id = { type: 'string', minLength: 1, maxLength: 128 };
 const taskInput = input({ taskId: id });
 
-export const initializeTaskBoard = program(sqlStatement("CREATE TABLE tasks(id TEXT PRIMARY KEY, title TEXT NOT NULL, claimed_by TEXT, status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','done')))"));
 export const taskBoard = defineApplication({
   id: 'shared-peer-task-board', version: '1',
   commands: {
     ...conversation.commands,
-    addTask: defineCommand({ description: 'Create one task owned by the verified shared application collective.',
+    initializeTaskBoard: defineCommand({
+      description: 'Create the shared task table and its write policy.',
+      input: { type: 'null' },
+      prepare: () => [{
+        topic: 'tasks', input: {
+          action: 'migrate', mode: 'admin',
+          statements: ['CREATE TABLE tasks(id TEXT PRIMARY KEY, title TEXT NOT NULL, claimant TEXT, status TEXT NOT NULL DEFAULT \'open\')'],
+          policies: {
+            tasks: {
+              insert: "NEW.claimant IS NULL AND NEW.status = 'open'",
+              update: "NEW.id = OLD.id AND NEW.title = OLD.title AND NEW.claimant = actor() AND OLD.status = 'open' AND ((OLD.claimant IS NULL AND NEW.status = 'open') OR (OLD.claimant = actor() AND NEW.status = 'done'))",
+              delete: '0',
+            },
+          },
+        },
+      }],
+    }),
+    addTask: defineCommand({
+      description: 'Create an open task.',
       input: input({ taskId: id, title: { type: 'string', minLength: 1, maxLength: 512 } }),
-      prepare: ({ taskId, title }) => program(sqlStatement(
-        'INSERT INTO tasks(id,title,chronolog_owner) VALUES(?,?,(SELECT id FROM chronolog_principals WHERE key=?))',
-        [taskId, title, GROUP_COLLECTIVE_ID]), emit('tasks', { type: 'task.created', version: 1, taskId })),
+      prepare: ({ taskId, title }) => [{
+        topic: 'tasks', input: { statements: [{ sql: 'INSERT INTO tasks(id,title) VALUES(?,?)', params: [taskId, title] }] },
+      }],
     }),
-    claimTask: defineCommand({ description: 'Claim an open unclaimed task, rechecking the condition at execution.', input: taskInput,
-      prepare: ({ taskId }) => program(
-        sqlStatement("SELECT chronolog_assert((SELECT claimed_by IS NULL AND status='open' FROM tasks WHERE id=?),'task_unavailable')", [taskId]),
-        sqlStatement('UPDATE tasks SET claimed_by=lower(hex(chronolog_actor())) WHERE id=?', [taskId]),
-        emit('tasks', { type: 'task.claimed', version: 1, taskId })),
+    claimTask: defineCommand({
+      description: 'Claim an open task at its signed position in history.',
+      input: taskInput,
+      prepare: ({ taskId }) => [{
+        topic: 'tasks', input: {
+          preconditions: [{ sql: "SELECT claimant IS NULL AND status='open' FROM tasks WHERE id=?", params: [taskId], expect: { firstValue: 1 }, code: 'task_unavailable' }],
+          statements: [{ sql: 'UPDATE tasks SET claimant=actor() WHERE id=?', params: [taskId] }],
+          events: [{ topic: 'tasks', payload: { type: 'task.claimed', taskId } }],
+        },
+      }],
     }),
-    finishTask: defineCommand({ description: 'Complete a task still claimed by this authenticated author.', input: taskInput,
-      prepare: ({ taskId }) => program(
-        sqlStatement("SELECT chronolog_assert((SELECT claimed_by=lower(hex(chronolog_actor())) AND status='open' FROM tasks WHERE id=?),'claim_required')", [taskId]),
-        sqlStatement("UPDATE tasks SET status='done' WHERE id=?", [taskId]),
-        emit('tasks', { type: 'task.completed', version: 1, taskId })),
+    finishTask: defineCommand({
+      description: 'Complete a task still claimed by this signer.',
+      input: taskInput,
+      prepare: ({ taskId }) => [{
+        topic: 'tasks', input: {
+          preconditions: [{ sql: "SELECT claimant=actor() AND status='open' FROM tasks WHERE id=?", params: [taskId], expect: { firstValue: 1 }, code: 'claim_required' }],
+          statements: [{ sql: "UPDATE tasks SET status='done' WHERE id=?", params: [taskId] }],
+        },
+      }],
     }),
   },
   queries: {
-    board: defineQuery({ description: 'Read tasks and conversation from one coherent operation-set revision.', input: input({}),
-      read(view) {
-        const tasks = view.query('SELECT id,title,claimed_by,status FROM tasks ORDER BY id LIMIT 200').rows
-          .map(([id, title, claimedBy, status]) => ({ id, title, claimedBy, status }));
-        return { tasks, ...conversation.queries.conversation.read(view, {}) };
+    ...conversation.queries,
+    board: defineQuery({
+      description: 'Read the task board from a captured revision.',
+      input: { type: 'null' },
+      async read(view) {
+        const { rows } = await view.query('tasks', { sql: 'SELECT id,title,claimant,status FROM tasks ORDER BY id LIMIT 200' });
+        return rows.map(([id, title, claimant, status]) => ({ id, title, claimant, status }));
       },
     }),
   },

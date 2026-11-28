@@ -8,12 +8,12 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/docs/MEMBERSHIP.md", "https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/session/admission.mjs"]
+sources: ["https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/MEMBERSHIP.md", "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/session/admission.mjs", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/admission.ts"]
 ---
 
 # Choose page governance and public access honestly
 
-Most people assume a Tendriller page is private, sign-in protected, and end-to-end encrypted—because that is the default (`attestedAdmission` in `chronolog/admission` with `privateLog: true`). Chronolog unifies per-operation authorization (`authorize`), cross-topic semantic post-conditions (`verify`), live signals, org-group rules (`admission.groupPolicy`), and optional history admission (`admit`) into `$admission`, unlocking zero-OAuth public pages, embeddable dashboards, open community boards, and M-of-N multisig governance. Whenever a page departs from that private default, make its actual privacy and write model unmistakable in the interface.
+Most people assume a Tendriller page is private, sign-in protected, and end-to-end encrypted—because that is the default (`attestedAdmission` in `chronolog/admission` with `privateLog: true`). Chronolog puts per-operation authorization (`authorize`), cross-topic post-conditions (`verify(before, after, tx, ctx)`), live signal rules, org-group rules (`admission.groupPolicy`), membership queries (`query`, which backs `ctx.can`) and optional history admission (`admit`) in one `$admission` module. All presets come from `chronolog/admission` and share one core built by `defineAdmission(model)`. That enables zero-OAuth public pages, embeddable dashboards, open community boards, and M-of-N multisig governance. Whenever a page departs from that private default, make its actual privacy and write model unmistakable in the interface.
 
 ## Compare the four governance models
 
@@ -22,21 +22,22 @@ Most people assume a Tendriller page is private, sign-in protected, and end-to-e
 | **`attestedAdmission` (default)** | `true` (E2EE) | GitHub or Google OAuth + 1-RTT host attestation (with `pqWrapKey`) | Owner & admitted administrators (+ on-log `groupPolicy` org rules) | Personal tools, family pages, private team workspaces. |
 | **`openAdmission` (read-only)** | `false` (plaintext) | None for readers | Listed `admins` & writers | Public status boards, shared portfolios, embeddable interactive microsites, live event schedules. |
 | **`openAdmission` (open-write)** | `false` (plaintext) | None for readers or writers | Listed `admins` (`setOpen`, `setAdmin`, `vouchAuthor`, `setAntiSpam`) | Open guestbooks, public polls, collaborative community boards—paired with `chronolog/rls` write predicates! |
-| **`multisigAdmission` / custom `createAdmission`** | `true` or `false` | Optional / key-based (Ed25519 or WebAuthn P-256 via `crypto@2`) | `M`-of-`N` signers (`propose` / `approve`) or custom `{ authorize, verify, admit }` | Shared treasuries, high-assurance team logs, passkey-gated spaces, or cross-topic invariant enforcement. |
+| **`multisigAdmission` / custom `createAdmission({ base, ... })`** | `true` or `false` | Optional / key-based (Ed25519 or WebAuthn P-256 via `crypto@2`) | `M`-of-`N` signers (`propose` / `approve`) or custom `{ authorize, verify, admit, query }` overlaid on a preset `base` | Shared treasuries, high-assurance team logs, passkey-gated spaces, or cross-topic invariant enforcement. |
 
 ## Make deviations from private E2EE visible
 
 Never let a visitor type personal or confidential information into an unencrypted `openAdmission` page under the impression that it is private. Use the starter's `mountGovernanceBanner` helper (`shared/helpers/governance.mjs`)—or an equivalent clear notice—so that:
 
-- Standard private E2EE pages stay calm and clutter-free — UNLESS an opt-in Hosted MCP assistant is active, in which case `mountGovernanceBanner` displays an honest notice reminding the user that keys are unsealed strictly in RAM during `/mcp` requests and can be revoked anytime.
+- Standard private E2EE pages stay calm and clutter-free, unless an opt-in hosted MCP assistant is connected. Say plainly that hosted MCP is **host-trusted**: the server generates the grant's wrap key and seals it under its own OAuth signing key, so the host operator could unwrap that page's keys. The keys exist only in RAM during an `/mcp` request and the grant can be revoked at any time. Every other path (browsers, the agent program, sync and the mailbox) stays blind. `mountGovernanceBanner` shows this notice when a hosted participant is connected.
 - Public read-only pages clearly indicate **Public · Read-only (unencrypted)** and explain that anyone with the URL can view and sync peer-to-peer without signing in (with blind mailbox hydration even while the creator is offline).
 - Public open-write pages display a prominent warning badge (**Public · Open contributions**) reminding visitors not to enter private secrets, keep author-owned SQL guards (`NEW.author = actor()` / `OLD.author = actor()`) active, and allow admins to mute/block abusive keys (`blockAuthor` / `unblockAuthor`) or require vouching (`setAntiSpam({ requireVouch: true })`).
 - Multisig pages surface the active `M-of-N` threshold and any pending proposals awaiting co-signatures. Use `mountMultisigPanel({ root, session, peers, identity, wrapKey })` for 1-click signed join requests with a deterministic 6-digit out-of-band `verificationCode(logId, publicKey, wrapKey)` (`482-917`) and 1-click `approveMultisigAndSeal` co-signing.
 
-## On-log org-group rules & high-privacy `$keys.policy`
+## On-log org-group rules and per-group key policy
 
-- **On-log org-group policy (`$admission.admission.groupPolicy.rules`):** For team pages, canonical organization/team admission rules live directly on-log in `$admission` so blind hosts and full replicas enforce identical rules and derive D1 webhook indexes from the signed log.
-- **Metadata-hardened private spaces:** Pair private `$admission` with `$keys.policy` (`minSuite: 'hpke-xwing-aes256gcm'` for hybrid post-quantum X-Wing, `hideEnvelopeAuthor: true` + `paddingBucketBytes` for anonymous padded envelopes verified via `mailboxVerifyKeys`, and `distribution: 'tree'` for $O(\log N)$ Key-Tagged TreeKEM). See [Compartmentalize secrets with Private Vaults, SQL RLS crypto, TreeKEM, and anonymous envelopes](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
+- **On-log org-group policy (`$admission.admission.groupPolicy.rules`):** Organization and team admission rules live only on the log, in `$admission` (Team plan). Blind hosts and full replicas enforce the same rules, and the host derives its webhook indexes from the signed log. There is no separate host-side policy endpoint.
+- **Attested admission is bound to the log.** Host attestations use `chronolog/host-attestation/v2`: the signed payload names the log id, the device keys (including `wrapKey` and `pqWrapKey`) and an expiry. `$admission` rejects an attestation for another log (`attestation_log_mismatch`), an expired one (`attestation_expired`), or one whose wrap key differs from the member record (`attestation_wrap_key_mismatch`). Each admitted member records `admittedBy`.
+- **Metadata-hardened private spaces:** Each key group in `$keys.groups` carries its own policy: `minSuite: 'hpke-xwing-aes256gcm'` for hybrid post-quantum X-Wing lockboxes, `hideEnvelopeAuthor` and `paddingBucketBytes` for anonymous padded envelopes checked against each epoch's `mailboxVerifyKey`, and `distribution: 'tree'` for O(log N) Key-Tagged TreeKEM. See [Encrypt topics and rows with key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
 
 ## Keep host-level administration isolated
 
