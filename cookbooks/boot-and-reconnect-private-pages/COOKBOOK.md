@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/PERFORMANCE_PLAN.md", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -99,6 +99,22 @@ the snapshot and holds back the mailbox until the snapshot is adopted. Label a
 provisional first paint as such. Under open history there is no checkpoint, so
 expect provisional snapshots unless a history policy is scheduled.
 
+## Open from the device, whatever the network does
+
+After the first visit the service worker opens the saved release and the
+retained profile opens its session from local genesis, so a weak network never
+blocks launch. Pass `profileId` with `persistKey` to `createLiveView` so the
+last snapshot is kept in the profile's IndexedDB and painted, marked stale,
+before the Worker opens. A first open that fails for a transient reason (host
+unreachable, timeout, 429, 5xx) retries by itself with backoff; show the wait
+from `openBrowserOwner`'s `onRetry` rather than parking on a retry button.
+
+An expired sign-in is not lost access: the page keeps working locally under a
+"Sign in to sync" notice and syncs after sign-in. Only a confirmed on-log
+removal of this device wipes its local copy. Never request persistent storage
+at boot; the runtime asks on install or when writes cannot be delivered. See
+[local-first page loading](https://github.com/werg/tendriller/blob/HEAD/docs/LOCAL_FIRST.md).
+
 ## Harden what the host sees
 
 For sensitive private logs, set the default key group's policy to X-Wing
@@ -128,7 +144,10 @@ which phase is slow. It makes no network request.
 - Disconnect the peers, author distinct work, reconnect and compare coherent
   results. Repeat through a forced relay and through the mailbox.
 - Revoke a device, rotate keys, and verify the remaining members can author
-  and the removed device lacks the new epoch key.
+  and the removed device lacks the new epoch key. Once the removal is
+  confirmed, check that the removed browser deleted its local copy.
+- Let the page sign-in expire and reload: the saved release opens, local Save
+  still works, and the "Sign in to sync" notice appears without a reload loop.
 
 Use the [peer checks](../run-a-peer-application/checks/README.md) to qualify the
 native operation-set path. Execute the first-app browser gates from the same
