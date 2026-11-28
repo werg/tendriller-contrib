@@ -8,7 +8,7 @@ choices: ["Mutable $reducers vs selective kernel-enforced $seals (frozen / appen
 capabilities: []
 evidence: "explained"
 related: ["evolve-live-schema-and-reducers", "choose-page-governance", "make-results-final", "guard-crdt-assumptions"]
-sources: ["https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/seals.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/materializer/src/std/seals.ts"]
 ---
 
 # Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`

@@ -8,14 +8,13 @@ choices: ["Ordinary DOM, framework state, or a narrow declarative model", "Logic
 capabilities: []
 evidence: "explained"
 related: ["reconcile-concurrent-edits", "publish-coherent-updates", "capture-reviewed-evidence", "localize-an-interaction"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/ui.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/ui-schema.json", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/adaptive-checkin/index.html", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/test/continuity.spec.ts"]
 ---
 
 # Adapt an interface without losing work
 
 Use interface adaptation when an agent changes a page as the task evolves: adding a follow-up question to an inspection, switching a planning table into a focused task, or replacing a provisional recommendation with reviewed choices. The useful outcome is a better next action with the person's current work intact. A new layout does not justify discarding an unsent draft, selection, drawing, or pending submission.
 
-For a short, stable form, ordinary DOM updates are usually sufficient. A framework can clarify a complex editor's transitions. A narrow declarative model can help when agents repeatedly edit the same family of fields, but its schema and renderer become application responsibilities. The retired eleven-block, forty-block-bound model was one example, not the cookbook format or a core requirement. Prefer the smallest structure that makes identity and recovery explicit.
+For a short, stable form, ordinary DOM updates are usually sufficient. A framework can clarify a complex editor's transitions. A narrow declarative model can help when agents repeatedly edit the same family of fields, but its schema and renderer become application responsibilities. Prefer the smallest structure that makes identity and recovery explicit.
 
 ## Walk through an adaptive check-in
 
@@ -74,7 +73,7 @@ inspecting that operation should the application call
 Calling it for every snapshot recreates the data-loss problem.
 
 Use the helper shipped in the selected exact release, following its
-[maintained composition example](https://github.com/werg/tendriller/blob/master/docs/APP_PATTERNS.md#domain-views-you-can-import).
+[maintained composition example](https://github.com/werg/tendriller/blob/HEAD/docs/APP_PATTERNS.md#domain-views-you-can-import).
 Do not assume an older kit has these methods from its version string alone.
 Rehearse fresh-object updates during typing, before and after save confirmation,
 and during a conflicting remote edit. Preserve the input element, caret and

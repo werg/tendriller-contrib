@@ -8,7 +8,7 @@ choices: ["2-of-3 trusted contacts vs backup hardware device", "Zero-read guardi
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "coordinate-participants"]
-sources: ["https://github.com/werg/tendriller/blob/f637d182075b5b734dd3c216a0fa3eed78f6d2e1/docs/tutorial/shared/helpers/social-recovery.mjs"]
+sources: ["tendriller:docs/tutorial/shared/helpers/social-recovery.mjs"]
 ---
 
 # Set up trusted backup contacts for social recovery

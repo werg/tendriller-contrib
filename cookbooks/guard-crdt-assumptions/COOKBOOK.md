@@ -8,7 +8,7 @@ choices: ["Causal afterOps dependencies vs row-level based_on_row guards", "Auto
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "preview-agent-sql-branches"]
-sources: ["https://github.com/werg/chronolog/blob/9df55f0358482a71308cf3b1f235429d66b39a3b/packages/peer-session/src/assumptions.test.ts"]
+sources: ["chronolog:packages/peer-session/src/assumptions.test.ts"]
 ---
 
 # Guard CRDT edits with causal and row assumptions

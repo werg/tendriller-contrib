@@ -8,7 +8,7 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/MEMBERSHIP.md", "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/session/admission.mjs", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/admission.ts"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts"]
 ---
 
 # Choose page governance and public access honestly

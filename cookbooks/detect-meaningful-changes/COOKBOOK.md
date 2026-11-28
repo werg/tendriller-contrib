@@ -8,7 +8,6 @@ choices: ["Threshold, hysteresis, debounce, or cooldown", "Fixed or adaptive bas
 capabilities: []
 evidence: "explained"
 related: ["notice-visual-changes", "interpret-motion", "follow-location-progress", "choose-interruptions"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/motion.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/glance.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/geo.js", "https://github.com/werg/tendriller/blob/a0a84cc9e0db104313caf6ece2cbe0d009a9e19d/runtime/src/rules.ts"]
 ---
 
 # Detect meaningful changes cheaply
@@ -63,7 +62,7 @@ Keep sampling/filtering, detector state, event admission, and downstream action 
 
 Decide whether events produce a local highlight, a quiet telemetry record, an agent wake, or a reviewed action. Use [interruption choices](../choose-interruptions/COOKBOOK.md) for that policy. Cooldown can coalesce repeated notices while preserving an honest count or interval of suppressed observations. Do not silently convert “notifications suppressed” into “nothing happened.” A heuristic cannot authorize a consequential action just because a threshold was crossed.
 
-Let the person pause detection without deleting the session. Resuming after a long gap should show whether the baseline is retained, revalidated, or reset. Changing thresholds, calibration, source, or task revision should create a new parameter epoch; historical events keep their original meaning. The retired geofence code used thirty minutes as one state-age example, not a general expiry rule.
+Let the person pause detection without deleting the session. Resuming after a long gap should show whether the baseline is retained, revalidated, or reset. Changing thresholds, calibration, source, or task revision should create a new parameter epoch; historical events keep their original meaning. Thirty minutes is one plausible state-age limit for a geofence, not a general expiry rule.
 
 ## Complete the interaction
 

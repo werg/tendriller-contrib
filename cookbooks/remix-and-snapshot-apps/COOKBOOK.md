@@ -8,7 +8,7 @@ choices: ["Portable PageBlueprint export vs one-click host Remix", "Copying sche
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "guide-explicit-checkpoints", "publish-coherent-updates", "make-results-final"]
-sources: ["https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/AUTHORITY_AND_PUBLICATIONS.md"]
+sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md"]
 ---
 
 # Export portable app blueprints, remix pages, and schedule optional history admission

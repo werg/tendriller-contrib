@@ -8,7 +8,6 @@ choices: ["Live signal or durable event", "Every transient message or latest val
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "coordinate-devices", "observe-long-running-process", "present-live-measurements", "run-a-peer-application"]
-sources: ["https://github.com/werg/chronolog-db/blob/4efa3546f930734328879bdca3984282bd19156b/packages/signals/src/index.ts"]
 ---
 
 # Share live signals without recording history
@@ -53,8 +52,7 @@ The default peer signal policy reaches connected neighbors. A bootstrap may
 explicitly select bounded application delivery for multi-hop peers; that policy
 does not change the channel into a durable log. The current
 [multi-participant consumer](../coordinate-participants/checks/README.md) exercises
-two same-topic runs over that authenticated application route. Earlier standalone
-signal evidence retains the scope of its pinned package.
+two same-topic runs over that authenticated application route.
 
 For chunked previews, a missing chunk means the preview is incomplete. Include a
 stream/request ID and chunk index, detect gaps, and replace the preview from the
@@ -79,7 +77,7 @@ tendril.signals.install(session.signals);
 Do not install a second channel when the starter has already done this.
 Installation is separate from `tendril.application.install()`. If composition is
 asynchronous, explicitly await `tendril.signals.ready()`; `send()` itself never
-queues work while waiting for installation. The current [core signal guide](https://github.com/werg/tendriller/blob/master/docs/APPLICATION_SIGNALS.md)
+queues work while waiting for installation. The current [core signal guide](https://github.com/werg/tendriller/blob/HEAD/docs/APPLICATION_SIGNALS.md)
 describes session reach, local echo and transport limits.
 
 The session verifies the signal's scope, author, sequence and signed stream context
@@ -179,7 +177,7 @@ of implementing capability checks in application code.
 
 The standalone package is supplied as a dependency-free archive built from an
 exact Chronolog checkout; it is not yet published to npm. Follow the
-[package build and isolated-consumer instructions](https://github.com/werg/chronolog-db/blob/4efa3546f930734328879bdca3984282bd19156b/packages/signals/README.md#build-and-consume-the-standalone-package)
+[package build and isolated-consumer instructions](https://github.com/werg/chronolog/blob/HEAD/packages/signals/README.md)
 and install that archive into the consuming application. Construct
 `new SignalChannel({ scope, identity, authorize })`; `generateSignalIdentity()`
 can create a fresh standalone identity. Keeping an identity across restarts is
@@ -232,7 +230,7 @@ standalone signal channel.
 
 ## Use the same primitive for progress, previews and attention
 
-The small [live-run specimen](snippets/live-run.mjs) consumes only the public
+The small [live-run snippet](snippets/live-run.mjs) consumes only the public
 `Signals` port. It has no durable backend, database, transaction or finality
 request. `observeLiveRun` shows independently expiring progress and complete
 preview snapshots for one run and selected publisher. Use a run ID that identifies
@@ -266,11 +264,10 @@ from the same signing device can then use the same progress topic independently.
 An attached session owner supplies its endpoint ID and incarnation; applications
 must not claim another endpoint by filling those fields themselves. Optional
 endpoint selection prevents stale output from a previous attachment appearing in
-the current view. This specimen requires the stream-aware public signal contract;
-use the exact compatible package from the qualification manifest.
+the current view. This snippet requires the stream-aware public signal contract.
 
 Complete preview snapshots use `latest`; losing an intermediate snapshot does
-not create a hidden gap in concatenated text. The specimen bounds text to 8,192
+not create a hidden gap in concatenated text. The snippet bounds text to 8,192
 characters and expires progress and preview separately. If bandwidth calls for
 chunked previews instead, use `all`, chunk indexes and explicit incomplete-state
 handling as described above. A required final result is recorded through the
@@ -285,7 +282,7 @@ attention change as a transaction. If a transition requires acknowledgement or
 must be recovered, use a durable operation instead.
 
 Start these observers independently of durable application readiness. In the
-[peer specimen](../run-a-peer-application/checks/README.md), live subscription
+[peer check](../run-a-peer-application/checks/README.md), live subscription
 starts as soon as the same Chronolog participant is available, before the page's
 first durable query. `applicationReady` means the participant is available;
 Chronolog opens the database only when a data operation needs it. No second
@@ -403,5 +400,4 @@ ephemeral typing with retained messages through the same session API.
 | Diagnostic counters are absent or a link carries relayed authors | Absence remains unknown; link counts do not become an invented author clock offset. |
 
 These are adaptation checks. The standalone and integrated channel tests belong
-to Chronolog; existing source-pinned task/chat reports qualify only the exact
-versions and scenarios named in those reports.
+to Chronolog.

@@ -8,7 +8,7 @@ choices: ["Hosted MCP query_multiple_applications vs local workspace queryMultip
 capabilities: []
 evidence: "explained"
 related: ["connect-chatgpt", "coordinate-participants", "build-local-hybrid-memory"]
-sources: ["https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/docs/MULTI_PAGE_AGENTS.md"]
+sources: ["tendriller:docs/MULTI_PAGE_AGENTS.md"]
 ---
 
 # Federate queries across multiple pages from Hosted MCP or a local agent

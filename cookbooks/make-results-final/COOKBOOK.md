@@ -8,7 +8,7 @@ choices: ["Open history vs a scheduled history admission policy", "Which checkpo
 capabilities: []
 evidence: "explained"
 related: ["guard-crdt-assumptions", "choose-page-governance", "work-offline-and-reconnect", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
-sources: ["https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/tutorial/shared/helpers/finality-ux.mjs", "https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/tutorial/shared/helpers/allowances.mjs", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/admission.ts", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md"]
+sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:docs/CRDT_CONTRACT.md"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline

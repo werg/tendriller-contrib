@@ -8,7 +8,6 @@ choices: ["Active-turn steering or idle queue/resume", "Exact receiver identity 
 capabilities: []
 evidence: "explained"
 related: ["recover-outdated-work", "resume-across-sessions", "choose-interruptions"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/docs/AGENT_HOSTS.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/tools/bridges/test/pending-events.test.mjs"]
 ---
 
 # Connect an agent that actually resumes
@@ -42,7 +41,7 @@ Offer explicit cancellation or supersession only if the application has a define
 
 The agent is an application participant using the same owned session as browsers and other native peers. It reads coherent queries/events and observes session changes. A host adapter may turn a safe pending-work notice into an actual conversation wake, but it does not define another application event log, cursor HTTP service or WebSocket command protocol.
 
-The [native session CLI](https://github.com/werg/tendriller/blob/ecf3851957d8089075fa95ff19c4eb3b08941363/docs/tools/CLI.md) loads an explicit module that opens the actual session. Use its query, events, watch and operation inspection commands for that application. A watcher that prints a line cannot itself arrange a future agent turn; inspect and test the actual host's admission mechanism.
+The [native session CLI](https://github.com/werg/tendriller/blob/HEAD/docs/tools/CLI.md) loads an explicit module that opens the actual session. Use its query, events, watch and operation inspection commands for that application. A watcher that prints a line cannot itself arrange a future agent turn; inspect and test the actual host's admission mechanism.
 
 Choose process ownership deliberately. A bounded task must be rearmed when it finishes; an ongoing participant needs durable device storage, a named owner, restart policy and teardown. Device identity and the command journal belong to the session. A measurement process continuing to run does not prove an agent conversation can resume.
 
@@ -85,7 +84,7 @@ turn execution, application receipt and application answer as distinct stages.
 Use only a count or safe request reference in an unsolicited notice; the resumed
 agent rereads authorized application state. Respect the host's normal approval
 and sandbox settings. See the maintained core
-[conversation-delivery guide](https://github.com/werg/tendriller/blob/master/docs/CONVERSATION_DELIVERY.md)
+[conversation-delivery guide](https://github.com/werg/tendriller/blob/HEAD/docs/CONVERSATION_DELIVERY.md)
 for current host qualification, reconnect and failure handling. These documented
 mechanisms require the active/idle rehearsal below; they are not evidence that
 this cookbook has exercised the person's live conversation.
@@ -104,7 +103,7 @@ handler's lifetime and close it in the handler's cleanup. A final stopped
 announcement is best effort; stale expiry also handles a crash. Keep periodic
 presence out of durable history, and retain actual receipts and answers as
 separate application facts. Use core's maintained
-[agent request helpers and worker example](https://github.com/werg/tendriller/blob/master/docs/AGENT_REQUESTS.md)
+[agent request helpers and worker example](https://github.com/werg/tendriller/blob/HEAD/docs/AGENT_REQUESTS.md)
 rather than attaching a durable heartbeat to the native owner's transport loop.
 A stopped worker must make the UI unavailable while requests remain queued and
 the independent native session stays connected.
@@ -141,8 +140,7 @@ frontier can exclude a delayed one: when an event cursor reports a stale
 revision, stop, retain the old handled cursor, and rescan a fresh coherent view
 with durable deduplication. Reversible computation may follow a declared rederive
 policy, while irreversible work requires an explicit protected checkpoint or
-independently durable action capability. The pinned sources record historical
-origins, not an alternate active bridge implementation.
+independently durable action capability.
 
 ## Recover and retire visibly
 

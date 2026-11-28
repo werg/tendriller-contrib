@@ -6,7 +6,7 @@ group: "Keep work dependable"
 tags: ["offline", "drafts", "recovery"]
 choices: ["Saved publication versus unsaved optional capabilities", "Local materialization versus retention and finality", "Original retries versus reviewed reconciliation"]
 related: ["recover-outdated-work", "publish-coherent-updates", "resume-across-sessions"]
-sources: ["https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/BROWSER_API.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/PROTOCOL.md"]
+sources: ["tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md"]
 capabilities: []
 evidence: "explained"
 ---

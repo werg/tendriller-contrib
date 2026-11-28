@@ -1,8 +1,7 @@
 # A collection of adaptable cookbooks
 
-The maintainer's 16 November 2026 design replaces the unreleased component and
-starter catalog with reusable reasoning. This is a direct replacement with no
-compatibility APIs, old-format readers, state migration, or legacy fixture support.
+This collection is reusable reasoning, not a component or starter catalog. It
+has no compatibility APIs, alternate-format readers or state migrations.
 
 The canonical contribution is `cookbooks/<stable-id>/COOKBOOK.md`. Only `id`,
 `title`, and `summary` are required metadata. A guide explains applicability,
@@ -29,29 +28,22 @@ is the current composition for shared conversation and guarded agent work. It
 imports the maintained optional core collaboration module and Chronolog's public
 owner facade. Its independent views, review policy and qualification runner stay
 in Contrib. The underlying ownership, identity, routing, claim guards and
-operation-reference primitives stay in the public packages. Earlier narrow
-conversation and task-board specimens retain their exact historical evidence;
-new applications should use the current public primitives for these behaviors.
+operation-reference primitives stay in the public packages; applications use
+those primitives for conversation and task-board behavior.
 
 A core improvement should include its behavior across the relevant browser,
 service, SDK, and tools surfaces, meaningful failure tests, and an exact source
 reference from the affected guides. Revise existing abstractions freely when a
-coherent replacement gives authors a better model. Preserve historical evidence
-as evidence of its recorded source; do not make it certify an untested revision.
+coherent replacement gives authors a better model. A check certifies only the
+revision it ran against.
 
-Extract useful knowledge from every component, recipe, example, and operational
-guide before removing obsolete product surfaces. Three pilots—live measurements,
-reviewed capture, and private facilitation—must transfer their guarantees to
-different application layouts. Metadata, reading catalog, gallery, prompts,
-README, archives, and CI must describe the same target collection.
+Live measurements, reviewed capture, and private facilitation each carry their
+guarantees across different application layouts. Metadata, reading catalog,
+gallery, prompts, README, archives, and CI describe the same collection.
 
-Publication integrity describes actual authored bytes; provenance is advisory
-history, not a requirement to preserve source-byte equality. Keep attribution
-and third-party notices. Existing source terms are unchanged; do not infer or
-grant a new license.
-
-Implementation is checkpointed in small commits and coordinated with
-`werg/tendriller`.
+Publication integrity describes actual authored bytes; a cookbook's `sources`
+are reading pointers, not a requirement to preserve source-byte equality. Keep
+attribution and third-party notices; do not infer or grant a new license.
 
 ## Event delivery transport
 

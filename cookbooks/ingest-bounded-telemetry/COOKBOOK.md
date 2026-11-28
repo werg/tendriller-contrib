@@ -8,7 +8,6 @@ choices: ["File tail, snapshot command, or remote source", "Scoped producer iden
 capabilities: []
 evidence: "exercised"
 related: ["turn-records-into-signals", "present-live-measurements", "observe-long-running-process"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/docs/COLLECTOR.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/tools/collector/lib/stream-collector.mjs"]
 ---
 
 # Ingest telemetry with a bounded budget
@@ -32,7 +31,7 @@ page. The selected service's `/api/service` advertises publication capacity,
 currently **8 MiB per authored file and 25 MiB per page, including retained
 control bytes**. Claim does not increase that capacity. An unclaimed page expires
 after **24 hours**; producer activity neither claims it nor establishes an agent's
-availability. Follow the [current setup guide](https://github.com/werg/tendriller/blob/9e24deea741f828890feb7ea26d62b292df19518/docs/BUILD_AN_APP.md)
+availability. Follow the [current setup guide](https://github.com/werg/tendriller/blob/HEAD/docs/BUILD_AN_APP.md)
 for the selected service origin.
 
 These host publication limits and the unclaimed-page expiry are independent of
@@ -46,15 +45,13 @@ control rights. Enforce allowed observation commands and signal topics in
 application policy; source labels and topic names are not grants. Declare stable source/run identities, use ephemeral
 signals for transient readings, and submit retained observations through domain
 commands. Keep parsing, calibration and a bounded source spool separate from the
-maintained command retry journal. The [session tooling](https://github.com/werg/tendriller/blob/9e24deea741f828890feb7ea26d62b292df19518/docs/tools/CLI.md)
+maintained command retry journal. The [session tooling](https://github.com/werg/tendriller/blob/HEAD/docs/tools/CLI.md)
 exposes this session; there is no second hosted stream/collector data endpoint.
 Keep the producer's private device storage and credentials apart from the
 administrative host handle and out of authored pages and exports. Show its safe
 source name and allowed operations, never its credential.
 
-The source-pinned collector documents and code in this recipe's `sources` are
-historical provenance for acquisition and spool reasoning, not a current
-installation path. Acquisition health, stored commands, materialized observations,
+Acquisition health, stored commands, materialized observations,
 retained coverage and agent handling remain distinct.
 
 ## Choose acquisition and its failure meaning

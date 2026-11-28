@@ -8,7 +8,6 @@ choices: ["One file, modules, or nested pages", "Event/reply interaction or a da
 capabilities: []
 evidence: "explained"
 related: ["connect-resuming-agent", "publish-coherent-updates", "test-adaptive-page"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/examples/first-page/index.html", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/examples/first-page/run.mjs"]
 ---
 
 # Publish the smallest useful page
@@ -44,10 +43,9 @@ Errors should explain what can be done now. Connection loss can leave a request 
 The page uses the public runtime's installed application backend, backed by its
 owned Chronolog session. Commands, coherent queries, events, content and live
 signals share that application identity. The page chooses its DOM, navigation
-and conversation layout. See the [public core entry](https://github.com/werg/tendriller/blob/master/agent.md)
-and [session CLI](https://github.com/werg/tendriller/blob/master/docs/tools/CLI.md)
-for the actual operations. Historical `sources` above preserve provenance; they
-are not current executable fixtures.
+and conversation layout. See the [public core entry](https://github.com/werg/tendriller/blob/HEAD/agent.md)
+and [session CLI](https://github.com/werg/tendriller/blob/HEAD/docs/tools/CLI.md)
+for the actual operations.
 
 Follow [connected-app setup](../../guides/connected-app-setup.md) to check the
 selected host's creation readiness before installation and obtain its matching
@@ -81,12 +79,12 @@ and diagnostics.
 
 1. Build the useful interaction locally, including empty, pending, result, and error states. Separate local drafts from submitted snapshots and bind protected work to its original command context.
 2. Enumerate the actual file graph and entry point. Include every authored CSS file, image, module, lazy import, and worker that the page needs. Missing files are errors; a catalog does not fill them in.
-3. Pack and preview those exact files. A live preview supplies its real application bootstrap through the public [preview tool](https://github.com/werg/tendriller/blob/master/docs/tools/PREVIEW.md). Check narrow and wide layouts, keyboard use, rejected commands, recovery and unavailable capabilities.
+3. Pack and preview those exact files. A live preview supplies its real application bootstrap through the public [preview tool](https://github.com/werg/tendriller/blob/HEAD/docs/tools/PREVIEW.md). Check narrow and wide layouts, keyboard use, rejected commands, recovery and unavailable capabilities.
 4. Confirm that the signing key has the current signed `publisher` grant, which is independent of administrator, data and checkpoint-signing rights. Read the current publication head, sign the complete graph with the supplied publication helper and publish it. Retain the exact signed intent under its operation ID. After an uncertain response, inspect the [saved intent and receipt](../publish-coherent-updates/COOKBOOK.md#publish-with-an-independent-signed-publisher) before retrying that identity. A call can fail after host acceptance; a receipt is separate from the current selected head. A changed graph or stale predecessor requires a new reviewed publication.
 5. Open the intended page as its actual role. Verify the selected authored assets and complete a real application action. Test login, receiver readiness and deployed connectivity separately from the publication receipt.
 6. Give the person a brief handoff: the page URL, what it can do, how pending work behaves, and any setup still required. Keep management and stop/recovery routes reachable.
 
-Relative files resolve within the publication's actual directory. Nested HTML can be useful, but inspect framework-generated absolute paths and routing assumptions. The signed manifest names the complete authored graph. The host may inject its separately released runtime into served HTML; verify authored content hashes and the runtime identity at their respective boundaries. Historical snippets are not the bytes of the adapted page.
+Relative files resolve within the publication's actual directory. Nested HTML can be useful, but inspect framework-generated absolute paths and routing assumptions. The signed manifest names the complete authored graph. The host may inject its separately released runtime into served HTML; verify authored content hashes and the runtime identity at their respective boundaries. A cookbook snippet's bytes are not the adapted page's bytes.
 
 ## Grow from observed friction
 

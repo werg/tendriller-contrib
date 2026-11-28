@@ -8,7 +8,6 @@ choices: ["Manual entry or staged import", "All-or-nothing versus explicit parti
 capabilities: []
 evidence: "explained"
 related: ["turn-records-into-signals", "separate-evidence-interpretation", "review-exact-proposal", "build-correctable-forms"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/docs/COLLECTOR.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/field-notebook/model.mjs"]
 ---
 
 # Import information for review

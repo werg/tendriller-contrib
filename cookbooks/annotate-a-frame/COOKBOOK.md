@@ -8,7 +8,6 @@ choices: ["Normalized coordinates or source pixels", "Paused frame, explicit tra
 capabilities: []
 evidence: "explained"
 related: ["capture-reviewed-evidence", "reconcile-concurrent-edits"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/overlay.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/photo-inspector/index.html", "https://github.com/werg/tendriller/blob/2cbc6b9be59efad6fe8fdf3353e1858a8729f40e/contract/blobs.mjs"]
 ---
 
 # Annotate a particular image or frame

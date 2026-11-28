@@ -8,7 +8,7 @@ choices: ["Shared inbox or an authoritative claim policy", "Priority, due time, 
 capabilities: []
 evidence: "explained"
 related: ["search-and-filter-collections", "reconcile-concurrent-edits", "observe-long-running-process"]
-sources: ["https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/BROWSER_API.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/DURABILITY.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/EXPERIENCES.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/PROTOCOL.md"]
+sources: ["tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md"]
 ---
 
 # Triage an incoming queue without losing work

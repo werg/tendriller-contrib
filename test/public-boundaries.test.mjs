@@ -14,15 +14,9 @@ test('retired hosted signal calls fail in source and active Markdown examples', 
   }
 });
 
-test('historical provenance stays readable without exempting a later active example', () => {
-  const provenance = [
-    'Historical source: [connectSignals](https://example.test/old/connectSignals.mjs).',
-    'The removed `connectHostedSignals` helper is not a current integration.',
-    '```text', 'host.connectSignals(options)', '```',
-    '```js historical', 'host.connectSignals(options)', '```',
-  ].join('\n');
-  assert.deepEqual(publicSourceViolations(provenance, markdown), []);
-  assert.deepEqual(publicSourceViolations(`${provenance}\n\`\`\`js\nawait host.connectSignals();\n\`\`\``, markdown), ['retains a retired API']);
+test('every executable fence is checked; only non-executable fences are exempt', () => {
+  assert.deepEqual(publicSourceViolations('```text\nhost.connectSignals(options)\n```', markdown), []);
+  assert.deepEqual(publicSourceViolations('```js historical\nhost.connectSignals(options)\n```', markdown), ['retains a retired API']);
 });
 
 test('current installed-session examples pass and private source imports remain rejected', () => {

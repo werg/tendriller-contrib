@@ -8,7 +8,6 @@ choices: ["QR, typed link, or explicit device handoff", "Same page, participant 
 capabilities: []
 evidence: "explained"
 related: ["coordinate-devices", "resume-across-sessions"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/qr.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/multi-device-workshop/AGENT.md"]
 ---
 
 # Join or transfer a page across devices
@@ -26,7 +25,7 @@ For a person already signed in with retained, enrolled devices, opening the same
 | Join as a participant | Current authorized participant view | Authentication and assignment happen at the service boundary. |
 | Open a shared display | Deliberately public or authorized read-only projection | No raw private data or administrative credentials are exposed. |
 
-A device label describes purpose, not authority. The receiving page must obtain current authorized state rather than trusting query parameters that say “owner” or “facilitator.” The [public protocol](https://github.com/werg/tendriller/blob/master/docs/PROTOCOL.md) makes page selection and authenticated permissions separate concerns.
+A device label describes purpose, not authority. The receiving page must obtain current authorized state rather than trusting query parameters that say “owner” or “facilitator.” The [public protocol](https://github.com/werg/tendriller/blob/HEAD/docs/PROTOCOL.md) makes page selection and authenticated permissions separate concerns.
 
 ## Build a recognizable arrival journey
 
@@ -84,8 +83,7 @@ Resume a lost reply with the same signed request and browser key. Do not create 
 second grant, page or signer. An expired or stale request needs an explicit new
 review for that device. Do not silently grant rights, replace an identity or
 present a reviewed proposal as a connected application. Verify the actual peer
-session and same-key reopen separately. This cookbook's historical evidence does
-not certify a deployed service or the selected release.
+session and same-key reopen separately against the selected release.
 
 Authoritative accepted progress can be reloaded through an authorized read. An unsent local draft has different ownership and durability. Let the person choose whether to keep it local, transfer it through an authorized application mechanism, or export it for their own recovery. Do not imply that copying the page URL copied the draft.
 

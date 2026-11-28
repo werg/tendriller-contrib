@@ -9,3 +9,6 @@ test-results/
 .chronolog-build/
 
 .tendriller-build/
+
+qualification-matrix.json
+QUALIFICATION_MATRIX.md

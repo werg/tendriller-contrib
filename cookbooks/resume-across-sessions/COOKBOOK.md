@@ -8,7 +8,6 @@ choices: ["Task brief, handled cursor, view checkpoint, or local draft", "Author
 capabilities: []
 evidence: "explained"
 related: ["connect-resuming-agent", "coordinate-devices", "recover-outdated-work", "run-a-peer-application"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/docs/AGENT_HOSTS.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/multi-device-workshop/AGENT.md", "https://github.com/werg/tendriller/blob/a0a84cc9e0db104313caf6ece2cbe0d009a9e19d/runtime/src/control/experiences.ts"]
 ---
 
 # Resume across devices and agent sessions

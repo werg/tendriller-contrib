@@ -8,7 +8,6 @@ choices: ["Live acquisition, uploaded data, or declared simulation", "Raw retent
 capabilities: []
 evidence: "explained"
 related: ["connect-instrument", "present-live-measurements", "ingest-bounded-telemetry"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/hardware-experiment/AGENT.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/hardware-experiment/model.mjs"]
 ---
 
 # Run a bounded measurement experiment

@@ -8,7 +8,6 @@ choices: ["Latest reading, trend, or run comparison", "Raw values, EMA, or time-
 capabilities: ["streams"]
 evidence: "exercised"
 related: ["choose-data-model", "ingest-bounded-telemetry", "recover-outdated-work"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/README.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/chart.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/stream-view.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/examples/training-dashboard/model.mjs"]
 ---
 
 # Present live measurements honestly
@@ -42,7 +41,7 @@ Use series names, line patterns, and text as well as color. Keep focus stable wh
 
 Separate unit conversion from smoothing and display scale. A change of source unit or calibration is a semantic boundary: reject incompatible values, split the series, or apply a documented conversion. Do not merely relabel an axis. Keep raw values and conversion metadata available for review. A changed mapping or transform should invalidate an incompatible cache and identify the interpretation used by an export.
 
-For a long session, show the ingestion and retention status independently of whether a canvas is repainting. Pause or slow rendering when appropriate without silently dropping admitted data. Stop subscriptions when leaving the task; guard late callbacks so they cannot repaint a different run or a revoked view. The interaction choices in this section are proposed adaptations; the evidence record below covers only its named specimens and scenarios.
+For a long session, show the ingestion and retention status independently of whether a canvas is repainting. Pause or slow rendering when appropriate without silently dropping admitted data. Stop subscriptions when leaving the task; guard late callbacks so they cannot repaint a different run or a revoked view.
 
 ## Start with meaning and budgets
 
@@ -63,9 +62,9 @@ Choose the visible raw-data budget, server retention, and local checkpoint budge
 
 For a sample-weighted EMA, `s = alpha × y + (1 − alpha) × previous`. A larger alpha reacts faster. Fixed alpha weights samples rather than elapsed time. With irregular intervals, `alpha = 1 − exp(−deltaTime / tau)` can represent a time-decay model. Neither formula decides what a gap means. Choose whether a missing segment resets smoothing. Perform smoothing in original units before a logarithmic display unless a different scientific model is justified.
 
-For that time-decay model, require finite `tau > 0` and finite `deltaTime >= 0` in the same time units. Stream sequence order does not guarantee increasing source timestamps: choose a bounded reordering policy, exclude late points from the forward smoother while preserving their raw observations, or start a new segment after a source-clock reset. Do not feed a negative elapsed time into the formula; it produces a negative weight. At `tau = 2 seconds`, a zero interval gives weight `0` and a two-second interval gives approximately `0.632`. Define duplicate-time behavior explicitly because a zero weight leaves the smoothed value unchanged. These are proposed time-aware semantics; the linked numerical specimen exercises the separately described fixed-alpha model.
+For that time-decay model, require finite `tau > 0` and finite `deltaTime >= 0` in the same time units. Stream sequence order does not guarantee increasing source timestamps: choose a bounded reordering policy, exclude late points from the forward smoother while preserving their raw observations, or start a new segment after a source-clock reset. Do not feed a negative elapsed time into the formula; it produces a negative weight. At `tau = 2 seconds`, a zero interval gives weight `0` and a two-second interval gives approximately `0.632`. Define duplicate-time behavior explicitly because a zero weight leaves the smoothed value unchanged. These are proposed time-aware semantics; the linked numerical snippet exercises the separately described fixed-alpha model.
 
-The extracted chart seeded EMA at the oldest retained observation, restarted at gaps and nonpositive log values, and recomputed the bounded window after eviction. Earlier displayed averages could therefore change. Those are example semantics, not requirements on every adaptation. The [small numerical specimen](snippets/measurements.mjs) makes EMA decisions inspectable, and the [glanceable dashboard card snippet](snippets/dashboard-card.mjs) (with [executable check](checks/dashboard-card.test.mjs)) demonstrates bounded sparkline geometry, threshold tones, staleness detection, and "Ask agent" context handoff.
+One workable choice seeds EMA at the oldest retained observation, restarts at gaps and nonpositive log values, and recomputes the bounded window after eviction; earlier displayed averages can then change. Those are example semantics, not requirements on every adaptation. The [small numerical snippet](snippets/measurements.mjs) makes EMA decisions inspectable, and the [glanceable dashboard card snippet](snippets/dashboard-card.mjs) (with [executable check](checks/dashboard-card.test.mjs)) demonstrates bounded sparkline geometry, threshold tones, staleness detection, and "Ask agent" context handoff.
 
 ## Adapt the plan
 
@@ -81,7 +80,7 @@ The extracted chart seeded EMA at the oldest retained observation, restarted at 
 
 ## Two intentionally different adaptations
 
-A desktop observatory can use multiple aligned panels, a keyboard-operated shared-x inspector, and a detailed source/run table. It needs comparison and historical context. A mobile instrument can show one exact reading, freshness, a small trend, and a clear gap notice. It needs glanceable status, not desktop navigation. The [desktop specimen](https://github.com/werg/tendriller-contrib/blob/646ceca52c1cd4c164ef3af7c9bddeba3e3df90f/cookbooks/present-live-measurements/checks/desktop/index.html) and [nested mobile specimen](https://github.com/werg/tendriller-contrib/blob/646ceca52c1cd4c164ef3af7c9bddeba3e3df90f/cookbooks/present-live-measurements/checks/mobile/pages/index.html) use different DOM and information density. These archived specimens exercised the retired hosted stream runtime. Current adaptations use the common application session for retained events and its live signal channel for transient readings; their old browser results do not qualify this composition.
+A desktop observatory can use multiple aligned panels, a keyboard-operated shared-x inspector, and a detailed source/run table. It needs comparison and historical context. A mobile instrument can show one exact reading, freshness, a small trend, and a clear gap notice. It needs glanceable status, not desktop navigation. Use the common application session for retained events and its live signal channel for transient readings.
 
 Both must process the same admitted records, separate runs, retain raw values, and restore a coherent checkpoint. Neither needs contrib metadata in its published directory.
 

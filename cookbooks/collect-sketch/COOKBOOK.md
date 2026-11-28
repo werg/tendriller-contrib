@@ -8,7 +8,6 @@ choices: ["Bitmap snapshot or editable stroke/object model", "Local drawing vers
 capabilities: []
 evidence: "explained"
 related: ["capture-reviewed-evidence", "annotate-a-frame", "adapt-without-losing-work"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/collaborative-canvas/index.html", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/input-kit.js"]
 ---
 
 # Collect and discuss a sketch

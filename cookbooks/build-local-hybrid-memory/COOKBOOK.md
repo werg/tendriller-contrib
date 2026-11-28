@@ -8,7 +8,7 @@ choices: ["Deterministic local embeddings vs agent-supplied external vectors", "
 capabilities: []
 evidence: "explained"
 related: ["search-and-filter-collections", "choose-data-model", "run-a-peer-application"]
-sources: ["https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/docs/STATE_MODELS.md"]
+sources: ["tendriller:docs/STATE_MODELS.md"]
 ---
 
 # Build local-first encrypted AI memory and hybrid search

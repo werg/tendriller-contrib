@@ -8,7 +8,7 @@ choices: ["Events or permissioned SQL", "Open history or a scheduled history adm
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "recover-outdated-work", "resume-across-sessions", "observe-long-running-process", "manage-sensitive-data", "publish-coherent-updates", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md"]
 ---
 
 # Build a local-first peer application
@@ -84,7 +84,7 @@ second retry queue or regenerate signed time on retry.
 
 ## Render snapshots, preserve local drafts
 
-The [page specimen](checks/peer-ui/board.html) and compact layout render coherent
+The [board page](checks/peer-ui/board.html) and compact layout render coherent
 materialized snapshots plus separate local view state. `createLiveView`
 invalidation re-derives lists, counts, and details. It does not append transport
 arrivals to another mutable UI database. Stable `opId`s preserve selection

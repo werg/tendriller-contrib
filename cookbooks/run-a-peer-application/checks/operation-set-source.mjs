@@ -1,4 +1,4 @@
-// Single-format deletion gate for the executable peer consumers and specimens.
+// Single-format deletion gate for the executable peer consumers and examples.
 export function operationSetSourceViolations(source) {
   const errors=[];
   if (/peer-generation-v1|eligible-members-v1|createGenerationRegistry|signTransitionRequest|signControlRevision|signApplicationDescriptor|AbandonedOperationError/u.test(source)) errors.push('removed ordering authority API');

@@ -8,7 +8,6 @@ choices: ["Same view or complementary device purposes", "Targeted display versus
 capabilities: []
 evidence: "explained"
 related: ["join-across-devices", "collect-private-responses", "resume-across-sessions", "hand-off-responsibility"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/multi-device-workshop/AGENT.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/multi-device-workshop/app.js"]
 ---
 
 # Coordinate views and attention across devices
@@ -52,7 +51,7 @@ A three-device workshop uses the same distinctions: participant input, facilitat
 
 The selected application's authorization policy controls reads and mutations. In a hosted application the service enforces it; in a peer application replicas verify signed capabilities. A label such as “facilitator” or “projector” cannot establish those rights. A targeted reply may still be shared data; routing is not private storage. A shared projection should fetch only intentionally public information, never obtain private responses and hide them with CSS. Re-read current device/role state after the public runtime reports a change and invalidate in-flight private views when authority changes.
 
-Keep administrative handles and private agent credentials out of page links, device labels, QR codes, and shared state. Use the [public browser contract](https://github.com/werg/tendriller/blob/master/docs/BROWSER_API.md) for actual device and receipt semantics instead of inventing authority in application events.
+Keep administrative handles and private agent credentials out of page links, device labels, QR codes, and shared state. Use the [public browser contract](https://github.com/werg/tendriller/blob/HEAD/docs/BROWSER_API.md) for actual device and receipt semantics instead of inventing authority in application events.
 
 ## Route content to a task, not merely a screen
 

@@ -6,7 +6,7 @@ group: "Decide and act"
 tags: ["batch", "review", "partial-results"]
 choices: ["Exact selected snapshot versus changing query results", "Atomic transaction versus independent per-item outcomes", "Retry original item intent versus a newly reviewed batch"]
 related: ["review-exact-proposal", "recover-outdated-work", "undo-and-revise-work"]
-sources: ["https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/PROTOCOL.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/DURABILITY.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/BROWSER_API.md"]
+sources: ["tendriller:docs/PROTOCOL.md", "tendriller:docs/BROWSER_API.md"]
 capabilities: []
 evidence: "explained"
 ---

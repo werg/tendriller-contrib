@@ -8,7 +8,6 @@ choices: ["Provenance, deliberate dependency, and final publication identity", "
 capabilities: []
 evidence: "explained"
 related: ["publish-smallest-page", "adapt-without-losing-work", "test-adaptive-page"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/docs/ARTIFACTS.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/docs/PREVIEW.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/tools/cli/lib/pack.mjs", "https://github.com/werg/tendriller/blob/2cbc6b9be59efad6fe8fdf3353e1858a8729f40e/contract/blobs.mjs"]
 ---
 
 # Publish coherent page updates
@@ -47,7 +46,7 @@ membership, and an administrator without the publisher grant cannot release code
 Keep the publisher's private signing identity outside authored assets and the
 repository.
 
-The supplied tutorial's [publish.mjs](https://github.com/werg/tendriller/blob/master/docs/tutorial/publish.mjs)
+The supplied tutorial's [publish.mjs](https://github.com/werg/tendriller/blob/HEAD/docs/tutorial/publish.mjs)
 shows the actual helpers. It enumerates the complete authored directory, rejects
 symbolic links and records each file's path, type, size and SHA-256 hash. It reads
 the host's prepared `publicationAuthority` and current head, then calls
@@ -122,10 +121,10 @@ It constructs a URL without navigating, preserving the page's live application
 context or explicitly pinned publication. Asset and module URLs remain relative
 to their signed graph. Do not construct publication prefixes or use an immutable
 asset base as the application's document-navigation base. Follow the selected
-service's [browser API guide](https://github.com/werg/tendriller/blob/master/docs/BROWSER_API.md)
+service's [browser API guide](https://github.com/werg/tendriller/blob/HEAD/docs/BROWSER_API.md)
 and test both live and pinned nested-document navigation.
 
-Cookbook provenance names where an idea came from. A selected executable dependency may have a separate exact version and integrity lock. The publication identifies the final adapted authored bytes. These identities have different purposes: editing a copied snippet does not require pretending its old upstream digest still describes it.
+A cookbook's `sources` name where an idea came from. A selected executable dependency may have a separate exact version and integrity lock. The publication identifies the final adapted authored bytes. These identities have different purposes: editing a copied snippet does not require pretending its old upstream digest still describes it.
 
 The host supplies the selected runtime and injects its configuration into served HTML. Verify that actual runtime binding and complete graph as well as authored module bytes. Do not compare transformed HTML with the unmodified authored digest and call it the same representation.
 
@@ -137,7 +136,7 @@ Offer a concise update notice and an apply/defer action. Preserve focus, text se
 
 Use `tendril.publication.saveOffline()` to request readiness for the exact current publication. Its success does not establish readiness for a later version or unused optional models. Test nested routes and cold start in the actual browser, and keep incomplete saves visible.
 
-Preview serves the exact authored files. An optional authored bootstrap opens the real common application session and supplies it to the runtime. A missing dependency remains missing; preview does not fabricate hosted state, receipts or application authority. The [public tooling guide](https://github.com/werg/tendriller/blob/ecf3851957d8089075fa95ff19c4eb3b08941363/docs/tools/PREVIEW.md) explains that boundary.
+Preview serves the exact authored files. An optional authored bootstrap opens the real common application session and supplies it to the runtime. A missing dependency remains missing; preview does not fabricate hosted state, receipts or application authority. The [public tooling guide](https://github.com/werg/tendriller/blob/HEAD/docs/tools/PREVIEW.md) explains that boundary.
 
 ## Copy code with explicit data boundaries
 

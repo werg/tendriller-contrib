@@ -8,7 +8,6 @@ choices: ["Manual interpretation versus a selected model", "Engine assets, prove
 capabilities: []
 evidence: "explained"
 related: ["annotate-a-frame", "capture-reviewed-evidence", "discover-capabilities"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/pose.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/objects.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/text.js"]
 ---
 
 # Add local perception with an explicit engine

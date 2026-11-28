@@ -8,12 +8,11 @@ choices: ["Manual marking or heuristic events", "Rising edge/refractory period o
 capabilities: []
 evidence: "exercised"
 related: ["detect-meaningful-changes", "present-live-measurements", "discover-capabilities"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/motion.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/motion-companion/index.html"]
 ---
 
 # Turn noisy motion into useful events
 
-## Runnable current API specimen
+## Runnable snippet
 
 [motion.mjs](snippets/motion.mjs) implements `createMotionController` and a pure
 `createMagnitudeDetector`. It uses gravity-free `event.acceleration` in m/s²,

@@ -8,7 +8,6 @@ choices: ["Redacted local error ring buffer", "Ephemeral dev/telemetry signal st
 capabilities: ["signals"]
 evidence: "exercised"
 related: ["share-live-signals", "ingest-bounded-telemetry"]
-sources: []
 ---
 
 # Report live page errors and diagnostics to your agent

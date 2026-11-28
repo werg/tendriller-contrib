@@ -1,4 +1,4 @@
-# Sensing specimen checks
+# Sensing checks
 
 ## Deterministic gate
 
@@ -25,15 +25,11 @@ discarded reviews and that correcting a response cannot reenable denied inputs.
 
 ## Public runtime and session gate
 
-> **Qualification pending.** The runner now targets the authored operation-set
-> session, but both existing JSON reports below remain historical evidence only.
-> They have not been regenerated and do not qualify this port. Running it requires
-> a freshly built matching public runtime and installed public peer-session archive
-> exporting `/native.openDisposableNativeDevice`, `/worker` owner/session creation,
-> and `/browser.connectApplicationOwner`, including Worker signals and network
-> content support. A stale installed archive (including diag2) is not sufficient.
-> Packaging and the isolated browser run must be scheduled separately; this source
-> port alone is not a browser qualification.
+Running this gate requires a freshly built public runtime and an installed
+public peer-session archive that exports `/native.openDisposableNativeDevice`,
+`/worker` owner/session creation and `/browser.connectApplicationOwner`,
+including Worker signals and network content support. Packaging and the
+isolated browser run are scheduled separately from the deterministic gate.
 
 The optional [runner](run-public-sensing.mjs) requires a deliberately selected
 Tendriller checkout whose dependencies and public runtime build already exist.
@@ -43,7 +39,7 @@ dirty release archives into this collection.
 ```sh
 node cookbooks/capture-reviewed-evidence/checks/run-public-sensing.mjs \
   /absolute/path/to/tendriller \
-  cookbooks/capture-reviewed-evidence/checks/public-report.json
+  /new/sensing-report.json
 ```
 
 It resolves the public `@tendriller/runtime/kernel` export from
@@ -72,17 +68,9 @@ retention are checked independently; finality remains disabled. The test closes
 the Worker owner, page facade, Node session, browser and loopback server on exit;
 none is a long-running sync service.
 
-[public-report.json](public-report.json) records a historical execution's runtime ID, kernel
-digest, installed session version/digest and snippet hashes. This records a local
-development pairing. It is not a claim that the runtime is deployed, that an
-uncommitted revision is a release, or that all authored pages behave alike.
-
-[public-development-report.json](public-development-report.json) separately
-records the same actual browser/native flow against the final sensing-development
-Chronolog archive, including its SHA-256 and dirty provenance. The pinned public
-package pairing above remains intact. Both reports name their actual runtime and
-snippet bytes; neither establishes production deployment or physical hardware
-qualification.
+The optional report records the run's runtime ID, kernel digest, installed
+session version/digest and snippet hashes. It describes that local pairing; it
+does not establish deployment, release status or physical hardware behavior.
 
 ## Retention callback and cleanup
 
@@ -108,8 +96,7 @@ alone does not imply another device retained a permanent copy, and an earlier
 arriving operation can still revise it.
 
 Unsent draft bytes stay in memory. The current session's upload `discard()` and
-local `content.discard(reference)` enable explicit transient cleanup; this code
-targets that current API, not older artifacts. After dispatch, do not discard
+local `content.discard(reference)` enable explicit transient cleanup. After dispatch, do not discard
 until the receiver confirms it read the bytes. Local discard does not retract
 copies held by other peers.
 

@@ -13,7 +13,7 @@
 - [Evidence](guides/evidence.md)
 - [Validation](guides/validation.md)
 - [Packed peer and collaboration checks](cookbooks/run-a-peer-application/checks/README.md)
-- [Core public contract](https://github.com/werg/tendriller/blob/master/agent.md)
+- [Core public contract](https://github.com/werg/tendriller/blob/HEAD/agent.md)
 
 ## Access and identity
 

@@ -8,7 +8,6 @@ choices: ["Append-only note or structured observation record", "Original evidenc
 capabilities: []
 evidence: "explained"
 related: ["capture-reviewed-evidence", "reconcile-concurrent-edits", "ask-about-evidence"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/field-notebook/AGENT.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/field-notebook/model.mjs"]
 ---
 
 # Keep evidence and interpretation separate

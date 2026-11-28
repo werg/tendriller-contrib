@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, lstatSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-export const snapshotContentPaths = Object.freeze(['cookbooks', 'guides', 'README.md', 'PROVENANCE.md',
-  'catalog.json', 'index.html', 'agent.md', 'llms.txt', 'distribution/source-map.json']);
+export const snapshotContentPaths = Object.freeze(['cookbooks', 'guides', 'README.md', 'SOURCES.md',
+  'catalog.json', 'index.html', 'agent.md', 'llms.txt']);
 
 // A requested source label must describe this checkout, never supply identity
 // for bytes that Git cannot identify. Ignored build/dependency outputs are fine;

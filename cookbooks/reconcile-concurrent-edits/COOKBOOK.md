@@ -8,7 +8,7 @@ choices: ["Append-only, field patches, revision guards, or human merge", "Stable
 capabilities: []
 evidence: "explained"
 related: ["recover-outdated-work", "adapt-without-losing-work", "choose-data-model", "search-and-filter-collections", "undo-and-revise-work"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/list.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/ui.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/field-notebook/model.mjs", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/PROTOCOL.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/BROWSER_API.md"]
+sources: ["tendriller:docs/PROTOCOL.md", "tendriller:docs/BROWSER_API.md"]
 ---
 
 # Maintain a shared editable collection

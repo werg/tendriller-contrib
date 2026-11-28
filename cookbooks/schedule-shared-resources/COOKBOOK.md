@@ -6,7 +6,7 @@ group: "Guide and coordinate work"
 tags: ["scheduling", "resources", "concurrency"]
 choices: ["Advisory availability versus authoritative reservation", "Exclusive resources versus capacity and tentative holds", "Local-time intent versus exact instants and recurring exceptions"]
 related: ["review-exact-proposal", "reconcile-concurrent-edits", "plan-time-and-deadlines"]
-sources: ["https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/PROTOCOL.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/BROWSER_API.md"]
+sources: ["tendriller:docs/PROTOCOL.md", "tendriller:docs/BROWSER_API.md"]
 capabilities: []
 evidence: "explained"
 ---
