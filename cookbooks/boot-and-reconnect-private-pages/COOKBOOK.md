@@ -122,7 +122,9 @@ unreachable, timeout, 429, 5xx) retries by itself with backoff; show the wait
 from `openBrowserOwner`'s `onRetry` rather than parking on a retry button. A Worker
 that fails to load or boot (`WORKER_LOAD_FAILED`, `BOOT_TIMEOUT`) is retried the same
 way, and the runtime retries a page module script that fails to load, with an
-"Opening retries in N s…" notice, so a flaky first visit never sits silent.
+"Opening retries in N s…" notice, so a flaky first visit never sits silent. Load
+`configuration.json` with the starter's `loadPublicConfiguration()` rather than a bare
+`fetch`: it retries 5xx, network errors and truncated JSON, and fails only on 404.
 
 On a first visit, a view with zero records must not claim the page is empty.
 `session.status.extensions.history` is `awaiting-admission`, `catching-up`, `current` or
