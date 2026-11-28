@@ -86,13 +86,25 @@ alone, with two outcomes:
 - **Verified:** its last evidence record is a checkpoint that the log's
   `$admission` policy verifies, and the checkpoint's roots and inclusion set
   match the header. The state is adopted as an attested frontier.
-- **Provisional:** anything else. The state is shown as a first paint
-  (`session.snapshotProvisional`) but never re-exported, and replay of the
-  covered ops settles it (`settleProvisionalSnapshot()`): matching roots promote
-  it, a mismatch drops it (`rejectedSnapshots`) and replays from genesis.
+- **Provisional:** anything else, under the default `$admission.snapshotTrust:
+  'verify'`. The state is shown as a first paint (`session.snapshotProvisional`)
+  but never re-exported, and replay of the covered ops settles it
+  (`settleProvisionalSnapshot()`): matching roots promote it, a mismatch
+  discards it (`status.snapshotRejections`), re-derives from signed ops and
+  never adopts it again. Tendriller shows a security notice in Devices and
+  access ("A snapshot from <member> did not match the page's history and was
+  discarded").
+
+`snapshotTrust: 'administrators'` instead uses a bundle an administrator sealed
+without replay (`session.snapshotTrusted`; `auditSnapshot()` checks it on
+demand). It is the fastest cold start, and it trusts administrators not to
+forge state, including content attributed to others: keep it for single-owner
+pages. `snapshotTrust: 'none'` never adopts another device's bundle. Set it with
+`npm run init -- <slug> --snapshot-trust` or `tendril page snapshot-trust`.
 
 The bundle's seal identifies who sealed it and detects tampering; it does not
-make the bundle trusted, and neither do membership signatures. A device's own
+make the bundle trusted, and neither do membership signatures (except an
+administrator's under `snapshotTrust: 'administrators'`). A device's own
 local cache is the same bundle sealed by its own key. Snapshots are not exported
 while non-default key groups are bound. A device waiting for its key prefetches
 the snapshot and holds back the mailbox until the snapshot is adopted. Label a
@@ -108,6 +120,15 @@ last snapshot is kept in the profile's IndexedDB and painted, marked stale,
 before the Worker opens. A first open that fails for a transient reason (host
 unreachable, timeout, 429, 5xx) retries by itself with backoff; show the wait
 from `openBrowserOwner`'s `onRetry` rather than parking on a retry button.
+
+On a first visit, a view with zero records must not claim the page is empty.
+`session.status.history` is `awaiting-admission`, `catching-up`, `current` or
+`unknown`; it becomes `current` only after a host round that started after
+admission and key arrival converged (control, and mailbox on a private log).
+Show "Joining — waiting for approval" or "Syncing existing records…" until then
+(`zeroRecordState` in the starter's `persisted-view.mjs`) and keep Save
+available. After the back/forward cache, `attachment.resume()` re-sends status
+and one change notice, so live views re-derive without a manual refresh.
 
 An expired sign-in is not lost access: the page keeps working locally under a
 "Sign in to sync" notice and syncs after sign-in. Only a confirmed on-log
