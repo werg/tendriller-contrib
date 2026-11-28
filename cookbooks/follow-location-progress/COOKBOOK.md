@@ -8,12 +8,11 @@ choices: ["One fix, manual progress, or continuous tracking", "Accuracy filterin
 capabilities: []
 evidence: "exercised"
 related: ["detect-meaningful-changes", "guide-explicit-checkpoints", "choose-interruptions"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/geo.js", "https://github.com/werg/tendriller/blob/a0a84cc9e0db104313caf6ece2cbe0d009a9e19d/runtime/src/rules.ts"]
 ---
 
 # Follow location changes and route progress
 
-## Runnable current API specimen
+## Runnable snippet
 
 [location.mjs](snippets/location.mjs) supplies `admitFix`, great-circle distance in
 metres, an uncertainty-aware inner/outer `createArrivalTracker`, one-shot/watch
@@ -81,7 +80,7 @@ Filter or label stale and low-quality fixes before using them. A ten-metre desti
 
 Calculate geographic distance using a suitable great-circle method or reviewed geographic library with explicit units. Do not subtract latitude/longitude degrees and label the result metres. Handle invalid coordinates and impossible timestamps before applying arrival logic. A location fix is not a trustworthy wall-clock history merely because it contains a timestamp.
 
-Use distinct inner/outer radii when jitter near a boundary would repeatedly enter and exit. Inside the inner radius, admit an arrival candidate; beyond the outer radius, admit departure; in between, retain the previous state while valid evidence supports it. The retired core rule used a margin based on `max(20 m, radius × 0.25, min(accuracy, 200 m))`. That is source history, not a universal radius or proof of arrival.
+Use distinct inner/outer radii when jitter near a boundary would repeatedly enter and exit. Inside the inner radius, admit an arrival candidate; beyond the outer radius, admit departure; in between, retain the previous state while valid evidence supports it. One workable margin is `max(20 m, radius × 0.25, min(accuracy, 200 m))`. It is an example, not a universal radius or proof of arrival.
 
 Decide separately whether the first fix inside counts as arrival or only initializes state. An exit normally needs a previously observed inside state. A dwell rule can reduce transient passes, but missing fixes must not count as observed dwell time. Use [change-detection semantics](../detect-meaningful-changes/COOKBOOK.md) for those state transitions rather than assuming a timeout proves continued presence.
 

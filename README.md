@@ -49,8 +49,8 @@ composition. Prepare and publish the first version before asking for owner
 sign-in; do not wait for a “claimed” reply. Existing apps resume their retained
 participant and use the actual permission-review route. Keep the starter's
 session/Worker composition and adapt its
-[live-view, operation and review helpers](https://github.com/werg/tendriller/blob/master/docs/APP_PATTERNS.md).
-For camera/file, voice or optional inference, follow the [reviewed media flow](https://github.com/werg/tendriller/blob/master/docs/AI_INPUT.md)
+[live-view, operation and review helpers](https://github.com/werg/tendriller/blob/HEAD/docs/APP_PATTERNS.md).
+For camera/file, voice or optional inference, follow the [reviewed media flow](https://github.com/werg/tendriller/blob/HEAD/docs/AI_INPUT.md)
 and adapt its supplied `media/` modules. These are editable application files,
 not new contrib exports. Reading a cookbook alone does not integrate them.
 
@@ -60,8 +60,7 @@ and persistence after reload. A native process is optional, not a Save prerequis
 State which browsers and optional processes remain open for synchronization or
 history-admission checkpoints and how to resume them. On-demand
 tools and automatic future chat turns require separate verification. Then use the
-relevant cookbook to refine the task's choices and failure checks. Historical
-specimens below keep their recorded scope; this pointer does not revive them.
+relevant cookbook to refine the task's choices and failure checks.
 
 ## Browse the cookbooks
 
@@ -80,7 +79,7 @@ with both a browser and Python's default `urllib` user agent after deployment.
 
 Your page owns its HTML, CSS, JavaScript, state vocabulary, and interaction model.
 Copied snippets become editable application source. Core owns the public runtime,
-service guarantees, and optional [session, publishing, and preview tools](https://github.com/werg/tendriller/tree/master/tools).
+service guarantees, and optional [session, publishing, and preview tools](https://github.com/werg/tendriller/tree/HEAD/tools).
 The default core installs no application workflow. Deliberately selected trusted
 references live beside the cookbook that explains their policy.
 
@@ -265,5 +264,4 @@ contrib/core release synchronization. `dist/` contains a content-only site snaps
 and an archive manifest. See [validation](guides/validation.md) for browser and
 hosted qualification using explicitly supplied public core artifacts.
 
-[Source provenance and terms](PROVENANCE.md) remain explicit. This refactor grants
-no new license and makes no compatibility promise for retired product surfaces.
+See [sources and terms](SOURCES.md). This collection grants no new license.

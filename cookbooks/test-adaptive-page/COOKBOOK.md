@@ -8,7 +8,6 @@ choices: ["Numerical, browser, publication, or actual-service evidence", "Explic
 capabilities: []
 evidence: "explained"
 related: ["publish-coherent-updates", "capture-reviewed-evidence", "collect-private-responses"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/docs/PREVIEW.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/test/portable/flows.spec.ts", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/tools/preview/test/preview-http.test.mjs"]
 ---
 
 # Test an adaptive page honestly
@@ -57,7 +56,7 @@ but does not prove owner sign-in, key provisioning or persistence. The starter's
 guard intentionally keeps an unrelated localhost preview disconnected.
 
 For connected desktop/phone flows before production sign-in, use the
-[verified local release host](https://github.com/werg/tendriller/blob/master/docs/LOCAL_HOST.md)
+[verified local release host](https://github.com/werg/tendriller/blob/HEAD/docs/LOCAL_HOST.md)
 with the same exact package composition. Create a separate local test project,
 synthetic owner and fresh device storage. Create, prepare, publish, sign in as the
 owner, explicitly provision a second device key and exercise that application's real command/read path on localhost.
@@ -105,7 +104,7 @@ foreground suspension, and stop actions.
 
 ## Avoid false confidence
 
-Do not run a full deployment for every prose edit; validate metadata, links, and changed reasoning. Do not use a fixture screenshot as evidence that private records cannot leak. Remove tests that only protect the shape of a retired product. Preserve tests of target guarantees and rewrite their setup from fresh target state.
+Do not run a full deployment for every prose edit; validate metadata, links, and changed reasoning. Do not use a fixture screenshot as evidence that private records cannot leak. Preserve tests of target guarantees and rewrite their setup from fresh target state.
 
 ## Record a result that another maintainer can assess
 

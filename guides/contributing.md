@@ -17,8 +17,9 @@ tags: [evidence, review]
 ```
 
 Optional metadata includes `group`, `tags`, `choices` (two or three consequential
-decisions), `capabilities`, `related` (cookbook IDs), `sources` (exact historical
-revision URLs), and `evidence`. Keep authoritative descriptions here; the reading
+decisions), `capabilities`, `related` (cookbook IDs), `sources` (files the cookbook
+was written from, as `<repo>:<path>`, e.g. `chronolog:packages/materializer/src/std/admission.ts`;
+the check verifies each path exists), and `evidence`. Keep authoritative descriptions here; the reading
 catalog, gallery, agent summaries, README index, and prompts are generated from it.
 
 ## Write for adaptation
@@ -30,10 +31,10 @@ expected observations. Those questions matter; a rigid heading template does not
 
 Put explanation before snippets. State a snippet's inputs, outputs, units,
 assumptions, lifecycle, and failure behavior. Keep large derivations or selected
-verification specimens in linked `notes/`, `snippets/`, or `checks/` folders when useful.
+verification checks in linked `notes/`, `snippets/`, or `checks/` folders when useful.
 These folders organize content; they do not prescribe the reader's application.
 
-A larger specimen should exercise a decision or guarantee, not become the default
+A larger example should exercise a decision or guarantee, not become the default
 page download. Do not export a stable mount API, add a global component namespace,
 or require a universal data model. For pilots and difficult architectural patterns,
 show two meaningfully different layouts with shared semantic checks.
@@ -100,13 +101,8 @@ program carries control traffic only. Facts reach the host over one sync-v3
 link per session. The host is blind on every path except opt-in hosted MCP,
 which is host-trusted; never describe hosted MCP as blind.
 
-`npm run check` rejects retired hosted-signal calls and removed finality,
-vault, ring and provisioning APIs in all executable code and active Markdown
-fences. In the `run-a-peer-application`, `coordinate-participants` and
-`capture-reviewed-evidence` directories it also rejects removed ordering,
-authority and schema-admission names anywhere in the file, prose included. Quote removed code only in a `text` fence
-when it is truly needed; this is pre-release, so prefer describing only the
-current API. Keep all prose equally current.
+Describe only the current API, in code and prose alike. `npm run check`
+enforces this for executable code and Markdown fences.
 
 ## Review and maintain
 
@@ -119,4 +115,4 @@ UI continuity, and the actual host for authorization or transactions.
 Run `npm run build` after editing metadata, then `npm run check`. Generated files
 must match the source. See [evidence](evidence.md) before changing a label. No new
 license is granted by contributing to an unlicensed source; see
-[provenance and terms](../PROVENANCE.md).
+[sources and terms](../SOURCES.md).

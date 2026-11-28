@@ -8,7 +8,7 @@ choices: ["Private epoch-encrypted blobs vs public hash-addressed blobs", "Keyed
 capabilities: []
 evidence: "explained"
 related: ["capture-reviewed-evidence", "choose-data-model", "publish-coherent-updates"]
-sources: ["https://github.com/werg/tendriller/blob/7b963a6085d8e5c57054f3045b2540328336420d/session/publication-blobs.mjs"]
+sources: ["tendriller:session/publication-blobs.mjs"]
 ---
 
 # Store rich media lazily over P2P without bloating host storage

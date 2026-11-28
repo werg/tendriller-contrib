@@ -8,7 +8,7 @@ choices: ["Separate private log vs envelope key group vs private group row boxes
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "manage-sensitive-data", "collect-private-responses", "setup-social-recovery", "seal-rules-and-enforce-invariants"]
-sources: ["https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/CRDT_CONTRACT.md", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/SUBLINEAR_GROUP_ROTATION.md", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/std/groups.ts", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/peer-session/src/key-groups.test.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts"]
 ---
 
 # Encrypt topics and rows with key groups, and scale group rotation

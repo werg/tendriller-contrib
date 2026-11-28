@@ -8,14 +8,13 @@ choices: ["File or typed fallback versus a live sensor", "Inline review versus a
 capabilities: ["application content", "durable commands"]
 evidence: "exercised"
 related: ["discover-capabilities", "annotate-a-frame", "recover-outdated-work", "document-a-field-inspection"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/camera.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/input-kit.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/test/continuity.spec.ts", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/photo-inspector/index.html", "https://github.com/werg/tendriller/blob/2cbc6b9be59efad6fe8fdf3353e1858a8729f40e/contract/blobs.mjs"]
 ---
 
 # Capture, review, and send evidence
 
-## Runnable current API observation card
+## Runnable observation card
 
-The current [observation.mjs](snippets/observation.mjs), [card.mjs](snippets/card.mjs),
+The [observation.mjs](snippets/observation.mjs), [card.mjs](snippets/card.mjs),
 and [capture.mjs](snippets/capture.mjs) form a runnable agent-requested observation
 flow on the page's existing public runtime/session. A signed, addressed, bounded
 request renders a card; it never opens a sensor. The card presents typed/file
@@ -71,28 +70,26 @@ response and an explicitly declared retention command.
 
 Use this when a camera, microphone, file, sketch, or location adds evidence to a task. First ask what the agent needs to know and whether typed input or a file is enough. Opening a sensor, capturing a candidate, uploading bytes, and sending a command are separate decisions. A single button may coordinate them, but the person still needs an intelligible opportunity to review or discard sensitive material.
 
-## Adapt the current application source
+## Adapt the application source
 
-Core's [reviewed media guide](https://github.com/werg/tendriller/blob/master/docs/AI_INPUT.md)
+Core's [reviewed media guide](https://github.com/werg/tendriller/blob/HEAD/docs/AI_INPUT.md)
 provides the concrete camera/file → optional inference → editable review →
-declared command flow in its [first-app source](https://github.com/werg/tendriller/tree/master/docs/tutorial).
-This route depends on [core PR #60](https://github.com/werg/tendriller/pull/60)
-and a matching released host/package composition; its source is not a claim of
-deployed availability or an extension of this cookbook's historical test evidence.
+declared command flow in its [first-app source](https://github.com/werg/tendriller/tree/HEAD/docs/tutorial).
+The route needs a matching released host/package composition; its source alone
+does not establish deployed availability.
 
 Use the supplied `shared/media/panel.mjs` composition and import or adapt
 `shared/media/camera.mjs`, `shared/media/voice.mjs` and `shared/helpers/reviewed-input.mjs` for the task.
-The [application patterns](https://github.com/werg/tendriller/blob/master/docs/APP_PATTERNS.md)
+The [application patterns](https://github.com/werg/tendriller/blob/HEAD/docs/APP_PATTERNS.md)
 keep coherent views and uncertain operation identity attached to the same session.
 Optional inference uses `media/inference-client.mjs` and a deliberately enabled
 native peer with provider disclosure, device allowlisting and a request budget;
 provider credentials stay in that process and its result is only a suggestion.
 The person separately reviews and submits the declared command.
 
-Follow [Build an app](https://github.com/werg/tendriller/blob/master/docs/BUILD_AN_APP.md)
+Follow [Build an app](https://github.com/werg/tendriller/blob/HEAD/docs/BUILD_AN_APP.md)
 to deliver and verify the connected hosted flow, then exercise the task-specific
-failure cases below. The retired specimens later in this guide remain historical
-interaction evidence, not the implementation to install.
+failure cases below.
 
 ## Choose the capture flow
 
@@ -173,12 +170,12 @@ Use the immutable content reference when analysis or annotations must refer to t
 
 ## Different applications, same guarantees
 
-The [inline specimen](https://github.com/werg/tendriller-contrib/blob/646ceca52c1cd4c164ef3af7c9bddeba3e3df90f/cookbooks/capture-reviewed-evidence/checks/inline/index.html) uses an ordinary file input, text area, local review, and explicit send. The [fullscreen sketch specimen](https://github.com/werg/tendriller-contrib/blob/646ceca52c1cd4c164ef3af7c9bddeba3e3df90f/cookbooks/capture-reviewed-evidence/checks/fullscreen/index.html) uses a canvas capture route and a separate review step. Neither mounts a shared input component or assumes a universal event vocabulary. Both retained an immutable submitted snapshot and distinguished pending outcomes from new drafts. They are archived interaction evidence for a retired capture transport; current durable content and submission use the common application session.
+An inline form can use an ordinary file input, text area, local review and explicit send; a fullscreen sketch can use a canvas capture route and a separate review step. Neither needs a shared input component or a universal event vocabulary. Both retain an immutable submitted snapshot and distinguish pending outcomes from new drafts, using the common application session for durable content and submission.
 
-The additional evidence-tray, crop/redaction, and accessible review choices above
-are adaptation guidance; they are not added claims about the recorded pilot scope.
-
-Nine historical browser scenarios across these specimens passed, including local-storage failure, snapshot recovery, stale rejection, and new typing while acceptance was pending. Those retired transport fixtures do not qualify current content retention or command execution. The [common browser session gate](../run-a-peer-application/checks/README.md) separately exercises actual encrypted content, interrupted transfer, durable reopening and recovery; an adapted capture UI still needs its own interaction checks.
+The evidence-tray, crop/redaction, and accessible review choices above are
+adaptation guidance. Exercise local-storage failure, snapshot recovery, stale
+rejection, and new typing while acceptance is pending in the adapted capture UI.
+The [common browser session gate](../run-a-peer-application/checks/README.md) exercises encrypted content, interrupted transfer, durable reopening and recovery.
 
 ## Verify the flow
 

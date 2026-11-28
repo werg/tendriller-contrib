@@ -8,7 +8,7 @@ choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "run-a-peer-application", "publish-coherent-updates", "seal-rules-and-enforce-invariants"]
-sources: ["https://github.com/werg/tendriller/blob/5c7268ea2f90fbf471c82a5a54b1987c2aff0b0d/docs/STATE_MODELS.md", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/docs/PACKAGES_AND_DERIVATIONS.md", "https://github.com/werg/chronolog/blob/018a7ae7559fa62509e046a58240f46759b09c33/packages/materializer/src/wasm-sandbox.ts"]
+sources: ["tendriller:docs/STATE_MODELS.md", "chronolog:docs/PACKAGES_AND_DERIVATIONS.md", "chronolog:packages/materializer/src/wasm-sandbox.ts"]
 ---
 
 # Evolve live schemas, RLS rules, and ES Module reducers without redeploys

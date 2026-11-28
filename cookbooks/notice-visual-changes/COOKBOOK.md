@@ -8,7 +8,6 @@ choices: ["Previous, uploaded, or fixed reference frame", "Pixel difference or a
 capabilities: []
 evidence: "explained"
 related: ["capture-reviewed-evidence", "select-local-perception", "choose-interruptions"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/glance.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/camera.js"]
 ---
 
 # Notice meaningful visual changes
@@ -47,7 +46,7 @@ If automatic bounded submission is central to the task, obtain that choice expli
 
 ## Bound acquisition, inference, and disclosure separately
 
-The extracted component used a normalized threshold of 0.08 and a minimum upload interval of ten seconds. These are historical examples, not accuracy guarantees. Define the score's normalization before interpreting a number; raw 8-bit differences and normalized differences are not interchangeable.
+A normalized threshold of 0.08 and a minimum upload interval of ten seconds are reasonable starting points. They are examples, not accuracy guarantees. Define the score's normalization before interpreting a number; raw 8-bit differences and normalized differences are not interchangeable.
 
 Choose cadence from the shortest event that needs to be observed. A brief event can occur entirely between samples; increasing image resolution will not fix that gap. Choose a separate network/privacy budget for accepted uploads. Cooldown reduces repeated reports but cannot distinguish a shadow from a meaningful event.
 

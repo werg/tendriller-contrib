@@ -16,7 +16,7 @@ const index = groups.map(group=>`### ${group}\n\n`+entries.filter(e=>(e.group||'
 const readme = readFileSync(resolve(root,'README.md'),'utf8').replace(/<!-- cookbook-index:start -->[\s\S]*?<!-- cookbook-index:end -->/, `<!-- cookbook-index:start -->\n${index}\n<!-- cookbook-index:end -->`);
 const agent = [
  "# Tendriller cookbook reading index",
- "For initial setup, read [connected-app setup](guides/connected-app-setup.md). Keep the selected connector’s serviceOrigin or the origin supplied by the person. Call tendril_guide when available; use the returned same-origin setup links if the installed catalog omits it. Check /api/readiness before new-app downloads or installation, stop on paused or unverified creation, and verify the host’s immutable first-app release composition. An empty app list is not a missing plugin. Prepare and publish before owner sign-in; never block on a claimed reply. Existing apps resume their retained identity and actual permissions. Core’s deployed guide owns runnable setup; source-pinned evidence below records only the tested historical composition.",
+ "For initial setup, read [connected-app setup](guides/connected-app-setup.md). Keep the selected connector’s serviceOrigin or the origin supplied by the person. Call tendril_guide when available; use the returned same-origin setup links if the installed catalog omits it. Check /api/readiness before new-app downloads or installation, stop on paused or unverified creation, and verify the host’s immutable first-app release composition. An empty app list is not a missing plugin. Prepare and publish before owner sign-in; never block on a claimed reply. Existing apps resume their retained identity and actual permissions. Core’s deployed guide owns runnable setup.",
  "Inspect the task and existing files first. Select only relevant guides; related links are optional reading, not dependencies. Explain consequential choices and a plausible rejected alternative. Implement page-owned source through the public core contract. Reading a guide installs nothing.",
  "Use the [common application session](guides/application-primitives.md): one authored operation set and coherent derived views across native and browser peers. Application order is signed author time, signing key and stable opId only. Stored, materialized, retained and finalized are independent observations. Initialized browsers save and materialize offline without an agent, peer or checkpoint signer. Preserve exact signed intents and retry identities; late earlier facts can revise outcomes, and every rejection except operation_conflict consumes the operation ID. Preview mutations safely with session.simulate(). Consensus execution is deterministic under one fuel meter (GenesisLimits.maxFuel); larger reducers ship as chronolog-pkg/v1 packages built by @chronolog/pack.",
  "Keep account authority, unified $admission (authorize, verify() post-conditions, optional history admission, live signals, ctx.can), kernel-enforced $seals, key groups (chronolog/groups: $keys envelope groups with opaque ids bound to topics, private groups for row boxes, PQ X-Wing, TreeKEM, anonymous padded envelopes), SQL write RLS (groupBoxPolicy, sealRecipientsPolicy), publication and external-tool authority separate. Schema and permission changes are ordinary authored transactions. Payload roles grant no credentials. Open history admission is the ordinary default; scheduled policies (signed-frontier, threshold-quorum, member-quorum, optimistic-challenge, merkle-anchor, pinned-checkpoint) prove admission and closed time through checkpoints, never operation order. Explain late exclusion behind a closed frontier (session.admission.opStatus). Irreversible work needs verified final prerequisites and an idempotent external-effect protocol. Facts reach the host over one sync-v3 link per session. The host is blind except for opt-in hosted MCP, which is host-trusted.",
@@ -25,7 +25,7 @@ const agent = [
  "The [peer application cookbook](cookbooks/run-a-peer-application/COOKBOOK.md) uses public @chronolog/peer-session APIs directly. Prefer createLiveView/createViewStore or equivalent FRP derivation: materialized snapshot plus separate local drafts/view state. Invalidate and rederive after changed order, outcomes or schema; preserve stable selection and focus. Executable checks require matching immutable archives and fresh evidence for this protocol.",
  "Start from an [application journey](guides/use-cases.md) when the user names an outcome rather than a technical decision. Follow the person through first use, correction, completion, and return; preserve the evidence boundary of every claimed check.",
  index,
- "See [evidence](guides/evidence.md), [contribution guidance](guides/contributing.md), and [core public entry](https://github.com/werg/tendriller/blob/master/agent.md)."
+ "See [evidence](guides/evidence.md), [contribution guidance](guides/contributing.md), and [core public entry](https://github.com/werg/tendriller/blob/HEAD/agent.md)."
 ].join('\n\n') + '\n';
 const llmsGroups = groups.map(group=>`## ${group}\n\n`+entries.filter(e=>(e.group||'Other approaches')===group).map(e=>`- [${e.title}](${e.path}): ${e.summary}`).join('\n')).join('\n\n');
 const llms = `# Tendriller cookbooks
@@ -43,15 +43,14 @@ const llms = `# Tendriller cookbooks
 - [Evidence](guides/evidence.md)
 - [Validation](guides/validation.md)
 - [Packed peer and collaboration checks](cookbooks/run-a-peer-application/checks/README.md)
-- [Core public contract](https://github.com/werg/tendriller/blob/master/agent.md)
+- [Core public contract](https://github.com/werg/tendriller/blob/HEAD/agent.md)
 
 ${llmsGroups}
 `;
-const sourceMap = {format:'tendriller-cookbook-origins',cookbooks:entries.map(e=>({id:e.id,sources:e.sources||[]}))};
 const outputs = new Map([
  ['catalog.json',JSON.stringify(catalog,null,2)+'\n'],['index.html',gallery(entries)],['README.md',readme],['agent.md',agent],
  ['llms.txt',llms],
- ['distribution/source-map.json',JSON.stringify(sourceMap,null,2)+'\n'],
+
 ]);
 for(const [path,content] of outputs){if(check){if(readFileSync(resolve(root,path),'utf8')!==content)throw Error(`Generated file is stale: ${path}; run npm run build`);}else writeFileSync(resolve(root,path),content);}
 if(!check){

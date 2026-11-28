@@ -36,5 +36,4 @@ frame does not establish encryption, a database grant or a completed action.
 
 This local composition qualifies signal semantics and public API use. It does
 not establish Internet routing, browser background behavior or deployment
-authorization. Existing peer task/chat reports remain separate evidence for
-their recorded source and network topology.
+authorization.

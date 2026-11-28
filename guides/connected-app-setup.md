@@ -38,8 +38,8 @@ below.
 | Missing, unavailable or unsupported readiness | Stop and name the missing prerequisite; do not optimistically create or install. |
 | Existing application | Resume retained device identity, keys and local state first; refresh authority/discovery in the background. A new-creation pause alone does not disable it. |
 
-The [core build guide](https://github.com/werg/tendriller/blob/master/docs/BUILD_AN_APP.md)
-and [MCP workflow](https://github.com/werg/tendriller/blob/master/docs/MCP_AGENT_GUIDE.md)
+The [core build guide](https://github.com/werg/tendriller/blob/HEAD/docs/BUILD_AN_APP.md)
+and [MCP workflow](https://github.com/werg/tendriller/blob/HEAD/docs/MCP_AGENT_GUIDE.md)
 explain the source contract. Open pull requests and source changes do not establish
 what the selected origin has deployed. Report a missing endpoint or release as a
 specific upgrade boundary.
@@ -47,8 +47,8 @@ specific upgrade boundary.
 ## Use one verified immutable composition
 
 Use the discovery document's `firstApp.release`. Verify its manifest, composition
-identity and every required archive hash before installation. Retain provenance
-and the application lockfile. A mutable source-download URL or several packages
+identity and every required archive hash before installation. Retain the
+release manifest and the application lockfile. A mutable source-download URL or several packages
 with the same version do not prove a qualified composition.
 
 If the complete advertised release is unavailable, report that prerequisite.
@@ -63,7 +63,7 @@ retain this browser's signer, show honest progress while its own key proof, any
 owner review and key import complete, resume after a reload and bound retries to
 the page lifetime. Do not replace that flow with a collection of setup buttons,
 invent an identity fallback or poll the host while an initialized app is idle. The
-low-level ownership specimens in this collection assume an already initialized
+low-level ownership examples in this collection assume an already initialized
 profile; they do not replace first-visit enrollment. Retained profiles reopen local
 state before background host access; a cold browser needs real enrollment and key
 provisioning.
@@ -175,9 +175,9 @@ that sign-in there. A delayed review does not justify a second application, agen
 or signer. Reuse the saved workspace, device stores and operation references after
 each checkpoint.
 
-Core's [session bootstrap](https://github.com/werg/tendriller/blob/master/docs/SESSION_BOOTSTRAP.md),
-[multi-page agents design](https://github.com/werg/tendriller/blob/master/docs/MULTI_PAGE_AGENTS.md)
-and [MCP agent guide](https://github.com/werg/tendriller/blob/master/docs/MCP_AGENT_GUIDE.md)
+Core's [session bootstrap](https://github.com/werg/tendriller/blob/HEAD/docs/SESSION_BOOTSTRAP.md),
+[multi-page agents design](https://github.com/werg/tendriller/blob/HEAD/docs/MULTI_PAGE_AGENTS.md)
+and [MCP agent guide](https://github.com/werg/tendriller/blob/HEAD/docs/MCP_AGENT_GUIDE.md)
 describe workspace registration and explicit provisioning. Use them through the
 selected host's matching guide and complete release. A missing endpoint,
 incompatible storage or absent release remains an explicit upgrade boundary; this
@@ -212,7 +212,7 @@ from **Dashboard → Your agents → Add agent** and `workspace join` a fresh fo
 Page access follows the signed application grants of the key, so a new key also
 needs explicit signed enrollment and admission, with lockboxes sealed by a
 surviving administrator device. Core's
-[continuation guide](https://github.com/werg/tendriller/blob/master/docs/BUILD_AN_APP.md#continue-after-a-lost-credential-or-device)
+[continuation guide](https://github.com/werg/tendriller/blob/HEAD/docs/BUILD_AN_APP.md#continue-after-a-lost-credential-or-device)
 is authoritative; confirm that the selected host supports each route. Keep the
 original page identity, descriptor and device stores.
 
@@ -228,7 +228,7 @@ another secret, and never create another page to work around a credential proble
 When the requested result includes unattended replies in an existing conversation,
 read the selected service's `/docs/CONVERSATION_DELIVERY.md` (or
 `tendril_guide` topic `conversation` when advertised) before promising wake.
-Use the [maintained source guide](https://github.com/werg/tendriller/blob/master/docs/CONVERSATION_DELIVERY.md)
+Use the [maintained source guide](https://github.com/werg/tendriller/blob/HEAD/docs/CONVERSATION_DELIVERY.md)
 to distinguish available mechanisms from features deployed by that host.
 
 For Codex, inspect the installed CLI and the intended thread's store/daemon.
@@ -313,7 +313,7 @@ host's supported wake route passes the
 provide the honest on-demand/manual path from
 [assistant connection choices](../cookbooks/connect-chatgpt/COOKBOOK.md).
 
-In the pinned starter the optional assistant adapter runs inside the same agent
+In the starter the optional assistant adapter runs inside the same agent
 program (`npm run assistant:prepare` proposes the declared capabilities); the
 hosted MCP route is separate and evolving, so confirm what the selected host
 supports. Hosted MCP is host-trusted: the server generates each grant's wrap key
@@ -323,10 +323,6 @@ sibling clients; stopping the program closes every page owner. Optional event
 forwarding is an explicit reviewed choice, separate from ordinary queries and
 commands. It creates neither a subscription nor a future chat turn.
 
-Historical source pins and evidence labels retain their original scope. They
-neither certify these setup contracts nor substitute for deployment, account,
-browser or conversation checks on the selected host.
-
 ## Keep application traffic direct when possible
 
-Use the selected host's `/docs/PEER_CONNECTIONS.md` and the maintained native and browser owner helpers. They share one direct-first policy and automatic encrypted relay fallback. Native RTC is part of the standard session package; browser RTC runs in an attached page with the protocol owner retained in its Worker. Do not add a second discovery/retry loop or silently disable the direct opener. Verify real traffic and actual direct traffic; retain relay fallback for devices or networks that cannot connect directly. Historical receipts retain their historical scope; qualify this protocol and exact release graph independently.
+Use the selected host's `/docs/PEER_CONNECTIONS.md` and the maintained native and browser owner helpers. They share one direct-first policy and automatic encrypted relay fallback. Native RTC is part of the standard session package; browser RTC runs in an attached page with the protocol owner retained in its Worker. Do not add a second discovery/retry loop or silently disable the direct opener. Verify real traffic and actual direct traffic; retain relay fallback for devices or networks that cannot connect directly. Qualify this protocol against the exact release graph.

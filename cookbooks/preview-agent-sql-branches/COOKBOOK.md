@@ -8,7 +8,7 @@ choices: ["Direct agent writes vs human-reviewed Data PRs", "Automatic based_on_
 capabilities: []
 evidence: "explained"
 related: ["guard-crdt-assumptions", "choose-data-model", "evolve-live-schema-and-reducers"]
-sources: ["https://github.com/werg/tendriller/blob/f637d182075b5b734dd3c216a0fa3eed78f6d2e1/docs/tutorial/shared/helpers/proposals.mjs"]
+sources: ["tendriller:docs/tutorial/shared/helpers/proposals.mjs"]
 ---
 
 # Preview AI agent edits with zero-copy SQL branches

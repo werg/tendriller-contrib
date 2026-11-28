@@ -8,7 +8,7 @@ choices: ["On-demand tools or subscribed background help", "Enrolled remote read
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "manage-sensitive-data", "recover-outdated-work", "resume-across-sessions", "review-exact-proposal", "share-live-signals"]
-sources: ["https://github.com/werg/tendriller/blob/149ec6572992955f33fff995a2f7e69f1c3e7059/docs/CHATGPT_INTEGRATION.md", "https://github.com/werg/tendriller/tree/149ec6572992955f33fff995a2f7e69f1c3e7059/integrations/chatgpt/examples/kitchen", "https://github.com/werg/tendriller/tree/149ec6572992955f33fff995a2f7e69f1c3e7059/integrations/chatgpt/widget", "https://github.com/werg/tendriller/blob/149ec6572992955f33fff995a2f7e69f1c3e7059/integrations/chatgpt/WORKSPACE_AGENT.md", "https://github.com/werg/tendriller/blob/149ec6572992955f33fff995a2f7e69f1c3e7059/docs/SESSION_BOOTSTRAP.md", "https://github.com/werg/tendriller/blob/149ec6572992955f33fff995a2f7e69f1c3e7059/docs/INTEGRATION_OAUTH.md", "https://github.com/werg/tendriller/blob/149ec6572992955f33fff995a2f7e69f1c3e7059/docs/CLOUDFLARE_ASSISTANT.md", "https://github.com/werg/tendriller/blob/149ec6572992955f33fff995a2f7e69f1c3e7059/integrations/chatgpt/config.host-account.example.mjs", "https://github.com/werg/tendriller/blob/149ec6572992955f33fff995a2f7e69f1c3e7059/scripts/test-chatgpt-host.mjs", "https://github.com/werg/chronolog-db/blob/d014879ecb29714e80311d6101cfa8973953d5c4/packages/peer-session/src/tools.ts"]
+sources: ["tendriller:docs/CHATGPT_INTEGRATION.md", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/INTEGRATION_OAUTH.md", "tendriller:docs/CLOUDFLARE_ASSISTANT.md"]
 ---
 
 # Connect an application to an assistant and choose a fallback
@@ -24,8 +24,8 @@ routes through capability discovery and clear failure messages. Reading this
 cookbook grants no account, device or outbound-data permission. Its end-to-end
 evidence remains **explained**: native/MCP round-trip checks do not substitute for
 a live subscribed-chat deployment. See core's
-[Cloudflare assistant setup](https://github.com/werg/tendriller/blob/master/docs/CLOUDFLARE_ASSISTANT.md)
-and [ChatGPT integration guide](https://github.com/werg/tendriller/blob/master/docs/CHATGPT_INTEGRATION.md)
+[Cloudflare assistant setup](https://github.com/werg/tendriller/blob/HEAD/docs/CLOUDFLARE_ASSISTANT.md)
+and [ChatGPT integration guide](https://github.com/werg/tendriller/blob/HEAD/docs/CHATGPT_INTEGRATION.md)
 for the current hosted `/mcp` contracts.
 
 For several people, tools or agents in one application, compose the gateway with
@@ -41,7 +41,7 @@ request-worker availability and conversation-host delivery separate. Match
 presence to that worker's consumer/run and handled topics; only the worker's
 own lifetime may renew it. The [resuming-agent cookbook](../connect-resuming-agent/COOKBOOK.md)
 covers active Codex steering, idle queue/resume and the stopped-worker/native-owner-alive
-test. Follow core's [conversation-delivery guide](https://github.com/werg/tendriller/blob/master/docs/CONVERSATION_DELIVERY.md)
+test. Follow core's [conversation-delivery guide](https://github.com/werg/tendriller/blob/HEAD/docs/CONVERSATION_DELIVERY.md)
 through the selected service when commissioning a live route.
 
 ## Start with the current service guidance
@@ -65,11 +65,7 @@ assistant-connected apps; it does not imply a missing plugin or establish
 creation availability. The core CLI's `guide --server ORIGIN` and public
 discovery share the same navigation. Keep runnable setup procedures there.
 
-The source-pinned Node integration examples and qualification notes below are
-historical provenance only. They are not current installation instructions:
-do not import or deploy their archived standalone server, adapter, or bridge
-configuration. Use the current service guides and public controllers below.
-Ordinary OAuth-client calls do not require registering another independent agent
+Use the service guides and public controllers below. Ordinary OAuth-client calls do not require registering another independent agent
 binding.
 
 ## Choose the route by the desired interaction
@@ -106,21 +102,18 @@ retrievable through that API. Have the configured agent call the authorized
 write-back tool. Keep this route's credential and conversation identity separate
 from MCP Events subscriptions.
 
-The [historical Workspace adapter](https://github.com/werg/tendriller/blob/149ec6572992955f33fff995a2f7e69f1c3e7059/integrations/chatgpt/WORKSPACE_AGENT.md)
-implemented `trigger_workspace_agent` and `get_workspace_agent_run` with a
-`workspaceAgent` configuration at that pinned source. These are historical
-interface names, not tools promised by the current hosted endpoint. The design
-checked account access, selected source and event consent, persisted the
-caller-owned operation before sending, and sent static instructions with
-identifiers rather than the question. Its conversation key was scoped to the
-configured channel, exact issuer/subject and application. After asynchronous
-authorization, it reread the selected source and checked the same source
-revision synchronously immediately before provider egress. Already-started
-external I/O cannot be retracted by a later revision of the materialized request. Exact retries retain
-the original body and idempotency key. The bounded journal preserves accepted
-receipts, including late receipts after a later revision, without treating them as a
-current request or a signed application answer. Test this route with a real
-published channel before promising unattended completion.
+Design that route to check account access, the selected source and event
+consent, and to persist the caller-owned operation before sending. Send static
+instructions with identifiers rather than the question. Scope its conversation
+key to the configured channel, the exact issuer/subject and the application.
+After asynchronous authorization, reread the selected source and check the same
+source revision synchronously, immediately before provider egress. External I/O
+that has already started cannot be retracted by a later revision of the
+materialized request. Exact retries keep the original body and idempotency key.
+A bounded journal preserves accepted receipts, including late receipts after a
+later revision, without treating them as a current request or a signed
+application answer. Test this route with a real published channel before
+promising unattended completion.
 
 ## Put the trust boundaries in the implementation
 
@@ -151,8 +144,8 @@ The Worker uses the existing Tendriller account as the authorization server.
 It checks the exact OAuth grant and current owner, and serves the consent form
 at `/connections` after GitHub or Google sign-in. Configure the intended OAuth
 client on that service and use the participant's exact signed assistant proposal
-for application access. Follow the current service guide for supported issuers
-and configuration rather than a historical adapter.
+for application access. Follow the service guide for supported issuers
+and configuration.
 
 The service requires authorization code, PKCE S256, issuer/resource binding and
 current authorization checks. Existing upstream account-login tokens are not
@@ -168,8 +161,8 @@ and the integration's configuration documentation for the exact resource.
 
 ## Deploy on the Tendriller Worker
 
-Follow core's [Cloudflare assistant setup](https://github.com/werg/tendriller/blob/master/docs/CLOUDFLARE_ASSISTANT.md)
-and [OAuth setup](https://github.com/werg/tendriller/blob/master/docs/INTEGRATION_OAUTH.md)
+Follow core's [Cloudflare assistant setup](https://github.com/werg/tendriller/blob/HEAD/docs/CLOUDFLARE_ASSISTANT.md)
+and [OAuth setup](https://github.com/werg/tendriller/blob/HEAD/docs/INTEGRATION_OAUTH.md)
 to enable the service's single account-linked `/mcp` endpoint and `/connections`
 consent surface. Each page Durable Object owns its approved assistant connection,
 event inbox, and encrypted delivery queue while application code and durable state
@@ -217,29 +210,14 @@ write before that outer callback resolves. Propagate write failure instead of
 advancing the checkpoint; keep declined records distinct from delivered receipts.
 Do not share a mutable capture across concurrent delivery invocations.
 
-## Historical kitchen design (provenance only)
+## Worked example: a kitchen assistant
 
-The [pinned kitchen source](https://github.com/werg/tendriller/tree/149ec6572992955f33fff995a2f7e69f1c3e7059/integrations/chatgpt/examples/kitchen)
-records an older public-session/bootstrap and standalone integration. Its files,
-bridge setup and enrollment commands are not current installation directions.
-Do not import that archived infrastructure into a new app or use it as an OAuth
-fallback. Start with the selected service's current build guide and use the
-canonical scoped controller/event-delivery route above.
+Bind each assistance request to the original `cookingStepEventId` and the step
+ID from the same `kitchenContext` snapshot: retain the exact source event
+instead of substituting whichever step is current when the request is ordered.
+Republishing UI alone does not change an immutable domain definition.
 
-The pinned model's version 2 bound each request to the original
-`cookingStepEventId` and the step ID from the same `kitchenContext` snapshot.
-That is a useful domain invariant when implementing a similar current app:
-retain the exact source event instead of substituting whichever step is current
-when the request is ordered. The historical version number is not the version
-of the current starter, and republishing UI alone does not change an immutable
-domain definition.
-
-The following sequence describes that historical design, not a runnable setup
-procedure or a claim that its old tool names/configuration remain available.
-Current application creation, publication, browser enrollment and assistant
-consent follow the current service guides with their exact reviewed identities.
-
-The specimen follows this user-visible sequence:
+A kitchen assistant follows this user-visible sequence:
 
 1. The person selects a cooking step and writes a question. Typed input works
    without sensors. Validation happens before retention. The browser reserves
@@ -273,7 +251,7 @@ If the released-reference list is full, download it from **Released operation
 references**, select that file to verify and clear its matching entries, then
 retry the release. Newer entries remain. Keep the archive private.
 
-The events-only specimen keeps append-only request and response facts. Its
+An events-only variant keeps append-only request and response facts. Its
 query chooses a canonical matching response and reports additional or stale
 facts; it does not claim an atomic mutable-state guard. Author timestamps are
 signed statements about that author's clock, not trusted wall-clock deadlines.
@@ -303,7 +281,7 @@ and real transaction guards. A read followed by a command can race.
 | A closed frontier excluded the source request or reply | Delivery journal and exclusion evidence | Reread a coherent snapshot, display the exclusion, and require a deliberate new reviewed operation if still wanted; never silently retimestamp it |
 | An answer refers to an earlier cooking step | Original request and response provenance | Keep the response labeled stale; ask again only as a new deliberate task |
 | The card is unmounted or message outcome is uncertain | Existing conversation and request | Use normal tool calls or inspect the chat before sending another message |
-| A Workspace trigger timed out or its run completed without a reply | Original operation, idempotency key and provider receipt | Inspect the configured receiver's retained run/delivery receipt and query current application status through authorized tools; retry only the original request when permitted and verify its write-back access. The hosted endpoint does not promise the historical adapter's run-inspection tool |
+| A Workspace trigger timed out or its run completed without a reply | Original operation, idempotency key and provider receipt | Inspect the configured receiver's retained run/delivery receipt and query current application status through authorized tools; retry only the original request when permitted and verify its write-back access |
 | The delivery or Workspace journal is full | Existing receipts and uncertain operation identities | Stop new triggers, reconcile retained work and deliberately archive reviewed records; do not silently discard deduplication evidence |
 | Publisher authority is absent | Prepared assets and review intent | Ask the existing enrolled publisher to sign the exact release |
 
@@ -316,9 +294,7 @@ requirements. A tool listing is a capability description, not a grant.
 
 For a custom application domain, use the current native bootstrap and hosted
 assistant guide above with the selected service's exact OAuth resource. Keep
-authorization checks, keys and device signers on their owning participant. The
-historical standalone adapter is provenance, not an alternate installation path
-for the current hosted contract.
+authorization checks, keys and device signers on their owning participant.
 
 ## Verify the whole journey and its failures
 

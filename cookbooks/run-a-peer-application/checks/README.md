@@ -11,7 +11,7 @@ npm run test:packed-peer -- \
   --output /new/peer-check
 ```
 
-The runner checks package provenance and file digests and installs with lifecycle
+The runner checks the archive's `provenance.json` and file digests and installs with lifecycle
 scripts disabled. The report records the archive, fixture and dependency-lock
 hashes plus observed results. The scenario opens two native stores, distributes
 epoch keys in signed X-Wing lockboxes, checks padded anonymous envelopes, races
@@ -37,14 +37,13 @@ partition roots. The original signer then reopens offline with the same
 projection.
 
 The scenario needs a Chronolog archive with key groups (`session.groups`,
-`chronolog/groups`). That means commit `018a7ae` or later. Earlier archives
-such as `115ddc0b` fail at genesis because they lack `chronolog/groups`. Private
-groups on a log whose default group sets `minSuite: 'hpke-xwing-aes256gcm'` are
-rejected with `suite_below_minimum` as of `a424c63`. The private-group epoch
-header omits its suite, so the registry assumes X25519. The check keeps the
-X-Wing floor and will fail at that step until Chronolog records the suite.
+`chronolog/groups`). Private groups on a log whose default group sets
+`minSuite: 'hpke-xwing-aes256gcm'` are rejected with `suite_below_minimum`,
+because the private-group epoch header omits its suite and the registry assumes
+X25519. The check keeps the X-Wing floor, so it fails at that step until
+Chronolog records the suite.
 
-The [Tendriller development guide](https://github.com/werg/tendriller/blob/master/docs/DEVELOPMENT.md)
+The [Tendriller development guide](https://github.com/werg/tendriller/blob/HEAD/docs/DEVELOPMENT.md)
 documents the maintained host, browser, native transport and first-app gates.
 Run those against the same archive graph to qualify RTC, relay, actual Worker
 storage, publication and live failover. This cookbook's fact transfer is direct,

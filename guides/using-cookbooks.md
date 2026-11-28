@@ -31,8 +31,8 @@ Import `createLiveView` from `@chronolog/peer-session/browser` (or `@chronolog/p
 bounded `ready()` for the first coherent read so ordinary recovery does not
 tear down a healthy connection. Import or adapt the starter's
 `shared/helpers/operation-view.mjs` and, when needed, `shared/helpers/reviewed-input.mjs` as
-described in [Application patterns](https://github.com/werg/tendriller/blob/master/docs/APP_PATTERNS.md).
-The [media guide](https://github.com/werg/tendriller/blob/master/docs/AI_INPUT.md)
+described in [Application patterns](https://github.com/werg/tendriller/blob/HEAD/docs/APP_PATTERNS.md).
+The [media guide](https://github.com/werg/tendriller/blob/HEAD/docs/AI_INPUT.md)
 supplies the camera/voice controllers and explicit native inference example.
 Record the modules used and the behavior changed for the task. Keep the real
 session as their state owner; a new REST/SSE service or persistence layer needs
@@ -57,7 +57,7 @@ and cookbook reading support that result; neither establishes it on its own.
    core and its public API, then revise the recipe to use that guarantee.
 6. Exercise the selected failure cases and actual platform guarantees. Distinguish
    fixture/browser evidence from service authorization and transaction evidence.
-7. Preserve useful provenance, assumptions, and material deviations for future work.
+7. Record which cookbooks you adapted, your assumptions, and material deviations for future work.
 
 ## Read the strength of a statement
 
@@ -78,24 +78,10 @@ for coordinating a platform fix with its examples and verification.
 
 Start with [the smallest useful page](../cookbooks/publish-smallest-page/COOKBOOK.md)
 and [choosing a data model](../cookbooks/choose-data-model/COOKBOOK.md). Use the
-[current core public entry](https://github.com/werg/tendriller/blob/master/agent.md) for exact
+[current core public entry](https://github.com/werg/tendriller/blob/HEAD/agent.md) for exact
 operations, authentication, and current limits.
 
-## Current references versus historical provenance
+## Runnable references
 
-For runnable commands and supported paths, use the [current core CLI](https://github.com/werg/tendriller/blob/master/docs/tools/CLI.md), [tool artifacts](https://github.com/werg/tendriller/blob/master/docs/tools/ARTIFACTS.md), and [preview guide](https://github.com/werg/tendriller/blob/master/docs/tools/PREVIEW.md). In a release archive, commands live under `bin/`; `tools/cli/bin/` is a source-checkout path. Published releases provide `manifest.json` and `SHA256SUMS`, not `tools-manifest.json`. Cookbook `sources:` URLs are immutable **historical provenance**, often referencing files moved out of contrib; they are not instructions to fetch those paths from current `main`.
+For runnable commands and supported paths, use the [current core CLI](https://github.com/werg/tendriller/blob/HEAD/docs/tools/CLI.md), [tool artifacts](https://github.com/werg/tendriller/blob/HEAD/docs/tools/ARTIFACTS.md), and [preview guide](https://github.com/werg/tendriller/blob/HEAD/docs/tools/PREVIEW.md). In a release archive, commands live under `bin/`; `tools/cli/bin/` is a source-checkout path. Published releases provide `manifest.json` and `SHA256SUMS`, not `tools-manifest.json`.
 
-## Reviewed core target (historical)
-
-The API examples in this expansion were reviewed against
-[Tendriller `7668af407fd0`](https://github.com/werg/tendriller/tree/7668af4ae59ae7dced87eba999bd040836f9fc06),
-implemented in [core PR #34](https://github.com/werg/tendriller/pull/34). This historical target is not the current source of installation instructions. It
-includes conditional shared-state transactions, coherent state snapshots, durable
-timer commands, sensor cancellation, and durable browser receipt settlement.
-
-Use built and deployed artifacts that contain these APIs before adapting the new
-examples. A source link or an open pull request does not establish that a running
-service has them. Follow the core operational requirements for the target's fresh
-storage baseline; preserve a deliberate distinction between reviewed source and
-an exercised deployment. Older source hashes retained in individual guides record
-historical provenance and evidence.

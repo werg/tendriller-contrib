@@ -8,7 +8,6 @@ choices: ["Public poll or authorized private records", "Revisioned answers or ap
 capabilities: ["application membership", "guarded commands", "coherent queries"]
 evidence: "explained"
 related: ["review-exact-proposal", "choose-data-model", "coordinate-devices", "manage-sensitive-data"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/workflows/server.ts", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/workflows/test/sessions.test.mjs", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/facilitated-session/AGENT.md"]
 ---
 
 # Collect private responses and publish a reviewed aggregate
@@ -80,8 +79,3 @@ Use keyboard-accessible forms and meaningful labels. Store recoverable drafts on
 | Reader membership changes. | New access follows actual control and key policy; cached private UI clears without claiming past plaintext was erased. |
 | Content retention or one cross-application close fails. | The result identifies the missing coverage instead of reporting atomic completion. |
 
-## Historical interaction evidence
-
-The [archived facilitator](https://github.com/werg/tendriller-contrib/blob/646ceca52c1cd4c164ef3af7c9bddeba3e3df90f/cookbooks/collect-private-responses/checks/facilitator/index.html), [participant](https://github.com/werg/tendriller-contrib/blob/646ceca52c1cd4c164ef3af7c9bddeba3e3df90f/cookbooks/collect-private-responses/checks/participant/index.html) and [shared display](https://github.com/werg/tendriller-contrib/blob/646ceca52c1cd4c164ef3af7c9bddeba3e3df90f/cookbooks/collect-private-responses/checks/display/index.html) used different DOM, navigation and data access for that retired transport. Current implementations use the owned Chronolog session.
-
-The [actual-host record](checks/evidence.json) preserves the exact artifacts and text-only reference digests for the former hosted workflow executor. The [archive note](checks/README.md) explains its boundary. Those results do not establish current private application membership, private media, anonymous participation or a protected external action. The design above requires fresh qualification against its actual readers, keys, commands and recovery policy.

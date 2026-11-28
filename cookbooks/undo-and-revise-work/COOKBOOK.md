@@ -6,7 +6,7 @@ group: "Design everyday interactions"
 tags: ["undo", "history", "concurrency"]
 choices: ["Local edit history versus accepted shared revisions", "Guarded inverse versus restore or compensation", "Reversible UI changes versus irreversible external effects"]
 related: ["reconcile-concurrent-edits", "review-exact-proposal", "recover-outdated-work"]
-sources: ["https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/PROTOCOL.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/BROWSER_API.md"]
+sources: ["tendriller:docs/PROTOCOL.md", "tendriller:docs/BROWSER_API.md"]
 capabilities: []
 evidence: "explained"
 ---

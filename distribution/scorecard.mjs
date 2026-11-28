@@ -1,7 +1,6 @@
 // Honest qualification telemetry and cross-platform matrix generator (W12).
 // Measures real local artifacts and workloads; never fabricates vendor cloud-agent results.
-import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -11,7 +10,6 @@ import { collectorGates } from './qualification-status.mjs';
 import { inspectRelease, profileBytes } from './release-selection.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const verifyOnly = process.argv.includes('--verify-only');
 const tendrillerRoot = process.env.TENDRILLER_ROOT ? resolve(process.env.TENDRILLER_ROOT) : resolve(root, '../tendriller');
 const chronologRoot = process.env.CHRONOLOG_ROOT
   ? resolve(process.env.CHRONOLOG_ROOT)
@@ -241,18 +239,8 @@ function renderMarkdown(doc) {
 const jsonPath = resolve(root, 'qualification-matrix.json');
 const mdPath = resolve(root, 'QUALIFICATION_MATRIX.md');
 
-if (verifyOnly) {
-  assert(existsSync(jsonPath), 'Missing qualification-matrix.json');
-  assert(existsSync(mdPath), 'Missing QUALIFICATION_MATRIX.md');
-  const parsed = JSON.parse(readFileSync(jsonPath, 'utf8'));
-  assert.equal(parsed.format, 'tendriller-qualification-matrix/v1');
-  assert.equal(parsed.cloudAgentPlatforms.length, 5);
-  assert.equal(parsed.localTelemetry.gates.length, 14);
-  console.log(`Verified qualification-matrix.json (${parsed.localTelemetry.gates.length} gates, ${parsed.cloudAgentPlatforms.length} cloud-agent platforms).`);
-} else {
-  const telemetry = await collectLocalTelemetry();
-  const doc = buildMatrixDocument(telemetry);
-  writeFileSync(jsonPath, JSON.stringify(doc, null, 2) + '\n');
-  writeFileSync(mdPath, renderMarkdown(doc));
-  console.log(`Generated qualification-matrix.json and QUALIFICATION_MATRIX.md (${telemetry.gates?.length ?? 0} gates).`);
-}
+const telemetry = await collectLocalTelemetry();
+const doc = buildMatrixDocument(telemetry);
+writeFileSync(jsonPath, JSON.stringify(doc, null, 2) + '\n');
+writeFileSync(mdPath, renderMarkdown(doc));
+console.log(`Generated qualification-matrix.json and QUALIFICATION_MATRIX.md (${telemetry.gates?.length ?? 0} gates).`);

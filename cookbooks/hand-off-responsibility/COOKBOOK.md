@@ -8,7 +8,7 @@ choices: ["Informational handoff or accepted responsibility transfer", "Whole ta
 capabilities: []
 evidence: "explained"
 related: ["coordinate-devices", "resume-across-sessions", "guide-explicit-checkpoints", "triage-incoming-work"]
-sources: ["https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/BROWSER_API.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/EXPERIENCES.md", "https://github.com/werg/tendriller/blob/7668af4ae59ae7dced87eba999bd040836f9fc06/docs/PROTOCOL.md"]
+sources: ["tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md"]
 ---
 
 # Hand off responsibility with a clear acceptance

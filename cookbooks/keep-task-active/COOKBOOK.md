@@ -8,7 +8,6 @@ choices: ["Ordinary screen behavior or explicit active-task wake lock", "Request
 capabilities: []
 evidence: "explained"
 related: ["guide-explicit-checkpoints", "resume-across-sessions"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/wakelock.js"]
 ---
 
 # Keep an active task usable

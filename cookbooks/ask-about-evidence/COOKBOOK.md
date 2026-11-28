@@ -8,7 +8,6 @@ choices: ["Question-led source selection and context", "Observed fact, inference
 capabilities: []
 evidence: "explained"
 related: ["capture-reviewed-evidence", "annotate-a-frame", "separate-evidence-interpretation", "write-with-versioned-feedback"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/photo-inspector/index.html", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/field-notebook/AGENT.md"]
 ---
 
 # Ask a question about reviewed evidence
@@ -38,7 +37,7 @@ Give each evidence item, question, and submitted request a stable ID. A request 
 
 A reply must identify the submitted request and sources it addresses. If a retake arrives while the answer is pending, the older answer should appear with its earlier image or an explicit “Answer about the previous photo” link. Do not draw its annotation over the new preview. A corrected question is a new reviewed request or explicit revision, not an unchanged retry of old work.
 
-Use the [reviewed-capture flow](../capture-reviewed-evidence/COOKBOOK.md) for bytes and semantic submission. Queued, accepted, and answered are different states. Acceptance means the service admitted the original input; it does not guarantee that an agent has inspected it. Keep draft work intact after rejection and preserve original context across retries. See the [public capture contract](https://github.com/werg/tendriller/blob/master/docs/CAPTURES.md) for the runtime-owned capture identity and delivery outcomes.
+Use the [reviewed-capture flow](../capture-reviewed-evidence/COOKBOOK.md) for bytes and semantic submission. Queued, accepted, and answered are different states. Acceptance means the service admitted the original input; it does not guarantee that an agent has inspected it. Keep draft work intact after rejection and preserve original context across retries. See the [public capture contract](https://github.com/werg/tendriller/blob/HEAD/docs/CAPTURES.md) for the runtime-owned capture identity and delivery outcomes.
 
 ## Make reasoning inspectable in the reply
 

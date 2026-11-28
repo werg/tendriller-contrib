@@ -8,7 +8,6 @@ choices: ["Typed input, push-to-talk, VAD, or wake engine", "Local processing an
 capabilities: ["optional voice adapter"]
 evidence: "exercised"
 related: ["capture-reviewed-evidence", "discover-capabilities", "coordinate-devices"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/ptt.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/components/vad.js", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/voice-coach/index.html", "https://github.com/werg/tendriller/blob/a0a84cc9e0db104313caf6ece2cbe0d009a9e19d/runtime/src/control/speech.ts"]
 ---
 
 # Choose a voice interaction
@@ -44,7 +43,7 @@ For low-consequence dictation, automatic insertion may be sufficient. For a comm
 
 ## Keep the processing and lifecycle honest
 
-The [public voice contract](https://github.com/werg/tendriller/blob/master/docs/HANDS_FREE.md) makes voice an optional adapter (`@tendriller/runtime/voice`), providing `mountAgentChat`, `mountVoiceControls`, and `createVoice` with `"auto"` (immediate, browser permission is consent), `"session"` (once per visible session, no per-utterance popups), or `"prompt"` consent modes, live RMS level metering, browser/neural TTS output, and barge-in. See the [runnable voice chat controller snippet](snippets/voice-chat.mjs) and its [check](checks/voice-chat.test.mjs).
+The [public voice contract](https://github.com/werg/tendriller/blob/HEAD/docs/HANDS_FREE.md) makes voice an optional adapter (`@tendriller/runtime/voice`), providing `mountAgentChat`, `mountVoiceControls`, and `createVoice` with `"auto"` (immediate, browser permission is consent), `"session"` (once per visible session, no per-utterance popups), or `"prompt"` consent modes, live RMS level metering, browser/neural TTS output, and barge-in. See the [runnable voice chat controller snippet](snippets/voice-chat.mjs) and its [check](checks/voice-chat.test.mjs).
 
 Browser SpeechRecognition is an engine choice, not evidence of local processing. The reviewed adapter's local mode requires supported local recognition and language assets; browser mode may use a network provider. Neither is a dedicated low-power acoustic wake-word model. Explain the chosen mode and fail visibly when it is unavailable rather than silently changing processing location. A model installation has its own size, progress, cancellation, and failure state.
 
@@ -54,7 +53,7 @@ When the page becomes hidden, a role changes, or navigation occurs, follow the s
 
 ## If using an energy detector
 
-The extracted detector used an RMS floor of 0.015, noise multiplier 3, quiet-only adaptation weights 0.95/0.05, 150 ms onset, 600 ms hangover, and 30 ms polling. These are historical calibration examples, not recommended defaults for every microphone. A higher threshold misses quiet speech; a longer hangover reduces splits but increases latency. Bound clip length and total session duration independently of silence detection.
+A workable starting calibration is an RMS floor of 0.015, noise multiplier 3, quiet-only adaptation weights 0.95/0.05, 150 ms onset, 600 ms hangover, and 30 ms polling. These are examples, not recommended defaults for every microphone. A higher threshold misses quiet speech; a longer hangover reduces splits but increases latency. Bound clip length and total session duration independently of silence detection.
 
 Rehearse with real quiet and loud voices, ordinary pauses, fan noise, and microphone positions. Show a simple local input-level indication and allow recalibration without starting a new task. Measure false starts and missed utterances separately. Do not make a person shout to compensate for a threshold chosen on someone else's device.
 

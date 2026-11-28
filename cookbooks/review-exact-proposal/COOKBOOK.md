@@ -8,7 +8,6 @@ choices: ["Approval or a simpler authorized progress receipt", "Response-time an
 capabilities: ["application commands", "explicit protected actions"]
 evidence: "explained"
 related: ["recover-outdated-work", "observe-long-running-process", "schedule-shared-resources", "run-reviewed-batch-actions"]
-sources: ["https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/recipes/approval-remote/AGENT.md", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/workflows/server.ts", "https://github.com/werg/tendriller-contrib/blob/6554970c5b1dbf8a7cfb2ffcc22eeb437eede6ce/workflows/test/sessions.test.mjs"]
 ---
 
 # Review an exact proposal before acting
@@ -60,8 +59,6 @@ History readers can obtain the application data they are authorized to replicate
 
 A materialized decision is a provisional result: an earlier arriving operation (for example a revoked approver grant or changed proposal) can revise it, and a configured closed frontier can exclude a delayed offline decision. Neither `materialized()` nor `retained()` establishes an irreversible approval boundary, and `finalized()` is only as strong as the configured policy. A consequential external action needs an explicitly configured protected checkpoint or independently durable action service with an execution identity bound to the approved bytes. The ordinary host participant does not execute this application workflow. If that stronger capability is absent, show the decision and leave execution unavailable.
 
-The [archived reference module](https://github.com/werg/tendriller-contrib/blob/646ceca52c1cd4c164ef3af7c9bddeba3e3df90f/cookbooks/review-exact-proposal/snippets/approval.mjs) records an earlier hosted executor. It is historical policy evidence, not an installable extension for the current host.
-
 ## Keep external effects recoverable
 
 Stored approval does not make a third-party API exactly-once. Use the downstream service's idempotency mechanism with a stable execution identity where it exists. Record the execution claim before dispatch and the resulting receipt before marking completion. If the service supports status lookup, use it to reconcile an ambiguous timeout.
@@ -90,4 +87,4 @@ A reason field can help the agent revise a rejected proposal, but should not be 
 | A referenced file is replaced. | Execution still uses the approved immutable content or refuses an invalid dependency. |
 | An earlier operation revises or a closed frontier excludes an approval. | The view rederives from a coherent snapshot; no external action is dispatched from a provisional projection. |
 
-The [archived checks](checks/) preserve the former reference's exact-version, owner, expiry, immutable-payload and stable-execution-identity observations. Those results do not qualify the current application or an external action capability. Exercise the real command, late-arrival and action boundaries for any new implementation; a screenshot or synthetic approval receipt cannot establish them.
+Exercise the real command, late-arrival and action boundaries for each implementation: exact version, owner, expiry, immutable payload and stable execution identity. Ordinary `materialized()` success is revisable and does not authorize an irreversible effect; that needs an explicit protected checkpoint or an independently durable action service with its own authority, idempotency and reconciliation tests. A screenshot or synthetic approval receipt cannot establish these.

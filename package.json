@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Adaptable decision guides and verification specimens for Tendriller pages",
+  "description": "Adaptable decision guides and verification checks for Tendriller pages",
   "repository": "https://github.com/werg/tendriller-contrib",
   "engines": {
     "node": ">=22.15.0"
@@ -16,7 +16,7 @@
     "agent.md",
     "llms.txt",
     "README.md",
-    "PROVENANCE.md"
+    "SOURCES.md"
   ],
   "scripts": {
     "build": "node distribution/build.mjs",
