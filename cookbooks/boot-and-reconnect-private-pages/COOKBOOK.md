@@ -67,8 +67,11 @@ anonymous authors need a valid `mailboxTag`. The reply reports
 `controlRevision`, `mailboxRevision`, `casWant`, `factsRejected`,
 `casRejected` and `refused`. The link re-sends retryable refusals and surfaces
 permanent ones. A busy host answers `429 sync_busy`; back off rather than
-opening a second path. Agents use the same link with the `participants:connect`
-scope.
+opening a second path. A page or owner budget that is spent answers
+`429 page_rate_limited` or `account_rate_limited` with `Retry-After`; honour it.
+Control syncs still pass on a small per-principal control lane, so admission and
+removal are never starved by other traffic. Agents use the same link with the
+`participants:connect` scope.
 
 Direct RTC and encrypted relay carry the same signed facts between peers. A
 host mailbox reply records delivery progress. A retention receipt is a separate
