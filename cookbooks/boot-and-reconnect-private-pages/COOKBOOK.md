@@ -119,10 +119,13 @@ blocks launch. Pass `profileId` with `persistKey` to `createLiveView` so the
 last snapshot is kept in the profile's IndexedDB and painted, marked stale,
 before the Worker opens. A first open that fails for a transient reason (host
 unreachable, timeout, 429, 5xx) retries by itself with backoff; show the wait
-from `openBrowserOwner`'s `onRetry` rather than parking on a retry button.
+from `openBrowserOwner`'s `onRetry` rather than parking on a retry button. A Worker
+that fails to load or boot (`WORKER_LOAD_FAILED`, `BOOT_TIMEOUT`) is retried the same
+way, and the runtime retries a page module script that fails to load, with an
+"Opening retries in N s…" notice, so a flaky first visit never sits silent.
 
 On a first visit, a view with zero records must not claim the page is empty.
-`session.status.history` is `awaiting-admission`, `catching-up`, `current` or
+`session.status.extensions.history` is `awaiting-admission`, `catching-up`, `current` or
 `unknown`; it becomes `current` only after a host round that started after
 admission and key arrival converged (control, and mailbox on a private log).
 Show "Joining — waiting for approval" or "Syncing existing records…" until then
