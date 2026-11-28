@@ -15,6 +15,8 @@ sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "
 
 Most people assume a Tendriller page is private, sign-in protected, and end-to-end encrypted—because that is the default (`attestedAdmission` in `chronolog/admission` with `privateLog: true`). Chronolog puts per-operation authorization (`authorize`), cross-topic post-conditions (`verify(before, after, tx, ctx)`), live signal rules, org-group rules (`admission.groupPolicy`), membership queries (`query`, which backs `ctx.can`) and optional history admission (`admit`) in one `$admission` module. All presets come from `chronolog/admission` and share one core built by `defineAdmission(model)`. That enables zero-OAuth public pages, embeddable dashboards, open community boards, and M-of-N multisig governance. Whenever a page departs from that private default, make its actual privacy and write model unmistakable in the interface.
 
+Before choosing, work out the app's whole security scenario (readers, writers, private subsets, finality, removed members) with [Security scenarios](https://tendriller.dev/docs/SECURITY_SCENARIOS.md).
+
 ## Compare the four governance models
 
 | Model | `privateLog` | Visitor sign-in | Who governs membership | When to choose it |
