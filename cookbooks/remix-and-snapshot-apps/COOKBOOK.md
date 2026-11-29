@@ -8,7 +8,7 @@ choices: ["Copy application structure or authorized live state", "Independent fo
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/records/src/shared-values.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts"]
+sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/peer-session/src/session-branches.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts"]
 ---
 
 # Remix application structure or fork a live page with reviewed merges
@@ -183,40 +183,26 @@ exact selection and its resources, ready to transfer before `includeHistory`.
 without committing it. Nested signed history containers also expand atomically;
 every container and leaf still needs its own source permission.
 
-Shared histories contain complete logical JSON values in `chronolog-shared/v2`.
-Typed `sharedRef` holes and inline subtrees have the same root. Maps and arrays
-use canonical compressed tries with up to 16 sorted key/reference pairs per leaf,
-so a small receipt or configuration needs one index page. Larger subtrees split
-at their first differing digest bit and collapse back to a leaf at 16 entries;
-an unsplittable full-digest collision remains subject to the entry and node-byte
-limits. A lookup reads the selected value without fetching other values in the
-same leaf. Persistent operation maps share unchanged paths between checkpoints,
-and insertion or deletion order does not change the resulting root.
+`session.checkpoint()` compiles a verifiable replay derivation (`chronolog-drv/v1`)
+over the exact signed history (`chronolog-history/v3`), sharing unchanged history
+buckets across checkpoints and linking payload resources such as attachment and
+nested-history roots so the closure is transferable and garbage-collectable.
+Ordinary wire snapshots (`exportMaterializedSnapshot()` and `exportControlSnapshot()`)
+stay O(state) and ship only state and execution descriptors (`derivation: null`,
+no replay, no history); pass `{ includeDerivation: true }` or call
+`session.checkpoint()` / `session.admission.createCheckpoint()` when you need
+composable provenance or finality evidence. A checkpoint is a computation claim;
+trust still comes from local replay or the relevant admission policy.
 
-A `chronolog-history/v2` root directly links that map and resources hidden inside
-signed payloads, such as attachment and nested-history roots.
-`session.checkpoint()` produces the replay derivation and its exact history root.
-A checkpoint is a computation claim; its trust still comes from the relevant
-admission policy.
-
-A thin client can create its next checkpoint from a verified base and the new
-signed suffix without downloading the old signed operations. The base preserves
-complete application and execution state, as well as the raw public policy state
-needed to continue history admission. Its extended history root is the same as
-the root built from the complete signed set. Header and admission metadata still
-grow with history count. Late operations or a policy change that alters the
-covered prefix require full replay; missing earlier signatures produce an
-explicit rewind error rather than silently changing the fork's provenance.
-
-Low-level compiler callers pass `base: { computation, verification }`, where the
-verification decision is `replayed`, `admitted`, or `administrator-trusted`.
-That decision comes from local verification or admission policy. A provisional
-snapshot or a CAS descriptor cannot declare itself trusted. Generic derivation
-evaluation recursively checks the base unless the caller supplies the exact
-already verified tuple in `replayOptions.trustedReplayBases`; results relying on
-that boundary do not enter the generic computation memo. When a session verifies
-only a remote snapshot's application state, it rebuilds local provenance from
-signed facts before using the computation as a new verified base.
+A thin client can create its next checkpoint or fork from a verified base and the
+new signed suffix without downloading old signed operation bodies. The base
+preserves complete application and execution state as well as the raw public policy
+state needed to continue history admission, and extends the history root identically
+to a full replay. Late operations or a policy change that alters the covered prefix
+require full replay; missing earlier signatures produce an explicit rewind error
+rather than silently changing provenance. When a session verifies only a remote
+snapshot's application state, it rebuilds local provenance from signed facts before
+using the computation as a new verified base.
 
 Keep administrator trust explicit through this workflow. `session.checkpoint()`
 and `session.fork()` can use an established administrator-trusted base; their

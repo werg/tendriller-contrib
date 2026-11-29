@@ -1764,7 +1764,7 @@
         "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs",
         "tendriller:docs/tutorial/templates/notes/domain.mjs",
         "chronolog:docs/BRANCHING.md",
-        "chronolog:packages/records/src/shared-values.ts",
+        "chronolog:packages/peer-session/src/session-branches.ts",
         "chronolog:packages/peer-session/src/snapshot.ts",
         "chronolog:packages/peer-session/src/admission.ts"
       ],

@@ -163,37 +163,14 @@ history without closing author time; it does not acquire trusted admission evide
 merely by existing. Public admission checkpoints on private logs cover public
 control operations only. Full private replay histories and outputs stay private.
 
-Local suffix folding limits repeated reducer work in a long-lived session. Its
-stored checkpoints retain application state and complete execution-state roots;
-late operations rewind both together to an earlier checkpoint. Diagnostic
-outcomes and events move into a CAS archive, while original signed facts remain
-available for deeper replay. Folding changes neither the state commitment nor
-history-admission policy. Warm opens still load coverage and archived outcome
-metadata, so the bounded replay suffix is not a bound on all startup work.
-
-On private logs, folded, settled encrypted envelopes can move into immutable
-journal fact packs. A compact index preserves their original signed log target,
-author, operation ID and order; the bodies load only when a rewind, proof export
-or checkpoint needs them. Packed bodies no longer contribute one store key each
-to the warm-open listing. Public operations and local pending writes remain
-individual facts, and explicit full-history reads still include packed inputs.
-
-The hash-checked pack bodies belong to the retained signed-fact journal, outside
-collectible CAS and the per-log warm listing. Publication writes each body
-durably, atomically merges the index through `BytesStore.compareAndSwap`, then
-removes the individual envelope keys. Concurrent tabs preserve each other's
-facts; a missing atomic-store capability or exhausted retry keeps the individual
-records. An index delivered after a sibling missed those keys still schedules
-its missing operations for materialization. A stale tab's CAS collection cannot
-delete the packed journal bodies.
-
-The device's local materialized cache also retains availability roots for replay
-inputs, resources and reducer code, including references no longer present in
-current topic state. These pins survive reopening and are roots for that
-session's collector.
-Restoring the cache validates the references without fetching their graphs, so
-private source provenance stays lazy. The pins are local retention metadata;
-they grant no authority and stay out of canonical checkpoint outputs.
+Local suffix folding bounds repeated reducer work in a long-lived session without
+changing the state commitment or history-admission policy: old outcomes move into
+paged CAS archives, folded private envelopes compact into immutable journal packs
+so warm opens do not list one store key per historical op, and execution-state
+buckets load lazily on demand (zero execution-state CAS reads on warm open).
+Original signed facts and replay-resource pins remain retained locally so deeper
+rewinds, audits, and full-history exports still work cleanly across reloads and
+concurrent tabs.
 
 For a page fork, preserve immutable branch bootstrap and its required CAS along
 with genesis. Every branch starts from a pinned state derivation and an
@@ -211,50 +188,21 @@ a different hosted genesis is a conflict, not a reason to silently replace it.
 
 ## Let the participation controller keep the host checkpoint current
 
-The starter uses `session/checkpoint-writer.mjs` after a completed host sync.
-On an `administrators` page an administrator may write the checkpoint; under
-`verify` an eligible writer may do so. The writer defers export while either
-`status.snapshot` or `status.controlSnapshot` is `provisional` or `trusted`;
-`none` policy also stops it. Both application and public control state must pass
-the audit boundary above before a new signature can attest them. The controller
-can schedule an idle audit on suitable administrator devices and retry an
-incomplete audit after later synchronization. A `null` export does not advance
-its uploaded frontier or consume the next upload attempt.
-
-The writer compares the cost of uncovered history with export and upload cost,
-using the host's checkpoint frontier and cold-visit bucket. It starts with a
-16-operation floor and normally waits at least five minutes between attempts.
-Large uncovered histories and a host mailbox at half capacity provide backstops.
-A randomized delay lets a newer checkpoint reported by an ordinary sync cancel
-the attempt. A write due within one second of the last successful host sync can
-finish that activity; a later write becomes deferred until the next successful
-ordinary sync. The writer initiates no sync of its own, and storing a host
-checkpoint does not push another mailbox round. An unchanged page does not
-start periodic uploads.
-Keep this controller in the network-leading browser tab or native participant
-rather than adding a writer to every page view.
-
-Use the controller's read-only `pendingWork` getter, the browser owner's
-`participation.pendingWork` extension, or the typed
-`tendril.transport.pendingWork()` convenience. The browser bridge reads the
-owner explicitly registered with `tendril.transport.install(session)`;
-`application.backend` intentionally does not expose owner extensions. The bridge
-rejects an unavailable owner or invalid response.
-
-The diagnostic `network` flag includes checkpoint evaluation, scheduled backoff,
-writing and control-snapshot upload. Deferred work stays visible as
-`checkpoint.deferred` but has no timer and awaits new activity, so it alone does
-not set `network`. Local audit timers and replay are reported separately.
-Reading these diagnostics never starts synchronization or changes the checkpoint
-schedule. A bounded idle check should finish pending network work before opening
-its measurement window, and report a settlement failure if that work outlives
-the bound; a quiet HTTP interval alone is insufficient.
+The starter uses `session/checkpoint-writer.mjs` after a completed host sync,
+scheduling its backoff tasks through the session's `sync-scheduler`. On an
+`administrators` page an administrator may write the checkpoint; under `verify`
+an eligible writer may do so; under `none` or paranoid mode no checkpoint is
+written. The writer defers export until both application and public control
+state are settled and backed by this device's own replay (neither `provisional`
+nor unaudited `trusted`). An unchanged page starts no periodic uploads, and
+storing a host checkpoint does not push another mailbox round. Keep this
+controller in the network-leading browser tab or native participant rather than
+adding a writer to every page view.
 
 The host endpoint in `server/src/app-snapshot.ts` checks the current policy,
 sealer, epoch and exact known operation/envelope coverage before storing a
-replacement. It still receives a complete bounded bundle, not a page delta.
-An encrypted bundle alone does not authorize deletion of private mailbox facts:
-compaction needs matching verified admission evidence.
+replacement. An encrypted bundle alone does not authorize deletion of private
+mailbox facts: compaction needs matching verified admission evidence.
 
 ## Open from the device, whatever the network does
 
