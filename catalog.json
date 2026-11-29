@@ -114,6 +114,8 @@
         "tendriller:docs/SESSION_BOOTSTRAP.md",
         "tendriller:docs/LOCAL_FIRST.md",
         "tendriller:docs/PERFORMANCE_PLAN.md",
+        "tendriller:docs/PROTOCOL.md",
+        "tendriller:docs/design/ADMIN_CHECKPOINTS.md",
         "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs",
         "tendriller:session/checkpoint-writer.mjs",
         "tendriller:server/src/app-snapshot.ts",

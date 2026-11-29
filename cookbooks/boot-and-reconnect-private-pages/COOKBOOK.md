@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:server/src/app-snapshot.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:server/src/app-snapshot.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -173,10 +173,13 @@ a different hosted genesis is a conflict, not a reason to silently replace it.
 
 The starter uses `session/checkpoint-writer.mjs` after a completed host sync.
 On an `administrators` page an administrator may write the checkpoint; under
-`verify` an eligible writer may do so. Provisional state and `none` policy stop
-the writer. Administrator-trusted state must pass the audit boundary above before
-the session can export it. The controller can schedule an idle audit on suitable
-administrator devices; do not bypass that check with a new signature.
+`verify` an eligible writer may do so. The writer defers export while either
+`status.snapshot` or `status.controlSnapshot` is `provisional` or `trusted`;
+`none` policy also stops it. Both application and public control state must pass
+the audit boundary above before a new signature can attest them. The controller
+can schedule an idle audit on suitable administrator devices and retry an
+incomplete audit after later synchronization. A `null` export does not advance
+its uploaded frontier or consume the next upload attempt.
 
 The writer compares the cost of uncovered history with export and upload cost,
 using the host's checkpoint frontier and cold-visit bucket. It starts with a
