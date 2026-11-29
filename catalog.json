@@ -120,6 +120,7 @@
         "tendriller:session/checkpoint-writer.mjs",
         "tendriller:server/src/app-snapshot.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
+        "chronolog:docs/PERFORMANCE.md",
         "chronolog:packages/peer-session/src/http-sync.ts",
         "chronolog:packages/peer-session/src/browser-tab-owner.ts",
         "chronolog:packages/peer-session/src/session-types.ts"
@@ -974,6 +975,7 @@
       ],
       "sources": [
         "chronolog:packages/peer-session/src/assumptions.test.ts",
+        "chronolog:packages/peer-session/src/read-view-gc.test.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/BRANCHING.md"
       ],
@@ -1885,7 +1887,8 @@
         "encrypt-rows-and-scale-group-keys"
       ],
       "sources": [
-        "chronolog:docs/CRDT_CONTRACT.md"
+        "chronolog:docs/CRDT_CONTRACT.md",
+        "chronolog:packages/peer-session/src/fact-store.ts"
       ],
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
       "runnable": true,

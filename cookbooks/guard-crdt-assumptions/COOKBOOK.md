@@ -8,7 +8,7 @@ choices: ["Causal afterOps dependencies vs row-level based_on_row guards", "Auto
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "preview-agent-sql-branches"]
-sources: ["chronolog:packages/peer-session/src/assumptions.test.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/BRANCHING.md"]
+sources: ["chronolog:packages/peer-session/src/assumptions.test.ts", "chronolog:packages/peer-session/src/read-view-gc.test.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/BRANCHING.md"]
 ---
 
 # Guard CRDT edits with causal and row assumptions
@@ -30,8 +30,12 @@ several topics was wholly retained; review a new domain command when that matter
 
 Client-side execution-state lookups are asynchronous, including `opOutcome`,
 `topicLastOpId`, `authorLastOpId` and operation inspection. A captured read view
-keeps its own immutable execution roots as later operations arrive. With
-`createGuardedTx`, await `requireTopicUnchanged` and `requireOwnHistory` before
+keeps its own immutable application and execution roots as later operations
+arrive. The view pins their CAS dependencies through late-operation rewinds and
+garbage collection, so its SQL queries, outcomes and topic heads refer to the
+same captured revision. Release it in `finally` after awaited reads finish;
+`view.release()` permits obsolete data to be collected and ends further use of
+that view. With `createGuardedTx`, await `requireTopicUnchanged` and `requireOwnHistory` before
 adding more predicates or submitting. The corresponding reducer `ctx` helpers
 remain synchronous; the host loads a missing state page and resumes execution.
 

@@ -8,7 +8,7 @@ choices: ["Events or permissioned SQL", "Open history or a scheduled history adm
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "recover-outdated-work", "resume-across-sessions", "observe-long-running-process", "manage-sensitive-data", "publish-coherent-updates", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts"]
 ---
 
 # Build a local-first peer application
@@ -98,6 +98,12 @@ after an uncertain reply. Every rejection except `operation_conflict` consumes
 the operation ID, so a new decision needs a new ID. Preview a risky command with
 `session.simulate()`, which signs and stores nothing. The session owns its durable journal; an application must not build a
 second retry queue or regenerate signed time on retry.
+
+The retry namespace is the signed log target, visibility, author and `operationId` together.
+A followed parent operation keeps its original target through local folding and
+reopening; it does not consume a child's own operation ID. Use its exact `opId`
+when inspecting that source fact. A reviewed cherry-pick or history inclusion
+has a new destination-signed operation identity and preserves its source evidence.
 
 ## Render snapshots, preserve local drafts
 
