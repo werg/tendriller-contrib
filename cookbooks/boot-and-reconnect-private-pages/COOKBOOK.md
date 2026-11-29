@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -187,13 +187,49 @@ records. An index delivered after a sibling missed those keys still schedules
 its missing operations for materialization. A stale tab's CAS collection cannot
 delete the packed journal bodies.
 
-The device's local materialized cache also retains availability roots for replay
-inputs, resources and reducer code, including references no longer present in
-current topic state. These pins survive reopening and are roots for that
-session's collector.
-Restoring the cache validates the references without fetching their graphs, so
-private source provenance stays lazy. The pins are local retention metadata;
-they grant no authority and stay out of canonical checkpoint outputs.
+## Keep CAS safe across logs and tabs
+
+A device profile shares one CAS namespace across its logs and same-profile tabs.
+Use the session's collection path, including the participation controller's
+ordinary maintenance, rather than treating the current page's roots as the
+whole store. Chronolog's shared retention catalogue distinguishes these owners:
+
+| Owner | What it keeps available | When ownership can change |
+| --- | --- | --- |
+| Durable original and external inputs | Signed operations' required resources, code and external dependencies, even after those references leave current topic state | Independent input roots accumulate without a stale cache replacing another writer's contribution |
+| Current state and stored cache references | The topic, execution-state and resource graphs belonging to those exact references | A replacement publishes its reference and roots together under a storage revision guard |
+| Captured read views | The state and execution roots the view actually captured | The view releases its own hold; a live-kernel rewind cannot release it |
+| Pending graph publications | Every persisted chunk of an upload, key tree, derivation or other incomplete graph | Completion transfers ownership to the final reference; explicit discard retires only that publication |
+
+This does not retain every historical materialized state forever. Live and cache
+state can be superseded, and views can be released. Original or external inputs
+needed for retained signed facts remain separately owned. Restoring a cache
+validates its references without fetching all their graphs, so private source
+provenance stays lazy. Ownership records are local availability metadata: they
+grant no authority and stay out of canonical checkpoint outputs.
+
+For a custom multi-node CAS producer, use `cas.beginPublication()` and write
+through its scoped `publication.cas`. Finish only when the durable reference and
+its ownership can be published together. A crashed or interrupted publication
+keeps its chunks until explicit recovery or discard; an elapsed timer is not
+proof that a writer has died. Temporary views and completed publications use
+non-reusable generation tokens, so releasing them does not require accumulating
+permanent tombstones or allow a late completion to recreate the old hold.
+
+Collection reads the shared catalogue, marks all owners' graphs, then deletes
+bounded batches through `BytesStore.conditionalBatch`. The catalogue revision
+is checked in the same transaction as deletion. A new root or pending hold
+invalidates an old mark and causes a retry. This protects other logs and stale
+active tabs without assigning a single packing or collection leader. A custom
+backend without atomic conditional batches keeps the bytes and skips destructive
+collection; a separate read followed by deletion is not a substitute.
+
+Distinguish a failed comparison from an uncertain write acknowledgement. A
+failed comparison changed nothing and can be retried after reading the current
+reference. A storage error may arrive after the transaction committed: reconcile
+the stored reference or retained publication instead of assuming nothing was
+saved or allocating a second copy. Preserve exact upload, operation and fork
+identity across that recovery.
 
 For a page fork, preserve immutable branch bootstrap and its required CAS along
 with genesis. Every branch starts from a pinned state derivation and an

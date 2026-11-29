@@ -128,6 +128,9 @@
         "chronolog:docs/PERFORMANCE.md",
         "chronolog:packages/peer-session/src/fact-store.ts",
         "chronolog:packages/records/src/bytes-store.ts",
+        "chronolog:packages/records/src/cas-retention.ts",
+        "chronolog:packages/records/src/cas.ts",
+        "chronolog:packages/records/README.md",
         "chronolog:packages/materializer/src/materialized-cache.ts",
         "chronolog:packages/peer-session/src/http-sync.ts",
         "chronolog:packages/peer-session/src/browser-tab-owner.ts",
@@ -1765,6 +1768,8 @@
         "tendriller:docs/tutorial/templates/notes/domain.mjs",
         "chronolog:docs/BRANCHING.md",
         "chronolog:packages/records/src/shared-values.ts",
+        "chronolog:packages/records/src/cas-retention.ts",
+        "chronolog:packages/records/src/cas.ts",
         "chronolog:packages/peer-session/src/snapshot.ts",
         "chronolog:packages/peer-session/src/admission.ts"
       ],
