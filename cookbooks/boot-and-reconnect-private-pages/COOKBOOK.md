@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:server/src/app-snapshot.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -69,8 +69,10 @@ After bootstrap, each session holds one HTTP sync-v3 link to the host
 (`connectHttpSync`, composed by Tendriller's `session/host-sync.mjs`).
 `sync/control` exchanges public control facts and the public CAS they name.
 `sync/mailbox` exchanges opaque encrypted envelopes and requires reader
-membership. Each envelope must name this log and an epoch it has reached;
-anonymous authors need a valid `mailboxTag`. The reply reports
+membership. Each envelope uses an epoch the destination key group has reached;
+anonymous authors and operations following from another signed log target need
+a valid destination `mailboxTag`. The replica's admission rules still decide
+whether the original target and author may act. The reply reports
 `controlRevision`, `mailboxRevision`, `casWant`, `factsRejected`,
 `casRejected` and `refused`. The link re-sends retryable refusals and surfaces
 permanent ones. A busy host answers `429 sync_busy`; back off rather than
@@ -164,15 +166,25 @@ history-admission policy. Warm opens still load coverage and archived outcome
 metadata, so the bounded replay suffix is not a bound on all startup work.
 
 On private logs, folded, settled encrypted envelopes can move into immutable
-CAS fact packs. A compact index preserves their original signed log target,
+journal fact packs. A compact index preserves their original signed log target,
 author, operation ID and order; the bodies load only when a rewind, proof export
 or checkpoint needs them. Packed bodies no longer contribute one store key each
 to the warm-open listing. Public operations and local pending writes remain
 individual facts, and explicit full-history reads still include packed inputs.
 
+The hash-checked pack bodies belong to the retained signed-fact journal, outside
+collectible CAS and the per-log warm listing. Publication writes each body
+durably, atomically merges the index through `BytesStore.compareAndSwap`, then
+removes the individual envelope keys. Concurrent tabs preserve each other's
+facts; a missing atomic-store capability or exhausted retry keeps the individual
+records. An index delivered after a sibling missed those keys still schedules
+its missing operations for materialization. A stale tab's CAS collection cannot
+delete the packed journal bodies.
+
 The device's local materialized cache also retains availability roots for replay
 inputs, resources and reducer code, including references no longer present in
-current topic state. These pins survive reopening and garbage collection.
+current topic state. These pins survive reopening and are roots for that
+session's collector.
 Restoring the cache validates the references without fetching their graphs, so
 private source provenance stays lazy. The pins are local retention metadata;
 they grant no authority and stay out of canonical checkpoint outputs.
@@ -206,21 +218,31 @@ its uploaded frontier or consume the next upload attempt.
 The writer compares the cost of uncovered history with export and upload cost,
 using the host's checkpoint frontier and cold-visit bucket. It starts with a
 16-operation floor and normally waits at least five minutes between attempts.
-Large uncovered histories provide a backstop. A randomized delay and one more
-host sync let another device's newer checkpoint cancel the attempt. A scheduled
-checkpoint finishes the preceding activity, even if its backoff temporarily
-produces no HTTP requests. An unchanged page does not start periodic uploads.
+Large uncovered histories and a host mailbox at half capacity provide backstops.
+A randomized delay lets a newer checkpoint reported by an ordinary sync cancel
+the attempt. A write due within one second of the last successful host sync can
+finish that activity; a later write becomes deferred until the next successful
+ordinary sync. The writer initiates no sync of its own, and storing a host
+checkpoint does not push another mailbox round. An unchanged page does not
+start periodic uploads.
 Keep this controller in the network-leading browser tab or native participant
 rather than adding a writer to every page view.
 
-Use the controller's read-only `pendingWork` getter, or the browser owner's
-`participation.pendingWork` extension, when distinguishing settled idle from
-pending persistence. Its `network` flag includes checkpoint evaluation, backoff,
-writing and control-snapshot upload. Local audit timers and replay are reported
-separately. Reading these diagnostics never starts synchronization or changes
-the checkpoint schedule. A bounded idle check should finish the pending work
-before opening its measurement window, and report a settlement failure if that
-work outlives the bound; a quiet HTTP interval alone is insufficient.
+Use the controller's read-only `pendingWork` getter, the browser owner's
+`participation.pendingWork` extension, or the typed
+`tendril.transport.pendingWork()` convenience. The browser bridge reads the
+owner explicitly registered with `tendril.transport.install(session)`;
+`application.backend` intentionally does not expose owner extensions. The bridge
+rejects an unavailable owner or invalid response.
+
+The diagnostic `network` flag includes checkpoint evaluation, scheduled backoff,
+writing and control-snapshot upload. Deferred work stays visible as
+`checkpoint.deferred` but has no timer and awaits new activity, so it alone does
+not set `network`. Local audit timers and replay are reported separately.
+Reading these diagnostics never starts synchronization or changes the checkpoint
+schedule. A bounded idle check should finish pending network work before opening
+its measurement window, and report a settlement failure if that work outlives
+the bound; a quiet HTTP interval alone is insufficient.
 
 The host endpoint in `server/src/app-snapshot.ts` checks the current policy,
 sealer, epoch and exact known operation/envelope coverage before storing a
