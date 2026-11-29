@@ -123,6 +123,8 @@
         "tendriller:server/src/app-snapshot.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/PERFORMANCE.md",
+        "chronolog:packages/peer-session/src/fact-store.ts",
+        "chronolog:packages/materializer/src/materialized-cache.ts",
         "chronolog:packages/peer-session/src/http-sync.ts",
         "chronolog:packages/peer-session/src/browser-tab-owner.ts",
         "chronolog:packages/peer-session/src/session-types.ts"
