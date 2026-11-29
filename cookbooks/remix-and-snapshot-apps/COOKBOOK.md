@@ -8,7 +8,7 @@ choices: ["Copy application structure or authorized live state", "Independent fo
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/records/src/shared-values.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts"]
+sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/records/src/shared-values.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts"]
 ---
 
 # Remix application structure or fork a live page with reviewed merges
@@ -133,6 +133,17 @@ attachment manifest roots they use. The fork then copies those exact CAS closure
 without searching unrelated history. Active reducer imports are transferred;
 an unused module on the origin's `unmetered` permission list stays permission
 metadata and does not by itself cause its private code to be exported.
+
+Source and destination logs may share the device's CAS namespace. Their durable
+input ownership is independent of mutable caches, and a captured read view keeps
+its exact topic and execution graphs alive across a live-kernel rewind. Release
+views you create only after the read or copy is complete. Shared ownership does
+not discover an attachment hidden in an SQL text cell: keep declaring the
+selected `resourceRoots`. It also grants no reader permission and does not turn
+local retention metadata into branch provenance. Use the
+[shared-store collection and publication rules](../boot-and-reconnect-private-pages/COOKBOOK.md#keep-cas-safe-across-logs-and-tabs)
+for custom graph producers so another page's maintenance cannot remove a graph
+while its destination reference is being committed.
 
 ## Notify, select, include or close
 
