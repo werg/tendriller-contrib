@@ -28,6 +28,13 @@ explicitly reset guard context without resetting applicable effect coverage.
 Do not assume a partial topic copy proves that an atomic source operation spanning
 several topics was wholly retained; review a new domain command when that matters.
 
+Client-side execution-state lookups are asynchronous, including `opOutcome`,
+`topicLastOpId`, `authorLastOpId` and operation inspection. A captured read view
+keeps its own immutable execution roots as later operations arrive. With
+`createGuardedTx`, await `requireTopicUnchanged` and `requireOwnHistory` before
+adding more predicates or submitting. The corresponding reducer `ctx` helpers
+remain synchronous; the host loads a missing state page and resumes execution.
+
 ## 1. Causal operation dependencies (`afterOps` and `requiresRejected`)
 
 - **`afterOps: [opId]`**: The operation only applies if every listed preceding operation was accepted in canonical timestamp order. `session.command` automatically clamps `authorTimestampMs` past referenced operations so clock skew never orders a child before its parent.

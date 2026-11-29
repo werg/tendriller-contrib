@@ -21,12 +21,13 @@ that stores nothing, the rejected completion by the wrong signer, and the
 chronological conversation.
 
 The scenario then schedules `member-quorum` history admission
-(`{ threshold: 1 }`, so one administrator signature closes a range) and signs a
-checkpoint with `session.admission.createCheckpoint()`. An op before the closed
-frontier reports `finalized`. A disconnected op backdated behind it reports
-`excluded` on both replicas after merge. Its signed intent stays inspectable,
-and `equivocations()` stays empty. The blind control replay reaches the same
-`closedThroughMs`.
+(`{ threshold: 1 }`, so one administrator signature closes a control range) and
+signs a checkpoint with `session.admission.createCheckpoint()`. This private
+log's checkpoint does not finalize encrypted application operations. A late
+disconnected encrypted operation remains accepted after merge, even when its
+timestamp precedes the public control frontier. Its signed intent stays
+inspectable, and `equivocations()` stays empty. The blind control replay reaches
+the same `closedThroughMs`.
 
 Finally the scenario creates an envelope key group bound to a new topic and a
 private group in a `chronolog/groups` `privateGroups` registry. The second
@@ -36,12 +37,10 @@ not one sealed after. Both replicas report identical `public` and `default`
 partition roots. The original signer then reopens offline with the same
 projection.
 
-The scenario needs a Chronolog archive with key groups (`session.groups`,
-`chronolog/groups`). Private groups on a log whose default group sets
-`minSuite: 'hpke-xwing-aes256gcm'` are rejected with `suite_below_minimum`,
-because the private-group epoch header omits its suite and the registry assumes
-X25519. The check keeps the X-Wing floor, so it fails at that step until
-Chronolog records the suite.
+The scenario needs the current Chronolog archive with scoped key groups
+(`session.groups`, `chronolog/groups`). It keeps the X-Wing minimum suite and
+checks the private-group epoch's explicit suite and original log scope through
+ordinary group creation, unsealing and removal.
 
 The [Tendriller development guide](https://github.com/werg/tendriller/blob/HEAD/docs/DEVELOPMENT.md)
 documents the maintained host, browser, native transport and first-app gates.

@@ -60,7 +60,7 @@ try {
 
   await alice.mergeFacts(await bob.exportFacts());
   await bob.mergeFacts(await alice.exportFacts());
-  assert.equal(alice.inspectOperation(late.id).materialized.outcome, 'rejected');
+  assert.equal((await alice.inspectOperation(late.id)).materialized.outcome, 'rejected');
   assert.equal((await alice.operations.retry('alice-claim')).id, late.id);
   assert.deepEqual((await alice.query('board', null)).value, [
     { id: 'shared', title: 'Review the evidence', claimant: bobKey, status: 'open' },
@@ -80,7 +80,7 @@ try {
   await bob.mergeFacts(await alice.exportFacts());
   assert.equal(alice.revision().stateRoot, bob.revision().stateRoot);
 
-  // Optional history admission: one administrator signature closes author time.
+  // A private log's public checkpoint closes control history, not encrypted application history.
   await accepted(await alice.admission.schedulePolicy({
     effectiveAfterMs: 100n, policy: { kind: 'member-quorum', threshold: 1 }, authorTimestampMs: 70n,
   }));
@@ -91,20 +91,21 @@ try {
   await accepted(lateOffline);
   await alice.admission.createCheckpoint({ throughMs: 150n });
   assert.equal(alice.admission.status().closedThroughMs, 150n);
-  assert.equal(alice.admission.opStatus(confirmed.id), 'finalized');
+  assert.equal((await confirmed.inspect()).finalized, false);
   await alice.mergeFacts(await bob.exportFacts());
   await bob.mergeFacts(await alice.exportFacts());
   for (const session of [alice, bob]) {
-    assert.equal(session.admission.opStatus(lateOffline.id), 'excluded');
+    assert.equal((await session.inspectOperation(lateOffline.id)).excluded, false);
+    assert.equal(await session.opOutcome(lateOffline.id), 'accepted');
     assert.deepEqual(session.admission.equivocations(), []);
   }
-  assert.notEqual(bob.inspectOperation(lateOffline.id), null);
+  assert.equal((await bob.inspectOperation(lateOffline.id)).stored, true);
   assert.equal(alice.revision().stateRoot, bob.revision().stateRoot);
 
   const { value: { messages } } = await alice.query('conversation', null);
   assert.deepEqual(messages.map(({ author, text }) => ({ author, text })), [
     { author: bobKey, text: 'From Bob' }, { author: aliceKey, text: 'From Alice' },
-    { author: aliceKey, text: 'Before the frontier' },
+    { author: aliceKey, text: 'Before the frontier' }, { author: bobKey, text: 'Late offline' },
   ]);
 
   // Key groups: an envelope group bound to a new topic, and a private row-box group.
@@ -153,7 +154,7 @@ try {
   assert.equal(reopened.revision().stateRoot, root);
   console.log(JSON.stringify({
     logId: created.logId, stateRoot: root, messages: messages.length, claimsConverged: true,
-    simulatedRejection: preview.rejectionCode, historyClosedThroughMs: '150', lateOfflineExcluded: true,
+    simulatedRejection: preview.rejectionCode, controlClosedThroughMs: '150', encryptedLateOfflineAccepted: true,
     envelopeGroup: envelope.groupId, privateGroupRemovalForwardSecret: true, reopened: true,
   }));
 } finally {
