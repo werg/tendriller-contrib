@@ -1,14 +1,14 @@
 ---
 id: "connect-chatgpt"
 title: "Connect an application to an assistant and choose a fallback"
-summary: "Keep application state in Chronolog while combining account-linked tools, subscribed events, explicit widget actions, and retained deployment or local-agent routes."
+summary: "Keep application state in Chronolog while combining account-linked hosted MCP tools, on-demand event catch-up, explicit card actions, and retained local-agent routes."
 group: "Coordinate people and tools"
 tags: ["assistant", "chatgpt", "mcp", "events", "consent", "recovery", "deployment"]
-choices: ["On-demand tools or subscribed background help", "Enrolled remote reader or local participant", "Explicit widget handoff or separate workspace agent"]
+choices: ["Hosted MCP tools or a local participant", "On-demand catch-up or a conversation receiver", "Explicit card handoff or manual reference"]
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "manage-sensitive-data", "recover-outdated-work", "resume-across-sessions", "review-exact-proposal", "share-live-signals"]
-sources: ["tendriller:docs/CHATGPT_INTEGRATION.md", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/INTEGRATION_OAUTH.md", "tendriller:docs/CLOUDFLARE_ASSISTANT.md"]
+sources: ["tendriller:docs/CHATGPT_INTEGRATION.md", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/INTEGRATION_OAUTH.md", "tendriller:docs/CLOUDFLARE_ASSISTANT.md"]
 ---
 
 # Connect an application to an assistant and choose a fallback
@@ -16,15 +16,15 @@ sources: ["tendriller:docs/CHATGPT_INTEGRATION.md", "tendriller:docs/SESSION_BOO
 A person asks for help from their kitchen page. The request belongs to the
 shared application, the assistant reads current context, and the answer returns
 beside the original question. The person should still understand the status if
-the chat cannot wake automatically, the remote participant disappears, or a
-recovery excludes the operation.
+the chat cannot wake automatically, the page is disconnected from the assistant,
+or a recovery excludes the operation.
 
 Start with the smallest route that supports the task, then expose the other
 routes through capability discovery and clear failure messages. Reading this
 cookbook grants no account, device or outbound-data permission. Its end-to-end
 evidence remains **explained**: native/MCP round-trip checks do not substitute for
-a live subscribed-chat deployment. See core's
-[Cloudflare assistant setup](https://github.com/werg/tendriller/blob/HEAD/docs/CLOUDFLARE_ASSISTANT.md)
+a live deployment with a real assistant turn. See core's
+[hosted MCP participant guide](https://github.com/werg/tendriller/blob/HEAD/docs/CLOUDFLARE_ASSISTANT.md)
 and [ChatGPT integration guide](https://github.com/werg/tendriller/blob/HEAD/docs/CHATGPT_INTEGRATION.md)
 for the current hosted `/mcp` contracts.
 
@@ -55,12 +55,12 @@ selected connector's `serviceOrigin` throughout, including staging.
 For a new app, check `/api/readiness` before downloads or installation, then use
 the host's build guide and immutable first-app release. Stop on paused or
 unverified creation. Check native runtime and retained-process capabilities,
-register the workspace agent and create the page, then prepare authority, the first signed UI and any assistant-access proposal
+register the workspace agent and create the page, then prepare authority and the first signed UI
 before asking the owner to sign in; do not stop to request a “claimed” reply.
-The ready page and permission-review URL can be given together. Owner sign-in
+The ready page and `/connections` URL can be given together. Owner sign-in
 claims the prepared agent and its pages; browser enrollment and assistant
-consent remain explicit. For an existing app, request `topic: "connect"` and use that
-participant's real permission-review URL. An empty `list_tendrils` lists no
+consent remain explicit. For an existing app, request `topic: "connect"` and send
+the owner to its real `/connections` page. An empty `list_tendrils` lists no
 assistant-connected apps; it does not imply a missing plugin or establish
 creation availability. The core CLI's `guide --server ORIGIN` and public
 discovery share the same navigation. Keep runnable setup procedures there.
@@ -72,57 +72,33 @@ binding.
 
 | Route | What the person can do | What must be available | Limitation to display |
 | --- | --- | --- | --- |
-| Remote MCP tools | Ask the current chat to inspect state and return an authorized response | Account linking, connection consent, the configured integration's enrolled application participant and available retained history, declared tool allowlists | A successful tool connection does not provide background chat wake |
-| MCP Events subscription | Ask a supported Work chat or dot to watch a selected application's help requests | The tool prerequisites plus an active verified callback, finite lifetime and durable delivery journal | Delivery is asynchronous; webhook acceptance does not prove an answer |
-| Mounted MCP Apps card | Refresh a request and deliberately press **Send this to ChatGPT** | A compatible mounted host, allowed tool calls and message capability | Closing or hiding the card removes any availability assumption |
+| Hosted MCP tools | Ask the current chat to inspect state, run an approved command or catch up with `read_application_events` | Account linking, the page connected to that OAuth grant on `/connections`, declared tool allowlists | The host-trusted participant answers only while the chat calls it; a successful tool connection does not wake a chat, and Tendriller has no event subscription or webhook route |
+| Mounted MCP Apps card (`open_tendriller_inbox`) | Review connected pages and their feed, then deliberately press **Handle in this chat** | A compatible MCP Apps host, allowed tool calls and message capability | Closing or hiding the card removes any availability assumption; other hosts get a text summary |
 | Native CLI / JSON-lines participant | Let an implementing agent query and command the application directly | Public session archive, its own enrolled device, reachable peers and retained local storage | A temporary process stops when its environment ends |
 | Codex thread receiver | Inject retained page work into the observed active turn, or queue/resume while idle | A compatible installed host, exact store/daemon/thread binding, one supervised receiver and observed active/idle rehearsals | Plain `codex queue` waits while a turn is busy. Steer/queue admission alone does not prove handling, receipt or answer; another server or per-page agent is not automatically the same conversation |
 | Manual reference handoff | Copy application/request identifiers into a connected assistant chat | A retained request and a later authorized tool-capable chat | The person initiates the turn; copied identifiers grant no access |
-| Workspace Agent API trigger | Route a request through the implemented adapter to a deliberately configured published workspace agent | Separate agent access token, published channel ID, explicit egress policy and response write-back tool | The configured agent has its own conversation; provider completion does not prove application write-back |
-| Local voice, photo or realtime input | Draft or analyze explicitly captured input before creating a domain request | Device consent and the application's selected sensor/provider route | Continuous media should use its own transport and budget, not event webhooks |
-
-OpenAI documents Events for supported Work/dot surfaces and webhook delivery.
-Use [the current Events documentation](https://developers.openai.com/plugins/build/mcp-events)
-when configuring a live subscriber. The target chat chooses its subscription;
-an anonymized session label is not a conversation-write credential. Test the
-actual client and surface before describing unattended ordinary-chat wake as a
-supported feature.
+| Local voice, photo or realtime input | Draft or analyze explicitly captured input before creating a domain request | Device consent and the application's selected sensor/provider route | Continuous media should use its own transport and budget, not event reads |
 
 Cards use `_meta.ui.resourceUri`, the MCP Apps initialization handshake and
 `ui/message`. An external kitchen browser tab does not have the chat's widget
 bridge; offer a manual reference handoff there. See [MCP Apps UI](https://developers.openai.com/plugins/build/chatgpt-ui)
 and [its current message type](https://apps.extensions.modelcontextprotocol.io/api/interfaces/app.McpUiMessageRequest.html).
 An accepted message is not an observed answer; a timeout must not trigger a
-second message through a different bridge.
-
-The [Workspace Agent trigger API](https://developers.openai.com/workspace-agents/trigger-runs)
-supports a configured agent, a stable `conversation_key` and idempotency keys.
-An accepted run is separate from completion, and its answer is not currently
-retrievable through that API. Have the configured agent call the authorized
-write-back tool. Keep this route's credential and conversation identity separate
-from MCP Events subscriptions.
-
-Design that route to check account access, the selected source and event
-consent, and to persist the caller-owned operation before sending. Send static
-instructions with identifiers rather than the question. Scope its conversation
-key to the configured channel, the exact issuer/subject and the application.
-After asynchronous authorization, reread the selected source and check the same
-source revision synchronously, immediately before provider egress. External I/O
-that has already started cannot be retracted by a later revision of the
-materialized request. Exact retries keep the original body and idempotency key.
-A bounded journal preserves accepted receipts, including late receipts after a
-later revision, without treating them as a current request or a signed
-application answer. Test this route with a real published channel before
-promising unattended completion.
+second message through a different bridge. Test the actual client and surface
+before describing any unattended wake of an ordinary chat as supported.
 
 ## Put the trust boundaries in the implementation
 
 The ordinary Tendriller host remains the filtered participant for account
-access, signed authority metadata, publication and peer introductions. It is not an
-application execution engine or private history reader. Run the optional remote
-integration as an explicitly enrolled native participant with its own signer
-and persistent device store. Reuse the public native bootstrap and the existing
-direct/relay introductions; do not add another ordering or coordinator policy.
+access, signed authority metadata, publication and peer introductions. It is not
+an application execution engine or private history reader, with one opt-in
+exception: the hosted MCP participant. It runs inside the host and is
+**host-trusted, not blind**. The host generates each OAuth grant's wrap key and
+seals it under its own signing key, so a host operator could unwrap the keys of
+pages the owner connects to that grant. Say so before the owner connects a page.
+Browsers, `tendril agent run` and sync-v3 stay blind. Reuse the public native
+bootstrap and the existing direct/relay introductions; do not add another
+ordering or coordinator policy.
 
 Keep these decisions separate:
 
@@ -130,21 +106,19 @@ Keep these decisions separate:
 | --- | --- |
 | Account identity | A valid audience-bound OAuth access token or the explicitly configured local-only development route |
 | Application access | A verified mapping to the existing owner/account authority; a URL or model-provided identifier is insufficient |
-| Outbound consent | The owner-selected application, events, readable queries, permitted commands and expiration |
-| Chronolog access | Current signed device grants, selected authority and the correct keys |
+| Page connection | The owner's choice, on `/connections`, of the application, readable queries, permitted commands and expiration |
+| Chronolog access | The hosted identity admitted to the page's `$admission` roster, with current keys sealed to it |
 | Publication | Separate publisher authority and an exact signed release; prefer preparing for the existing publisher device |
 
-An OAuth token cannot create a Chronolog writer or publisher. Likewise, a reader
-grant does not authorize cloud egress. Current reader grants expose application
-history to the reader; a filtered event projection is not a notification-only
-cryptographic grant. Explain the reader's actual access before enrollment and
-minimize what leaves it.
+An OAuth token cannot create a Chronolog writer or publisher. Disconnecting the
+page (an administrator device must be open) removes the hosted identity and
+rotates the page key; revoking only the OAuth grant stops the token but leaves
+the roster entry until the page is disconnected.
 
 The Worker uses the existing Tendriller account as the authorization server.
 It checks the exact OAuth grant and current owner, and serves the consent form
 at `/connections` after GitHub or Google sign-in. Configure the intended OAuth
-client on that service and use the participant's exact signed assistant proposal
-for application access. Follow the service guide for supported issuers
+client on that service. Follow the service guide for supported issuers
 and configuration.
 
 The service requires authorization code, PKCE S256, issuer/resource binding and
@@ -159,56 +133,27 @@ Preserve issuer, redirect, resource and device-authorization checks. Follow
 [OpenAI authentication guidance](https://developers.openai.com/plugins/build/auth)
 and the integration's configuration documentation for the exact resource.
 
-## Deploy on the Tendriller Worker
+## Use the hosted MCP participant
 
-Follow core's [Cloudflare assistant setup](https://github.com/werg/tendriller/blob/HEAD/docs/CLOUDFLARE_ASSISTANT.md)
+Follow core's [hosted MCP participant guide](https://github.com/werg/tendriller/blob/HEAD/docs/CLOUDFLARE_ASSISTANT.md)
 and [OAuth setup](https://github.com/werg/tendriller/blob/HEAD/docs/INTEGRATION_OAUTH.md)
 to enable the service's single account-linked `/mcp` endpoint and `/connections`
-consent surface. Each page Durable Object owns its approved assistant connection,
-event inbox, and encrypted delivery queue while application code and durable state
-remain on the enrolled Chronolog participants. With no queued assistant work, the
-hibernating participant socket adds no timer or idle polling.
+consent surface. The owner's browser connects a page to the grant: it generates
+a dedicated signing key for the hosted participant and admits it to the page's
+membership. On each authenticated call the Durable Object unwraps the keys in
+RAM, runs the page's pinned reducer (SQL or events) in its sandbox, writes the
+resulting encrypted envelopes through the ordinary sync store and discards the
+keys. No agent process has to be online, and nothing idles between calls.
 
-Build the allowed native tool controller with `createScopedApplicationTools`
-from `@chronolog/peer-session`, and pass it directly as `tools` to
-`connectApplicationAssistant` from `@tendriller/core/assistant`. Its `execute`
-method owns scoped query/command/operation execution. Keep the original operation
-identity after an uncertain response; do not implement another dispatcher or
-translate calls through a second tool facade.
+Declare queries and commands in the page's own reducer; `describe_application`
+returns them. Keep the original `operationId` and input after an uncertain
+response and inspect it with `inspect_application_operation`; do not implement
+another dispatcher or translate calls through a second tool facade.
 
-For durable events, use Chronolog's `forwardSessionEvents` with the application's
-durable checkpoint and projection. Supply
-`createAssistantEventDelivery({ assistant, onSkipped })` as its delivery callback.
-Chronolog owns read views, recovery, cancellation and checkpoint advancement;
-Tendriller supplies host acknowledgement and retry. Record owner-declined
-projections through `onSkipped` separately from delivered events. Advancing a
-checkpoint follows successful callback completion, not merely a socket send.
-The current assistant guide supplies connection setup. The delivery helper's
-bounded retry budget can exhaust; a rejected delivery ends `forwardSessionEvents`.
-Supervise that task with the application's stop signal and an explicit finite
-backoff/retry policy, reopening from its unchanged durable checkpoint. Treat
-`EVENT_FORWARDER_REVIEW_RECOVERY` separately: inspect the checkpoint and selected
-history, apply the application's explicit recovery decision, then resume only
-from a reviewed valid position. Never reset the cursor to skip uncertain work.
-If the assistant closes with `startup_timeout` before its first connection opens,
-create a new assistant with `connectApplicationAssistant` before reopening the
-forwarder from that unchanged durable checkpoint. After its first connection,
-the assistant reconnects without a deadline. Do not recreate it to bypass a
-terminal `participant_replaced` or `approval_changed` disconnect; inspect the
-current participant and approval first.
-A failed batch may have delivered some events before checkpoint persistence;
-restarted forwarding can repeat them. Receivers must deduplicate stable source
-identities and proposal IDs, replacing or retracting by stable event identity
-when a revision changes them, rather than assume exactly-once delivery.
-
-In the published callback contract, `onSkipped` is synchronous: returning a
-Promise does not make the helper await it. A synchronous durable recorder must
-finish before returning. For asynchronous persistence, provide an outer delivery
-callback that creates a per-invocation helper, captures its declined-event record
-synchronously, awaits helper completion, then awaits the durable skipped-record
-write before that outer callback resolves. Propagate write failure instead of
-advancing the checkpoint; keep declined records distinct from delivered receipts.
-Do not share a mutable capture across concurrent delivery invocations.
+`read_application_events` returns retained events and a cursor. Retain the
+cursor, treat each read as revision-scoped, and replace or retract by stable
+event identity when a later operation changes the history. There is no push:
+nothing reaches the chat unless it calls a tool.
 
 ## Worked example: a kitchen assistant
 
@@ -224,22 +169,23 @@ A kitchen assistant follows this user-visible sequence:
    one durable pending slot under an exclusive Web Lock, then submits
    `requestAssistance` using that original operation ID. Another tab cannot
    overwrite the retained command.
-2. A coherent materialized snapshot read produces the request event. The allowlisted
-   projection emits a small `assistant.help_requested` notification containing
-   the request identifier and category. It omits the question and media.
-3. A matching active subscription receives one signed envelope. The journal
-   persists its source identity, revision, delivery ID and retry state alongside
-   the observation cursor. It reports a receiver acknowledgment separately.
-4. The assistant calls `get_assistance_status`, checks the request event,
-   context, step, expiry and conflicts, then submits `reply_to_assistance` with a
-   caller-owned stable operation ID. This becomes a normal signed application
-   command from the enrolled bridge.
+2. A coherent materialized snapshot read produces the request event, a small
+   `assistant.help_requested` fact holding the request identifier and category.
+   It omits the question and media.
+3. The person asks a connected chat to check their kitchen page, or presses
+   **Handle in this chat** on the card, or copies the request reference. The
+   chat calls `read_application_events` (retaining its cursor) or the
+   `assistanceStatus` query. Nothing was delivered in the background.
+4. The assistant checks the request event, context, step, expiry and conflicts,
+   then calls the `replyToAssistance` command with a caller-owned stable
+   operation ID. This becomes a normal signed application command from the
+   hosted participant.
 5. The page sees `session.changes()`, rereads a coherent snapshot and displays
    the correlated answer. A changed step remains visibly stale. The person can
    inspect conflicts; no response automatically changes stock or buys anything.
-6. If no subscriber is active, the request remains visible and the person can
-   copy its reference into a tool-capable chat. A later response uses the same
-   query and signed-command route.
+6. If no chat is open, the request stays visible with its status, and the person
+   can copy its reference into a tool-capable chat later. A later response uses
+   the same query and signed-command route.
 
 The page reads the latest 20 compact request summaries and exposes a separate
 `assistanceStatus` read for the full question and canonical answer, including an
@@ -265,15 +211,14 @@ and real transaction guards. A read followed by a command can race.
 | The installed catalog omits `tendril_guide` | The selected connector's service origin | Read its returned setup URL or public discovery on that same origin; refresh the catalog when possible |
 | New creation is paused or readiness is unavailable | The selected service and any saved application handle | Stop new setup before installation and report the host's next action; inspect existing-app access separately |
 | The advertised first-app composition is missing or mismatched | The host identity and exact artifact provenance | Request the matching qualified release; do not combine same-version packages from separate sources |
-| The agent sandbox cannot resolve the page host | Original host handle and selected service origin | Use the connected remote MCP route; otherwise resume the participant in an environment that can reach the host |
+| The agent sandbox cannot resolve the page host | Original host handle and selected service origin | Use the connected hosted MCP route; otherwise resume the local participant in an environment that can reach the host |
 | Native RTC is unavailable | Chronolog authentication and participant transport | Use the maintained encrypted relay fallback; do not invent another data endpoint |
 | OAuth is unlinked or expired | Existing app state and device identity | Relink that account; use an already authorized local participant if appropriate |
 | The intended client requires unsupported registration or identity features | Exact redirects, issuer/resource checks and current authority | Choose a client supported by the selected service and its exact advertised MCP resource; otherwise use authorized on-demand tools or manual handoff to a supported client. Preserve issuer, redirect, resource checks and device grants |
-| Local preflight passes but online preflight fails | The private stores, signing keys and actual application mapping | Check the selected service's deployment readiness, approved assistant proposal, current enrollment and participant availability; local readiness does not prove remote readiness |
-| The bridge is not enrolled, or its grant was revoked | The explicit owner decision | Obtain verified enrollment or restore permitted access; do not borrow a browser signer |
+| Local preflight passes but online preflight fails | The private stores, signing keys and actual application mapping | Check the selected service's deployment readiness, the page's `/connections` entry and the grant's wrap key; local readiness does not prove remote readiness |
+| A call returns `wrap_key_required`, or the page was disconnected | The explicit owner decision and the existing page | Re-authorize the OAuth client, then have the owner reconnect the page; do not borrow a browser signer |
 | No retained authorized peer has the operation | The pending request and original operation ID | The device keeps it stored locally. Restore a retained participant for peer delivery; show offline/unavailable rather than claiming delivery |
-| No active Events subscription, or unsupported client | The application request | Use on-demand tools, the mounted card, or the manual reference handoff |
-| A webhook was accepted but no answer appeared | Delivery ID and application request | Inspect callback receipt and current request; an asynchronous assistant run may still be pending |
+| No chat acts on a new request | The application request and its cursor | Tendriller has no subscription or webhook route. Use on-demand `read_application_events`, the mounted card or the manual reference handoff, or a qualified conversation receiver |
 | A command timed out | Exact saved input, operation ID and signed attempt | Inspect the original operation, then retry it exactly; do not generate a new domain attempt |
 | Web Locks or durable browser storage are unavailable | The unsent question and any retained operation | Use a compatible browser or authorized native participant; do not bypass durable reservation before sending |
 | A finality-excluded operation blocks the next request | Its signed proposal and original input | Explicitly review and release that terminal reference, then deliberately start new work if still needed |
@@ -281,8 +226,6 @@ and real transaction guards. A read followed by a command can race.
 | A closed frontier excluded the source request or reply | Delivery journal and exclusion evidence | Reread a coherent snapshot, display the exclusion, and require a deliberate new reviewed operation if still wanted; never silently retimestamp it |
 | An answer refers to an earlier cooking step | Original request and response provenance | Keep the response labeled stale; ask again only as a new deliberate task |
 | The card is unmounted or message outcome is uncertain | Existing conversation and request | Use normal tool calls or inspect the chat before sending another message |
-| A Workspace trigger timed out or its run completed without a reply | Original operation, idempotency key and provider receipt | Inspect the configured receiver's retained run/delivery receipt and query current application status through authorized tools; retry only the original request when permitted and verify its write-back access |
-| The delivery or Workspace journal is full | Existing receipts and uncertain operation identities | Stop new triggers, reconcile retained work and deliberately archive reviewed records; do not silently discard deduplication evidence |
 | Publisher authority is absent | Prepared assets and review intent | Ask the existing enrolled publisher to sign the exact release |
 
 The native fallback can use the existing public
@@ -292,30 +235,28 @@ Do not copy every local tool into the remote model allowlist: checkpoint signing
 role management, device admission and publication have separate trust
 requirements. A tool listing is a capability description, not a grant.
 
-For a custom application domain, use the current native bootstrap and hosted
-assistant guide above with the selected service's exact OAuth resource. Keep
+For a custom application domain, use the current native bootstrap and the hosted
+MCP guide above with the selected service's exact OAuth resource. Keep
 authorization checks, keys and device signers on their owning participant.
 
 ## Verify the whole journey and its failures
 
-The Worker integration tests exercise the actual page relay and a materialized
-Chronolog snapshot through a read, an authenticated wake, signed callback
-delivery, object eviction, retry with the original delivery ID, and a signed
-reply observed by the page. The callback receiver supplies a scripted
-response; keep live subscribed-chat runs recorded as separate evidence.
+The Worker integration tests exercise the hosted participant's page relay and a
+materialized Chronolog snapshot through a read, a signed command, object
+eviction, retry with the original operation ID and a reply observed by the page.
+Keep live assistant-turn runs recorded as separate evidence.
 
 Exercise the application with two real devices before claiming a connected
 result. Demonstrate a request, a read on the other device, the reply, reload,
 retained operation inspection, a deliberately lost response, exact retry and
 stale-step display. Check that the copied handoff works without the widget.
 
-For the remote route, verify two accounts and two subscriptions with different
-application filters; neither can read or receive the other's events. Check
-revocation during a queued retry, expiry, invalid callback addresses, signed
-challenge verification, stable retry IDs, recovery of the source event and
-restart between cursor persistence and delivery. Receiver `2xx` is only a
-receipt. Record the actual subscribed-chat run and resulting signed write-back
-as separate evidence.
+For the remote route, verify two accounts connected to different pages; neither
+can read the other's events or run its commands. Check revocation between a
+retry and its original, expiry, `wrap_key_required` after re-authorization,
+stable retry IDs, recovery of the source event and a cursor retained across
+turns. A tool result is only a read or a stored operation. Record the actual
+assistant turn and resulting signed write-back as separate evidence.
 
 Report exact source commits and artifact hashes, the running process and its
 lifetime, publication receipt, selected revision, operation identity and
