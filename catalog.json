@@ -1299,6 +1299,42 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/manage-sensitive-data/COOKBOOK.md. Minimize collection, keep private and shared representations distinct, and make redaction, export, retention, and deletion reflect actual authority. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "monitor-a-run-from-the-session-page",
+      "title": "Monitor a long run from the session page",
+      "summary": "Push machine metrics and result series from an agent to its session page with bounded storage, one unit per chart, and batched writes.",
+      "group": "Make sense of information",
+      "tags": [
+        "metrics",
+        "charts",
+        "monitoring",
+        "agents"
+      ],
+      "choices": [
+        "Metric tile or chart",
+        "Batch interval",
+        "Which series to keep"
+      ],
+      "capabilities": [
+        "session-pages",
+        "streams"
+      ],
+      "evidence": "exercised",
+      "related": [
+        "present-live-measurements",
+        "ingest-bounded-telemetry",
+        "show-agent-progress"
+      ],
+      "sources": [
+        "tendriller:docs/tutorial/shared/helpers/session-companion.mjs",
+        "tendriller:docs/tutorial/shared/ui/charts.mjs",
+        "tendriller:docs/tutorial/templates/session-monitor/template.json"
+      ],
+      "path": "cookbooks/monitor-a-run-from-the-session-page/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/monitor-a-run-from-the-session-page/COOKBOOK.md. Push machine metrics and result series from an agent to its session page with bounded storage, one unit per chart, and batched writes. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "notice-visual-changes",
       "title": "Notice meaningful visual changes",
       "summary": "Choose reference frames, thresholds, and sampling budgets for a task where a changed scene matters.",
@@ -1449,6 +1485,41 @@
       "runnable": false,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/preview-agent-sql-branches/COOKBOOK.md. Let agents fork a Merkle-paged chronolog-db in O(1), compute exact row diffs, and submit guarded proposals humans can approve with one click. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
+      "id": "produce-pages-from-templates",
+      "title": "Produce pages in volume from templates",
+      "summary": "Keep a per-repo template set, create thin instances in one call, add manifest-only variants, and roll template changes out to every instance.",
+      "group": "Keep work dependable",
+      "tags": [
+        "templates",
+        "pages",
+        "volume",
+        "upgrades"
+      ],
+      "choices": [
+        "Thin instance or copied source",
+        "Variant or new template",
+        "Sync every instance or one"
+      ],
+      "capabilities": [
+        "session-pages",
+        "page-lifecycle"
+      ],
+      "evidence": "exercised",
+      "related": [
+        "run-a-session-companion-page"
+      ],
+      "sources": [
+        "tendriller:tools/cli/lib/templates.mjs",
+        "tendriller:docs/tutorial/shared/page-build.mjs",
+        "tendriller:docs/SESSION_PAGES.md",
+        "chronolog:docs/TEMPLATES.md"
+      ],
+      "path": "cookbooks/produce-pages-from-templates/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/produce-pages-from-templates/COOKBOOK.md. Keep a per-repo template set, create thin instances in one call, add manifest-only variants, and roll template changes out to every instance. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "publish-coherent-updates",
@@ -1766,6 +1837,44 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional history admission. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "run-a-session-companion-page",
+      "title": "Run a companion page for an agentic session",
+      "summary": "Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it when the session ends.",
+      "group": "Guide and coordinate work",
+      "tags": [
+        "agents",
+        "sessions",
+        "templates",
+        "progress"
+      ],
+      "choices": [
+        "No page, a session page, or a variant",
+        "CLI updates or createCompanion in code",
+        "Archive at session end or keep (pin)"
+      ],
+      "capabilities": [
+        "session-pages",
+        "page-lifecycle"
+      ],
+      "evidence": "exercised",
+      "related": [
+        "show-agent-progress",
+        "steer-an-agent-session-remotely",
+        "produce-pages-from-templates",
+        "monitor-a-run-from-the-session-page"
+      ],
+      "sources": [
+        "tendriller:docs/SESSION_PAGES.md",
+        "tendriller:tools/cli/lib/companion.mjs",
+        "tendriller:docs/tutorial/templates/session/template.json",
+        "tendriller:docs/tutorial/shared/helpers/session-companion.mjs"
+      ],
+      "path": "cookbooks/run-a-session-companion-page/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-session-companion-page/COOKBOOK.md. Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it when the session ends. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "run-measurement-experiment",
       "title": "Run a bounded measurement experiment",
       "summary": "Choose acquisition, aggregation, intervention, and export policies before treating a dashboard as an experimental record.",
@@ -2037,6 +2146,78 @@
         "cookbooks/share-live-signals/snippets/token-preview.mjs"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-live-signals/COOKBOOK.md. Send typing, presence, cursors, progress and transient messages through a bounded live channel with explicit expiry and delivery policy. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
+      "id": "show-agent-progress",
+      "title": "Show an agent's progress people can trust",
+      "summary": "Model status, tasks, key points and events so a person can tell at a glance what an agent is doing, how much is left, and what needs them.",
+      "group": "Guide and coordinate work",
+      "tags": [
+        "agents",
+        "progress",
+        "burn-down",
+        "status"
+      ],
+      "choices": [
+        "Replace the plan or edit single tasks",
+        "Estimates or counts for the burn-down",
+        "Key point, event, or neither"
+      ],
+      "capabilities": [
+        "session-pages"
+      ],
+      "evidence": "exercised",
+      "related": [
+        "run-a-session-companion-page",
+        "present-live-measurements"
+      ],
+      "sources": [
+        "tendriller:docs/tutorial/shared/helpers/session-companion.mjs",
+        "tendriller:docs/tutorial/shared/ui/session-components.mjs",
+        "tendriller:docs/tutorial/shared/ui/charts.mjs",
+        "tendriller:docs/SESSION_PAGES.md"
+      ],
+      "path": "cookbooks/show-agent-progress/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/show-agent-progress/COOKBOOK.md. Model status, tasks, key points and events so a person can tell at a glance what an agent is doing, how much is left, and what needs them. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
+      "id": "steer-an-agent-session-remotely",
+      "title": "Steer a running agent session from its page",
+      "summary": "Route chat, voice, quick actions and approvals from a session page into the running Claude Code, Codex or Antigravity session, and be honest about when they arrive.",
+      "group": "Coordinate people and tools",
+      "tags": [
+        "agents",
+        "remote control",
+        "Claude Code",
+        "approvals",
+        "voice"
+      ],
+      "choices": [
+        "Hooks, a background waiter, or a bridge",
+        "Quick action or free text",
+        "Approval before or after the step"
+      ],
+      "capabilities": [
+        "session-pages",
+        "multi-agent-roster"
+      ],
+      "evidence": "exercised",
+      "related": [
+        "run-a-session-companion-page",
+        "coordinate-participants"
+      ],
+      "sources": [
+        "tendriller:docs/SESSION_PAGES.md",
+        "tendriller:tools/cli/lib/companion.mjs",
+        "tendriller:docs/CONVERSATION_DELIVERY.md",
+        "tendriller:docs/tutorial/shared/helpers/agent-requests.mjs"
+      ],
+      "path": "cookbooks/steer-an-agent-session-remotely/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/steer-an-agent-session-remotely/COOKBOOK.md. Route chat, voice, quick actions and approvals from a session page into the running Claude Code, Codex or Antigravity session, and be honest about when they arrive. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "store-lazy-peer-media",

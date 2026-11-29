@@ -27,6 +27,7 @@ Call `describe_application` on an opted-in page first. Because Hosted MCP hydrat
 ## Fan out read-only queries safely
 
 - **Hosted MCP (`/mcp`):** Call `query_multiple_applications` with up to 8 `{ applicationId, sql?, query?, input?, topic? }` targets belonging to the same OAuth grant, or call `query_sql` (and `/v1/apps/:appId/sql`) for a single page. Every SQL query executes under SQLite's `readonly` authorizer and respects per-page `caps.read` settings.
+- **Finding the pages:** Accounts can hold an unlimited number of pages, most of them archived. Search the index first (`tendril pages --search TEXT`, or `GET /api/agent/pages?search=&state=active`) and query only `active` pages; an archived page must be restored (`tendril page restore <slug>`) before its session can answer.
 - **Local workspace agent:** Use `queryMultipleSessions` (`shared/helpers/multi-page.mjs`) to attach to several granted pages concurrently and merge results with explicit per-page revision digests and isolated errors.
 
 ## Keep failures and privacy boundaries visible

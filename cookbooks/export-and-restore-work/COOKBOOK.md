@@ -46,6 +46,8 @@ Show an inspection summary: source/version, contents, record counts, exact evide
 
 Separate three actions: inspect, stage, and apply. Staging must not be presented as a completed restore. Let the person cancel or revise the mapping while the live destination remains intact.
 
+An archived page is not lost work and needs no export to come back. Archiving, and the host's deletion of an archived page's host copy when storage is over quota, never touch device data. `tendril page restore <slug>` makes it active again, and the running agent program re-seeds a deleted host copy from its local log. Reserve export and restore for moving work to a different page or account.
+
 ## Choose copy or restore and resolve identity
 
 A new copy should create a new application task identity where appropriate while preserving provenance to the original. Restoring into existing work requires a deliberate collision policy: replace reviewed records, merge under a defined rule, keep both with new identities, or reject conflicts. Never infer “same item” solely from an editable title.

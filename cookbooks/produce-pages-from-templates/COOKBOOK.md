@@ -1,0 +1,50 @@
+---
+id: "produce-pages-from-templates"
+title: "Produce pages in volume from templates"
+summary: "Keep a per-repo template set, create thin instances in one call, add manifest-only variants, and roll template changes out to every instance."
+group: "Keep work dependable"
+tags: ["templates", "pages", "volume", "upgrades"]
+choices: ["Thin instance or copied source", "Variant or new template", "Sync every instance or one"]
+capabilities: ["session-pages", "page-lifecycle"]
+evidence: "exercised"
+related: ["run-a-session-companion-page"]
+sources: ["tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md"]
+---
+
+# Produce pages in volume from templates
+
+When an agent makes the same kind of page again and again (one per session, per
+customer, per incident), copying source into every page makes each one drift. Keep the
+source once in `templates/<name>/` and make pages thin instances of it.
+
+## Instance or copy
+
+| | Thin instance (`tendril page new --template`) | Copied source (`npm run page:new`) |
+| --- | --- | --- |
+| `pages/<slug>/` holds | `instance.json`: template, version, digest, params | The whole source plus `origin.json` |
+| Follows template changes | Yes, `tendril page sync-template` | No; edit it like any app |
+| Use for | Pages produced in volume | One app you will customize |
+
+`tendril page eject <slug>` turns an instance into copied source when one page must diverge.
+
+## Manifests and variants
+
+`template.json` declares typed params (`string`, `number`, `boolean`, `list` with `enum`),
+page defaults (`name` with `{{param}}` placeholders, icon, theme color) and a `choose`
+hint that tells agents when to pick it. A variant is a manifest that `extends` a base and
+changes only defaults (`tendril template new triage --extends session-review`); it builds
+from the base's source.
+
+## Rolling out changes
+
+`tendril page sync-template --dry-run` lists instances whose template digest changed;
+without `--dry-run` it rebuilds and republishes them and, through the running agent
+program, upgrades `$reducers` imports whose CAS hash changed after a dry run. Keep reducer
+changes compatible with rows earlier versions wrote: add tables, columns and actions,
+never reinterpret stored data.
+
+## Evidence
+
+Exercised on the local release host: instances created in about 3.3 to 5.4 seconds each
+(publishing the page files dominates), three instances synced after a template change.
+Unit tests: `tools/cli/test/templates.test.mjs`.
