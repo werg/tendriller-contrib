@@ -45,7 +45,7 @@
 
 ## Coordinate people and tools
 
-- [Connect an application to an assistant and choose a fallback](cookbooks/connect-chatgpt/COOKBOOK.md): Keep application state in Chronolog while combining account-linked tools, subscribed events, explicit widget actions, and retained deployment or local-agent routes.
+- [Connect an application to an assistant and choose a fallback](cookbooks/connect-chatgpt/COOKBOOK.md): Keep application state in Chronolog while combining account-linked hosted MCP tools, on-demand event catch-up, explicit card actions, and retained local-agent routes.
 - [Coordinate people, views and independent agents](cookbooks/coordinate-participants/COOKBOOK.md): Use per-tab Workers, independently admitted signers and guarded contribution slots to coordinate people, views and agent runs.
 - [Federate queries across multiple pages from Hosted MCP or a local agent](cookbooks/query-across-pages/COOKBOOK.md): Introspect live chronolog-db schemas and run parallel read-only SQL or declared queries across several pages with strict per-page capability isolation.
 - [Steer a running agent session from its page](cookbooks/steer-an-agent-session-remotely/COOKBOOK.md): Route chat, voice, quick actions and approvals from a session page into the running Claude Code, Codex or Antigravity session, and be honest about when they arrive.
