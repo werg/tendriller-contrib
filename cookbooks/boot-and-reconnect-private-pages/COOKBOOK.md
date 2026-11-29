@@ -103,7 +103,14 @@ alone, with two outcomes:
   discards it (`status.snapshotRejections`), re-derives from signed ops and
   never adopts it again. Tendriller shows a security notice in Devices and
   access ("A snapshot from <member> did not match the page's history and was
-  discarded").
+  discarded"). Chronolog stores a provisionally adopted bundle on the device and
+  re-adopts it when the session opens again, so a reload before replay settles
+  it shows the snapshot's state again, not just the newer operations.
+
+`session.status.snapshot` reports which case applies: `'provisional'` while
+replay is pending, `'trusted'` for an administrator's bundle used without
+replay, and absent for own or verified state. The starter's `syncState(status)`
+shows "Syncing…" only for `'provisional'`.
 
 `snapshotTrust: 'administrators'` instead uses a bundle an administrator sealed
 without replay (`session.snapshotTrusted`; `auditSnapshot()` checks it on
@@ -128,7 +135,12 @@ retained profile opens its session from local genesis, so a weak network never
 blocks launch. Pass `storage: liveViewStorage(profileId)` (the starter's
 `persisted-view.mjs`) with `persistKey` to `createLiveView` so the last snapshot
 is kept in the profile's IndexedDB and painted, marked stale, before the Worker
-opens. A first open that fails for a transient reason (host
+opens. Pass the session through `adoptedSnapshotReads(session)` (same module):
+while `status.snapshot` is set it reads with `readView({ settled: false })`, so
+the adopted state renders without waiting for the newer envelopes to fold. The
+page runtime starts the page Worker during document boot; `openBrowserOwner`
+takes it with `tendril.takeWorker(workerUrl)` and passes it as `worker` to
+`connectTabWorkerOwner`, and constructs its own when none is handed over. A first open that fails for a transient reason (host
 unreachable, timeout, 429, 5xx) retries by itself with backoff; show the wait
 from `openBrowserOwner`'s `onRetry` rather than parking on a retry button. A Worker
 that fails to load or boot (`WORKER_LOAD_FAILED`, `BOOT_TIMEOUT`) is retried the same
@@ -189,7 +201,8 @@ which phase is slow. It makes no network request.
 - Force a `429 sync_busy` and a refused fact; confirm the link backs off and the
   UI shows the permanent refusal.
 - Bootstrap a fresh device from a snapshot and confirm it is labelled
-  provisional until replay settles it.
+  provisional until replay settles it. Reload before it settles and confirm
+  the view shows the snapshot's records again, never only the newer ones.
 - Disconnect the peers, author distinct work, reconnect and compare coherent
   results. Repeat through a forced relay and through the mailbox.
 - Revoke a device, rotate keys, and verify the remaining members can author
