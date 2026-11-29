@@ -192,7 +192,19 @@ delete the packed journal bodies.
 A device profile shares one CAS namespace across its logs and same-profile tabs.
 Use the session's collection path, including the participation controller's
 ordinary maintenance, rather than treating the current page's roots as the
-whole store. Chronolog's shared retention catalogue distinguishes these owners:
+whole store.
+
+Private read access is scoped to the verified genesis `logId`.
+`ApplicationSession.open` establishes that identity before indexing or importing
+nodes; a custom log-bound store must use
+`new ContentAddressedStore({ store, scope: verifiedLogId })`. An application alias,
+provenance hash, DAG link or retention root grants no access. Importing a node's
+full verified canonical bytes grants that node to the receiving log; each linked
+private descendant needs its own grant. Public nodes remain shared. Local grants
+share one physical private body per hash and do not change hashes or exported
+wire bytes. Keep unscoped storage utilities outside reducers and peer serving.
+
+Chronolog's shared retention catalogue separately distinguishes these owners:
 
 | Owner | What it keeps available | When ownership can change |
 | --- | --- | --- |
@@ -223,6 +235,14 @@ invalidates an old mark and causes a retry. This protects other logs and stale
 active tabs without assigning a single packing or collection leader. A custom
 backend without atomic conditional batches keeps the bytes and skips destructive
 collection; a separate read followed by deletion is not a substitute.
+
+Log-scoped private writes require a real `conditionalBatch` transaction and prefix
+enumeration, and fail with `CAS_SCOPE_REQUIRES_ATOMIC_STORE` when unavailable.
+The same storage revision guards both grant unions and collection, so concurrent
+writers cannot replace each other's grants. Storage wrappers must forward the
+actual backend capability; a per-owner queue cannot make separate reads and
+writes atomic across tabs. Memory, native SQLite and IndexedDB stores provide
+the required capability.
 
 Distinguish a failed comparison from an uncertain write acknowledgement. A
 failed comparison changed nothing and can be retried after reading the current

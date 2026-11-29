@@ -126,6 +126,14 @@ access to its original private history. An explicitly public destination publish
 the selected data and dependencies; retained attachment ciphertext still requires
 its original recipient key.
 
+This boundary also holds when parent and child share one device profile. Private
+CAS access is granted to the child's verified log identity only for the actual
+canonical bytes imported into it. A source provenance hash, application alias,
+retention root or link to an omitted node does not let the child's reducer or
+peer export read that node. Transferring a parent pointer does not implicitly
+grant its descendants. These local grants are separate from admission roles and
+the cryptographic keys required to decrypt copied ciphertext.
+
 For resources stored inside opaque data, pass explicit `resourceRoots` as canonical
 `cas:sha256-…` references. A reference serialized into an SQL text cell is not a
 link in the database page graph: query the selected current rows and declare the
