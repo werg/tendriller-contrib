@@ -181,11 +181,30 @@ every container and leaf still needs its own source permission.
 
 Shared histories contain complete logical JSON values in `chronolog-shared/v1`.
 Typed `sharedRef` holes and inline subtrees have the same root; a persistent
-operation map shares unchanged paths between checkpoints. A `chronolog-history/v1`
-root also links resources hidden inside signed payloads, such as attachment and
+operation map shares unchanged paths between checkpoints. A `chronolog-history/v2`
+root directly links that map and resources hidden inside signed payloads, such as attachment and
 nested-history roots. `session.checkpoint()` produces the replay derivation and
 its exact history root. A checkpoint is a computation claim; its trust still
 comes from the relevant admission policy.
+
+A thin client can create its next checkpoint from a verified base and the new
+signed suffix without downloading the old signed operations. The base preserves
+complete application and execution state, as well as the raw public policy state
+needed to continue history admission. Its extended history root is the same as
+the root built from the complete signed set. Header and admission metadata still
+grow with history count. Late operations or a policy change that alters the
+covered prefix require full replay; missing earlier signatures produce an
+explicit rewind error rather than silently changing the fork's provenance.
+
+Low-level compiler callers pass `base: { computation, verification }`, where the
+verification decision is `replayed`, `admitted`, or `administrator-trusted`.
+That decision comes from local verification or admission policy. A provisional
+snapshot or a CAS descriptor cannot declare itself trusted. Generic derivation
+evaluation recursively checks the base unless the caller supplies the exact
+already verified tuple in `replayOptions.trustedReplayBases`; results relying on
+that boundary do not enter the generic computation memo. When a session verifies
+only a remote snapshot's application state, it rebuilds local provenance from
+signed facts before using the computation as a new verified base.
 
 ## Keep history closure a separate choice
 
