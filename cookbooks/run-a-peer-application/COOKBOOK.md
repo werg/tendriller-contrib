@@ -45,8 +45,8 @@ rejects as unsupported under this policy; it never reports fake finality.
 Applications that need admission or closed-time evidence explicitly schedule
 `signed-frontier`, `threshold-quorum`, `member-quorum`, `optimistic-challenge`, `merkle-anchor`, or `pinned-checkpoint` admission with `session.admission.schedulePolicy()`, and close ranges with `session.admission.createCheckpoint()`. Browser and native signers use the
 same verified checkpoint contract, and the blind host evaluates it identically.
-An offline checkpoint signer does not block durable local writes. A genuinely
-offline operation first seen behind a closed frontier is `excluded`
+An offline checkpoint signer does not block durable local writes. An offline
+operation first seen behind a closed frontier in that checkpoint's scope is `excluded`
 (`session.admission.opStatus(opId)`). Keep its original ID, timestamp, and signed
 intent inspectable; do not silently change its time or submit a replacement.
 Closed history neither promises retention nor makes an external effect exactly
@@ -54,8 +54,9 @@ once. See [history admission](../make-results-final/COOKBOOK.md).
 
 A checkpoint is a replay derivation over exact signed inputs, with a shared
 operation map and a committed output cache. Public admission checkpoints on
-private logs cover public control history; full private replay manifests remain
-private. Computing a checkpoint does not itself close history.
+private logs cover public control history; they neither finalize encrypted
+application operations nor exclude late encrypted work. Full private replay
+manifests remain private. Computing a checkpoint does not itself close history.
 
 For separate lines of work, use `session.fork({ mode: 'closed' | 'open' })`.
 Every fork pins derived state and an unrestricted origin rewrite. The open preset
@@ -117,7 +118,7 @@ facts directly to exercise the authored operation set and local storage.
 
 Run the [packed peer check](checks/README.md) with the candidate archive. Its
 native scenario covers SQL, X-Wing lockboxes, anonymous envelopes, exact retry,
-`simulate()`, `member-quorum` checkpoints and late-op exclusion, an envelope key
+`simulate()`, `member-quorum` control checkpoints and continued acceptance of late encrypted work, an envelope key
 group, private-group removal, partition roots, blind control replay and durable
 reopen. Use the selected Tendriller
 composition’s first-app and browser gates for physical transports and host

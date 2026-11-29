@@ -38,8 +38,10 @@ not another delivery queue. Reauthorize sensitive display as required.
 ## Use one maintained journal
 
 The owning session persists signed bytes before acknowledging storage. Restore
-references through `session.operations.get(id)` and call
-`session.operations.retry(id)` to wake exact delivery/dependency/replay work. Do
+references through `await session.operations.get(id)` and call
+`await session.operations.retry(id)` to wake exact delivery/dependency/replay work. Await
+`operation.inspect()` and session outcome/revision lookups too: they can load a
+cold execution-state node without retrieving old signed operation bodies. Do
 not rebuild commands from today's form fields. Timeout or cancelled waiting does
 not prove that storage or execution failed.
 
