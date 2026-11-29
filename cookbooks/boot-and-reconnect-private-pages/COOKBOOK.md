@@ -58,7 +58,8 @@ The phone still enrolls with its own keys; the QR code carries no secret.
 share the retained IndexedDB identity and signed facts, and broadcast new facts
 to each other. One tab at a time is the network leader for host sync and relay
 traffic; another tab takes over when the leader closes. Every tab keeps local
-reads and Save. Each tab owns its own view, drafts, media and direct RTC
+reads and Save, and every tab reaches `history: current` by its own host round,
+so a follower tab never reads as offline while its leader syncs. Each tab owns its own view, drafts, media and direct RTC
 handles. Chronolog's `connectTabWorkerOwner` and `serveTabWorkerOwner` provide
 this; use the starter's owner rather than adding a tab lock.
 
@@ -140,6 +141,9 @@ On a first visit, a view with zero records must not claim the page is empty.
 `session.status.extensions.history` is `awaiting-admission`, `catching-up`, `current` or
 `unknown`; it becomes `current` only after a host round that started after
 admission and key arrival converged (control, and mailbox on a private log).
+The owner keeps retrying with backoff until one does, and again after a failed
+round turns `current` into `unknown`. A round that ended only because its link
+was closed (a tab handing over the network role) is not a failure.
 Show "Joining — waiting for approval" or "Syncing existing records…" until then
 (`zeroRecordState` in the starter's `persisted-view.mjs`) and keep Save
 available. After the back/forward cache, `attachment.resume()` re-sends status
@@ -181,6 +185,7 @@ which phase is slow. It makes no network request.
   each stage and check that an admitted device can reload with the host offline.
 - Open two same-profile tabs. Keep editing in both, reload one, then close the
   network leader and confirm the other tab takes over sync and catches up.
+  Each reloaded tab, follower or leader, must reach `history: current`.
 - Force a `429 sync_busy` and a refused fact; confirm the link backs off and the
   UI shows the permanent refusal.
 - Bootstrap a fresh device from a snapshot and confirm it is labelled
