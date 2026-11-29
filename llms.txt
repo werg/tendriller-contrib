@@ -47,6 +47,7 @@
 - [Connect an application to an assistant and choose a fallback](cookbooks/connect-chatgpt/COOKBOOK.md): Keep application state in Chronolog while combining account-linked tools, subscribed events, explicit widget actions, and retained deployment or local-agent routes.
 - [Coordinate people, views and independent agents](cookbooks/coordinate-participants/COOKBOOK.md): Use per-tab Workers, independently admitted signers and guarded contribution slots to coordinate people, views and agent runs.
 - [Federate queries across multiple pages from Hosted MCP or a local agent](cookbooks/query-across-pages/COOKBOOK.md): Introspect live chronolog-db schemas and run parallel read-only SQL or declared queries across several pages with strict per-page capability isolation.
+- [Steer a running agent session from its page](cookbooks/steer-an-agent-session-remotely/COOKBOOK.md): Route chat, voice, quick actions and approvals from a session page into the running Claude Code, Codex or Antigravity session, and be honest about when they arrive.
 
 ## Coordinate state
 
@@ -83,8 +84,10 @@
 - [Join or transfer a page across devices](cookbooks/join-across-devices/COOKBOOK.md): Choose role-aware links and a usable transfer method without turning device purpose into authority.
 - [Plan work across time zones and deadlines](cookbooks/plan-time-and-deadlines/COOKBOOK.md): Distinguish dates, timed commitments, and recurring intent while making overdue work, rescheduling, and real reminder delivery understandable.
 - [Publish the smallest useful page](cookbooks/publish-smallest-page/COOKBOOK.md): Start with ordinary authored files and one useful event/reply loop, then add structure only when the task needs it.
+- [Run a companion page for an agentic session](cookbooks/run-a-session-companion-page/COOKBOOK.md): Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it when the session ends.
 - [Reserve shared resources without double booking](cookbooks/schedule-shared-resources/COOKBOOK.md): Guide people from availability to a confirmed reservation with explicit holds, time interpretation, capacity, and authoritative conflict checks.
 - [Share live signals without recording history](cookbooks/share-live-signals/COOKBOOK.md): Send typing, presence, cursors, progress and transient messages through a bounded live channel with explicit expiry and delivery policy.
+- [Show an agent's progress people can trust](cookbooks/show-agent-progress/COOKBOOK.md): Model status, tasks, key points and events so a person can tell at a glance what an agent is doing, how much is left, and what needs them.
 - [Track routines without misleading progress](cookbooks/track-habits-and-routines/COOKBOOK.md): Separate recurring intentions from observed completion, skips, corrections, reminders, and explicit day-boundary rules.
 - [Triage an incoming queue without losing work](cookbooks/triage-incoming-work/COOKBOOK.md): Turn incoming items into owned, prioritized work with explicit duplicate, snooze, escalation, and resolution policies.
 
@@ -100,6 +103,7 @@
 - [Ingest telemetry with a bounded budget](cookbooks/ingest-bounded-telemetry/COOKBOOK.md): Choose acquisition and spool behavior while making backpressure, retention, and data loss explicit.
 - [Keep an active task usable](cookbooks/keep-task-active/COOKBOOK.md): Choose foreground wake lock and interruption behavior without promising background execution.
 - [Give people control over sensitive information](cookbooks/manage-sensitive-data/COOKBOOK.md): Minimize collection, keep private and shared representations distinct, and make redaction, export, retention, and deletion reflect actual authority.
+- [Produce pages in volume from templates](cookbooks/produce-pages-from-templates/COOKBOOK.md): Keep a per-repo template set, create thin instances in one call, add manifest-only variants, and roll template changes out to every instance.
 - [Publish coherent page updates](cookbooks/publish-coherent-updates/COOKBOOK.md): Keep authored assets, runtime identity, nested paths, and draft-aware updates consistent within one target system.
 - [Maintain a shared editable collection](cookbooks/reconcile-concurrent-edits/COOKBOOK.md): Choose stable identities and explicit conflict behavior for additions, edits, ordering, and deletion.
 - [Recover from queued, repeated, and outdated work](cookbooks/recover-outdated-work/COOKBOOK.md): Keep original command meaning across interruption and distinguish retry from a new, deliberately reviewed action.
@@ -114,6 +118,7 @@
 ## Make sense of information
 
 - [Build local-first encrypted AI memory and hybrid search](cookbooks/build-local-hybrid-memory/COOKBOOK.md): Combine chronolog-db FTS5 full-text search, sqlite-vec vector similarity, and write RLS inside Merkle-paged CAS for zero-infrastructure offline semantic search.
+- [Monitor a long run from the session page](cookbooks/monitor-a-run-from-the-session-page/COOKBOOK.md): Push machine metrics and result series from an agent to its session page with bounded storage, one unit per chart, and batched writes.
 - [Present live measurements honestly](cookbooks/present-live-measurements/COOKBOOK.md): Choose a bounded data model, rendering approach, and recovery policy without hiding gaps or mixing runs.
 - [Run a bounded measurement experiment](cookbooks/run-measurement-experiment/COOKBOOK.md): Choose acquisition, aggregation, intervention, and export policies before treating a dashboard as an experimental record.
 - [Turn messy records into useful signals](cookbooks/turn-records-into-signals/COOKBOOK.md): Project fields, preserve units, and bound flattening without silently changing the meaning of a source record.
