@@ -224,9 +224,11 @@ derived state still depends on that decision. They do not prove that this device
 replayed the ancestor. While that dependency remains, app/control snapshot
 exports and snapshot deltas return `null`, and
 `session.admission.createCheckpoint()` rejects with
-`CHECKPOINT_BASE_AUDIT_REQUIRED`. A successful `session.auditSnapshot()` permits
-fresh local compilation and signing. Downloading the signed facts alone does
-not complete that audit. Reload retains the original bundle and rechecks its
+`CHECKPOINT_BASE_AUDIT_REQUIRED`. Application snapshots start a background audit
+once every covered signed fact is held, including packed journal history;
+`session.auditSnapshot()` waits for it and audits control snapshots on demand.
+A successful audit permits fresh local compilation and signing. Downloading the
+signed facts alone does not complete that audit. Reload retains the original bundle and rechecks its
 sealer and policy, so a local cache cannot hide later revocation.
 
 ## Keep history closure a separate choice

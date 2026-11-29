@@ -127,8 +127,13 @@ replay is pending, `'trusted'` for an administrator's bundle used without
 replay, and absent for own or verified state. The starter's `syncState(status)`
 shows "Syncing…" only for `'provisional'`.
 
-`snapshotTrust: 'administrators'` uses a bundle an administrator sealed without
-replay (`session.snapshotTrusted`; `auditSnapshot()` checks it on demand).
+`snapshotTrust: 'administrators'` serves a bundle an administrator sealed
+immediately (`session.snapshotTrusted`). Once every covered signed operation is
+held, including operations in cold journal packs, an application snapshot is
+audited in the background. The replayed kernel becomes the main one, restoring
+covered events as well as state (`revision().eventsFrom` becomes `0`).
+`auditSnapshot()` waits for a running application audit and audits trusted control
+snapshots on demand.
 It trusts administrators not to forge state, including content attributed to
 others: keep it for single-owner pages, or choose `verify` when other
 administrators should not have that authority. The host serves an administrator
@@ -139,7 +144,8 @@ the policy again on reload; it cannot turn that bundle into independent proof by
 sealing a local copy. App/control snapshot exports and snapshot deltas return
 `null` while they depend on administrator-trusted state. Admission checkpoint
 signing fails with `CHECKPOINT_BASE_AUDIT_REQUIRED` until a successful audit;
-merely receiving the covered facts does not clear the trust dependency.
+receiving the covered facts starts the application audit but does not by itself
+clear the trust dependency.
 `snapshotTrust: 'none'` never adopts another device's bundle, and the host neither
 stores nor serves those snapshots. Set the policy with
 `npm run init -- <slug> --snapshot-trust` or `tendril page snapshot-trust`.
