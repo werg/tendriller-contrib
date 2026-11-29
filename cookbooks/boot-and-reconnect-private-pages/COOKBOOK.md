@@ -37,7 +37,7 @@ waits. Once enrolled, the phone has the same offline path.
    that operation over the waiting device's discovery socket (an `admitted`
    frame), so the device needs no control round trip. Meanwhile the device has
    prefetched the sealed snapshot and, on the owner's account, the newer mailbox
-   envelopes, all still ciphertext. Strict mode, an unknown account or a
+   envelopes, all still ciphertext. Paranoid mode, an unknown account or a
    used-up invite waits for an administrator instead.
 4. Open admitted browsers from their retained stores before starting remote
    discovery. Keep drafts scoped to the individual view.
@@ -96,8 +96,8 @@ alone, with two outcomes:
 - **Verified:** its last evidence record is a checkpoint that the log's
   `$admission` policy verifies, and the checkpoint's roots and inclusion set
   match the header. The state is adopted as an attested frontier.
-- **Provisional:** anything else, under the default `$admission.snapshotTrust:
-  'verify'`. The state is shown as a first paint (`session.snapshotProvisional`)
+- **Provisional:** anything else under `$admission.snapshotTrust: 'verify'`,
+  and any non-administrator's bundle under `'administrators'`. The state is shown as a first paint (`session.snapshotProvisional`)
   but never re-exported, and replay of the covered ops settles it
   (`settleProvisionalSnapshot()`): matching roots promote it, a mismatch
   discards it (`status.snapshotRejections`), re-derives from signed ops and
@@ -112,12 +112,18 @@ replay is pending, `'trusted'` for an administrator's bundle used without
 replay, and absent for own or verified state. The starter's `syncState(status)`
 shows "Syncing…" only for `'provisional'`.
 
-`snapshotTrust: 'administrators'` instead uses a bundle an administrator sealed
-without replay (`session.snapshotTrusted`; `auditSnapshot()` checks it on
-demand). It is the fastest cold start, and it trusts administrators not to
-forge state, including content attributed to others: keep it for single-owner
-pages. `snapshotTrust: 'none'` never adopts another device's bundle. Set it with
-`npm run init -- <slug> --snapshot-trust` or `tendril page snapshot-trust`.
+`snapshotTrust: 'administrators'`, the default for new pages, uses a bundle an
+administrator sealed without replay (`session.snapshotTrusted`;
+`auditSnapshot()` checks it, and administrator devices audit in the background
+when idle). It is the fastest cold start, and it trusts administrators not to
+forge state, including content attributed to others: choose `verify` for pages
+with other administrators. The host serves such a checkpoint only while its
+sealer is still an administrator, and administrators (the agent first) write
+them adaptively: when a cold visitor's replay outweighs the upload, after a
+randomized backoff, standing down when a sync reply's `snapshotOps` shows a
+newer one. `snapshotTrust: 'none'` (and paranoid mode) never adopts another
+device's bundle. Set it with `npm run init -- <slug> --snapshot-trust` or
+`tendril page snapshot-trust`.
 
 The bundle's seal identifies who sealed it and detects tampering; it does not
 make the bundle trusted, and neither do membership signatures (except an

@@ -45,11 +45,11 @@ Never let a visitor type personal or confidential information into an unencrypte
 
 ## Decide whether a passkey may let the owner's devices in
 
-On attested private pages, a passkey keyring (a reader-only `$admission` member with `subject: 'keyring'`) lets the owner's new devices admit themselves with no member online, with exactly the owner grant. It is on by default as an offer (`account` scope), never required, and off in strict mode, on multisig and open pages. `tendril page passkey <slug> account|page|off` sets it. See [Open a private page on a new device with a passkey](../open-new-devices-with-a-passkey/COOKBOOK.md).
+On attested private pages, a passkey keyring (a reader-only `$admission` member with `subject: 'keyring'`) lets the owner's new devices admit themselves with no member online, with exactly the owner grant. It is on by default as an offer (`account` scope), never required, and off in paranoid mode, on multisig and open pages. `tendril page passkey <slug> account|page|off` sets it. See [Open a private page on a new device with a passkey](../open-new-devices-with-a-passkey/COOKBOOK.md).
 
 ## Decide whose snapshots a new device trusts
 
-`$admission.snapshotTrust` is part of governance. `verify` (the default) adopts a peer's snapshot provisionally and checks it by replay; a forged one is discarded with a visible notice. `administrators` skips the replay for administrator-sealed bundles: fast, but it trusts administrators not to forge state, including content attributed to others, so keep it for single-owner pages. `none` always replays. Administrators change it with `setSnapshotTrust { mode }` (`tendril page snapshot-trust <slug> <mode>`).
+`$admission.snapshotTrust` is part of governance. `administrators` (the default for new pages) skips the replay for administrator-sealed bundles: fast, but it trusts administrators not to forge state, including content attributed to others, so keep it for single-owner pages. `verify` adopts a peer's snapshot provisionally and checks it by replay; a forged one is discarded with a visible notice. `none` always replays. Paranoid mode (`tendril page paranoid <slug> on`) forces `none` and turns off every other security-for-speed trade: automatic admission, passkey keyrings, hosted MCP, the published-file grant cache and unmetered reducers; an account default makes agents create paranoid pages. Administrators change it with `setSnapshotTrust { mode }` (`tendril page snapshot-trust <slug> <mode>`).
 
 ## Keep host-level administration isolated
 
