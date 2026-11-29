@@ -45,7 +45,7 @@ Removing keyrings is an administrator action. A browser-first page makes the age
 
 Tell the person: "With a passkey, your new devices open this page instantly. Whoever has your passkey and can sign in to your account can let a device in, so treat the passkey like the account itself. If you lose a device, remove it, and remove the passkey too if it was on that device."
 
-- **Paranoid mode turns it off.** In paranoid mode an administrator approves every device; switching to paranoid removes all keyrings, including page-scoped ones, and rotates the key. A page-scoped passkey still enables automatic admission, so it is not an exception.
+- **Paranoid mode turns it off.** In paranoid mode an administrator approves every device; turning it on (`tendril page paranoid <slug> on`) removes all keyrings, including page-scoped ones, and rotates the key. A page-scoped passkey still enables automatic admission, so it is not an exception.
 - **Passkeys do not cross ecosystems.** An iPhone and an Android phone hold different passkeys. Set up one on each; each becomes its own keyring.
 - **Losing the passkey loses only the shortcut.** Members still hold the keys; remove the keyring and set up a new passkey.
 - **A stolen sign-in is a separate risk.** An online agent admits any owner-account device with or without a passkey. Paranoid mode requires approval even after a successful sign-in.

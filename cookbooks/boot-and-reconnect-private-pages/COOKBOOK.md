@@ -105,7 +105,9 @@ outcomes:
   `$admission` policy verifies, and the checkpoint's roots and inclusion set
   match the header. The state is adopted as an attested frontier.
 - **Provisional:** anything else, under `$admission.snapshotTrust: 'verify'`.
-  The state is shown as a first paint (`session.snapshotProvisional`)
+  An unverified bundle whose sealer does not qualify for administrator trust
+  is provisional under `'administrators'` too. The state is shown as a first
+  paint (`session.snapshotProvisional`)
   but never re-exported, and replay of the covered ops settles it
   (`settleProvisionalSnapshot()`): matching roots establish the local state, a mismatch
   discards it (`status.snapshotRejections`), re-derives from signed ops and
@@ -126,7 +128,10 @@ shows "Syncing…" only for `'provisional'`.
 `snapshotTrust: 'administrators'` uses a bundle an administrator sealed without
 replay (`session.snapshotTrusted`; `auditSnapshot()` checks it on demand).
 It trusts administrators not to forge state, including content attributed to
-others: keep it for single-owner pages. This trust stays conditional. The device
+others: keep it for single-owner pages, or choose `verify` when other
+administrators should not have that authority. The host serves an administrator
+checkpoint only while its sealer is still an administrator. This trust stays
+conditional on the device too. The device
 retains the original signed bundle and checks the sealer's current authority and
 the policy again on reload; it cannot turn that bundle into independent proof by
 sealing a local copy. App/control snapshot exports and snapshot deltas return
