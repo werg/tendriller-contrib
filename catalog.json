@@ -722,6 +722,48 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/detect-meaningful-changes/COOKBOOK.md. Choose baseline, hysteresis, debounce, and cooldown according to the cost of false triggers and missed events. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "develop-self-hosted-tendrils-with-git",
+      "title": "Develop self-hosted Tendrils with Git, two-way GitHub mirror, or MCP source tools",
+      "summary": "Keep a Tendril's own editable source inside its `chronolog/source` topic with `@tendriller/kit` and `tendril.json`, develop with `git-remote-tendril` or git-less MCP `source_*` tools, map Chronolog forks as Git remotes, and mirror losslessly with GitHub.",
+      "group": "Build and evolve",
+      "tags": [
+        "source",
+        "git",
+        "github",
+        "mirror",
+        "mcp",
+        "kit",
+        "self-hosted",
+        "forks"
+      ],
+      "choices": [
+        "Local coding agent with git-remote-tendril or git-less MCP source tools",
+        "Standalone Tendril repo with tendril.json + @tendriller/kit or workspace template instance",
+        "Optional lossless two-way GitHub mirror"
+      ],
+      "capabilities": [],
+      "evidence": "explained",
+      "related": [
+        "produce-pages-from-templates",
+        "remix-and-snapshot-apps",
+        "publish-coherent-updates",
+        "evolve-live-schema-and-reducers"
+      ],
+      "sources": [
+        "tendriller:docs/SELF_HOSTED_SOURCE.md",
+        "tendriller:session/source.mjs",
+        "tendriller:tools/cli/lib/source-git.mjs",
+        "tendriller:tools/cli/bin/git-remote-tendril.mjs",
+        "tendriller:server/src/mcp-participant.ts",
+        "chronolog:packages/materializer/src/std/source.ts",
+        "chronolog:packages/records/src/git-source.ts"
+      ],
+      "path": "cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md. Keep a Tendril's own editable source inside its `chronolog/source` topic with `@tendriller/kit` and `tendril.json`, develop with `git-remote-tendril` or git-less MCP `source_*` tools, map Chronolog forks as Git remotes, and mirror losslessly with GitHub. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "discover-capabilities",
       "title": "Discover capabilities and design around them",
       "summary": "Distinguish API presence from usable permission and offer a task-completing alternative before requesting access.",
@@ -1606,6 +1648,46 @@
       "runnable": false,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/publish-coherent-updates/COOKBOOK.md. Keep authored assets, runtime identity, nested paths, and draft-aware updates consistent within one target system. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
+      "id": "publish-forkable-public-starters",
+      "title": "Publish ready-to-go public Chronologs with real ephemeral Try-Before-You-Fork",
+      "summary": "Host read-only public Tendrils carrying their own `source` topic and seed state so any visitor can try locally, launch a private 24-hour agent-ready ephemeral fork, or fork permanently into their own account.",
+      "group": "Keep work dependable",
+      "tags": [
+        "public",
+        "starter",
+        "fork",
+        "ephemeral",
+        "try",
+        "self-hosted",
+        "templates"
+      ],
+      "choices": [
+        "Instant browser-local tryout before sign-in vs real 24h private ephemeral fork",
+        "Clean start, start with sample data, or follow upstream updates",
+        "Read-only public starter vs live open-write public Tendril with Fork"
+      ],
+      "capabilities": [],
+      "evidence": "explained",
+      "related": [
+        "develop-self-hosted-tendrils-with-git",
+        "remix-and-snapshot-apps",
+        "choose-page-governance",
+        "produce-pages-from-templates"
+      ],
+      "sources": [
+        "tendriller:docs/SELF_HOSTED_SOURCE.md",
+        "tendriller:docs/PAGE_BRANCHES.md",
+        "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs",
+        "tendriller:server/src/page-branches.ts",
+        "tendriller:server/src/owner-pages.ts",
+        "tendriller:server/src/router.ts"
+      ],
+      "path": "cookbooks/publish-forkable-public-starters/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/publish-forkable-public-starters/COOKBOOK.md. Host read-only public Tendrils carrying their own `source` topic and seed state so any visitor can try locally, launch a private 24-hour agent-ready ephemeral fork, or fork permanently into their own account. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "publish-smallest-page",
