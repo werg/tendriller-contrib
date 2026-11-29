@@ -8,7 +8,7 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts"]
 ---
 
 # Choose page governance and public access honestly
@@ -64,11 +64,15 @@ hashes at review time; see [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.m
 
 On attested private pages, a passkey keyring (a reader-only `$admission` member with `subject: 'keyring'`) lets the owner's new devices admit themselves with no member online, with exactly the owner grant. It is on by default as an offer (`account` scope), never required, and off in paranoid mode, on multisig and open pages. `tendril page passkey <slug> account|page|off` sets it. See [Open a private page on a new device with a passkey](../open-new-devices-with-a-passkey/COOKBOOK.md).
 
-Paranoid mode is the signed policy value `admission.mode: 'paranoid'`. Turning it on requires administrator authority and removes automatic admissions, passkey keyrings, snapshot trust and the page's unmetered reducer list. Turning it off additionally requires a verified owner-account device; an agent cannot grant itself that authority by changing its label. An owner device that created genesis without enrolling obtains a verified self-attestation during the explicit `admission.paranoid(false)` action. The self-member proof and policy change are one atomic operation and preserve its existing roles. Disabling paranoid mode restores `snapshotTrust: 'verify'`, but does not restore the unmetered list.
+Paranoid mode is the signed policy value `admission.mode: 'paranoid'`. Turning it on requires administrator authority and removes automatic admissions, all passkey keyrings (including page-scoped ones), snapshot trust and the page's unmetered reducer list. Turning it off additionally requires a verified owner-account device; an agent cannot grant itself that authority by changing its label. An owner device that created genesis without enrolling obtains a verified self-attestation during the explicit `admission.paranoid(false)` action. The self-member proof and policy change are one atomic operation and preserve its existing roles. Disabling paranoid mode restores `snapshotTrust: 'administrators'`, but does not restore the unmetered list.
 
 ## Decide whose snapshots a new device trusts
 
-`$admission.snapshotTrust` is part of governance. `verify` (the default) adopts a peer's snapshot provisionally and checks it by replay; a forged one is discarded with a visible notice. `administrators` skips the replay for administrator-sealed bundles: fast, but it trusts administrators not to forge state, including content attributed to others, so keep it for single-owner pages. `none` always replays. Administrators change it with `setSnapshotTrust { mode }` (`tendril page snapshot-trust <slug> <mode>`).
+`$admission.snapshotTrust` is part of governance. New Tendriller pages using the standard presets explicitly default to `administrators`; a custom admission retains its own policy. Chronolog treats an absent field as `verify`. Under `verify`, a snapshot without matching admission evidence is provisional until checked by replay; a forged one is discarded with a visible notice. `administrators` skips replay for administrator-sealed bundles: fast, but it trusts administrators not to forge state, including content attributed to others, so keep it for single-owner pages. `none` always replays, and the host neither stores nor serves snapshots. Administrators change it with `setSnapshotTrust { mode }` (`tendril page snapshot-trust <slug> <mode>`).
+
+Administrator trust remains conditional on current policy and the original sealer's authority, including after reload. A device cannot turn that shortcut into independent evidence by signing another bundle: snapshot exports are unavailable and admission checkpoint signing requires a successful audit first. See [checked snapshot bootstrap](../boot-and-reconnect-private-pages/COOKBOOK.md) for the status and export boundary.
+
+Refresh membership and action availability on `session.onChange`, including changes to `revision.basis.state` or `revision.basis.control`. A snapshot settling or losing trust can change the readable permissions without changing the application digest; do not cache authority by the digest alone.
 
 ## Keep host-level administration isolated
 

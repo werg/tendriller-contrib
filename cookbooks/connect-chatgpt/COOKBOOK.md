@@ -8,7 +8,7 @@ choices: ["Hosted MCP tools or a local participant", "On-demand catch-up or a co
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "manage-sensitive-data", "recover-outdated-work", "resume-across-sessions", "review-exact-proposal", "share-live-signals"]
-sources: ["tendriller:docs/CHATGPT_INTEGRATION.md", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/INTEGRATION_OAUTH.md", "tendriller:docs/CLOUDFLARE_ASSISTANT.md"]
+sources: ["tendriller:docs/CHATGPT_INTEGRATION.md", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/INTEGRATION_OAUTH.md", "tendriller:docs/CLOUDFLARE_ASSISTANT.md", "tendriller:server/src/mcp-participant.ts"]
 ---
 
 # Connect an application to an assistant and choose a fallback
@@ -99,6 +99,12 @@ pages the owner connects to that grant. Say so before the owner connects a page.
 Browsers, `tendril agent run` and sync-v3 stay blind. Reuse the public native
 bootstrap and the existing direct/relay introductions; do not add another
 ordering or coordinator policy.
+
+Paranoid pages refuse hosted MCP connections and requests
+(`paranoid_hosted_mcp`). Existing connections stop serving while paranoid mode
+is active; disconnecting them remains allowed. Use an enrolled browser or native
+participant with its own keys, or retain a manual handoff for an authorized
+client. Do not disable paranoid mode as an automatic connection repair.
 
 Keep these decisions separate:
 

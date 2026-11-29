@@ -115,9 +115,12 @@
         "tendriller:docs/LOCAL_FIRST.md",
         "tendriller:docs/PERFORMANCE_PLAN.md",
         "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs",
+        "tendriller:session/checkpoint-writer.mjs",
+        "tendriller:server/src/app-snapshot.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:packages/peer-session/src/http-sync.ts",
-        "chronolog:packages/peer-session/src/browser-tab-owner.ts"
+        "chronolog:packages/peer-session/src/browser-tab-owner.ts",
+        "chronolog:packages/peer-session/src/session-types.ts"
       ],
       "related": [
         "join-across-devices",
@@ -357,7 +360,8 @@
       "sources": [
         "tendriller:docs/MEMBERSHIP.md",
         "tendriller:session/admission.mjs",
-        "chronolog:packages/materializer/src/std/admission.ts"
+        "chronolog:packages/materializer/src/std/admission.ts",
+        "chronolog:packages/peer-session/src/session-types.ts"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
       "runnable": false,
@@ -546,7 +550,8 @@
         "tendriller:docs/CONVERSATION_DELIVERY.md",
         "tendriller:docs/SESSION_BOOTSTRAP.md",
         "tendriller:docs/INTEGRATION_OAUTH.md",
-        "tendriller:docs/CLOUDFLARE_ASSISTANT.md"
+        "tendriller:docs/CLOUDFLARE_ASSISTANT.md",
+        "tendriller:server/src/mcp-participant.ts"
       ],
       "path": "cookbooks/connect-chatgpt/COOKBOOK.md",
       "runnable": false,
@@ -1747,7 +1752,9 @@
         "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs",
         "tendriller:docs/tutorial/templates/notes/domain.mjs",
         "chronolog:docs/BRANCHING.md",
-        "chronolog:packages/records/src/shared-values.ts"
+        "chronolog:packages/records/src/shared-values.ts",
+        "chronolog:packages/peer-session/src/snapshot.ts",
+        "chronolog:packages/peer-session/src/admission.ts"
       ],
       "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
       "runnable": false,

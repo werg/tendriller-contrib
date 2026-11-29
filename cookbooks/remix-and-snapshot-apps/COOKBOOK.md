@@ -8,7 +8,7 @@ choices: ["Copy application structure or authorized live state", "Independent fo
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/records/src/shared-values.ts"]
+sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/records/src/shared-values.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts"]
 ---
 
 # Remix application structure or fork a live page with reviewed merges
@@ -206,6 +206,17 @@ that boundary do not enter the generic computation memo. When a session verifies
 only a remote snapshot's application state, it rebuilds local provenance from
 signed facts before using the computation as a new verified base.
 
+Keep administrator trust explicit through this workflow. `session.checkpoint()`
+and `session.fork()` can use an established administrator-trusted base; their
+derived state still depends on that decision. They do not prove that this device
+replayed the ancestor. While that dependency remains, app/control snapshot
+exports and snapshot deltas return `null`, and
+`session.admission.createCheckpoint()` rejects with
+`CHECKPOINT_BASE_AUDIT_REQUIRED`. A successful `session.auditSnapshot()` permits
+fresh local compilation and signing. Downloading the signed facts alone does
+not complete that audit. Reload retains the original bundle and rechecks its
+sealer and policy, so a local cache cannot hide later revocation.
+
 ## Keep history closure a separate choice
 
 Open/closed **branch presets** choose initial source-admission rules.
@@ -233,5 +244,9 @@ logs the shared admission checkpoint closes public control history only. See
    recipients can still decrypt with source scope and unrelated new readers cannot.
 7. Lose the page-creation or merge reply, retry the retained intent and operation
    ID, and confirm no duplicate page origin or duplicate imported effect.
+8. Start from an administrator-trusted snapshot. Confirm the fork records that
+   computation as its source without treating it as locally replayed. On the
+   source session, exporting a new snapshot or signing admission evidence must
+   still wait for audit.
 
 These are verification scenarios for the adaptation, not claims of a browser run.
