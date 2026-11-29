@@ -8,12 +8,25 @@ choices: ["Causal afterOps dependencies vs row-level based_on_row guards", "Auto
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "preview-agent-sql-branches"]
-sources: ["chronolog:packages/peer-session/src/assumptions.test.ts"]
+sources: ["chronolog:packages/peer-session/src/assumptions.test.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/BRANCHING.md"]
 ---
 
 # Guard CRDT edits with causal and row assumptions
 
 In an offline-first CRDT log, a transaction authored on one device can arrive after an earlier edit made elsewhere. Rather than blindly applying an approval or update on top of stale context, declare the exact assumptions the transaction relies on right inside the signed operation.
+
+Guards read explicit committed state. Operation outcomes, topic revisions and
+author heads live in partitioned shared-CAS maps and travel with a checkpoint;
+there is no hidden history callback inside a reducer. Named JavaScript and SQL
+helpers remain convenient state lookups. `chronolog_history` is only a local
+top-level diagnostic query table and is empty during reducers, assumption queries
+and nested queries. Use domain values or retained row revisions for application
+decisions rather than making a client replay events to reconstruct a guard.
+
+A state fork projects guard receipts to the unchanged topics it copied. It can
+explicitly reset guard context without resetting applicable effect coverage.
+Do not assume a partial topic copy proves that an atomic source operation spanning
+several topics was wholly retained; review a new domain command when that matters.
 
 ## 1. Causal operation dependencies (`afterOps` and `requiresRejected`)
 

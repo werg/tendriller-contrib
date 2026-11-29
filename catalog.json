@@ -114,6 +114,7 @@
         "tendriller:docs/SESSION_BOOTSTRAP.md",
         "tendriller:docs/LOCAL_FIRST.md",
         "tendriller:docs/PERFORMANCE_PLAN.md",
+        "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:packages/peer-session/src/http-sync.ts",
         "chronolog:packages/peer-session/src/browser-tab-owner.ts"
@@ -965,7 +966,9 @@
         "preview-agent-sql-branches"
       ],
       "sources": [
-        "chronolog:packages/peer-session/src/assumptions.test.ts"
+        "chronolog:packages/peer-session/src/assumptions.test.ts",
+        "chronolog:docs/CRDT_CONTRACT.md",
+        "chronolog:docs/BRANCHING.md"
       ],
       "path": "cookbooks/guard-crdt-assumptions/COOKBOOK.md",
       "runnable": false,
@@ -1712,36 +1715,44 @@
     },
     {
       "id": "remix-and-snapshot-apps",
-      "title": "Export portable app blueprints, remix pages, and schedule optional history admission",
-      "summary": "Clone a page's code, hash-pinned $reducers, $seals templates, and SQL schema into a fresh isolated encrypted log with zero private data copied, and opt into $admission history policies when needed.",
+      "title": "Remix application structure or fork a live page with reviewed merges",
+      "summary": "Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and parent-following policy, then review exact changes before merging.",
       "group": "Keep work dependable",
       "tags": [
         "blueprint",
         "remix",
         "fork",
+        "branches",
         "history-admission",
         "snapshots"
       ],
       "choices": [
-        "Portable PageBlueprint export vs one-click host Remix",
-        "Copying schema DDL + RLS rules without copying private rows",
-        "Keeping open admission vs scheduling signed-frontier, threshold-quorum, or member-quorum admission"
+        "Copy application structure or authorized live state",
+        "Independent fork or continued parent admission",
+        "One reviewed operation or an atomic selected history"
       ],
       "capabilities": [],
       "evidence": "explained",
       "related": [
         "export-and-restore-work",
-        "guide-explicit-checkpoints",
+        "choose-page-governance",
+        "encrypt-rows-and-scale-group-keys",
         "publish-coherent-updates",
         "make-results-final"
       ],
       "sources": [
-        "tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md"
+        "tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md",
+        "tendriller:docs/PAGE_BRANCHES.md",
+        "tendriller:docs/tools/CLI.md",
+        "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs",
+        "tendriller:docs/tutorial/templates/notes/domain.mjs",
+        "chronolog:docs/BRANCHING.md",
+        "chronolog:packages/records/src/shared-values.ts"
       ],
       "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Clone a page's code, hash-pinned $reducers, $seals templates, and SQL schema into a fresh isolated encrypted log with zero private data copied, and opt into $admission history policies when needed. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and parent-following policy, then review exact changes before merging. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "report-page-diagnostics",

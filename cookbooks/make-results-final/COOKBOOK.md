@@ -83,18 +83,37 @@ await session.admission.submitEvidence([evidence]);
 ```
 
 The checkpoint names the log, scope, closed time, included op ids, state root,
-history digest and `seenOpsRoot`. Every replica, and the blind host, evaluates
+history digest and a required replay derivation; its state root includes explicit
+receipt, revision, deduplication and epoch-counter maps. The derivation is
+`{ drvRef, outputRef, runtime }`. The shared computation attestation has
+`kind: 'checkpoint'` and binds that exact context; a build-purpose signature does
+not authorize a checkpoint. The exact signed history is a shared map keyed by
+operation hash, so successive manifests reuse unchanged subtrees. Every replica, and the blind host, evaluates
 it with the same `$admission.admit()`. `tendril admission close --through MS`,
 `admission notarize` (a host-signed frontier when the schedule names the host)
 and `admission submit <record>` do the same from the CLI. A new device can start
-from a checkpoint with `session.admission.bootstrapFromCheckpoint(evidence, snapshot)`
-and replay only the suffix.
+from a matching derivation-backed checkpoint with
+`session.admission.bootstrapFromCheckpoint(evidence, snapshot)` and replay only
+the suffix. This restores the actual committed output cache, including its
+execution-state roots. Branch origins are committed in
+genesis and are not operation facts.
 
 Closing time has a real cost. An operation authored offline before the closed
 time but first delivered afterward is **excluded**, even though it was genuine.
 Ask for explicit consent before scheduling or closing, keep the excluded intent
 inspectable, and let the person author a new intent if they still want it.
 Never retimestamp it.
+
+On a private log, admission evidence shared with blind hosts closes the public
+control operation set. It does not close or expose encrypted application history.
+A full private-state replay checkpoint remains private or encrypted, and its
+existence alone does not finalize a private booking or payment. Apply this closure
+workflow to the policy's actual scope; a private application needs an explicit
+application finality rule for the confidential records it intends to settle.
+`session.checkpoint()` can produce a reproducible state derivation without closing
+any author-time range. A public control proof cannot bootstrap full private state
+(`CHECKPOINT_CONTROL_SCOPE_ONLY`); use an encrypted materialized state snapshot
+and the destination's snapshot trust policy for that state transfer.
 
 ## Show each operation's status calmly
 

@@ -30,12 +30,26 @@ Keep display choices such as filters and expanded panels separate from shared do
 | Commands, conversation and retained events | One application definition and owned session journal. | Applied outcomes belong to selected recoverable history. |
 | Relational guards, FTS5 and vector search | `chronolog-db` (`chronolog/sql` Merkle-paged SQLite-CAS + `chronolog/rls` write triggers) pinned in `$reducers`. | Deterministic, fuel-metered replay across browser, Node 22.15+ and hosted MCP. |
 | Immutable application bytes | Unified lazy `session.content` (`put`/`get` with `public` or encrypted `private` visibility and optional dedup). | A reference in JSON/SQL does not itself retain another usable copy; peers pull chunks on demand. |
-| Membership, governance, seals, and keys | Public `$*` control topics (`$admission`, `$seals`, `$keys`, `$reducers`, `$publications`, `$mounts`, `$builders`) replayed by the blind host. | Choose `attestedAdmission`, `openAdmission`, `multisigAdmission`, or custom `createAdmission` a-la-carte; lock rules irreversibly with `$seals`. |
+| Membership, governance, seals, and keys | Public `$*` control topics (`$admission`, `$seals`, `$keys`, `$reducers`, `$publications`, `$mounts`, `$builders`, `$branches`) replayed by the blind host. | Choose `attestedAdmission`, `openAdmission`, `multisigAdmission`, or custom `createAdmission` a-la-carte; lock rules irreversibly with `$seals`. |
 | Confidential topics, rows or subgroups | Key groups: an envelope group bound to topics (`session.groups.create({ topics })`), private group row boxes (`chronolog/groups` `privateGroups`), or `session.sealFor()`. | The kernel scopes each group's topics to its key holders; private groups stay inside the encrypted partition. Enforce row boxes at write time with `chronolog/rls` (`groupBoxPolicy`, `sealRecipientsPolicy`). |
 | Authored page code | Signed `$publications` control-topic release with exact SHA-256 file hashes. | Independent from application data; pruned host R2 cache versions remain P2P-recoverable by hash. |
 | Irreversible external action | An explicit protected checkpoint or durable action capability. | Ordinary applied/shared outcomes cannot authorize irreversible replay. |
 
 Event-only applications avoid an unnecessary SQL engine. SQL adds transactional guards and relational projections without adding another command API, retry queue or backend selection. Browser and native transports own different storage and networking resources; they expose the same commands, queries, events and operation inspection. The host is a participant with narrower rules, not a second hosted data implementation.
+
+A reusable structured CAS value can be stored with `putSharedValue` and explicit
+`sharedRef` subtree holes. Inline and referenced forms have one root; `readSharedValue`
+returns the whole logical JSON value. A persistent shared map gives histories and
+large immutable inputs stable key paths, while `chronolog-db` remains the choice
+for indexed relational queries. Storage sharing does not grant read or write authority.
+
+Keep a page fork distinct from an application blueprint. Every fork derives
+state from one exact source history and commits an unrestricted origin rewrite.
+Its destination target policy selects which foreign operations can enter;
+incoming operations always use branch rules, independently of importer roles.
+An origin template can select new reducers and controls while copying only named
+source topics. See
+[Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
 
 ## Declare the transaction in the definition
 
@@ -49,11 +63,17 @@ SQL write predicates and preconditions can read the operation context determinis
 | --- | --- |
 | `actor()`, `op_id()`, `op_time()` | The signing key, stable `opId` and signed author time of the executing operation |
 | `chronolog_can('writer')`, `chronolog_can('scope:review')` | Whether the actor holds that `$admission` capability at `op_time()` |
-| `chronolog_topic(name)`, `chronolog_topic_last_op(name)`, `chronolog_topic_query(name, input)` | Another topic's state, last op id or query result, as of this position in history |
-| `chronolog_op(opId)`, `chronolog_author_last_op(author)` | An earlier operation's outcome, or an author's latest op |
-| `chronolog_tx`, `chronolog_topics` (read-only), `chronolog_history` (queries only) | The executing operation, the topic list, and history for local inspection |
+| `chronolog_topic(name)`, `chronolog_topic_last_op(name)`, `chronolog_topic_query(name, input)` | Another visible topic's state, committed revision or pure query result |
+| `chronolog_op(opId)`, `chronolog_author_last_op(author)` | A committed outcome receipt or author-head register from explicit execution state |
+| `chronolog_tx`, `chronolog_topics` (read-only), `chronolog_history` (local top-level queries only) | The executing operation, the topic list, and separate history diagnostics |
 
 These reads see only `$*` topics and the executing operation's own key group. They never depend on arrival order. `random()` is disabled and `datetime('now')` is pinned to `op_time()`.
+
+Receipt and revision lookups fetch only the selected path in their shared-CAS
+state. They do not fetch signed history or let nested queries inspect an event
+stream. Missing state suspends execution instead of becoming an absent receipt.
+Keep any feed, audit trail or revision record needed by the application in its
+domain state so selected topics remain useful after a fork.
 
 A field-value guard permits unrelated edits and may permit change-and-change-back. A record version can reject every relevant intervening mutation if the definition advances it consistently. Choose the domain policy deliberately. The [editing guide](../reconcile-concurrent-edits/COOKBOOK.md) and [guarded SQL definition](../run-a-peer-application/snippets/peer-task-board.mjs) show that common boundary.
 

@@ -52,6 +52,22 @@ intent inspectable; do not silently change its time or submit a replacement.
 Closed history neither promises retention nor makes an external effect exactly
 once. See [history admission](../make-results-final/COOKBOOK.md).
 
+A checkpoint is a replay derivation over exact signed inputs, with a shared
+operation map and a committed output cache. Public admission checkpoints on
+private logs cover public control history; full private replay manifests remain
+private. Computing a checkpoint does not itself close history.
+
+For separate lines of work, use `session.fork({ mode: 'closed' | 'open' })`.
+Every fork pins derived state and an unrestricted origin rewrite. The open preset
+adds parent-source permission; transferred parent facts use branch rules and
+never reconstruct its origin. `followOperations` transfers original signatures
+explicitly; it does not start a subscription.
+Source-target admission remains independent of actor roles. `includeHistory`
+and `mergeBranch` bring approved changes into one destination partition atomically,
+with importer permissions fixed before the inclusion. Keep normal transport
+retries byte-identical and use a new reviewed import when a new destination intent
+is required. See [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
+
 ## Separate device, host, and application permissions
 
 1. Create or resume the retained device store. Use `identity.publicKey` as the signing identity.
