@@ -16,7 +16,7 @@ component library, complete starter catalog, or application schema.
 - **[Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md)** — settle contested state with signed checkpoints (e.g. `member-quorum`) so late offline edits can't undo it, show each change as pending, final or too late via `session.admission.opStatus()`, and give agents offline spending limits.
 - **[Store rich media lazily over P2P without bloating host storage](cookbooks/store-lazy-peer-media/COOKBOOK.md)** — streaming encrypted/public blobs, LRU cache pinning, agent auto-pinning, and Service Worker P2P recovery of pruned releases.
 - **[Evolve SQL schemas and ES Module reducers live](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md)** — dry-run and hot-publish reducers, `@chronolog/pack` packages and DDL migrations without redeploying, stay inside deterministic fuel, then seal finished rules with `$seals`.
-- **[Remix apps and share secret-free PageBlueprints](cookbooks/remix-and-snapshot-apps/COOKBOOK.md)** — clone app logic and schemas into a fresh encrypted log with zero private data or keys.
+- **[Remix application structure or fork a live page with reviewed merges](cookbooks/remix-and-snapshot-apps/COOKBOOK.md)** — reuse a secret-free PageBlueprint or fork authorized current state from a checkpoint, choose destination rules, and merge reviewed changes atomically.
 - **[Query across multiple pages](cookbooks/query-across-pages/COOKBOOK.md)** — fan out read-only SQL queries across independent sessions or up to 8 hosted MCP pages (host-trusted while connected).
 
 ## Build a workspace with people and independent agents

@@ -120,6 +120,8 @@
         "tendriller:session/checkpoint-writer.mjs",
         "tendriller:session/participation.mjs",
         "tendriller:session/participation.d.mts",
+        "tendriller:session/sync-scheduler.mjs",
+        "tendriller:session/readiness.mjs",
         "tendriller:contract/transport-diagnostics.d.mts",
         "tendriller:runtime/src/transport.ts",
         "tendriller:server/src/app-snapshot.ts",
