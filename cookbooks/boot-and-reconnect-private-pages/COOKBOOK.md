@@ -27,12 +27,18 @@ waits. Once enrolled, the phone has the same offline path.
    genesis and key material when an initialization reply is lost.
 3. A new browser sends one timestamped, nonce-bound enrollment proof
    (`issuedAt` + single-use `nonce`) with its Ed25519 signing key and its X25519
-   and X-Wing wrap keys. There is no other proof form. The host signs a
+   and X-Wing wrap keys, bound to the page's selection id. There is no other
+   proof form. It needs no control state, so the starter sends it at boot,
+   beside the bootstrap request, and only on a first visit. The host signs a
    `chronolog/host-attestation/v2` attestation bound to this log and an expiry.
    Any online member (or the agent program) admits the device with exactly the
    grant the page's signed policy names for it, and seals the default group's
-   current and retained epochs to it in one signed operation. Strict mode, an
-   unknown account or a used-up invite waits for an administrator instead.
+   current and retained epochs to it in one signed operation. The host pushes
+   that operation over the waiting device's discovery socket (an `admitted`
+   frame), so the device needs no control round trip. Meanwhile the device has
+   prefetched the sealed snapshot and, on the owner's account, the newer mailbox
+   envelopes, all still ciphertext. Strict mode, an unknown account or a
+   used-up invite waits for an administrator instead.
 4. Open admitted browsers from their retained stores before starting remote
    discovery. Keep drafts scoped to the individual view.
 
