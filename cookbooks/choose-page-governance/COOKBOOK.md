@@ -22,8 +22,9 @@ Before choosing, work out the app's whole security scenario (readers, writers, p
 | Model | `privateLog` | Visitor sign-in | Who governs membership | When to choose it |
 | --- | --- | --- | --- | --- |
 | **`attestedAdmission` (default)** | `true` (E2EE) | GitHub or Google OAuth + 1-RTT host attestation (with `pqWrapKey`) | Owner & admitted administrators (+ on-log `groupPolicy` org rules) | Personal tools, family pages, private team workspaces. |
-| **`openAdmission` (read-only)** | `false` (plaintext) | None for readers | Listed `admins` & writers | Public status boards, shared portfolios, embeddable interactive microsites, live event schedules. |
-| **`openAdmission` (open-write)** | `false` (plaintext) | None for readers or writers | Listed `admins` (`setOpen`, `setAdmin`, `vouchAuthor`, `setAntiSpam`) | Open guestbooks, public polls, collaborative community boards—paired with `chronolog/rls` write predicates! |
+| **`openAdmission` (read-only)** | `false` (plaintext) | None for readers | Listed `admins` & writers | Public status boards, shared portfolios, embeddable interactive microsites, live event schedules. Passive viewers read edge-cached snapshots, fact packs and public feeds without joining the WebRTC mesh. |
+| **`openAdmission` (authenticated-public)** | `false` (plaintext) | Signed-in account (for capability pass) | Listed `admins` & `moderators` + `$admission.capabilityPolicy` | Public community boards, wikis, or comments where any signed-in user can write via stateless `chronolog/capability-attestation/v1` passes (`POST _tendril/peers/capability`) without growing `$admission.members` (keeps `$admission` $O(\text{moderators} + \text{bans})$). |
+| **`openAdmission` (open-write)** | `false` (plaintext) | None for readers or writers | Listed `admins` & `moderators` (`setOpen`, `setAdmin`, `setModerator`, `vouchAuthor`, `setAntiSpam`) | Open guestbooks, public polls, collaborative community boards—paired with `chronolog/rls` write predicates and `chronolog/quotas`! |
 | **`multisigAdmission` / custom `createAdmission({ base, ... })`** | `true` or `false` | Optional / key-based (Ed25519 or WebAuthn P-256 via `crypto@2`) | `M`-of-`N` signers (`propose` / `approve`) or custom `{ authorize, verify, admit, query }` overlaid on a preset `base` | Shared treasuries, high-assurance team logs, passkey-gated spaces, or cross-topic invariant enforcement. |
 
 ## Make deviations from private E2EE visible
@@ -78,9 +79,15 @@ Refresh membership and action availability on `session.onChange`, including chan
 
 Opening a page with `openAdmission` (`openRead: true`) allows anonymous browsers to load page files and sync the public Chronolog log peer-to-peer, but it must **never** expose owner management (`_tendril/manage`), Hosted MCP (`_tendril/mcp/*`), outbound OAuth connections (`_tendril/connections/*`), or organization group rules (`_tendril/groups/*`). Keep those endpoints strictly authenticated and owner-gated (`403` for anonymous `openPublic` callers).
 
-## Pair open-write with `chronolog/rls`
+## Pair open-write with `chronolog/rls`, quotas, and stateless passes
 
-On an `openWrite: true` public page, any anonymous visitor generates a local Ed25519 key pair in their browser and signs their own operations. Inside a `chronolog/sql` database topic, use Postgres-style write RLS (`chronolog/rls`) so each visitor can only edit or delete their own contributions (`OLD.author = actor()`) while admins retain moderation rights. If an open board needs to freeze contributions, an admin can switch it to read-only instantaneously with a single signed `$admission` operation (`setOpen({ openRead: true, openWrite: false })`).
+On an `openWrite: true` public page, any anonymous visitor generates a local Ed25519 key pair in their browser and signs their own operations. Inside a `chronolog/sql` database topic, use Postgres-style write RLS (`chronolog/rls`) so each visitor can only edit or delete their own contributions (`OLD.author = actor()`) while admins and `moderators` retain moderation rights. Protect public collaborative pages with:
+
+- **Stateless capability passes (`$admission.capabilityPolicy`):** For authenticated-public pages (`openRead: true, openWrite: false`), pin the host's attestation key as `capabilityPolicy.issuerKey`. Signed-in visitors fetch a short-lived `chronolog/capability-attestation/v1` pass (`peers.requestCapabilityAttestation(publicKey)`) and attach it to `session.submit({ ..., attestation })`. Replicas and the blind host verify the pass via `chronolog:crypto` without adding every visitor to `$admission.members`.
+- **Deterministic anti-spam & quotas:** Configure `setAntiSpam({ minIntervalMs, maxPayloadBytes })` on `openAdmission`, and use `chronolog/quotas` (`enforcePublicQuota`, `moderateItem`, bounded `maxBuckets`) or `ctx.authorLastOpTime()` inside custom reducers for per-author write throttling and moderator hide/tombstone actions.
+- **Isolated host budgets:** Anonymous `openPublic` traffic charges the page's isolated budget (never the owner's `ACCOUNT_RATE` bucket), and open-write anonymous mailbox uploads are isolated per author (`public-author:<author>`) so one spammy visitor cannot evict another visitor's ops.
+
+If an open board needs to freeze contributions, an admin can switch it to read-only instantaneously with a single signed `$admission` operation (`setOpen({ openRead: true, openWrite: false })`).
 
 ## Verify
 
