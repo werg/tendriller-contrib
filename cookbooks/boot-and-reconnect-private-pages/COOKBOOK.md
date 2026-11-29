@@ -157,7 +157,7 @@ control operations only. Full private replay histories and outputs stay private.
 
 For a page fork, preserve immutable branch bootstrap and its required CAS along
 with genesis. Every branch starts from a pinned state derivation and an
-unrestricted origin rewrite. Parent-following permission is separate; every
+unrestricted origin rewrite. Permission for parent updates is separate; every
 incoming operation uses branch rules. Fresh destination envelope
 keys and preserved source scopes for sealed rows serve different purposes. Follow
 [the fork workflow](../remix-and-snapshot-apps/COOKBOOK.md) rather than treating a

@@ -1721,7 +1721,7 @@
     {
       "id": "remix-and-snapshot-apps",
       "title": "Remix application structure or fork a live page with reviewed merges",
-      "summary": "Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and parent-following policy, then review exact changes before merging.",
+      "summary": "Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and permission for parent updates, then review exact changes before merging.",
       "group": "Keep work dependable",
       "tags": [
         "blueprint",
@@ -1733,7 +1733,7 @@
       ],
       "choices": [
         "Copy application structure or authorized live state",
-        "Independent fork or continued parent admission",
+        "Independent fork or allow parent updates",
         "One reviewed operation or an atomic selected history"
       ],
       "capabilities": [],
@@ -1759,7 +1759,7 @@
       "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and parent-following policy, then review exact changes before merging. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and permission for parent updates, then review exact changes before merging. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "report-page-diagnostics",

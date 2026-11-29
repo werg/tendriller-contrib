@@ -1,10 +1,10 @@
 ---
 id: "remix-and-snapshot-apps"
 title: "Remix application structure or fork a live page with reviewed merges"
-summary: "Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and parent-following policy, then review exact changes before merging."
+summary: "Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and permission for parent updates, then review exact changes before merging."
 group: "Keep work dependable"
 tags: ["blueprint", "remix", "fork", "branches", "history-admission", "snapshots"]
-choices: ["Copy application structure or authorized live state", "Independent fork or continued parent admission", "One reviewed operation or an atomic selected history"]
+choices: ["Copy application structure or authorized live state", "Independent fork or allow parent updates", "One reviewed operation or an atomic selected history"]
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
@@ -23,15 +23,17 @@ and show its owner, audience and source lineage when creation completes.
 | Intent | Mechanism | Starting point and continued changes |
 | --- | --- | --- |
 | Reuse an application's design | Secret-free `PageBlueprint` or host Remix | Code, schema and public assets; no private rows or source operation history. |
-| Work independently from reviewed current state | Closed page fork | State derived from an exact pinned source history, followed by the origin rewrite. Later source changes need explicit permission and import. |
-| Develop alongside the parent | Open page fork | The same fixed checkpoint state and unrestricted rewrite, with admission permitting later transferred parent operations under the child's rules. |
+| Work independently from reviewed current state | **Copy state** (`closed`) | State derived from an exact pinned source history, followed by the origin rewrite. Later source changes need explicit permission and import. |
+| Develop alongside the parent | **Copy state and allow parent updates** (`open`) | The same fixed checkpoint state and unrestricted rewrite, with admission permitting explicitly delivered parent operations under the child's rules. |
 
 A branch identity extends the root genesis hash with a Merkle chain of signed
 origins. The origin may replace state, reducers, admission, keys and seals for
 the new child. That freedom grants no authority in the parent. Every branch signs
-its exact input-history root and required replay derivation. Following is a
-separate admission choice; even a late earlier parent operation runs under child
-rules and cannot reconstruct its origin from an evolving parent history.
+its exact input-history root and required replay derivation. Allowing parent
+updates is a separate admission choice; an authorized participant still delivers
+each later update explicitly. The choice starts no background subscription.
+Even a late earlier parent operation runs under child rules and cannot reconstruct
+its origin from an evolving parent history.
 
 ## Reuse application structure without private state
 
@@ -47,7 +49,7 @@ key material locally.
 
 ```sh
 tendril page fork SOURCE NEW-SLUG --name "Navigation proposal"
-# Also admit subsequent parent changes under the new page's rules:
+# Allow explicitly delivered parent updates under the new page's rules:
 tendril page fork SOURCE LIVE-PROPOSAL --follow-parent --announce
 ```
 
@@ -58,7 +60,9 @@ lost reply must resume the retained exact fork intent; changing it creates a
 new origin. A source revision guard makes a review stale when the source has
 changed before capture.
 
-The browser handoff has the same rule. After an uncertain host reply, resume the
+In the browser's **Forks and branches** panel, choose **Copy state** or
+**Copy state and allow parent updates**. The browser handoff has the same retry
+rule. After an uncertain host reply, resume the
 received package and exact saved genesis with the original target signer. A
 different hosted genesis is a conflict to resolve before replacing local state,
 even when the host already reports the destination as initialized.
