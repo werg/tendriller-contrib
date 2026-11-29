@@ -43,6 +43,10 @@ Never let a visitor type personal or confidential information into an unencrypte
 - **Invite caps and expiry are on the log.** `createInvite` records `maxUses` and `expiresAtMs`; the kernel rejects a non-administrator admission past the cap (`invite_exhausted`) or authored at or after the expiry (`invite_expired`), with no admin online. The host also refuses both early.
 - **Metadata-hardened private spaces:** Each key group in `$keys.groups` carries its own policy: `minSuite: 'hpke-xwing-aes256gcm'` for hybrid post-quantum X-Wing lockboxes, `hideEnvelopeAuthor` and `paddingBucketBytes` for anonymous padded envelopes checked against each epoch's `mailboxVerifyKey`, and `distribution: 'tree'` for O(log N) Key-Tagged TreeKEM. See [Encrypt topics and rows with key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
 
+## Decide whether a passkey may let the owner's devices in
+
+On attested private pages, a passkey keyring (a reader-only `$admission` member with `subject: 'keyring'`) lets the owner's new devices admit themselves with no member online, with exactly the owner grant. It is on by default as an offer (`account` scope), never required, and off in strict mode, on multisig and open pages. `tendril page passkey <slug> account|page|off` sets it. See [Open a private page on a new device with a passkey](../open-new-devices-with-a-passkey/COOKBOOK.md).
+
 ## Decide whose snapshots a new device trusts
 
 `$admission.snapshotTrust` is part of governance. `verify` (the default) adopts a peer's snapshot provisionally and checks it by replay; a forged one is discarded with a visible notice. `administrators` skips the replay for administrator-sealed bundles: fast, but it trusts administrators not to forge state, including content attributed to others, so keep it for single-owner pages. `none` always replays. Administrators change it with `setSnapshotTrust { mode }` (`tendril page snapshot-trust <slug> <mode>`).

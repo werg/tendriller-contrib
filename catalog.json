@@ -1390,6 +1390,44 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/observe-long-running-process/COOKBOOK.md. Separate freshness, progress, failures, and intervention from the agent conversation that may come and go. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "open-new-devices-with-a-passkey",
+      "title": "Open a private page on a new device with a passkey",
+      "summary": "Let the owner's new phone or laptop open an encrypted page at once, with no agent or other device online, by unlocking a reader-only keyring member with a synced passkey.",
+      "group": "Access and identity",
+      "tags": [
+        "passkey",
+        "devices",
+        "admission",
+        "encryption",
+        "ux"
+      ],
+      "choices": [
+        "One account-wide passkey or one per page",
+        "Offer the passkey or keep member admission only",
+        "What to say about who can let a device in"
+      ],
+      "capabilities": [],
+      "evidence": "explained",
+      "related": [
+        "join-across-devices",
+        "choose-page-governance",
+        "setup-social-recovery"
+      ],
+      "sources": [
+        "tendriller:session/keyring.mjs",
+        "tendriller:session/admission.mjs",
+        "tendriller:docs/tutorial/shared/helpers/passkey.mjs",
+        "tendriller:docs/tutorial/shared/helpers/devices-view.mjs",
+        "tendriller:server/src/passkey-broker.ts",
+        "tendriller:tools/cli/lib/cli.mjs",
+        "tendriller:docs/PASSKEY_UNLOCK.md"
+      ],
+      "path": "cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md. Let the owner's new phone or laptop open an encrypted page at once, with no agent or other device online, by unlocking a reader-only keyring member with a synced passkey. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "plan-time-and-deadlines",
       "title": "Plan work across time zones and deadlines",
       "summary": "Distinguish dates, timed commitments, and recurring intent while making overdue work, rescheduling, and real reminder delivery understandable.",
