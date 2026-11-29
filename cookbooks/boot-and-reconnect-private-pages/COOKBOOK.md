@@ -142,11 +142,14 @@ and one change notice, so live views re-derive without a manual refresh.
 An expired sign-in is not lost access: the page keeps working locally under a
 "Sign in to sync" notice and syncs after sign-in. Only a confirmed on-log
 removal of this device wipes its local copy. One tab's confirmation closes and
-wipes every tab of the page, and a tab opened later boots to the removal page.
+wipes every tab of the page, and a tab opened later boots to the removal page
+without running any of the page's code.
 From the moment that wipe starts
 (`tendril.local.closed`), nothing in the document writes local data again: keep
 drafts in the starter's `openPageStorage()` storage, which then stops writing,
-and stop views from `tendril.local.onClose`. Never request persistent storage
+and stop views from `tendril.local.onClose`. Look up elements with the
+starter's `pageElement()`, so a handler that runs after the removal page
+replaced the app does not throw. Never request persistent storage
 at boot; the runtime asks on install or when writes cannot be delivered. See
 [local-first page loading](https://github.com/werg/tendriller/blob/HEAD/docs/LOCAL_FIRST.md).
 
@@ -183,7 +186,8 @@ which phase is slow. It makes no network request.
   confirmed, check that the removed browser deleted its local copy, and that
   closing its tab leaves no `chronolog-*` database and no page key behind.
   With two tabs open (one entered through an invite link, one through the
-  page link), confirm both close, and that a reload shows the removal page.
+  page link), confirm both close, and that a reload shows the removal page
+  with no page errors.
 - Let the page sign-in expire and reload: the saved release opens, local Save
   still works, and the "Sign in to sync" notice appears without a reload loop.
 
