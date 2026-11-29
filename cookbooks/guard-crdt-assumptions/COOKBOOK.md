@@ -69,3 +69,9 @@ await session.command('db:exec', {
 ## 3. Capture unmet offline intent in `_chronolog_conflicts`
 
 Pass `onAssumptionFailed: 'record_conflict'` (or `onPreconditionFailed: 'record_conflict'` in `chronolog/sql`) so lost races are preserved in `_chronolog_conflicts` instead of vanishing. Query unresolved items with `session.query('db', { kind: 'conflicts' })` (or `listUnresolvedConflicts` from `shared/helpers/finality-ux.mjs`) so the UI or an AI agent can offer a 1-click alternative.
+
+When a failed signed assumption invokes `onConflict`, the operation remains
+rejected, but the committed conflict record advances that topic's revision. A
+later `requireTopicUnchanged` guard must therefore capture the new revision.
+Only the primary update runs through `onConflict`; unexecuted secondary updates
+create no applied-effect coverage when that state is forked.
