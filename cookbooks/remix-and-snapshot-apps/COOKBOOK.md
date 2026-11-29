@@ -183,13 +183,21 @@ exact selection and its resources, ready to transfer before `includeHistory`.
 without committing it. Nested signed history containers also expand atomically;
 every container and leaf still needs its own source permission.
 
-Shared histories contain complete logical JSON values in `chronolog-shared/v1`.
-Typed `sharedRef` holes and inline subtrees have the same root; a persistent
-operation map shares unchanged paths between checkpoints. A `chronolog-history/v2`
-root directly links that map and resources hidden inside signed payloads, such as attachment and
-nested-history roots. `session.checkpoint()` produces the replay derivation and
-its exact history root. A checkpoint is a computation claim; its trust still
-comes from the relevant admission policy.
+Shared histories contain complete logical JSON values in `chronolog-shared/v2`.
+Typed `sharedRef` holes and inline subtrees have the same root. Maps and arrays
+use canonical compressed tries with up to 16 sorted key/reference pairs per leaf,
+so a small receipt or configuration needs one index page. Larger subtrees split
+at their first differing digest bit and collapse back to a leaf at 16 entries;
+an unsplittable full-digest collision remains subject to the entry and node-byte
+limits. A lookup reads the selected value without fetching other values in the
+same leaf. Persistent operation maps share unchanged paths between checkpoints,
+and insertion or deletion order does not change the resulting root.
+
+A `chronolog-history/v2` root directly links that map and resources hidden inside
+signed payloads, such as attachment and nested-history roots.
+`session.checkpoint()` produces the replay derivation and its exact history root.
+A checkpoint is a computation claim; its trust still comes from the relevant
+admission policy.
 
 A thin client can create its next checkpoint from a verified base and the new
 signed suffix without downloading the old signed operations. The base preserves

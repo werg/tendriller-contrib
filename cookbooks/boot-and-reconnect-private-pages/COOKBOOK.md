@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:server/src/app-snapshot.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:server/src/app-snapshot.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -154,6 +154,14 @@ provisional first paint as such. A replay checkpoint can be computed under open
 history without closing author time; it does not acquire trusted admission evidence
 merely by existing. Public admission checkpoints on private logs cover public
 control operations only. Full private replay histories and outputs stay private.
+
+Local suffix folding limits repeated reducer work in a long-lived session. Its
+stored checkpoints retain application state and complete execution-state roots;
+late operations rewind both together to an earlier checkpoint. Diagnostic
+outcomes and events move into a CAS archive, while original signed facts remain
+available for deeper replay. Folding changes neither the state commitment nor
+history-admission policy. Warm opens still load coverage and archived outcome
+metadata, so the bounded replay suffix is not a bound on all startup work.
 
 For a page fork, preserve immutable branch bootstrap and its required CAS along
 with genesis. Every branch starts from a pinned state derivation and an
