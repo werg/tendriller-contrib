@@ -1,0 +1,55 @@
+---
+id: "open-new-devices-with-a-passkey"
+title: "Open a private page on a new device with a passkey"
+summary: "Let the owner's new phone or laptop open an encrypted page at once, with no agent or other device online, by unlocking a reader-only keyring member with a synced passkey."
+group: "Access and identity"
+tags: ["passkey", "devices", "admission", "encryption", "ux"]
+choices: ["One account-wide passkey or one per page", "Offer the passkey or keep member admission only", "What to say about who can let a device in"]
+capabilities: []
+evidence: "explained"
+related: ["join-across-devices", "choose-page-governance", "setup-social-recovery"]
+sources: ["tendriller:session/keyring.mjs", "tendriller:session/admission.mjs", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/PASSKEY_UNLOCK.md"]
+---
+
+# Open a private page on a new device with a passkey
+
+A private page encrypts everything, and a new device has no keys. Normally an online member, usually the agent program, lets it in and seals the keys to it. When the laptop is closed and the agent is stopped, the new phone waits. A passkey removes that wait: one tap and one fingerprint or face prompt, and the phone is in.
+
+It is a speed-up, never a requirement. Browsers without the WebAuthn PRF extension never see a passkey button and keep the usual member admission.
+
+## What happens underneath
+
+The page holds a **keyring**: an ordinary member that can only read, whose signing and wrap keys come from the passkey's PRF output. An administrator device adds it once. From then on every key rotation seals the new key to the keyring's public keys, so nobody is ever asked for the passkey again until a new device needs it.
+
+The new device evaluates the passkey, rebuilds the keyring's keys, opens the keyring's sealed keys and signs one operation as the keyring. That operation admits the device with exactly the owner rights the page's policy already grants to the owner's signed-in devices, and seals the keys to the device's own keys. The host checks the operation like any other and learns nothing secret.
+
+## Choose the scope
+
+| Scope | Use when | Trade-off |
+| --- | --- | --- |
+| `account` (default) | Most owners: one passkey, one prompt, every page | The passkey lives on the service origin. Its broker gives each page only a secret derived for that page's origin, but the broker code itself is served by the host. |
+| `page` | The owner does not want to trust the host-served broker, or the page has a custom domain | One passkey per page in the password manager. |
+| `off` | New devices must wait for a person or the agent (strict mode, shared computers) | No instant open. |
+
+The agent decides and tells the person in plain words. Keep the browser simple: the person sees only **Set up a passkey** in Devices and access and **Open with passkey** on a waiting device.
+
+```sh
+tendril page passkey notes            # status
+tendril page passkey notes page       # a passkey for this page only (republishes the page)
+tendril page passkey notes off        # no passkey; removes existing keyrings (rotates the key)
+```
+
+Removing keyrings is an administrator action. A browser-first page makes the agent a writer, so ask the person to remove **Passkey unlock** in Devices and access instead.
+
+## Say what it means
+
+Tell the person: "With a passkey, your new devices open this page instantly. Whoever has your passkey and can sign in to your account can let a device in, so treat the passkey like the account itself. If you lose a device, remove it, and remove the passkey too if it was on that device."
+
+- **Strict mode turns it off.** In strict mode an administrator approves every device; switching to strict removes the keyrings.
+- **Passkeys do not cross ecosystems.** An iPhone and an Android phone hold different passkeys. Set up one on each; each becomes its own keyring.
+- **Losing the passkey loses only the shortcut.** Members still hold the keys; remove the keyring and set up a new passkey.
+- **A stolen sign-in is a separate risk.** An online agent admits any owner-account device with or without a passkey. Strict mode is the protection against a stolen sign-in.
+
+## Verify it in a browser
+
+Test with Chromium's virtual authenticator (`WebAuthn.addVirtualAuthenticator` with `hasPrf: true`): set up the passkey on the first profile, close it, keep the agent program stopped, open the page in a new profile with the same passkey, tap **Open with passkey**, and confirm the existing data renders and a new edit saves. Then check a browser without PRF: it shows no passkey button, and the agent admits it once it runs.
