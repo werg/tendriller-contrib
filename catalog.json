@@ -127,6 +127,8 @@
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/PERFORMANCE.md",
         "chronolog:packages/peer-session/src/fact-store.ts",
+        "chronolog:packages/peer-session/src/cas-ownership.ts",
+        "chronolog:packages/peer-session/src/session.ts",
         "chronolog:packages/records/src/bytes-store.ts",
         "chronolog:packages/records/src/cas-retention.ts",
         "chronolog:packages/records/src/cas.ts",
