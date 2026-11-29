@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/peer-session/src/cas-ownership.ts", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -219,6 +219,14 @@ needed for retained signed facts remain separately owned. Restoring a cache
 validates its references without fetching all their graphs, so private source
 provenance stays lazy. Ownership records are local availability metadata: they
 grant no authority and stay out of canonical checkpoint outputs.
+
+An unchanged warm open avoids rereading every initial-input ownership bucket.
+The session keeps one 32-byte receipt for the last fully retained initial root
+set, published only after all durable ownership unions finish. Concurrent opens
+with different sets may replace that receipt, but cannot remove one another's
+retained inputs. A failed union leaves no completion receipt for that set.
+This local optimization does not bypass CAS imports, private grants or snapshot
+trust checks.
 
 For a custom multi-node CAS producer, use `cas.beginPublication()` and write
 through its scoped `publication.cas`. Finish only when the durable reference and
