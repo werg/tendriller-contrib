@@ -118,6 +118,8 @@
         "tendriller:docs/design/ADMIN_CHECKPOINTS.md",
         "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs",
         "tendriller:session/checkpoint-writer.mjs",
+        "tendriller:session/participation.mjs",
+        "tendriller:session/participation.d.mts",
         "tendriller:server/src/app-snapshot.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/PERFORMANCE.md",

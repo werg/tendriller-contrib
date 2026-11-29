@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:server/src/app-snapshot.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:server/src/app-snapshot.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -193,9 +193,20 @@ The writer compares the cost of uncovered history with export and upload cost,
 using the host's checkpoint frontier and cold-visit bucket. It starts with a
 16-operation floor and normally waits at least five minutes between attempts.
 Large uncovered histories provide a backstop. A randomized delay and one more
-host sync let another device's newer checkpoint cancel the attempt; an idle page
-does not upload on a timer. Keep this controller in the network-leading browser
-tab or native participant rather than adding a writer to every page view.
+host sync let another device's newer checkpoint cancel the attempt. A scheduled
+checkpoint finishes the preceding activity, even if its backoff temporarily
+produces no HTTP requests. An unchanged page does not start periodic uploads.
+Keep this controller in the network-leading browser tab or native participant
+rather than adding a writer to every page view.
+
+Use the controller's read-only `pendingWork` getter, or the browser owner's
+`participation.pendingWork` extension, when distinguishing settled idle from
+pending persistence. Its `network` flag includes checkpoint evaluation, backoff,
+writing and control-snapshot upload. Local audit timers and replay are reported
+separately. Reading these diagnostics never starts synchronization or changes
+the checkpoint schedule. A bounded idle check should finish the pending work
+before opening its measurement window, and report a settlement failure if that
+work outlives the bound; a quiet HTTP interval alone is insufficient.
 
 The host endpoint in `server/src/app-snapshot.ts` checks the current policy,
 sealer, epoch and exact known operation/envelope coverage before storing a
