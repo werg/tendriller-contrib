@@ -115,6 +115,13 @@ any author-time range. A public control proof cannot bootstrap full private stat
 (`CHECKPOINT_CONTROL_SCOPE_ONLY`); use an encrypted materialized state snapshot
 and the destination's snapshot trust policy for that state transfer.
 
+For long-lived logs with thousands of membership or key-rotation operations, compact
+historical public control ops behind a verified control checkpoint
+(`BlindHostControl.compactToCheckpoint()`, `session.compactControlOps()`, and the
+blind host's `control_checkpoint` compaction) so cold replicas and the blind host
+resume from the checkpoint state and replay only newer control operations instead of
+accumulating unbounded `$admission`/`$keys` history.
+
 ## Show each operation's status calmly
 
 `session.admission.opStatus(opId)` returns one of five values. The starter's

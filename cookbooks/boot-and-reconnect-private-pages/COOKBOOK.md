@@ -87,6 +87,27 @@ host mailbox reply records delivery progress. A retention receipt is a separate
 signed statement from a member peer that actually holds the operation. Track
 both independently of the local render and checkpoint status.
 
+## Scale public broadcasts and large active groups
+
+- **Passive public viewers & edge-cached fact packs:** On an unencrypted public
+  read-only page (`!privateLog` and `!canWrite`), `participateApplication` runs in
+  passive viewer mode by default: it skips discovery advertisement, invitation
+  listeners and WebRTC dialing, and pulls the short-TTL edge-cached
+  `/_tendril/public/feed` alongside immutable content-addressed snapshots
+  (`/_tendril/peers/snapshot/<sha256>`) and rolled-up R2 fact packs
+  (`/_tendril/public/pack/<sha256>`). Public snapshot adoption registers covered
+  op IDs via `coverControl` so viewers do not re-download history covered by the
+  snapshot.
+- **Bounded HyParView-lite peer mesh:** Active peers keep a full mesh up to 12
+  peers (`MESH_LIMITS.fullMeshThreshold`). Above that threshold, `participateApplication`
+  reads a bounded random sample from host discovery (`sample: 24`) and dials a
+  random-k subset plus up to 2 anchor/administrator peers (`selectMeshPeers`)
+  while reserving inbound slots so peers do not pile onto the first 16 entries.
+- **Admission leader jitter:** When several administrators are online together,
+  `createAdmission` staggers automatic admissions by deterministic FNV-1a rank
+  (`admissionLeaderDelayMs`: rank 0 admits immediately, others wait and re-check)
+  so online admins do not race duplicate admission ops for the same newcomer.
+
 ## Start from a checked snapshot
 
 A fresh device can adopt an encrypted materialized snapshot instead of
