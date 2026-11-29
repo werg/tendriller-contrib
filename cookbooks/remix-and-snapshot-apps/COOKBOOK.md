@@ -1,35 +1,218 @@
 ---
 id: "remix-and-snapshot-apps"
-title: "Export portable app blueprints, remix pages, and schedule optional history admission"
-summary: "Clone a page's code, hash-pinned $reducers, $seals templates, and SQL schema into a fresh isolated encrypted log with zero private data copied, and opt into $admission history policies when needed."
+title: "Remix application structure or fork a live page with reviewed merges"
+summary: "Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and parent-following policy, then review exact changes before merging."
 group: "Keep work dependable"
-tags: ["blueprint", "remix", "fork", "history-admission", "snapshots"]
-choices: ["Portable PageBlueprint export vs one-click host Remix", "Copying schema DDL + RLS rules without copying private rows", "Keeping open admission vs scheduling signed-frontier, threshold-quorum, or member-quorum admission"]
+tags: ["blueprint", "remix", "fork", "branches", "history-admission", "snapshots"]
+choices: ["Copy application structure or authorized live state", "Independent fork or continued parent admission", "One reviewed operation or an atomic selected history"]
 capabilities: []
 evidence: "explained"
-related: ["export-and-restore-work", "guide-explicit-checkpoints", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md"]
+related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
+sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/records/src/shared-values.ts"]
 ---
 
-# Export portable app blueprints, remix pages, and schedule optional history admission
+# Remix application structure or fork a live page with reviewed merges
 
-Because every Chronolog app is defined by hash-pinned ES Modules in `$reducers`, declarative SQL DDL + write-RLS policies in `chronolog-db`, `$admission` / `$seals` structure, and content-addressed UI files in `$publications`, any page can be packaged as a **secret-free `PageBlueprint`** (`tendriller-page-blueprint/v1`) or forked with one click into a brand-new, completely isolated encrypted log.
+A person may want the design of a useful page, a private copy of its current
+work, or a place to develop a change that can later return to the original.
+These are different operations. Name the choice before creating the destination
+and show its owner, audience and source lineage when creation completes.
 
-## Separate application structure from private user data
+## Choose what is inherited
 
-A `PageBlueprint` (`@tendriller/core/blueprint`) and the host's one-click **Remix** (`POST /dashboard/t/:id/remix`) strictly preserve the privacy boundary:
-- **Copied:** `$reducers` bindings + public CAS module bytes (verified by SHA-256), `sqlite_master` DDL + write-RLS policies (when requested), `$admission` / `$seals` structural templates, and current public `$publications` files (with `configuration.json` rewritten to the fresh `applicationId` and `page_url`).
-- **Never copied:** table rows, key-group and private-group keys, encrypted operation envelopes, public operation logs or mailbox state, epoch keys, device signing keys, invite links, or agent grants.
+| Intent | Mechanism | Starting point and continued changes |
+| --- | --- | --- |
+| Reuse an application's design | Secret-free `PageBlueprint` or host Remix | Code, schema and public assets; no private rows or source operation history. |
+| Work independently from reviewed current state | Closed page fork | State derived from an exact pinned source history, followed by the origin rewrite. Later source changes need explicit permission and import. |
+| Develop alongside the parent | Open page fork | The same fixed checkpoint state and unrestricted rewrite, with admission permitting later transferred parent operations under the child's rules. |
 
-Every remixed page starts with a brand-new random `salt`, `logId`, and epoch 0 key generated locally on the remixer's device.
+A branch identity extends the root genesis hash with a Merkle chain of signed
+origins. The origin may replace state, reducers, admission, keys and seals for
+the new child. That freedom grants no authority in the parent. Every branch signs
+its exact input-history root and required replay derivation. Following is a
+separate admission choice; even a late earlier parent operation runs under child
+rules and cannot reconstruct its origin from an evolving parent history.
 
-## Make optional `$admission` history policies explicit and honest
+## Reuse application structure without private state
 
-Ordinary offline-first Tendriller pages default to `open` history admission so disconnected devices never lose valid offline work. High-assurance apps (ledgers, shared approvals, auditable publications) can schedule `signed-frontier`, `threshold-quorum`, `member-quorum`, `optimistic-challenge`, `merkle-anchor` or `pinned-checkpoint` history admission at any time with `session.admission.schedulePolicy()`, `tendril admission schedule`, or the starter's `mountHistoryAdmission` (`shared/helpers/admission-view.mjs`). A remix starts from the blueprint's schedule template on a fresh log; no checkpoint evidence carries over. Always ask for explicit consent before scheduling or closing a frontier, and explain that genuine offline operations first delivered behind a closed frontier can be excluded while staying inspectable. See [history admission](../make-results-final/COOKBOOK.md).
+A `PageBlueprint` (`@tendriller/core/blueprint`) and the host's **Remix**
+(`POST /dashboard/t/:id/remix`) copy reducer bindings and public modules,
+requested schema DDL and RLS rules, structural admission/seal templates, and
+current public publication assets. New configuration names the destination.
+Private rows, group keys, operation history, signing keys, invite links and
+agent grants are outside that export. The remixer generates fresh identity and
+key material locally.
 
-## Verify
+## Fork live work deliberately
 
-1. Export a `PageBlueprint` from a populated SQL + custom-reducer session and verify the JSON contains exact reducer modules, table DDL, and RLS rules, and no private rows, groups or keys.
-2. Instantiate a fresh log via `createGenesisFromBlueprint` and confirm it has a distinct `logId` and `epoch0Key`, applies `initialMigrations`, and accepts fresh operations.
-3. Trigger `POST /dashboard/t/:id/remix` on an owned page and an `open_readers` public page, verifying `configuration.json` targets the new page ID and zero envelopes/links/grants are copied; confirm a non-owner cannot remix another user's private page (`403`).
-4. Schedule `signed-frontier` admission via CLI `admission schedule` and verify `$admission.schedule` transitions monotonically from `open` to `signed-frontier`.
+```sh
+tendril page fork SOURCE NEW-SLUG --name "Navigation proposal"
+# Also admit subsequent parent changes under the new page's rules:
+tendril page fork SOURCE LIVE-PROPOSAL --follow-parent --announce
+```
+
+The CLI prepares the origin and private state on the admitted source device,
+initializes new destination access and keys, copies source/template assets, then
+builds and publishes. `--no-publish` leaves publication as a separate step. A
+lost reply must resume the retained exact fork intent; changing it creates a
+new origin. A source revision guard makes a review stale when the source has
+changed before capture.
+
+The browser handoff has the same rule. After an uncertain host reply, resume the
+received package and exact saved genesis with the original target signer. A
+different hosted genesis is a conflict to resolve before replacing local state,
+even when the host already reports the destination as initialized.
+
+Private state remains encrypted outside public genesis. Each destination
+envelope group gets fresh key material. A sealed field or private-group row
+retains its original cryptographic source scope; copying it does not grant its
+key to every new reader. Inherited encrypted attachments likewise retain their
+original application scope and recipient keys. Their reference IDs are manifest
+CAS roots, so their ciphertext closure transfers without local cache metadata.
+Show unavailable sealed content honestly and use an explicit group grant when
+the original audience should expand.
+
+For a custom peer application, `session.fork()` returns genesis, CAS nodes and
+private `groupEpochKeys`; its recipient plan is committed in the genesis's
+ordinary `$keys.groups[group].members` policy. Open the child session and call
+`initializeBranchKeys`; the checkpoint is already its starting state. The default
+group serves child readers, while other groups retain their source recipients
+who remain child readers, plus a creator admitted by the child's origin. A
+different-owner origin adds no implicit grant to the source signer. Use explicit
+`groupRecipients` to choose a new private-group audience. `followOperations` transfers additional
+original signatures when the child admits them. Keep keys and decrypted original
+operations out of public page metadata. Creating the branch starts no automatic
+subscription to the parent.
+
+A destination origin can supply different admission, permissions and reducers,
+while selected source topics provide the initial data:
+
+```ts
+const fork = await source.fork({
+  origin: destination.genesisBytes,
+  topics: ['notes'],
+  casNodes: destination.casNodes,
+  mode: 'closed',
+})
+```
+
+Here `destination` is a prepared genesis/template. Its rules govern copied state
+and every later operation. Source provenance still commits the exact checkpoint;
+choosing a subset of topics does not pretend that the source had a different
+history. Omit `mode` to preserve the template's own target policy or use a custom
+admission module. Explicit open/closed presets require standard admission. Without
+an explicit `topics` list, a fresh default origin copies source application topics;
+a supplied origin copies only source topics it also binds.
+
+Reducers use explicit state and the incoming operation. Their outcome and revision
+guards read committed execution-state maps, not a hidden source history stream.
+The default `execution: 'project'` keeps guard receipts only when all their touched
+topics were copied unchanged; `execution: 'reset'` starts fresh guard context.
+Both retain applicable source-prefix and applied-effect coverage. Row revisions,
+audit rows and conflict records inside a selected database remain ordinary state.
+A feed that must survive a fork belongs in that state too: the Session and Call
+starters use the shared SQL-backed retained feed instead of rebuilding current
+messages from event replay. Source audit provenance remains a separate exact
+history commitment.
+
+Provisioning includes selected state and its reachable code and data dependencies.
+It does not transfer the source checkpoint's private audit graph, which can include
+omitted or previously deleted data. Reproducing that source computation requires
+access to its original private history. An explicitly public destination publishes
+the selected data and dependencies; retained attachment ciphertext still requires
+its original recipient key.
+
+For resources stored inside opaque data, pass explicit `resourceRoots` as canonical
+`cas:sha256-…` references. A reference serialized into an SQL text cell is not a
+link in the database page graph: query the selected current rows and declare the
+attachment manifest roots they use. The fork then copies those exact CAS closures
+without searching unrelated history. Active reducer imports are transferred;
+an unused module on the origin's `unmetered` permission list stays permission
+metadata and does not by itself cause its private code to be exported.
+
+## Notify, select, include or close
+
+`--announce` registers a notice in an enabled parent `$branches` registry.
+A member may announce; the notice alone allows no import. Parent administrators
+review the child's genesis and choose selected operation hashes or whole-branch
+application inclusion. Control topics need explicitly named source permissions.
+
+```sh
+tendril --page TARGET branches enable --operation enable-branches
+tendril --page TARGET branches select CHILD-LOG-HASH --operations HASH,HASH --operation approve-proposal
+tendril page merge SOURCE TARGET --dry-run
+tendril page merge SOURCE TARGET --operations HASH,HASH --operation merge-proposal
+```
+
+The dry run reviews the original signed application operations and simulates the
+atomic inclusion against destination rules. Inspect schema and destination
+assumptions too; original signatures prove authorship, not that the source and
+destination reducers mean the same thing. Keep selected hashes and the reviewed
+destination revision with the person's decision.
+
+`branches include` allows application operations from that branch;
+`branches close` stops subsequent registry grants. Status is evaluated at the
+operation's canonical position. A raw source operation authored before approval
+still sees the earlier policy. A reviewed destination import has a new destination
+author/time while retaining the original signed bytes as provenance.
+
+## Merge one exact history atomically
+
+`cherryPick` imports one original operation. `mergeBranch` and
+`includeHistory({ historyRef, opIds })` import a selected history as one destination
+operation in one partition. Every selected source passes target and importer
+permission checks against the pre-inclusion state. Reducers, seals and semantic
+checks then execute sequentially, with an aggregate accepted/rejected outcome.
+A failed member rolls back the whole inclusion; every per-source receipt has the
+same destination operation ID and outcome. Use a stable explicit operation ID
+when a reply is uncertain.
+
+A policy update inside the inclusion cannot authorize a previously disallowed
+source in that same inclusion. Removing the importer inside an admitted control
+change does not retroactively revoke its enclosing operation. The resulting
+policy governs later operations. Split independent groups explicitly when a
+proposal spans different private partitions.
+
+`exportBranchHistory({ opIds })` produces `{ historyRef, opIds, casNodes }` for an
+exact selection and its resources, ready to transfer before `includeHistory`.
+`previewBranchMerge({ operations, opIds })` simulates the same atomic transaction
+without committing it. Nested signed history containers also expand atomically;
+every container and leaf still needs its own source permission.
+
+Shared histories contain complete logical JSON values in `chronolog-shared/v1`.
+Typed `sharedRef` holes and inline subtrees have the same root; a persistent
+operation map shares unchanged paths between checkpoints. A `chronolog-history/v1`
+root also links resources hidden inside signed payloads, such as attachment and
+nested-history roots. `session.checkpoint()` produces the replay derivation and
+its exact history root. A checkpoint is a computation claim; its trust still
+comes from the relevant admission policy.
+
+## Keep history closure a separate choice
+
+Open/closed **branch presets** choose initial source-admission rules.
+`$admission.schedule` describes whether an author-time range can close. A branch
+can use ordinary open history admission independently of its branch mode.
+A replay checkpoint can exist without closing author time. Explain exclusion of
+late delivered intent when scheduling a policy that does close history; on private
+logs the shared admission checkpoint closes public control history only. See
+[history admission](../make-results-final/COOKBOOK.md).
+
+## Verify the intended boundary
+
+1. Export a populated blueprint and inspect its absence of private rows, keys and
+   operation history; instantiate it with distinct identity and key material.
+2. Fork a private page closed, change the parent afterward, and confirm the child's
+   initial derived state remains fixed until an explicit reviewed import.
+3. Fork open with different destination rules. Deliver an earlier parent operation
+   late and a later parent operation afterward; verify both use child rules and
+   neither reconstructs or rewrites the fixed checkpoint origin.
+4. Register a notice and confirm it grants no permission. Approve one source hash,
+   then verify another hash remains denied until separately selected or included.
+5. Include two changes where the second reducer rejects. Confirm neither takes
+   effect and both source receipts name the same rejected destination operation.
+6. Copy recipient-sealed and private-group rows into a fork. Confirm original
+   recipients can still decrypt with source scope and unrelated new readers cannot.
+7. Lose the page-creation or merge reply, retry the retained intent and operation
+   ID, and confirm no duplicate page origin or duplicate imported effect.
+
+These are verification scenarios for the adaptation, not claims of a browser run.

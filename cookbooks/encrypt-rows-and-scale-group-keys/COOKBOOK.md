@@ -119,6 +119,20 @@ they held. Plaintext that was already read cannot be revoked.
 
 Private groups are flat. Their keys follow the default group's `minSuite`.
 
+## Preserve cryptographic scope when forking or importing
+
+Each epoch records mandatory `scopeLogId`, the original signed log under which
+its lockboxes were created. Sealed recipient and private group boxes carry their
+source `logId`; group boxes also carry the exact key commitment. Copying a row
+must retain these fields. Changing the scope fails authenticated decryption.
+
+A fork starts fresh envelope epochs and retains source recipient lockboxes in
+immutable branch metadata, separately from those new keys. A copied private-group
+row still requires its original key or explicitly imported group registry/grants;
+new destination readers do not automatically acquire it. New local rotations use
+the destination log identity. Test both an authorized original recipient and a
+new reader who should remain unable to decrypt.
+
 ## Harden envelopes per group
 
 Each envelope group has its own policy. Set it at genesis (`keysPolicy` applies
@@ -147,8 +161,10 @@ await (await session.setKeysPolicy({
   learning which member wrote it. Padding hides the exact payload length. The
   host still sees the uploading account or agent, timing, group id, epoch and
   bucket size. The signed inner operation still names its author for members.
-- **Epoch budget.** With `maxOpsPerEpoch`, extra ops in that epoch fail with
-  `epoch_op_budget_exhausted`. `session.keysNeedsRotation()` reports
+- **Epoch budget.** An encrypted operation signs `encryptionContext: { group, epoch }`.
+  With `maxOpsPerEpoch`, extra ops in that signed epoch fail with
+  `epoch_op_budget_exhausted`. Rewrapping the same signed bytes for a newer transport
+  epoch cannot reset their original budget. `session.keysNeedsRotation()` reports
   `staleGroups`, `staleMembers` and per-group counts so an online administrator
   rotates.
 

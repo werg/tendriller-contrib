@@ -75,6 +75,15 @@ By default, sealing any JSON path on topic `T` also seals `reducers[T]` so an ad
 
 On a private log, public `$seals.paths` may name only `$*` topics (`seal:private_path_public`), so the host never learns application paths. `session.seal()` routes an application path seal automatically to the encrypted `chronolog.seals.<group>` topic of that topic's key group, where the kernel enforces it inside the group's partition (`seal:private_path_foreign_group` for a topic of another group). Read them with `session.privateSeals(group)`; `session.seals()` shows the public ones. Reducer pins stay public because topic names in `$reducers` are already public.
 
+Seals govern one log. A signed branch origin can choose different initial state
+and seals for its new identity without changing the parent's rules or gaining
+parent authority. When reviewed changes return through `includeHistory`, the
+parent's reducers, seals and semantic verification still run. All selected source
+targets and importer permissions must pass the pre-inclusion view; reducers and
+state predicates then evolve sequentially in one atomic destination partition.
+A rejection rolls the whole inclusion back. Freeze a proposal's source hashes
+and preview it against the actual destination rules before approval.
+
 ## 4. Verify WebAuthn P-256 passkeys and HMAC proofs inside reducers (`crypto@2`)
 
 `chronolog:crypto` (`crypto@2`) exposes deterministic SHA-256, HMAC-SHA256 (`hmacSha256(keyHex, messageBytes)`), strict Ed25519 verification and `verifyP256(publicKeyHex, messageBytes, signatureHex, 'der' | 'compact')` inside QuickJS-NG reducers. Name the signature format explicitly: WebAuthn assertions are DER, raw 64-byte signatures are `compact`. This makes hardware passkey approvals, FIDO2/WebAuthn step-up checks, and signed voucher verification 100% deterministic across browsers, Node, and blind hosts.

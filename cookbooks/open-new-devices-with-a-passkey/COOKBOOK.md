@@ -29,7 +29,7 @@ The new device evaluates the passkey, rebuilds the keyring's keys, opens the key
 | --- | --- | --- |
 | `account` (default) | Most owners: one passkey, one prompt, every page | The passkey lives on the service origin. Its broker gives each page only a secret derived for that page's origin, but the broker code itself is served by the host. |
 | `page` | The owner does not want to trust the host-served broker, or the page has a custom domain | One passkey per page in the password manager. |
-| `off` | New devices must wait for a person or the agent (strict mode, shared computers) | No instant open. |
+| `off` | New devices must wait for a person or the agent (paranoid mode, shared computers) | No instant open. |
 
 The agent decides and tells the person in plain words. Keep the browser simple: the person sees only **Set up a passkey** in Devices and access and **Open with passkey** on a waiting device.
 
@@ -45,10 +45,10 @@ Removing keyrings is an administrator action. A browser-first page makes the age
 
 Tell the person: "With a passkey, your new devices open this page instantly. Whoever has your passkey and can sign in to your account can let a device in, so treat the passkey like the account itself. If you lose a device, remove it, and remove the passkey too if it was on that device."
 
-- **Strict mode turns it off.** In strict mode an administrator approves every device; switching to strict removes the keyrings.
+- **Paranoid mode turns it off.** In paranoid mode an administrator approves every device; switching to paranoid removes the keyrings.
 - **Passkeys do not cross ecosystems.** An iPhone and an Android phone hold different passkeys. Set up one on each; each becomes its own keyring.
 - **Losing the passkey loses only the shortcut.** Members still hold the keys; remove the keyring and set up a new passkey.
-- **A stolen sign-in is a separate risk.** An online agent admits any owner-account device with or without a passkey. Strict mode is the protection against a stolen sign-in.
+- **A stolen sign-in is a separate risk.** An online agent admits any owner-account device with or without a passkey. Paranoid mode requires approval even after a successful sign-in.
 
 ## Verify it in a browser
 

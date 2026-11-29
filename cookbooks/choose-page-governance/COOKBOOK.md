@@ -13,7 +13,7 @@ sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "
 
 # Choose page governance and public access honestly
 
-Most people assume a Tendriller page is private, sign-in protected, and end-to-end encrypted—because that is the default (`attestedAdmission` in `chronolog/admission` with `privateLog: true`). Chronolog puts per-operation authorization (`authorize`), cross-topic post-conditions (`verify(before, after, tx, ctx)`), live signal rules, org-group rules (`admission.groupPolicy`), membership queries (`query`, which backs `ctx.can`) and optional history admission (`admit`) in one `$admission` module. All presets come from `chronolog/admission` and share one core built by `defineAdmission(model)`. That enables zero-OAuth public pages, embeddable dashboards, open community boards, and M-of-N multisig governance. Whenever a page departs from that private default, make its actual privacy and write model unmistakable in the interface.
+Most people assume a Tendriller page is private, sign-in protected, and end-to-end encrypted—because that is the default (`attestedAdmission` in `chronolog/admission` with `privateLog: true`). Chronolog puts configurable signed-log target admission (`authorizeLogTarget`), per-operation authorization (`authorize`), cross-topic post-conditions (`verify(before, after, tx, ctx)`), live signal rules, org-group rules (`admission.groupPolicy`), membership queries (`query`, which backs `ctx.can`) and optional history admission (`admit`) in one `$admission` module. All presets come from `chronolog/admission` and share one core built by `defineAdmission(model)`. That enables zero-OAuth public pages, embeddable dashboards, open community boards, and M-of-N multisig governance. Whenever a page departs from that private default, make its actual privacy and write model unmistakable in the interface.
 
 Before choosing, work out the app's whole security scenario (readers, writers, private subsets, finality, removed members) with [Security scenarios](https://tendriller.dev/docs/SECURITY_SCENARIOS.md).
 
@@ -43,9 +43,28 @@ Never let a visitor type personal or confidential information into an unencrypte
 - **Invite caps and expiry are on the log.** `createInvite` records `maxUses` and `expiresAtMs`; the kernel rejects a non-administrator admission past the cap (`invite_exhausted`) or authored at or after the expiry (`invite_expired`), with no admin online. The host also refuses both early.
 - **Metadata-hardened private spaces:** Each key group in `$keys.groups` carries its own policy: `minSuite: 'hpke-xwing-aes256gcm'` for hybrid post-quantum X-Wing lockboxes, `hideEnvelopeAuthor` and `paddingBucketBytes` for anonymous padded envelopes checked against each epoch's `mailboxVerifyKey`, and `distribution: 'tree'` for O(log N) Key-Tagged TreeKEM. See [Encrypt topics and rows with key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
 
+## Decide which other logs may contribute
+
+Every operation signs its source `logId`. `$admission.authorizeLogTarget` compares
+that target with the destination and its explicit source rules; admitting a source
+never grants its actor or importer a role. `setLogTargets` can constrain exact
+source hashes, topics and original timestamps, including imports-only selections.
+A custom `createAdmission({ authorizeLogTarget })` replaces this target policy;
+its separate `authorize` overlay still tightens ordinary role permissions.
+
+`$branches` notices make cooperative forks visible. Members may announce, but
+administrators must select or include their changes. Whole-branch grants admit
+application updates, while controls need explicit named topic permissions. An
+atomic `includeHistory` checks source grants and importer roles before any selected
+change runs. Updating admission within that transaction cannot approve another
+previously disallowed source in the same inclusion. Show lineage and selected
+hashes at review time; see [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
+
 ## Decide whether a passkey may let the owner's devices in
 
-On attested private pages, a passkey keyring (a reader-only `$admission` member with `subject: 'keyring'`) lets the owner's new devices admit themselves with no member online, with exactly the owner grant. It is on by default as an offer (`account` scope), never required, and off in strict mode, on multisig and open pages. `tendril page passkey <slug> account|page|off` sets it. See [Open a private page on a new device with a passkey](../open-new-devices-with-a-passkey/COOKBOOK.md).
+On attested private pages, a passkey keyring (a reader-only `$admission` member with `subject: 'keyring'`) lets the owner's new devices admit themselves with no member online, with exactly the owner grant. It is on by default as an offer (`account` scope), never required, and off in paranoid mode, on multisig and open pages. `tendril page passkey <slug> account|page|off` sets it. See [Open a private page on a new device with a passkey](../open-new-devices-with-a-passkey/COOKBOOK.md).
+
+Paranoid mode is the signed policy value `admission.mode: 'paranoid'`. Turning it on requires administrator authority and removes automatic admissions, passkey keyrings, snapshot trust and the page's unmetered reducer list. Turning it off additionally requires a verified owner-account device; an agent cannot grant itself that authority by changing its label. An owner device that created genesis without enrolling obtains a verified self-attestation during the explicit `admission.paranoid(false)` action. The self-member proof and policy change are one atomic operation and preserve its existing roles. Disabling paranoid mode restores `snapshotTrust: 'verify'`, but does not restore the unmetered list.
 
 ## Decide whose snapshots a new device trusts
 

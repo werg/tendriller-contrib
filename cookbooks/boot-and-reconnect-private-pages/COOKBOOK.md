@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -35,9 +35,9 @@ waits. Once enrolled, the phone has the same offline path.
    grant the page's signed policy names for it, and seals the default group's
    current and retained epochs to it in one signed operation. The host pushes
    that operation over the waiting device's discovery socket (an `admitted`
-   frame), so the device needs no control round trip. Meanwhile the device has
-   prefetched the sealed snapshot and, on the owner's account, the newer mailbox
-   envelopes, all still ciphertext. Strict mode, an unknown account or a
+   frame), so the device needs no control round trip. Outside paranoid mode, the
+   device can prefetch the sealed snapshot and, on the owner's account, the newer
+   mailbox envelopes, all still ciphertext. Paranoid mode, an unknown account or a
    used-up invite waits for an administrator instead.
 4. Open admitted browsers from their retained stores before starting remote
    discovery. Keep drafts scoped to the individual view.
@@ -89,9 +89,13 @@ both independently of the local render and checkpoint status.
 
 A fresh device can adopt an encrypted materialized snapshot instead of
 replaying the whole log. The bundle's plaintext header states what it covers:
-state and history roots, partition roots, the covered op ids and envelope
-digests, and the admission evidence that attests it. Trust comes from the bundle
-alone, with two outcomes:
+state and history roots, partition roots, the covered signed operation ids and
+envelope digests, and the replay derivation and admission
+evidence that attest it. The current v6 bundle binds the exact materialized cache,
+including explicit execution-state roots and their CAS dependencies,
+to the derivation output; branch origins remain genesis provenance, not operation
+bodies. The replica evaluates embedded proof against its own admission policy.
+Under the default verification policy there are two outcomes:
 
 - **Verified:** its last evidence record is a checkpoint that the log's
   `$admission` policy verifies, and the checkpoint's roots and inclusion set
@@ -125,8 +129,24 @@ administrator's under `snapshotTrust: 'administrators'`). A device's own
 local cache is the same bundle sealed by its own key. Snapshots are not exported
 while non-default key groups are bound. A device waiting for its key prefetches
 the snapshot and holds back the mailbox until the snapshot is adopted. Label a
-provisional first paint as such. Under open history there is no checkpoint, so
-expect provisional snapshots unless a history policy is scheduled.
+provisional first paint as such. A replay checkpoint can be computed under open
+history without closing author time; it does not acquire trusted admission evidence
+merely by existing. Public admission checkpoints on private logs cover public
+control operations only. Full private replay histories and outputs stay private.
+
+For a page fork, preserve immutable branch bootstrap and its required CAS along
+with genesis. Every branch starts from a pinned state derivation and an
+unrestricted origin rewrite. Parent-following permission is separate; every
+incoming operation uses branch rules. Fresh destination envelope
+keys and preserved source scopes for sealed rows serve different purposes. Follow
+[the fork workflow](../remix-and-snapshot-apps/COOKBOOK.md) rather than treating a
+branch as a renamed local snapshot.
+
+When a browser fork handoff already has a received package or a pending exact
+genesis, a reload must resume that intent with the same target signer, private
+CAS and keys. Compare an already hosted genesis before adopting or overwriting
+local state. A lost successful initialization reply is a retry of the same fork;
+a different hosted genesis is a conflict, not a reason to silently replace it.
 
 ## Open from the device, whatever the network does
 

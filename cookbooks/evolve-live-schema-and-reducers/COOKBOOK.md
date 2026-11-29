@@ -43,6 +43,17 @@ live with `session.installPackage(...)`. From the CLI,
   maximum memory, have NaNs canonicalized, and may not use SIMD, threads or
   non-`chronolog` imports. Rejected modules fail with `vm:module_rejected`.
 
+Replay checkpoints use the same derivation abstraction as builds:
+`chronolog-drv/v1` with profile `chronolog-replay-v1`, exact signed history, genesis
+and declared CAS dependencies. Build and checkpoint signatures share the computation
+attestation envelope, but `$builders` and `$admission` retain different trust
+policies. A trusted builder is not automatically a trusted history signer.
+
+For large structured derivation inputs, `putSharedValue` accepts explicit
+`sharedRef` holes and computes the same root as the fully inline JSON value.
+Persistent map updates share unchanged paths. Reducers still receive their normal
+logical values; storage references are not inferred from arbitrary strings.
+
 ## Stay inside deterministic fuel
 
 Every consensus call runs in a fresh runtime under one fuel meter. QuickJS
