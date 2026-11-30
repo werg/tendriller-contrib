@@ -96,24 +96,18 @@ both independently of the local render and checkpoint status.
 
 ## Scale public broadcasts and large active groups
 
-- **Passive public viewers & edge-cached fact packs:** On an unencrypted public
-  read-only page (`!privateLog` and `!canWrite`), `participateApplication` runs in
-  passive viewer mode by default: it skips discovery advertisement, invitation
-  listeners and WebRTC dialing, and pulls the short-TTL edge-cached
-  `/_tendril/public/feed` alongside immutable content-addressed snapshots
-  (`/_tendril/peers/snapshot/<sha256>`) and rolled-up R2 fact packs
-  (`/_tendril/public/pack/<sha256>`). Public snapshot adoption registers covered
-  op IDs via `coverControl` so viewers do not re-download history covered by the
-  snapshot.
-- **Bounded HyParView-lite peer mesh:** Active peers keep a full mesh up to 12
-  peers (`MESH_LIMITS.fullMeshThreshold`). Above that threshold, `participateApplication`
-  reads a bounded random sample from host discovery (`sample: 24`) and dials a
-  random-k subset plus up to 2 anchor/administrator peers (`selectMeshPeers`)
-  while reserving inbound slots so peers do not pile onto the first 16 entries.
-- **Admission leader jitter:** When several administrators are online together,
-  `createAdmission` staggers automatic admissions by deterministic FNV-1a rank
-  (`admissionLeaderDelayMs`: rank 0 admits immediately, others wait and re-check)
-  so online admins do not race duplicate admission ops for the same newcomer.
+- **Passive public viewers.** On an unencrypted read-only page, the viewer
+  polls the short-lived edge cache with a staggered interval. It skips discovery
+  presence, invitation listeners and WebRTC dialing. The feed gives it immutable
+  snapshots and fact packs, plus the live tail. Peers that use regular sync can
+  still retrieve packed operations by id.
+- **Bounded peer overlay.** Active peers link their neighbours in a ring of online
+  identities. At most eight ordinary neighbours carry fact replication. A call can
+  prefer direct links to its media participants, within the overall limit of
+  twelve links.
+- **Automatic admission with standby.** Eligible online members rank themselves
+  for each arrival. The first acts immediately. The scheduler wakes other
+  members after a delay to retry if the arrival is still pending.
 
 ## Start from a checked snapshot
 
