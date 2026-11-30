@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/readiness.mjs", "tendriller:session/host-sync.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -96,11 +96,14 @@ both independently of the local render and checkpoint status.
 
 ## Scale public broadcasts and large active groups
 
-- **Passive public viewers.** On an unencrypted read-only page, the viewer
-  polls the short-lived edge cache with a staggered interval. It skips discovery
-  presence, invitation listeners and WebRTC dialing. The feed gives it immutable
-  snapshots and fact packs, plus the live tail. Peers that use regular sync can
-  still retrieve packed operations by id.
+- **Viewers.** A device's role is one readiness fact (`readiness.role`): on an
+  unencrypted public page, a device that is neither a writer nor an
+  administrator is a `viewer`. It polls the short-lived edge cache with a
+  staggered interval and skips discovery presence, invitation listeners and
+  WebRTC dialing; no peer links it. The feed gives it immutable fact packs plus
+  the live tail. The role follows membership: a viewer made a writer becomes a
+  peer and starts dialing, and a demoted writer stops. Peers that use regular
+  sync can still retrieve packed operations by id.
 - **Bounded peer overlay.** Active peers link their neighbours in a ring of online
   identities. At most eight ordinary neighbours carry fact replication. A call can
   prefer direct links to its media participants, within the overall limit of
@@ -156,6 +159,10 @@ audited in the background. The replayed kernel becomes the main one, restoring
 covered events as well as state (`revision().eventsFrom` becomes `0`).
 `auditSnapshot()` waits for a running application audit and audits trusted control
 snapshots on demand.
+Host sync fetches the history a bundle covers only for a provisional bundle's
+verifying replay or an audit (the network owner backfills before it calls
+`auditSnapshot()`), so under `administrators` a cold device downloads only what
+is newer than the bundle.
 It trusts administrators not to forge state, including content attributed to
 others: keep it for single-owner pages, or choose `verify` when other
 administrators should not have that authority. The host serves an administrator

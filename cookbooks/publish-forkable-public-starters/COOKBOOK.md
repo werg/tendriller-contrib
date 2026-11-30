@@ -8,7 +8,7 @@ choices: ["Instant browser-local tryout before sign-in vs real 24h private ephem
 capabilities: []
 evidence: "explained"
 related: ["develop-self-hosted-tendrils-with-git", "remix-and-snapshot-apps", "choose-page-governance", "produce-pages-from-templates"]
-sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs", "tendriller:server/src/page-branches.ts", "tendriller:server/src/owner-pages.ts", "tendriller:server/src/router.ts"]
+sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs", "tendriller:server/src/page-branches.ts", "tendriller:server/src/owner-pages.ts", "tendriller:server/src/lifetime.ts", "tendriller:session/branches.mjs", "tendriller:server/src/router.ts"]
 ---
 
 # Publish public starters with temporary forks
@@ -37,16 +37,19 @@ mountPublicStarterBar({
 ## How the three visitor flows work
 
 1. **Try locally.** Supply an application-owned sandbox callback to offer a
-   browser-only trial. **Inspect source** can read public files from the CAS
-   mirror when the device has no local copy.
+   browser-only trial. **Inspect source** reads the page's Git source through
+   `createSourceRepo`; public files come from the CAS mirror when the device has
+   no local copy, verified against their Git SHAs.
 2. **Try with an agent.** Sign in on the public page and choose a closed 24-hour
    fork. The browser transfers the selected source and state to the new owner's
    page, where future writes are encrypted. Keep both pages open until the
-   transfer finishes. The service's `/fork` confirmation is a fallback for a
-   copy of the published app files.
+   transfer finishes. A tryout only uses a free active-page slot; it never
+   archives your other pages. The service's `/fork?lifetime=ephemeral`
+   confirmation is a fallback for a copy of the published app files.
 3. **Keep a copy.** Use **Keep this Tendril** before expiration to convert the
-   temporary page to a resident page within your account allowance. A closed
-   fork can copy sample data or start with the source and reducer bindings.
+   temporary page to a resident page in the active slot it already holds (or pin
+   it). A closed fork copies the starter's state (`state`) or keeps only the
+   source and reducer bindings (`clean`).
    Following upstream requires an unencrypted log to accept public source
    operations, and a peer must deliver those operations to the child.
 

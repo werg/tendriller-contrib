@@ -115,12 +115,13 @@ any author-time range. A public control proof cannot bootstrap full private stat
 (`CHECKPOINT_CONTROL_SCOPE_ONLY`); use an encrypted materialized state snapshot
 and the destination's snapshot trust policy for that state transfer.
 
-For long-lived logs with thousands of membership or key-rotation operations, compact
-historical public control ops behind a verified control checkpoint
-(`BlindHostControl.compactToCheckpoint()`, `session.compactControlOps()`, and the
-blind host's `control_checkpoint` compaction) so cold replicas and the blind host
-resume from the checkpoint state and replay only newer control operations instead of
-accumulating unbounded `$admission`/`$keys` history.
+For long-lived logs with thousands of membership or key-rotation operations, rely on
+control snapshots and the host's history archive rather than deleting history: a stored
+control snapshot moves the control ops it covers into immutable archive segments, cold
+replicas boot from the snapshot plus the uncovered tail, and the covered ops stay
+fetchable (`GET _tendril/history/head`, `history/segment/<hash>`) for audits and for
+late earlier ops. The host never pins a frontier of its own; only a closed history
+admission frontier the page agreed on (`$admission.schedule`) lets archived bytes go.
 
 ## Show each operation's status calmly
 
