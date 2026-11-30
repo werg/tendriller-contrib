@@ -32,24 +32,28 @@ Avoid copying `shared/` or writing relative `../../shared/*` imports. Import hel
 
 If `worker.mjs` is omitted, the declarative build generates the standard 1-line `servePageWorker({ definition })` worker automatically.
 
-## Local coding agent workflow (`git-remote-tendril`)
+## Local coding agent workflow (`git-remote-tendril` & `tendril git`)
 
-`@tendriller/tools` installs `git-remote-tendril` beside `tendril`. It moves exact Git objects, so commit IDs, signatures, mergetags, executable modes and symlinks survive; readers verify every tree and file by its Git SHA. Use an empty directory for `source checkout`, or use `source remotes` to configure a checkout you already have.
+`@tendriller/tools` installs `git-remote-tendril` beside `tendril` (and `tendril git <args...>` prepends it to `PATH` automatically). It speaks `gitremote-helpers(7)` (`fetch`, `push`, and `option` for `dry-run`, `cas`, `cloning`, `progress`, `verbosity`, and `push-option`), moving exact Git objects incrementally so commit IDs, annotated tags, signatures, mergetags, executable modes and symlinks survive; readers verify every tree and file by its Git SHA. Use an empty directory for `source checkout`, or use `source remotes` to configure a checkout you already have.
 
 ```sh
-tendril source checkout notes ./work/notes
-# or: git clone tendril://page/notes ./work/notes
+git clone tendril://notes ./work/notes         # or: tendril source checkout notes ./work/notes
+# Public openRead pages also support zero-setup read-only clone:
+# git clone tendril::https://abc.pages.tendriller.dev/ ./public-copy
 
 cd ./work/notes
 git commit -am "Refine search layout"
-git push origin main
-tendril source publish notes ./work/notes --message "Publish search layout"
+git push --dry-run origin main
+git push -o publish origin main                # push and publish in one step
+# Or publish a verified commit explicitly (default branch or named Published Branch View):
+tendril source publish notes --ref supervisor --branch supervisor --message "Publish supervisor view"
 ```
 
-- **Chronolog forks as Git remotes:** `tendril source checkout` configures `origin` (`tendril://page/<slug>`) and `upstream` (the parent Tendril when forked). Pull upstream improvements with `git fetch upstream && git merge upstream/main`.
-- **Two-way GitHub mirror:** `tendril source mirror notes --github org/notes --direction both` moves commits in either direction by fast-forward and records the remote without credentials.
-- **Release provenance:** `tendril source publish` builds the pushed commit and publishes with its signed derivation (salted on private pages). A standard build (declarative `tendril.json`, a `defineStandardBuild` template, or a static `index.html`) is pinned: the same commit gives the same release on every machine, and anyone re-derives it with `tendril --page notes derive <drvRef>`. A custom `build.mjs` is trust-only, and `source status` says so. `tendril source status notes` reports `publication.drift: true` once the branch has moved past the served release.
-- **Offline concurrent pushes:** A push always stores its commits. If another publisher's push to the same ref is ordered first, yours stays under `refs/conflicts/<opId>` (see `git ls-remote origin`); fetch it, merge, and push again.
+- **Chronolog forks as Git remotes:** `tendril source checkout` configures `origin` (`tendril://<slug>`) and `upstream` (the parent Tendril's real URL with `remote.upstream.vcs = tendril`) plus `tendril.workspace` so clones work outside the workspace directory. Pull upstream improvements with `git fetch upstream && git merge upstream/main`.
+- **Published Branch Views (`P~<branch>/`) & participant routing:** Publish different Git branches over the **same** Chronolog state (`tendril source publish notes --ref supervisor --branch supervisor`), configure read/write ACLs (`tendril source branch-policy`) and default participant routing (`tendril source route`, invite link `branch`, or personal branch owner `accountId`), and open any branch explicitly at `P~<branch>/` (or let root `P` route each participant automatically).
+- **Two-way GitHub mirror:** `tendril source mirror notes --github org/notes --direction both [--all]` moves commits in either direction by fast-forward (refusing divergence with `non_fast_forward`) and records the remote without credentials.
+- **Release provenance:** `tendril source publish` builds the verified Git commit (refusing dirty directories unless `--from-dir` is passed) and publishes with its signed derivation (salted on private pages). A standard build (declarative `tendril.json`, a `defineStandardBuild` template, or a static `index.html`) is pinned: the same commit gives the same release on every machine, and anyone re-derives it with `tendril --page notes derive <drvRef>`. A custom `build.mjs` is trust-only, and `source status` says so. `tendril source status notes` reports `publication.drift: true` once the branch has moved past the served release.
+- **Offline concurrent pushes:** A push always stores its commits. If another publisher's push to the same ref is ordered first, yours stays under `refs/conflicts/<branch>/<opId>` (auto-fetched into `origin/conflicts/*`); fetch it, merge, and push again. Use `--force-with-lease` for atomic CAS force pushes.
 
 ## Git-less / remote agent workflow (MCP `source_*` tools)
 
@@ -57,6 +61,6 @@ Remote or sandboxed agents without local `git` use the exact same commit graph v
 
 Hosted MCP, `tendril mcp-stdio` and `tendril source` share one tool table (`SOURCE_TOOLS`), so the tools behave the same everywhere:
 
-1. `source_refs`, `source_tree` and `source_read` to inspect branches and files (listings are paginated with `cursor`).
-2. `source_log` and `source_diff` to inspect history and changes; `source_publication` to see which commit tree the served release was built from (`drift`).
-3. `source_commit` with `{ patch: { 'page.mjs': '...', 'old.mjs': null }, message, expectedOldSha, dryRunReducerPath: 'domain.mjs', operationId }` to dry-run any changed reducer in QuickJS and commit. Keep `operationId` on retry: the first outcome is returned.
+1. `source_refs`, `source_branches`, `source_tree` and `source_read` to inspect branches, published branch policies/routes, and files (listings are paginated with `cursor`).
+2. `source_log` and `source_diff` to inspect history and changes; `source_publication` (with optional `branch`) to see which commit tree a branch's served release was built from (`drift`).
+3. `source_commit` with `{ patch: { 'page.mjs': '...', 'old.mjs': null }, message, expectedOldSha, dryRunReducerPath: 'domain.mjs', operationId }` to dry-run any changed reducer in QuickJS and commit; `source_delete_ref` and `source_default_branch` to manage refs and the default branch. Keep `operationId` on retry: the first outcome is returned.
