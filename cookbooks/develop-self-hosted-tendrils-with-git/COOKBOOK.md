@@ -38,7 +38,8 @@ If `worker.mjs` is omitted, the declarative build generates the standard 1-line 
 
 ```sh
 git clone tendril://notes ./work/notes         # or: tendril source checkout notes ./work/notes
-# Public openRead pages also support zero-setup read-only clone:
+# Public openRead pages also support zero-setup read-only clone (state first: the host's state
+# snapshot, then newer ops by sync and archived ones from history segments; never partial):
 # git clone tendril::https://abc.pages.tendriller.dev/ ./public-copy
 
 cd ./work/notes
@@ -50,10 +51,10 @@ tendril source publish notes --ref supervisor --branch supervisor --message "Pub
 ```
 
 - **Chronolog forks as Git remotes:** `tendril source checkout` configures `origin` (`tendril://<slug>`) and `upstream` (the parent Tendril's real URL with `remote.upstream.vcs = tendril`) plus `tendril.workspace` so clones work outside the workspace directory. Pull upstream improvements with `git fetch upstream && git merge upstream/main`.
-- **Published Branch Views (`P~<branch>/`) & participant routing:** Publish different Git branches over the **same** Chronolog state (`tendril source publish notes --ref supervisor --branch supervisor`), configure read/write ACLs (`tendril source branch-policy`) and default participant routing (`tendril source route`, invite link `branch`, or personal branch owner `accountId`), and open any branch explicitly at `P~<branch>/` (or let root `P` route each participant automatically).
+- **Published Branch Views (`P~<branch>/`) & Prepare-and-Invite by email:** Publish different Git branches over the **same** Chronolog state (`git push -o publish origin supervisor` or `tendril source publish notes --ref supervisor --branch supervisor`), issue an email-bound auto-admitting invite routed purely on-log in `$publications` (`tendril page invite notes --email boss@acme.com --role writer --branch supervisor`), and optionally lock the branch before the invitee signs up (`tendril source branch-policy notes supervisor --read restricted --read-links invite:<inviteId> --hidden`). All branch read/write permissions and routing rules live solely in the `$publications` reducer (`account:<id>`, `pk:<hex>`, `invite:<inviteId>`, `link:<linkId>`). Open any branch explicitly at `P~<branch>/` or let root `P` route each participant automatically.
 - **Two-way GitHub mirror:** `tendril source mirror notes --github org/notes --direction both [--all]` moves commits in either direction by fast-forward (refusing divergence with `non_fast_forward`) and records the remote without credentials.
 - **Release provenance:** `tendril source publish` builds the verified Git commit (refusing dirty directories unless `--from-dir` is passed) and publishes with its signed derivation (salted on private pages). A standard build (declarative `tendril.json`, a `defineStandardBuild` template, or a static `index.html`) is pinned: the same commit gives the same release on every machine, and anyone re-derives it with `tendril --page notes derive <drvRef>`. A custom `build.mjs` is trust-only, and `source status` says so. `tendril source status notes` reports `publication.drift: true` once the branch has moved past the served release.
-- **Offline concurrent pushes:** A push always stores its commits. If another publisher's push to the same ref is ordered first, yours stays under `refs/conflicts/<branch>/<opId>` (auto-fetched into `origin/conflicts/*`); fetch it, merge, and push again. Use `--force-with-lease` for atomic CAS force pushes.
+- **Offline concurrent pushes:** A push always stores its commits. If another publisher's push to the same ref is ordered first, yours stays under `refs/conflicts/<branch>/<opId>` (auto-fetched into `origin/conflicts/*`); fetch it, merge, and push again. `--force-with-lease` never moves a ref past a stale lease: like a losing concurrent push, such a push keeps its commits under `refs/conflicts/<branch>/<opId>` (a lease that held when pushed can be broken by an earlier push that arrives later).
 
 ## Git-less / remote agent workflow (MCP `source_*` tools)
 
