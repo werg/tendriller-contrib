@@ -773,7 +773,7 @@
     {
       "id": "encrypt-rows-and-scale-group-keys",
       "title": "Encrypt topics and rows with key groups, and scale group rotation",
-      "summary": "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and rotate large groups in O(log N) with Key-Tagged TreeKEM.",
+      "summary": "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and keep rotations of large groups small with CAS lockbox sets.",
       "group": "Access and identity",
       "tags": [
         "encryption",
@@ -785,7 +785,7 @@
       ],
       "choices": [
         "Separate private log vs envelope key group vs private group row boxes vs sealFor()",
-        "Flat lockboxes vs O(log N) Key-Tagged TreeKEM (distribution: 'tree')",
+        "Flat lockboxes (inline or CAS lockbox sets) vs Key-Tagged TreeKEM (distribution: 'tree')",
         "Default envelopes vs X-Wing minSuite with padded anonymous envelopes"
       ],
       "capabilities": [],
@@ -801,12 +801,15 @@
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md",
         "chronolog:packages/materializer/src/std/groups.ts",
-        "chronolog:packages/peer-session/src/key-groups.test.ts"
+        "chronolog:packages/peer-session/src/key-groups.test.ts",
+        "chronolog:packages/peer-session/src/lockbox-set.ts",
+        "chronolog:packages/peer-session/src/large-groups.test.ts",
+        "chronolog:docs/PERFORMANCE.md"
       ],
       "path": "cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md. Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and rotate large groups in O(log N) with Key-Tagged TreeKEM. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md. Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and keep rotations of large groups small with CAS lockbox sets. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "evolve-live-schema-and-reducers",
