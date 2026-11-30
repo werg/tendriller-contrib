@@ -35,6 +35,15 @@ hint that tells agents when to pick it. A variant is a manifest that `extends` a
 changes only defaults (`tendril template new triage --extends session-review`); it builds
 from the base's source.
 
+## One build
+
+A template's `build.mjs` declares its build rather than coding it:
+`export const pageBuild = defineStandardBuild({ label, configuration?, modules?, copy? })`
+(kit `page-build.mjs`; `modules` lists folders of standalone hot-swappable modules such as
+`facets`). Every instance then builds with Tendriller's one pinned page build: `tendril page
+build` writes the same bytes `tendril source publish` derives, and anyone can re-derive a
+release from the published source. A custom `buildPage` still works, as a trust-only release.
+
 ## Rolling out changes
 
 `tendril page sync-template --dry-run` lists instances whose template digest changed;
