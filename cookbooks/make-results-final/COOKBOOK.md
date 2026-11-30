@@ -163,7 +163,7 @@ holder spends offline without a checkpoint per spend and cannot overspend its
 reservation.
 
 ```js
-import { grantAgentAllowance, spendAgentAllowance } from '../../shared/helpers/allowances.mjs';
+import { grantAgentAllowance, spendAgentAllowance } from '@tendriller/kit/helpers/allowances';
 
 const { allowanceId } = await grantAgentAllowance(adminSession, {
   fromAccount: 'treasury', grantee: agentPublicKey, amount: 2000,
