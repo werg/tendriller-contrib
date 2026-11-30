@@ -22,7 +22,7 @@ and show its owner, audience and source lineage when creation completes.
 
 | Intent | Mechanism | Starting point and continued changes |
 | --- | --- | --- |
-| Reuse an application's design | Secret-free `PageBlueprint` or host Remix | Code, schema and public assets; no private rows or source operation history. |
+| Reuse an application's design | Secret-free `PageBlueprint` or host Fork | Code, schema and public assets; no private rows or source operation history. |
 | Work independently from reviewed current state | **Copy state** (`closed`) | State derived from an exact pinned source history, followed by the origin rewrite. Later source changes need explicit permission and import. |
 | Develop alongside the parent | **Copy state and allow parent updates** (`open`) | The same fixed checkpoint state and unrestricted rewrite, with admission permitting explicitly delivered parent operations under the child's rules. |
 
@@ -37,8 +37,9 @@ its origin from an evolving parent history.
 
 ## Reuse application structure without private state
 
-A `PageBlueprint` (`@tendriller/core/blueprint`) and the host's **Remix**
-(`POST /dashboard/t/:id/remix`) copy reducer bindings and public modules,
+A `PageBlueprint` (`@tendriller/core/blueprint`) and the host's **Fork**
+(`POST /dashboard/t/:id/fork`, one `allocateFork` with every other fork entry
+point) copy reducer bindings and public modules,
 requested schema DDL and RLS rules, structural admission/seal templates, and
 current public publication assets. New configuration names the destination.
 Private rows, group keys, operation history, signing keys, invite links and
