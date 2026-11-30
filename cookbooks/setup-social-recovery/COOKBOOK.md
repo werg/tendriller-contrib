@@ -20,7 +20,7 @@ End-to-end encrypted spaces should never have a host password-reset backdoor —
 Use `setupTrustedContacts` from `shared/helpers/social-recovery.mjs`:
 
 ```js
-import { setupTrustedContacts } from '../../shared/helpers/social-recovery.mjs';
+import { setupTrustedContacts } from '@tendriller/kit/helpers/social-recovery';
 
 await setupTrustedContacts(session, {
   threshold: 2,

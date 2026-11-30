@@ -20,7 +20,7 @@ Users want AI agents to reconcile invoices, tidy inventory, or reorganize schedu
 Use `proposeSqlBranch` from `shared/helpers/proposals.mjs`:
 
 ```js
-import { proposeSqlBranch } from '../../shared/helpers/proposals.mjs';
+import { proposeSqlBranch } from '@tendriller/kit/helpers/proposals';
 
 await proposeSqlBranch(session, {
   sqlTopic: 'db',

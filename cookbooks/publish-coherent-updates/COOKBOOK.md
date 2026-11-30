@@ -46,7 +46,7 @@ membership, and an administrator without the publisher grant cannot release code
 Keep the publisher's private signing identity outside authored assets and the
 repository.
 
-The supplied tutorial's [publish.mjs](https://github.com/werg/tendriller/blob/HEAD/docs/tutorial/publish.mjs)
+The kit's [publish.mjs](https://github.com/werg/tendriller/blob/HEAD/docs/tutorial/shared/publish.mjs) (`@tendriller/kit/publish`, run by `tendril page publish <slug>`)
 shows the actual helpers. It enumerates the complete authored directory, rejects
 symbolic links and records each file's path, type, size and SHA-256 hash. It reads
 the host's prepared `publicationAuthority` and current head, then calls

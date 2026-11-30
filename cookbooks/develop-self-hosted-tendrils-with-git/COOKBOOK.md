@@ -34,7 +34,7 @@ If `worker.mjs` is omitted, the declarative build generates the standard 1-line 
 
 ## Local coding agent workflow (`git-remote-tendril` & `tendril git`)
 
-`@tendriller/tools` installs `git-remote-tendril` beside `tendril` (and `tendril git <args...>` prepends it to `PATH` automatically). It speaks `gitremote-helpers(7)` (`fetch`, `push`, and `option` for `dry-run`, `cas`, `cloning`, `progress`, `verbosity`, and `push-option`), moving exact Git objects incrementally so commit IDs, annotated tags, signatures, mergetags, executable modes and symlinks survive; readers verify every tree and file by its Git SHA. Use an empty directory for `source checkout`, or use `source remotes` to configure a checkout you already have.
+`@tendriller/tools` installs `git-remote-tendril` beside `tendril` (and `tendril git <args...>` prepends it to `PATH` automatically). The standalone Node SEA binary (`tendril-<os>-<arch>`) also bundles `git-remote-tendril` as a multi-call entrypoint (`ln -s tendril git-remote-tendril`, or via `tendril git <args...>`). It speaks `gitremote-helpers(7)` (`fetch`, `push`, and `option` for `dry-run`, `cas`, `cloning`, `progress`, `verbosity`, and `push-option`), moving exact Git objects incrementally so commit IDs, annotated tags, signatures, mergetags, executable modes and symlinks survive; readers verify every tree and file by its Git SHA. Use an empty directory for `source checkout`, or use `source remotes` to configure a checkout you already have.
 
 ```sh
 git clone tendril://notes ./work/notes         # or: tendril source checkout notes ./work/notes
@@ -59,7 +59,7 @@ tendril source publish notes --ref supervisor --branch supervisor --message "Pub
 
 ## Git-less / remote agent workflow (MCP `source_*` tools)
 
-Remote or sandboxed agents without local `git` use the exact same commit graph via Hosted MCP or local `tendril mcp-stdio`:
+Remote or sandboxed agents without local `git` use the exact same commit graph via `tendril source export|push|publish` (also bundled in the standalone SEA binary), Hosted MCP, or local `tendril mcp-stdio`:
 
 Hosted MCP, `tendril mcp-stdio` and `tendril source` share one tool table (`SOURCE_TOOLS`), so the tools behave the same everywhere:
 
