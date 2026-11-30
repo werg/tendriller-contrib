@@ -82,6 +82,13 @@ const { evidence } = await session.admission.createCheckpoint({
 await session.admission.submitEvidence([evidence]);
 ```
 
+When a page schedules its host's attestation key as the `signed-frontier`
+signer, the owner can use hosted notarization. The host advances from the last
+admitted computation and reads the unfinalized suffix. Large checkpoints on
+the updated stock admission reducer keep their exact coverage in the signed
+replay output. Existing pages need the admission reducer and replicas upgraded
+before producing compact evidence. See the [host authority guide](https://github.com/werg/tendriller/blob/HEAD/docs/AUTHORITY_AND_PUBLICATIONS.md#hosted-notarization).
+
 The checkpoint names the log, scope, closed time, included op ids, state root,
 history digest and a required replay derivation; its state root includes explicit
 receipt, revision, deduplication and epoch-counter maps. The derivation is
