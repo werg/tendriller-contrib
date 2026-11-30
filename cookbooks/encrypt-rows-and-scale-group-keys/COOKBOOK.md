@@ -1,14 +1,14 @@
 ---
 id: "encrypt-rows-and-scale-group-keys"
 title: "Encrypt topics and rows with key groups, and scale group rotation"
-summary: "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and rotate large groups in O(log N) with Key-Tagged TreeKEM."
+summary: "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and keep rotations of large groups small with CAS lockbox sets."
 group: "Access and identity"
 tags: ["encryption", "key-groups", "rls", "treekem", "post-quantum", "privacy"]
-choices: ["Separate private log vs envelope key group vs private group row boxes vs sealFor()", "Flat lockboxes vs O(log N) Key-Tagged TreeKEM (distribution: 'tree')", "Default envelopes vs X-Wing minSuite with padded anonymous envelopes"]
+choices: ["Separate private log vs envelope key group vs private group row boxes vs sealFor()", "Flat lockboxes (inline or CAS lockbox sets) vs Key-Tagged TreeKEM (distribution: 'tree')", "Default envelopes vs X-Wing minSuite with padded anonymous envelopes"]
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "manage-sensitive-data", "collect-private-responses", "setup-social-recovery", "seal-rules-and-enforce-invariants"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md"]
 ---
 
 # Encrypt topics and rows with key groups, and scale group rotation
@@ -154,19 +154,48 @@ await (await session.setKeysPolicy({
 
 `session.wipeSecrets()` zeroes every held key on a device you are retiring.
 
-## Rotate large groups in O(log N)
+## Rotate large groups
 
-Flat epochs seal one lockbox per member. With hybrid X-Wing boxes over 1 KiB
-each, rotating a group of thousands publishes megabytes. Set
-`distribution: 'tree'` on an envelope group, or call
-`session.rotateTreeEpoch({ group })` or `session.groups.rotate(groupId, { mode: 'tree' })`,
-to switch it to Key-Tagged TreeKEM (`chronolog-keytree/v1`):
+Flat epochs seal one lockbox per member, about 2.5 KB each with hybrid X-Wing.
+Inline, a removal from a 250-member group was a 616 KB op, over the 256 KiB
+bound every control op must respect (`MAX_CONTROL_OP_BYTES`; a session refuses
+to author a larger one with `CONTROL_OP_TOO_LARGE`), and grants filled `$keys`
+past its 4 MiB topic-state limit before 1,000 members. Sessions now move large
+lockbox maps to public CAS on their own:
 
-- A rotation writes O(log N) structural-sharing CAS nodes and O(log N)
-  `targetPubKeyHash`-tagged copath boxes, plus one self-box for the updater.
+- **CAS lockbox sets.** A rotation whose boxes exceed 32 KiB (about 13 X-Wing
+  recipients) stores them as a `chronolog-lockbox-set/v1` root with one
+  `chronolog-lockboxes/v1` bucket per first public-key byte, and the op names
+  the root by hash (`boxesRef`). `chronolog/groups` validates every box exactly
+  as inline ones and records the recipients as the epoch's `activeMembers`, so
+  confidentiality and `rotateOnRemove` are unchanged. A removal from a
+  1,000-member group is one 640-byte op beside ~2.5 MB of public CAS.
+- **CAS grant nodes.** Once a group's latest epoch has 64 holders, admitting a
+  member writes its boxes to a `chronolog-lockbox-grant/v1` node and `$keys`
+  keeps `{ ref }` for it: ~620 KB of `$keys` after 1,000 X-Wing members.
+- **Reading a box yourself.** A box may be inline, `{ ref }` into a grant node,
+  or in the epoch's lockbox set. Use `resolveGrantedBox(value, epoch, get)` or
+  `readLockboxFromSet(boxesRef, publicKey, get)` from `@chronolog/peer-session`
+  (`get` returns a public CAS node's bytes), never `epoch.boxes[pk]` alone. A
+  missing node suspends the op until it syncs, and blind hosts keep the nodes as
+  control-referenced CAS (on Tendriller within a per-page quota that grows with
+  the group: about 15 rotations of a 1,000-member X-Wing group).
+
+Key-Tagged TreeKEM (`distribution: 'tree'`, `session.rotateTreeEpoch({ group })`
+or `session.groups.rotate(groupId, { mode: 'tree' })`, `chronolog-keytree/v1`)
+writes structural-sharing CAS nodes and `targetPubKeyHash`-tagged copath boxes:
+
 - It needs no delivery service. Concurrent offline removals do not fork the
   group; `keysNeedsRotation()` deterministically names stale members, and the
-  next online administrator heals them with one rotation.
+  next online administrator heals them with one rotation. Tree epochs accept
+  write-once grant boxes for readers admitted later (`box_already_exists` for a
+  member that already holds the epoch, unless an administrator replaces it).
+- It is O(log N) only along filled paths. Only administrators commit, so nodes
+  off their paths stay blank and a copath resolves to whole subtrees: in
+  practice a rotation is O(N), and a 1,000-member first build exceeds the 256 KiB
+  root-manifest limit. Filling those nodes would let the filling administrator
+  keep secrets that survive its own removal. For a large group, keep flat
+  distribution and let CAS lockbox sets carry the boxes.
 - A cold device pulls missing tree nodes from peers or the CAS mirror before it
   can open its path.
 
@@ -192,9 +221,11 @@ and matches every replica there. Compare `partitionRoots()`, not the combined
 4. With `hideEnvelopeAuthor` and `paddingBucketBytes`, inspect exported
    envelopes: the outer author is all zeros, a 64-byte `mailboxTag` is present,
    ciphertext lengths align to the bucket, and the host rejects a tampered tag.
-5. Rotate a large tree group and confirm the copath box count grows as O(log N).
-   Remove a member offline on two devices and confirm `keysNeedsRotation()`
-   reports them until one rotation heals the group.
+5. Admit 100+ X-Wing members to a flat group and remove one: the removal op
+   stays far below 256 KiB, the epoch names `boxesRef`, and every remaining
+   member opens the new epoch through `readLockboxFromSet`. Remove a member
+   offline on two devices and confirm `keysNeedsRotation()` reports them until
+   one rotation heals the group.
 6. Compare `partitionRoots()` between a member and a non-member: `public` and
    `default` match, and only the member has the group partition.
 

@@ -72,8 +72,15 @@ After bootstrap, each session holds one HTTP sync-v3 link to the host
 membership. Each envelope must name this log and an epoch it has reached;
 anonymous authors need a valid `mailboxTag`. The reply reports
 `controlRevision`, `mailboxRevision`, `casWant`, `factsRejected`,
-`casRejected` and `refused`. The link re-sends retryable refusals and surfaces
-permanent ones. A busy host answers `429 sync_busy`; back off rather than
+`casRejected` and `refused`. The link re-sends retryable refusals (`rejected`
+once its retries are spent). A permanent refusal (a read-only member's write is
+`auth`) is `refused`: the fact stays local, later rounds neither offer it nor
+count it against convergence, and a change of this device's access offers it
+again. An id the host lists but cannot serve (a mailbox tombstone, evicted or
+covered by a checkpoint) comes back `unavailable` and counts as held. The session
+publishes both as `status.extensions.hostRefused` and `hostStorage.unavailable`.
+A catch-up merges and materializes once per reconcile, not per reply page.
+A busy host answers `429 sync_busy`; back off rather than
 opening a second path. A page or owner budget that is spent answers
 `429 page_rate_limited` or `account_rate_limited` with `Retry-After`; honour it.
 Control syncs still pass on a small per-principal control lane, so admission and
@@ -204,8 +211,9 @@ which phase is slow. It makes no network request.
 - Open two same-profile tabs. Keep editing in both, reload one, then close the
   network leader and confirm the other tab takes over sync and catches up.
   Each reloaded tab, follower or leader, must reach `history: current`.
-- Force a `429 sync_busy` and a refused fact; confirm the link backs off and the
-  UI shows the permanent refusal.
+- Force a `429 sync_busy` and a refused fact; confirm the link backs off, the
+  UI shows the permanent refusal (`status.extensions.hostRefused`) and the page
+  still reaches `history: current`.
 - Bootstrap a fresh device from a snapshot and confirm it is labelled
   provisional until replay settles it. Reload before it settles and confirm
   the view shows the snapshot's records again, never only the newer ones.
