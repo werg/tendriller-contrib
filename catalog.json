@@ -120,6 +120,8 @@
         "tendriller:session/checkpoint-writer.mjs",
         "tendriller:session/participation.mjs",
         "tendriller:session/participation.d.mts",
+        "tendriller:session/readiness.mjs",
+        "tendriller:session/host-sync.mjs",
         "tendriller:contract/transport-diagnostics.d.mts",
         "tendriller:runtime/src/transport.ts",
         "tendriller:server/src/app-snapshot.ts",
@@ -724,7 +726,7 @@
     {
       "id": "develop-self-hosted-tendrils-with-git",
       "title": "Develop self-hosted Tendrils with Git, two-way GitHub mirror, or MCP source tools",
-      "summary": "Keep a Tendril's own editable source inside its `chronolog/source` topic with `@tendriller/kit` and `tendril.json`, develop with `git-remote-tendril` or git-less MCP `source_*` tools, map Chronolog forks as Git remotes, and mirror supported Git histories with GitHub.",
+      "summary": "Keep a Tendril's own editable source in its `chronolog/source` Git repository with `@tendriller/kit` and `tendril.json`, develop with `git-remote-tendril` or git-less MCP `source_*` tools, map Chronolog forks as Git remotes, and mirror supported Git histories with GitHub.",
       "group": "Build and evolve",
       "tags": [
         "source",
@@ -755,13 +757,14 @@
         "tendriller:tools/cli/lib/source-git.mjs",
         "tendriller:tools/cli/bin/git-remote-tendril.mjs",
         "tendriller:server/src/mcp-participant.ts",
+        "tendriller:contract/source-tools.mjs",
         "chronolog:packages/materializer/src/std/source.ts",
         "chronolog:packages/records/src/git-source.ts"
       ],
       "path": "cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md. Keep a Tendril's own editable source inside its `chronolog/source` topic with `@tendriller/kit` and `tendril.json`, develop with `git-remote-tendril` or git-less MCP `source_*` tools, map Chronolog forks as Git remotes, and mirror supported Git histories with GitHub. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md. Keep a Tendril's own editable source in its `chronolog/source` Git repository with `@tendriller/kit` and `tendril.json`, develop with `git-remote-tendril` or git-less MCP `source_*` tools, map Chronolog forks as Git remotes, and mirror supported Git histories with GitHub. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "discover-capabilities",
@@ -1685,6 +1688,8 @@
         "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs",
         "tendriller:server/src/page-branches.ts",
         "tendriller:server/src/owner-pages.ts",
+        "tendriller:server/src/lifetime.ts",
+        "tendriller:session/branches.mjs",
         "tendriller:server/src/router.ts"
       ],
       "path": "cookbooks/publish-forkable-public-starters/COOKBOOK.md",
