@@ -82,6 +82,14 @@ const { evidence } = await session.admission.createCheckpoint({
 await session.admission.submitEvidence([evidence]);
 ```
 
+When a page schedules its host's attestation key as the `signed-frontier`
+signer, the owner can use hosted notarization. The host advances from the last
+admitted computation and reads the unfinalized suffix. The current stock admission reducer accepts a signed public CAS reference
+to the exact operation IDs. Member-driven closing uses the same compact
+coverage. A member can advance an admitted frontier from its state and the
+suffix after the covered operation bodies are gone. Existing pages need the
+admission reducer and replicas upgraded before producing compact evidence. See the [host authority guide](https://github.com/werg/tendriller/blob/HEAD/docs/AUTHORITY_AND_PUBLICATIONS.md#hosted-notarization).
+
 The checkpoint names the log, scope, closed time, included op ids, state root,
 history digest and a required replay derivation; its state root includes explicit
 receipt, revision, deduplication and epoch-counter maps. The derivation is

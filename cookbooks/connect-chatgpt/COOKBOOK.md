@@ -156,6 +156,11 @@ returns them. Keep the original `operationId` and input after an uncertain
 response and inspect it with `inspect_application_operation`; do not implement
 another dispatcher or translate calls through a second tool facade.
 
+Hosted MCP can restore a verified public checkpoint for ordinary queries and
+commands, then replay the unfinalized suffix. Event and time-travel tools need
+signed history within the hosted replay budget. Use a local participant with
+retained history when a call reports a replay limit or missing operations.
+
 `read_application_events` returns retained events and a cursor. Retain the
 cursor, treat each read as revision-scoped, and replace or retract by stable
 event identity when a later operation changes the history. There is no push:
