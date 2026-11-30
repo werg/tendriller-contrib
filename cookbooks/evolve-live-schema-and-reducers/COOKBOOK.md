@@ -66,6 +66,13 @@ timeout for consensus calls; a watchdog applies only to local reads
 (`local: true`). Keep per-operation work bounded, page large queries, and test
 the largest realistic input with `session.simulate()` before shipping.
 
+Bound reads the same way. A query result crosses the VM boundary as one value of
+at most 16,384 JSON nodes, so a query that returns a whole growing table fails
+once it passes a few thousand rows. Return one page ordered by indexed columns,
+with a keyset cursor (`WHERE (ts, id) < (?, ?) ORDER BY ts DESC, id DESC
+LIMIT ?`) and a separate count, as the notes template's `notes` query does
+(`{ limit, before }`, `{ count: true }`).
+
 ## Always dry-run candidate reducers and simulate edits first
 
 - **Dry-run module upgrades:** Before publishing any custom ES Module to `$reducers`, run `dryRunReducerModule` (from `shared/helpers/live-evolution.mjs`) or `dryRunReducerUpgrade` (`@chronolog/peer-session/kernel`) in an ephemeral in-memory QuickJS-NG + SQLite-CAS sandbox to verify syntax, exports, imports, and sample execution.
