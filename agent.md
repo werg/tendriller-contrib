@@ -22,6 +22,10 @@ Start from an [application journey](guides/use-cases.md) when the user names an 
 - [Open a private page on a new device with a passkey](cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md) — Let the owner's new phone or laptop open an encrypted page at once, with no agent or other device online, by unlocking a reader-only keyring member with a synced passkey.
 - [Set up trusted backup contacts for social recovery](cookbooks/setup-social-recovery/COOKBOOK.md) — Protect encrypted spaces against total device loss using M-of-N trusted backup contacts who hold only encrypted recovery shares and can never read private data.
 
+### Build and evolve
+
+- [Develop self-hosted Tendrils with Git, two-way GitHub mirror, or MCP source tools](cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md) — Keep a Tendril's own editable source inside its `chronolog/source` topic with `@tendriller/kit` and `tendril.json`, develop with `git-remote-tendril` or git-less MCP `source_*` tools, map Chronolog forks as Git remotes, and mirror supported Git histories with GitHub.
+
 ### Choose inputs and algorithms
 
 - [Choose a voice interaction](cookbooks/choose-voice-interaction/COOKBOOK.md) *(runnable snippets)* — Compare typed input, push-to-talk, energy detection, and explicit wake engines with consent and reliable stop behavior.
@@ -107,6 +111,7 @@ Start from an [application journey](guides/use-cases.md) when the user names an 
 - [Give people control over sensitive information](cookbooks/manage-sensitive-data/COOKBOOK.md) — Minimize collection, keep private and shared representations distinct, and make redaction, export, retention, and deletion reflect actual authority.
 - [Produce pages in volume from templates](cookbooks/produce-pages-from-templates/COOKBOOK.md) — Keep a per-repo template set, create thin instances in one call, add manifest-only variants, and roll template changes out to every instance.
 - [Publish coherent page updates](cookbooks/publish-coherent-updates/COOKBOOK.md) — Keep authored assets, runtime identity, nested paths, and draft-aware updates consistent within one target system.
+- [Publish public starters with temporary forks](cookbooks/publish-forkable-public-starters/COOKBOOK.md) — Publish a read-only Tendril with editable source so visitors can try it locally, create a temporary private fork, or keep a permanent copy.
 - [Maintain a shared editable collection](cookbooks/reconcile-concurrent-edits/COOKBOOK.md) — Choose stable identities and explicit conflict behavior for additions, edits, ordering, and deletion.
 - [Recover from queued, repeated, and outdated work](cookbooks/recover-outdated-work/COOKBOOK.md) — Keep original command meaning across interruption and distinguish retry from a new, deliberately reviewed action.
 - [Remix application structure or fork a live page with reviewed merges](cookbooks/remix-and-snapshot-apps/COOKBOOK.md) — Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and permission for parent updates, then review exact changes before merging.

@@ -201,8 +201,8 @@ Key-Tagged TreeKEM (`distribution: 'tree'`, `session.rotateTreeEpoch({ group })`
 or `session.groups.rotate(groupId, { mode: 'tree' })`, `chronolog-keytree/v1`)
 writes structural-sharing CAS nodes and `targetPubKeyHash`-tagged copath boxes:
 
-- A rotation writes O(log N) structural-sharing CAS nodes and O(log N)
-  `targetPubKeyHash`-tagged copath boxes, plus one self-box for the updater. Large
+- A rotation updates O(log N) structural-sharing CAS nodes and writes
+  `targetPubKeyHash`-tagged copath boxes plus a self-box for the updater. Large
   hybrid X-Wing copath sets automatically split into chunked `chronolog-keytree-boxes/v1`
   CAS chunks so individual nodes stay well under transport and DO limits.
 - Opening a tree epoch loads only the member's O(log N) leaf-to-root path from CAS
@@ -210,8 +210,8 @@ writes structural-sharing CAS nodes and `targetPubKeyHash`-tagged copath boxes:
 - Set `policy.autoTreeThreshold` (for example `32` or `64`) to promote a group
   from `flat` to `tree` automatically as membership grows, and set
   `policy.historyBackfill: 'current-only' | 'none'` (or pass `minEpoch` to
-  `admitMember` / `groups.addMember`) for forward-only joins in long-lived groups
-  without re-sealing historical epochs.
+  `admitMember` / `groups.addMember`) to control backfill. `current-only` shares the existing latest epoch; `none`
+  gives the newcomer a fresh epoch when admitted by an administrator.
 - It needs no delivery service. Concurrent offline removals do not fork the
   group; `keysNeedsRotation()` deterministically names stale members, and the
   next online administrator heals them with one rotation. Tree epochs accept

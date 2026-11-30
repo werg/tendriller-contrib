@@ -1,0 +1,55 @@
+---
+id: "publish-forkable-public-starters"
+title: "Publish public starters with temporary forks"
+summary: "Publish a read-only Tendril with editable source so visitors can try it locally, create a temporary private fork, or keep a permanent copy."
+group: "Keep work dependable"
+tags: ["public", "starter", "fork", "ephemeral", "try", "self-hosted", "templates"]
+choices: ["Instant browser-local tryout before sign-in vs real 24h private ephemeral fork", "Clean start, start with sample data, or follow upstream updates", "Read-only public starter vs live open-write public Tendril with Fork"]
+capabilities: []
+evidence: "explained"
+related: ["develop-self-hosted-tendrils-with-git", "remix-and-snapshot-apps", "choose-page-governance", "produce-pages-from-templates"]
+sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs", "tendriller:server/src/page-branches.ts", "tendriller:server/src/owner-pages.ts", "tendriller:server/src/router.ts"]
+---
+
+# Publish public starters with temporary forks
+
+Instead of distributing starter apps only as static GitHub repos, host each starter as a live read-only public Chronolog (`--authority open`, `openRead: true`, `openWrite: false`) with its `source` topic populated and an admin checkpoint sealed.
+
+## Mount the starter bar
+
+Import `mountPublicStarterBar` from `@tendriller/kit/starter-bar`:
+
+```js
+import { mountPublicStarterBar } from '@tendriller/kit/starter-bar';
+
+mountPublicStarterBar({
+  session,
+  configuration,
+  openRead: true,
+  openWrite: false,
+  serviceOrigin,
+  pageId,
+  onStartLocalSandbox: () => startInMemoryForkOverlay(),
+  hasLocalSandboxEdits: () => localEditCount > 0,
+});
+```
+
+## How the three visitor flows work
+
+1. **Try locally.** Supply an application-owned sandbox callback to offer a
+   browser-only trial. **Inspect source** can read public files from the CAS
+   mirror when the device has no local copy.
+2. **Try with an agent.** Sign in on the public page and choose a closed 24-hour
+   fork. The browser transfers the selected source and state to the new owner's
+   page, where future writes are encrypted. Keep both pages open until the
+   transfer finishes. The service's `/fork` confirmation is a fallback for a
+   copy of the published app files.
+3. **Keep a copy.** Use **Keep this Tendril** before expiration to convert the
+   temporary page to a resident page within your account allowance. A closed
+   fork can copy sample data or start with the source and reducer bindings.
+   Following upstream requires an unencrypted log to accept public source
+   operations, and a peer must deliver those operations to the child.
+
+## Live open-write public Tendrils
+
+On public collaborative pages (`openWrite: true`), pass `openWrite: true` to `mountPublicStarterBar`: visitors collaborate directly in the shared public Chronolog while keeping a **Fork my own copy** and **Inspect source** action in the header.
