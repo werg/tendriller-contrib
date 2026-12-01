@@ -58,6 +58,11 @@ policy rotates the dropped holders out (planned until `--apply`).
 `session.groups.visibility('journal')` and the kit's `mountVisibilityLabel`
 say who can read it, without telling non-holders anything.
 
+For `history: 'from-join'`, an administrator rotates the group to an unlinked epoch
+when admitting a newcomer. The encrypted metadata update carries the group's current reducer
+bindings and private package DAGs, so newcomers can replay post-join writes from the blind mailbox
+with their new epoch key.
+
 The kernel enforces the boundary. An encrypted op of group `g` may write only
 topics bound to `g` (`group:mismatch`) and sees only `$*` topics plus its own
 group's state. A replica without the key keeps the topic as `null` and cannot

@@ -90,7 +90,7 @@ Instead of freezing all of `$reducers` forever at genesis, you can iterate freel
 
 - **Outer shell vs. deterministic core:** Inspect `CHRONOLOG_RUNTIME_INFO` (`{ version, protocol, runtime }`). Outer-shell releases follow SemVer and interoperate across patch/minor versions; if a log declares a newer deterministic `$reducers.runtime` manifest than a client provides, `TopicKernel` fails fast with `UNSUPPORTED_REDUCER_RUNTIME` instead of diverging.
 - **Advisory minimum client version:** Administrators can set `$admission.minClientVersion` (`tendril page min-client-version <slug> <semver|--clear>`) to recommend an outer-shell upgrade without blocking older clients (`status.clientUpgradeRecommended`).
-- **Standard-module & seal-aware diffs:** `planReducerSync({ current, seals, includeStandardModules: true, ... })` (and `tendril page sync-template --std-modules`) skips topics and pinned imports locked by `$seals` (reporting `blockedBySeals`) and diffs pinned `chronolog/*` standard modules cleanly.
+- **Standard-module & seal-aware diffs:** `planReducerSync({ current, seals, includeStandardModules: true, ... })` (and `tendril page sync-template --std-modules`) reports the seals that block planned changes in `blockedBySeals`. An ordinary reducer seal pins the whole ambient import map. A `closedImports: true` binding or recognized builtin-only standard module leaves unrelated imports editable.
 
 ## Separate admin migrations from personal user tables
 
