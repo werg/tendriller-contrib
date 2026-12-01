@@ -39,6 +39,9 @@ tendril page passkey notes page       # a passkey for this page only (republishe
 tendril page passkey notes off        # no passkey; removes existing keyrings (rotates the key)
 ```
 
+For an encrypted release, keep the agent program running while changing the offer.
+The CLI republishes using the page's declared publication settings.
+
 Removing keyrings is an administrator action. A browser-first page makes the agent a writer, so ask the person to remove **Passkey unlock** in Devices and access instead.
 
 ## Say what it means
