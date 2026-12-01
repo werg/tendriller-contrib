@@ -15,6 +15,9 @@ sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_BRANCHE
 
 Instead of distributing starter apps only as static GitHub repos, host each starter as a live read-only public Chronolog (`--authority open`, `openRead: true`, `openWrite: false`) with its `source` topic populated and an admin checkpoint sealed.
 
+Publishing source on the starter's public log serves its built UI from the host. A standard
+source build on a private fork defaults to encrypted publication.
+
 ## Mount the starter bar
 
 Import `mountPublicStarterBar` from `@tendriller/kit/starter-bar`:

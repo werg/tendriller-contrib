@@ -42,7 +42,10 @@ A template's `build.mjs` declares its build rather than coding it:
 (kit `page-build.mjs`; `modules` lists folders of standalone hot-swappable modules such as
 `facets`). Every instance then builds with Tendriller's one pinned page build: `tendril page
 build` writes the same bytes `tendril source publish` derives, and anyone can re-derive a
-release from the published source. A custom `buildPage` still works, as a trust-only release.
+release from the published source. Standard bundled builds are required for encrypted
+publication and restricted publication groups. A custom `buildPage` publishes a public,
+trust-only release. When publishing a specific source commit, the CLI runs that commit's
+build and publish scripts.
 
 ## Rolling out changes
 
