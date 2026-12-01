@@ -860,6 +860,11 @@
         "seal-rules-and-enforce-invariants"
       ],
       "sources": [
+        "tendriller:docs/MEMBERSHIP.md",
+        "tendriller:session/groups.mjs",
+        "tendriller:docs/tutorial/shared/helpers/visibility.mjs",
+        "chronolog:packages/peer-session/src/group-policy.ts",
+        "chronolog:packages/peer-session/src/topic-names.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md",
         "chronolog:packages/materializer/src/std/groups.ts",
