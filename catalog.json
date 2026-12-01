@@ -2004,7 +2004,7 @@
     {
       "id": "run-a-session-companion-page",
       "title": "Run a companion page for an agentic session",
-      "summary": "Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it when the session ends.",
+      "summary": "Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it with ref-counted daemon shutdown when the session ends.",
       "group": "Guide and coordinate work",
       "tags": [
         "agents",
@@ -2015,7 +2015,8 @@
       "choices": [
         "No page, a session page, or a variant",
         "CLI updates or createCompanion in code",
-        "Archive at session end or keep (pin)"
+        "Archive at session end or keep (pin)",
+        "Standing daemon or ref-counted --on-demand client"
       ],
       "capabilities": [
         "session-pages",
@@ -2031,13 +2032,14 @@
       "sources": [
         "tendriller:docs/SESSION_PAGES.md",
         "tendriller:tools/cli/lib/companion.mjs",
+        "tendriller:tools/cli/lib/session-leases.mjs",
         "tendriller:docs/tutorial/templates/session/template.json",
         "tendriller:docs/tutorial/shared/helpers/session-companion.mjs"
       ],
       "path": "cookbooks/run-a-session-companion-page/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-session-companion-page/COOKBOOK.md. Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it when the session ends. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-session-companion-page/COOKBOOK.md. Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it with ref-counted daemon shutdown when the session ends. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "run-measurement-experiment",
@@ -2356,6 +2358,8 @@
         "agents",
         "remote control",
         "Claude Code",
+        "Codex",
+        "Antigravity",
         "approvals",
         "voice"
       ],
@@ -2376,6 +2380,7 @@
       "sources": [
         "tendriller:docs/SESSION_PAGES.md",
         "tendriller:tools/cli/lib/companion.mjs",
+        "tendriller:tools/cli/lib/session-leases.mjs",
         "tendriller:docs/CONVERSATION_DELIVERY.md",
         "tendriller:docs/tutorial/shared/helpers/agent-requests.mjs"
       ],
