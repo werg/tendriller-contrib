@@ -54,6 +54,12 @@ program, upgrades unsealed `$reducers` imports whose CAS hash changed after a dr
 standard modules). Keep reducer changes compatible with rows earlier versions wrote: add
 tables, columns and actions, never reinterpret stored data.
 
+An ordinary reducer seal blocks edits to the whole ambient import map. A sealed
+`closedImports: true` binding or recognized builtin-only standard module allows unrelated
+import edits. Template sync works within the log's pinned runtime. Moving from the legacy
+`quickjs-ng@0.32.0` identifier to `quickjs-ng@0.32.0-chronolog.1` requires migrating trusted
+state into a new log and updating hosts and peers together.
+
 ## Evidence
 
 Exercised on the local release host: instances created in about 3.3 to 5.4 seconds each
