@@ -84,7 +84,13 @@ LIMIT ?`) and a separate count, as the notes template's `notes` query does
 
 ## Lock finished rules selectively with kernel-enforced `$seals`
 
-Instead of freezing all of `$reducers` forever at genesis, you can iterate freely during early rollout and then lock individual topics or subtrees permanently via `$seals` (`session.seal({ reducers: ['ledger'], paths: [{ topic: '$admission', path: 'schedule', mode: 'append-only' }] })`). Sealing a topic's reducer freezes the whole import map it resolves through, so a sealed topic keeps its exact code. To keep upgrading other topics after that, bind them to direct `cas:sha256-…` refs in `$reducers.topics`. See [Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`](../seal-rules-and-enforce-invariants/COOKBOOK.md).
+Instead of freezing all of `$reducers` forever at genesis, you can iterate freely during early rollout and then lock individual topics or subtrees permanently via `$seals` (`session.seal({ reducers: ['ledger'], paths: [{ topic: '$admission', path: 'schedule', mode: 'append-only' }] })`). Sealing a topic's reducer freezes the whole import map it resolves through, so a sealed topic keeps its exact code. To keep upgrading other topics after that, bind them to direct `cas:sha256-…` refs in `$reducers.topics`. For authority-only upgrades where not even local administrators can install unsigned code on selected topics, configure `$builders.topicPolicies` (`allowAdminBypass: false`) and seal `$reducers` + `$builders.topicPolicies`. See [Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`](../seal-rules-and-enforce-invariants/COOKBOOK.md).
+
+## Track outer-shell SemVer vs. deterministic core & standard modules
+
+- **Outer shell vs. deterministic core:** Inspect `CHRONOLOG_RUNTIME_INFO` (`{ version, protocol, runtime }`). Outer-shell releases follow SemVer and interoperate across patch/minor versions; if a log declares a newer deterministic `$reducers.runtime` manifest than a client provides, `TopicKernel` fails fast with `UNSUPPORTED_REDUCER_RUNTIME` instead of diverging.
+- **Advisory minimum client version:** Administrators can set `$admission.minClientVersion` (`tendril page min-client-version <slug> <semver|--clear>`) to recommend an outer-shell upgrade without blocking older clients (`status.clientUpgradeRecommended`).
+- **Standard-module & seal-aware diffs:** `planReducerSync({ current, seals, includeStandardModules: true, ... })` (and `tendril page sync-template --std-modules`) skips topics and pinned imports locked by `$seals` (reporting `blockedBySeals`) and diffs pinned `chronolog/*` standard modules cleanly.
 
 ## Separate admin migrations from personal user tables
 

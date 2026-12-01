@@ -48,9 +48,11 @@ release from the published source. A custom `buildPage` still works, as a trust-
 
 `tendril page sync-template --dry-run` lists instances whose template digest changed;
 without `--dry-run` it rebuilds and republishes them and, through the running agent
-program, upgrades `$reducers` imports whose CAS hash changed after a dry run. Keep reducer
-changes compatible with rows earlier versions wrote: add tables, columns and actions,
-never reinterpret stored data.
+program, upgrades unsealed `$reducers` imports whose CAS hash changed after a dry run
+(skipping topics and pinned imports locked by `$seals` and reporting them in
+`blockedBySeals`; pass `--std-modules` to also diff and upgrade pinned `chronolog/*`
+standard modules). Keep reducer changes compatible with rows earlier versions wrote: add
+tables, columns and actions, never reinterpret stored data.
 
 ## Evidence
 
