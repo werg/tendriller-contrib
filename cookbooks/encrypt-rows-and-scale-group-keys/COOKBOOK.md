@@ -8,7 +8,7 @@ choices: ["Separate private log vs envelope key group vs private group row boxes
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "manage-sensitive-data", "collect-private-responses", "setup-social-recovery", "seal-rules-and-enforce-invariants"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:packages/peer-session/src/group-policy.ts", "chronolog:packages/peer-session/src/topic-names.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md"]
 ---
 
 # Encrypt topics and rows with key groups, and scale group rotation
@@ -25,15 +25,38 @@ standard module `chronolog/groups` validates every rotation, grant and lockbox.
 | Need | Mechanism | Who can read | What the host sees |
 | --- | --- | --- | --- |
 | Separate audience and metadata | Another `privateLog: true` page | That page's `$admission` readers | A separate log and control plane |
-| Whole topics for a subset, such as `payroll` | Envelope key group: `session.groups.create({ members, topics })` | Holders of that group's current epoch | An opaque 64-hex group id and its epochs in `$keys`; never the topic name or label |
+| Whole topics for a subset, such as `payroll` | Declared key group (`tendril.json` `"groups"`, members by person and role) or `session.groups.create({ members, topics, memberPolicy })` | Holders of that group's current epoch | An opaque 64-hex group id and its epochs in `$keys`; never the topic name, label or policy |
 | Individual rows or projects, such as `deal:acme` | Private group in an encrypted registry topic (`chronolog/groups` `privateGroups`) | The private group's members | Nothing: membership, admins and rotations stay inside the encrypted partition |
 | A one-off field for named people | `session.sealFor(recipients, payload)` / `session.unseal(box)` | The listed public keys | Nothing beyond the ordinary encrypted op |
 
 `default` is the log key. Every other envelope group id is an opaque 64-hex id;
-readable labels are rejected, so keep labels in your own encrypted state. A
-topic binds to a group through `$reducers.topics[t].group`. On a private log
-that binding is immutable (`reducers:group_binding_immutable`), so create a
-topic with its group rather than planning to move it later.
+readable labels are rejected publicly. A group's label and member policy live
+encrypted inside the group (`g.<id>.chronolog.members`), and its topics are
+bound inside its own partition as `g.<id>.<name>`; applications keep using the
+plain name, which only holders can resolve. A topic's group never changes, so
+create a topic with its group rather than planning to move it later.
+
+## Declare groups by person and role
+
+In a Tendriller page, declare the group beside the domain and let the tools
+reconcile it (`tendril page init`, `sync-template`, `tendril page groups <slug>
+[--apply]`):
+
+```json
+"groups": {
+  "journal": { "members": ["owner"], "agents": false, "topics": ["journal"] },
+  "stats":   { "members": ["owner", "account:acct_bob"], "topics": ["stats"] }
+}
+```
+
+Members are `owner`, `account:<id>`, `role:admin|writer|reader`, `agents` or a
+key. Agents are included by default; `"agents": false` keeps the agent from
+ever holding the key, so the owner's browser creates (and later rotates) the
+group on its next visit from a sealed request. Admission grants a selected
+newcomer the key in the same op, online holders heal the rest, and narrowing a
+policy rotates the dropped holders out (planned until `--apply`).
+`session.groups.visibility('journal')` and the kit's `mountVisibilityLabel`
+say who can read it, without telling non-holders anything.
 
 The kernel enforces the boundary. An encrypted op of group `g` may write only
 topics bound to `g` (`group:mismatch`) and sees only `$*` topics plus its own
@@ -51,6 +74,7 @@ const { groupId, operation } = await session.groups.create({
 });
 await operation.materialized();
 
+session.resolveTopic('payroll');        // `g.${groupId}.payroll` on holders
 session.groups.groupOf('payroll');      // groupId
 session.groups.hasKey(groupId);         // true on Alice and Bob, false elsewhere
 await (await session.command('payroll:set', { key: 'alice', value: 100 })).materialized();
