@@ -25,9 +25,10 @@ const pkg=JSON.parse(readFileSync(resolve(root,'package.json'),'utf8'));
 assert.ok(!pkg.bin&&!pkg.exports,'Cookbook collection must not advertise executable package exports');
 for(const entry of entries){assert.ok(!(entry.dependencies||entry.requires),'Reading catalog must not define an install graph');for(const source of entry.sources||[])checkSource(entry.id,source);}
 for (const path of paths.filter(path => /\.(?:m?js|ts|html|md)$/.test(path))) {
-  const violations = path.endsWith('/operation-set-source.mjs') ? [] : publicSourceViolations(readFileSync(path, 'utf8'), { markdown: path.endsWith('.md') });
+  const isOpSetCheck = /[\\/]operation-set-source\.mjs$/u.test(path);
+  const violations = isOpSetCheck ? [] : publicSourceViolations(readFileSync(path, 'utf8'), { markdown: path.endsWith('.md') });
   assert.deepEqual(violations, [], `${relative(root, path)}: ${violations.join('; ')}`);
-  if (/^cookbooks[\\/](?:run-a-peer-application|coordinate-participants|capture-reviewed-evidence)[\\/]/u.test(relative(root,path)) && !path.endsWith('.test.mjs') && !path.endsWith('/operation-set-source.mjs')) {
+  if (/^cookbooks[\\/](?:run-a-peer-application|coordinate-participants|capture-reviewed-evidence)[\\/]/u.test(relative(root,path)) && !path.endsWith('.test.mjs') && !isOpSetCheck) {
     const removed = operationSetSourceViolations(readFileSync(path,'utf8'));
     assert.deepEqual(removed, [], `${relative(root,path)}: ${removed.join('; ')}`);
     assert.ok(!relative(root,path).includes('peer-generation'), 'Retired runner filename remains');
