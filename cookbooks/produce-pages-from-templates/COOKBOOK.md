@@ -96,8 +96,6 @@ import edits. Template sync works within the log's pinned runtime. Moving from t
 `quickjs-ng@0.32.0` identifier to `quickjs-ng@0.32.0-chronolog.1` requires migrating trusted
 state into a new log and updating hosts and peers together.
 
-For existing Inventory pages, sync the updated template, run its administrator command `resetBinGrants`, and reissue approved bin grants. This replaces the old grant-table policy in the page’s signed history.
-
 ## Evidence
 
 Exercised on the local release host: instances created in about 3.3 to 5.4 seconds each

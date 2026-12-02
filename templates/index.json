@@ -150,13 +150,13 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "f913ac96a07e6a83434919b5f29aa668af6c1329f1d746940e181c8c5d47f90d",
+      "digest": "614df5032d036359f5db53b843864e5b489dc3435f1c99f65c7d7f1a13964627",
       "files": {
         "README.md": "01cd8b5387cd2909030d420b0d718d9a8144902f922fef2501931b8d29068505",
         "agent.mjs": "5cd401b277bd37b0ff4e384221f2168efe94694a49ca269b9b88e149c2061a29",
         "build.mjs": "208ef94f96d141518688810eb4edfab112b5da0897a49919440ad26107e5ca01",
         "demo.mjs": "0bc177c29dff1b8a02614b591fa2ab8535bd2a23b38e1afe2a71e2e23e258b87",
-        "domain.mjs": "57033f8f0bf739dfebd62d9507b84380df95a750de22643f5ae381398cceebb7",
+        "domain.mjs": "f28b5b41d161d580a652b73068e92bf18ebd61a919f7e2957593b7a01672ac5f",
         "engine.mjs": "ff9ea3ce9b15f9a15c2b99cb6d66f8509915a127ceab55874b5d22e08093bce8",
         "index.html": "d04bafa744ed6f08508dda2eb972ddbed2b882dcf97d73bdeabaa25c9fd4a442",
         "page.mjs": "d6e354ddd3283a1eb671e403319e984d945df00ec2169a2f97c9bac8ac29ba6c",
