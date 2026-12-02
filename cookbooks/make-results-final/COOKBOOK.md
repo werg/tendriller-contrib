@@ -147,7 +147,7 @@ admission frontier the page agreed on (`$admission.schedule`) lets archived byte
 `session.admission.status()` returns `closedThroughMs`, the schedule, included
 and excluded ids, equivocations and any locally pinned frontier. The starter's
 `mountHistoryAdmission({ root, session })` (`shared/helpers/admission-view.mjs`)
-renders status, a consent-gated schedule control and a checkpoint form. Pair
+renders a plain-language status, a consent-gated schedule control and a checkpoint form that picks the time with presets or a date (the exact milliseconds stay in a collapsed field, `[data-finality=through]`). Pair
 `excluded` with the SQL conflicts table so a person or agent can offer an
 alternative (`listUnresolvedConflicts`, `resolveConflictEntry`).
 

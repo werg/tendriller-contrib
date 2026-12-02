@@ -3,39 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#15803d">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315803d'/%3E%3Cpath d='M20 44c0-14 10-24 24-24 0 14-10 24-24 24z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M20 44l14-14' stroke='%23a7f3d0' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <title>{{title}}</title>
   <style>
-    :root { --bg:#f5f7f3; --card:#ffffff; --ink:#17211a; --muted:#56665b; --line:#dce3db; --accent:#15803d; --radius:14px; }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg:#0d1410; --card:#141e18; --ink:#eef4ef; --muted:#97a89c; --line:#24332a; --accent:#34d399; }
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font: 15px/1.5 system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
-    .shell { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1.1rem 3rem; display: grid; gap: 1.15rem; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.15rem; }
-    form { display: flex; gap: .6rem; flex-wrap: wrap; }
-    input { flex: 1 1 14rem; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .75rem; }
-    button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: .55rem .95rem; background: var(--accent); color: #fff; cursor: pointer; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: .55rem .35rem; text-align: center; border-bottom: 1px solid var(--line); }
-    th:first-child, td:first-child { text-align: left; }
-    .cell-btn { width: 2rem; height: 2rem; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); padding: 0; }
-    .cell-btn[data-done="1"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .muted { color: var(--muted); font-size: .88rem; }
+    html { background: #f6f1e7; color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) { html { background: #101814; } }
+    body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .boot { max-width: 64rem; margin: 0 auto; padding: 1.25rem; }
+    .boot i { display: block; height: 3.2rem; border-radius: 16px; margin: 0 0 1rem; background: color-mix(in srgb, currentColor 7%, transparent); }
+    .boot i:nth-child(2) { height: 20rem; }
+    [hidden] { display: none !important; }
+    .habit-stack { display: grid; gap: 1rem; }
+    .habit-composer { display: grid; gap: .65rem; }
+    .habit-table-wrap { overflow-x: auto; }
+    .habit-table { width: 100%; border-collapse: collapse; min-width: 28rem; }
+    .habit-table th, .habit-table td { padding: .6rem .4rem; text-align: center; border-bottom: 1px solid var(--ds-line); }
+    .habit-table th:first-child, .habit-table td:first-child { text-align: left; }
+    .habit-table thead th { font-size: .78rem; font-weight: 650; color: var(--ds-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .habit-name-link { color: var(--ds-ink); font-weight: 600; text-decoration: none; }
+    .habit-name-link:hover { color: var(--ds-accent); }
+    .habit-cell { width: 2.35rem; height: 2.35rem; border-radius: 10px; border: 1.5px solid var(--ds-line-strong); background: var(--ds-surface-2); color: transparent; font-weight: 800; font-size: 1rem; cursor: pointer; transition: transform .1s, background .15s, border-color .15s; }
+    .habit-cell:hover { border-color: var(--ds-accent); }
+    .habit-cell[data-done="1"] { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--ds-on-accent); }
+    .habit-cell:active { transform: scale(.94); }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <h1 style="margin:0">{{title}}</h1>
-      <div class="muted" id="status">Connecting…</div>
-    </header>
-    <form id="add-form" class="card">
-      <input name="name" required maxlength="120" placeholder="Add a daily habit (e.g. Walk 30 min, Read 20 pages)…">
-      <button type="submit">Add habit</button>
-    </form>
-    <main class="card" id="board"></main>
-  </div>
+  <div id="boot" class="boot" aria-hidden="true"><i></i><i></i></div>
   <script type="module" src="./page.mjs"></script>
 </body>
 </html>

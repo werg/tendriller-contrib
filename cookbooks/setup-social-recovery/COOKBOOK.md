@@ -36,7 +36,7 @@ Under the hood, Chronolog encrypts every held key-group epoch key inside a recov
 
 ## 2. Recover cleanly with a 6-digit match code
 
-Mount `mountRecoveryPanel` from `shared/ui/recovery-panel.mjs`:
-1. On a replacement device, the owner taps **Request access recovery** and gets a 6-digit match code to share verbally or by text.
-2. Any `M` trusted contacts verify the code and tap **Approve recovery** in their browser — atomically approving the new device and re-sealing their Shamir share to it.
+Mount `mountRecoveryPanel` from `shared/ui/recovery-panel.mjs`. Before any contacts exist, it lets an administrator pick them from the people already on the page and choose how many must agree (it calls `setupTrustedContacts` with their roster `wrapKey`s). Then:
+1. On a replacement device, the owner taps **Ask my contacts to let me back in** and gets a 6-digit match code to share verbally or by text.
+2. Any `M` trusted contacts verify the code and tap **The codes match: approve** in their browser — atomically approving the new device and re-sealing their Shamir share to it.
 3. The replacement device taps **Unlock my recovered space** (`finishDeviceRecovery`), reconstructs the vault key locally, restores every group's epoch keys (`completeSocialRecovery()` returns `restoredEpochs` and `restoredGroups` counts), and resumes normal operation.
