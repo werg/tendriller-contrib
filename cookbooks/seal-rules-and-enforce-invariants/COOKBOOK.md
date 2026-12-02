@@ -8,7 +8,7 @@ choices: ["Mutable $reducers vs selective kernel-enforced $seals (frozen / appen
 capabilities: []
 evidence: "explained"
 related: ["evolve-live-schema-and-reducers", "choose-page-governance", "make-results-final", "guard-crdt-assumptions"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/materializer/src/std/seals.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/materializer/src/std/seals.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`
@@ -109,3 +109,7 @@ if (!preview.ok) {
 1. Call `session.simulate()` with an invalid payload and confirm it returns `{ ok: false, rejectionCode }` with zero new operations stored.
 2. Seal a topic reducer and an `append-only` JSON path with `session.seal()`, then verify attempts to swap the reducer (or any transitive `$reducers.imports` helper), weaken the seal, or truncate the path are rejected by `TopicKernel` with `seal:reducer_locked` / `seal:path_frozen`.
 3. Add a `$admission.verify()` invariant and confirm a multi-topic transaction violating it rolls back all topics atomically.
+
+## Verified cross-log sharing
+
+Pinned projection semantics and strict replay ancestry protect cross-log assumptions. A target reducer reads ctx.observe only after kernel verification; a caller-supplied verified flag is not evidence. Source export withdrawal revokes reliance but cannot retract data already disclosed to another participant. See [share verified information](../share-verified-information/COOKBOOK.md).

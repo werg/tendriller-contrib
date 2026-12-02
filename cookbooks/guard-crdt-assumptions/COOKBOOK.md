@@ -8,7 +8,7 @@ choices: ["Causal afterOps dependencies vs row-level based_on_row guards", "Auto
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "preview-agent-sql-branches"]
-sources: ["chronolog:packages/peer-session/src/assumptions.test.ts", "chronolog:packages/peer-session/src/read-view-gc.test.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/BRANCHING.md"]
+sources: ["chronolog:packages/peer-session/src/assumptions.test.ts", "chronolog:packages/peer-session/src/read-view-gc.test.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/BRANCHING.md", "chronolog:docs/SHARING.md"]
 ---
 
 # Guard CRDT edits with causal and row assumptions
@@ -79,3 +79,7 @@ rejected, but the committed conflict record advances that topic's revision. A
 later `requireTopicUnchanged` guard must therefore capture the new revision.
 Only the primary update runs through `onConflict`; unexecuted secondary updates
 create no applied-effect coverage when that state is forked.
+
+## Verified cross-log sharing
+
+Maintained external conditions use the kernel-verified observation context. Require verified status, sufficient source-wide coverage and the expected value; incomparable coverage remains reconciling. Keep evidence independent of the target operation it may invalidate. Neither a producer signature nor an observed read trace proves complete source computation. See [share verified information](../share-verified-information/COOKBOOK.md).

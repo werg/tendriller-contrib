@@ -8,7 +8,7 @@ choices: ["Separate private log vs envelope key group vs private group row boxes
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "manage-sensitive-data", "collect-private-responses", "setup-social-recovery", "seal-rules-and-enforce-invariants"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:packages/peer-session/src/group-policy.ts", "chronolog:packages/peer-session/src/topic-names.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:packages/peer-session/src/group-policy.ts", "chronolog:packages/peer-session/src/topic-names.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md", "chronolog:docs/SHARING.md"]
 ---
 
 # Encrypt topics and rows with key groups, and scale group rotation
@@ -291,3 +291,7 @@ and matches every replica there. Compare `partitionRoots()`, not the combined
 The [packed peer check](../run-a-peer-application/checks/README.md) exercises the
 envelope group, private group removal and partition roots on two native
 replicas.
+
+## Verified cross-log sharing
+
+A maintained cross-log permission can disappear after keys were delivered. Sharing-enabled sessions retain independently authenticated key-exposure facts, derive rotation debt from current authorization, and repair affected groups before ordinary encrypted authoring. Rolling back a membership operation cannot erase an exposed key. Do not retain an unconditional recovery keyring as a hidden route to fresh epochs. See [share verified information](../share-verified-information/COOKBOOK.md).

@@ -8,7 +8,7 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Choose page governance and public access honestly
@@ -102,3 +102,7 @@ If an open board needs to freeze contributions, an admin can switch it to read-o
 2. Verify `_tendril/manage`, `_tendril/mcp/grants`, `_tendril/connections`, and `_tendril/groups` return `403` for the anonymous visitor.
 3. Open a public open-write page: verify the warning banner is visible, two anonymous tabs converge P2P, and RLS prevents Tab B from modifying Tab A's rows.
 4. On a `multisigAdmission` (2-of-2) page: verify a single signer's `propose` does not execute until the second signer's `approve` arrives, and that cancellation works before threshold is met.
+
+## Verified cross-log sharing
+
+A target can condition membership on an independently verified source observation. The target supplies local roles; the source supplies facts under its own governance. These are separate decisions: a single owner or multisig may govern the source, but neither an owner signature nor a quorum substitutes for computation verification. Removing and readmitting a source controller starts a new membership lifetime and cannot revive its retired device grants. See [share verified information](../share-verified-information/COOKBOOK.md).
