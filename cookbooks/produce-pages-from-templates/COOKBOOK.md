@@ -35,6 +35,21 @@ for first-time device admission.
 
 `tendril page eject <slug>` turns an instance into copied source when one page must diverge.
 
+## Template libraries (global, personal & org)
+
+Install verified templates from the official global catalog (`tendriller-contrib`, advertised in `/.well-known/tendriller.json`) or from an E2EE Personal or Org Home Tendril (`chronolog/source`):
+
+```sh
+tendril template sources [--repo .]
+tendril template search [query] [--from global|account|org:<name>]
+tendril template install <name> [--from global|account|org:<name>|tendril://<slug>] [--repo .]
+tendril template update [<name>]
+tendril home init [--org <scope>] --handle home-keeper
+tendril template publish <name> --to account   # or --to org:<name>
+```
+
+Each installed template records a `.template-source.json` lockfile so `tendril template update` never clobbers local edits unless `--force` is passed.
+
 ## Manifests and variants
 
 `template.json` declares typed params (`string`, `number`, `boolean`, `list` with `enum`),

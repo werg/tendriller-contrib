@@ -1,0 +1,95 @@
+{
+  "format": "tendriller-template-catalog/v1",
+  "catalogUrl": "https://cookbooks.tendriller.dev/templates/index.json",
+  "templates": [
+    {
+      "name": "decision-log",
+      "version": "1.0.0",
+      "title": "Decision Log (ADR)",
+      "description": "Local-first team decision log with context, options considered, status lifecycle, and searchable history.",
+      "icon": "🧭",
+      "tags": [
+        "team",
+        "engineering",
+        "adr",
+        "planning"
+      ],
+      "choose": [
+        "architecture decision records (ADRs)",
+        "product or engineering decision log",
+        "recording rationale and alternatives with status transitions"
+      ],
+      "page": {
+        "name": "{{title}}",
+        "icon": "🧭",
+        "themeColor": "#1d4ed8"
+      },
+      "params": {
+        "title": {
+          "type": "string",
+          "default": "Decision Log",
+          "description": "Heading shown in the page header"
+        },
+        "team": {
+          "type": "string",
+          "default": "Team",
+          "description": "Team or project label"
+        }
+      },
+      "archive": "templates/decision-log.tgz",
+      "sha256": "a502bcd6dc627ed3d644fc99388d69ecfe683897b3088be61f577b23dbf2cc3d",
+      "size": 4276,
+      "digest": "0b55fa3a3c4db4d99b3b56bc2516a459388bddf1084f1e5f3f82d7a7faf6c3bc",
+      "files": {
+        "domain.mjs": "07700eba6b43b830583467434dec5a845e0b796fd1b3833c797af5a0a2924ed7",
+        "index.html": "88646cdcd3731f97735745c0d670ae63303f842fc08635d4f106073f18fec3c5",
+        "page.mjs": "5941c410d75c5e2ead7426406e3e40106a67d91afe8ebd43951dae23ac6b519a",
+        "template.json": "3607a581eb38a417ed00484356f0ec99890a663143460d88d60ddb4e416b601d",
+        "tendril.json": "b84ff03a6fb2e0374fe1d2c02a0a38ee99b785cfc829a1aa19080e8dd87e59bd",
+        "worker.mjs": "1c2cba32ef831daa2bdb2113e61021979454aa32164c9feeeb877a0ad34ce7e3"
+      }
+    },
+    {
+      "name": "habit-tracker",
+      "version": "1.0.0",
+      "title": "Daily Habit Tracker",
+      "description": "Offline-first personal or shared routine tracker with daily check-ins, streaks, and weekly grid.",
+      "icon": "🌿",
+      "tags": [
+        "personal",
+        "habits",
+        "routines",
+        "tracking"
+      ],
+      "choose": [
+        "daily habits and routine check-ins",
+        "personal streak tracking",
+        "shared accountability routines"
+      ],
+      "page": {
+        "name": "{{title}}",
+        "icon": "🌿",
+        "themeColor": "#15803d"
+      },
+      "params": {
+        "title": {
+          "type": "string",
+          "default": "Daily Habits",
+          "description": "Heading shown in the page header"
+        }
+      },
+      "archive": "templates/habit-tracker.tgz",
+      "sha256": "d4a960215c607ed4325012077d175dfe2a5ad65bc127e11b9665e6623866b858",
+      "size": 3614,
+      "digest": "56e2a2a667935db0d680a3b46f18b6de4cc35a2086c3bb3f198056f496433760",
+      "files": {
+        "domain.mjs": "cdfa7ac305e2ef57b3bd7515c3b637809c805cd0ba2df36ded989b2e5d0711fb",
+        "index.html": "e88c2803d15b49a183735792e8a4459436fdc7add0b9c9ac483ad2b2a9e6343f",
+        "page.mjs": "73f8aeacebcac9b27ea20d1bad976a69249897306eb35db1615880aa9b993e18",
+        "template.json": "8dd23c1953be9b50e292411b72abd072eeb8f99135aad35ed5d8e15a676fecff",
+        "tendril.json": "e43c9f85ed1a8604dec9bde62a6c538c3be576227869a8824b743e6fa0c1c164",
+        "worker.mjs": "1c2cba32ef831daa2bdb2113e61021979454aa32164c9feeeb877a0ad34ce7e3"
+      }
+    }
+  ]
+}

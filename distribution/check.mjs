@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, resolve, relative } from 'node:path';
 import { readCookbooks, validateLocalLinks, walk } from './catalog.mjs';
+import { readTemplates } from './templates.mjs';
 import { publicSourceViolations } from './public-boundaries.mjs';
 import { operationSetSourceViolations } from '../cookbooks/run-a-peer-application/checks/operation-set-source.mjs';
 // A source names the file a cookbook was written from as `<repo>:<path>`. Paths in this
@@ -17,6 +18,7 @@ function checkSource(id, source) {
 }
 const root=fileURLToPath(new URL('../',import.meta.url));
 const entries=readCookbooks(root);
+const templateEntries=readTemplates(root);
 const paths=[...walk(resolve(root,'cookbooks')),...walk(resolve(root,'guides')),resolve(root,'README.md'),resolve(root,'SOURCES.md'),resolve(root,'agent.md')];
 const errors=validateLocalLinks(root,paths.filter(path=>path.endsWith('.md')));
 assert.deepEqual(errors,[],errors.join('\n'));
@@ -34,4 +36,10 @@ for (const path of paths.filter(path => /\.(?:m?js|ts|html|md)$/.test(path))) {
     assert.ok(!relative(root,path).includes('peer-generation'), 'Retired runner filename remains');
   }
 }
-console.log(`Validated ${entries.length} guides, local reading links, and public boundaries.`);
+for (const tpl of templateEntries) {
+  for (const filePath of walk(tpl.directory).filter(p => /\.(?:m?js|ts|html|md)$/.test(p))) {
+    const violations = publicSourceViolations(readFileSync(filePath, 'utf8'), { markdown: filePath.endsWith('.md') });
+    assert.deepEqual(violations, [], `${relative(root, filePath)}: ${violations.join('; ')}`);
+  }
+}
+console.log(`Validated ${entries.length} guides, ${templateEntries.length} global templates, local reading links, and public boundaries.`);
