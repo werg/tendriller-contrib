@@ -8,7 +8,7 @@ choices: ["Open history vs a scheduled history admission policy", "Which checkpo
 capabilities: []
 evidence: "explained"
 related: ["guard-crdt-assumptions", "choose-page-governance", "work-offline-and-reconnect", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
-sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:docs/CRDT_CONTRACT.md"]
+sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline
@@ -197,3 +197,7 @@ protocol; an allowance bounds the amount, not the delivery.
 
 The [packed peer check](../run-a-peer-application/checks/README.md) runs steps
 2 to 4 with a one-administrator `member-quorum`.
+
+## Verified cross-log sharing
+
+Cross-log observations remain provisional over authenticated finite coverage. History admission or a checkpoint signature cannot substitute for replay or proof verification, and discovering additional source history can invalidate an observation even after target-local checkpointing. Use explicit settlement semantics before irreversible external effects. See [share verified information](../share-verified-information/COOKBOOK.md).

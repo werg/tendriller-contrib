@@ -8,7 +8,7 @@ choices: ["Events or permissioned SQL", "Open history or a scheduled history adm
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "recover-outdated-work", "resume-across-sessions", "observe-long-running-process", "manage-sensitive-data", "publish-coherent-updates", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Build a local-first peer application
@@ -136,3 +136,7 @@ Keep participating pages or native processes open for live synchronization. They
 are not required to save local work. A history-admission checkpoint signer must be online
 to advance its frontier; its absence does not prevent local provisional writes.
 No page residency promise implies wake-up of an existing assistant conversation.
+
+## Verified cross-log sharing
+
+Use session.observations to export, verify, receive and reconcile cross-log results. Independent observation facts travel through ordinary fact/CAS sync after import; a transport bridge must still deliver new source evidence. The followObservation helper retries failed delivery with capped backoff and exposes close() for lifecycle cleanup. See [share verified information](../share-verified-information/COOKBOOK.md).

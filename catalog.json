@@ -133,7 +133,8 @@
         "chronolog:packages/materializer/src/materialized-cache.ts",
         "chronolog:packages/peer-session/src/http-sync.ts",
         "chronolog:packages/peer-session/src/browser-tab-owner.ts",
-        "chronolog:packages/peer-session/src/session-types.ts"
+        "chronolog:packages/peer-session/src/session-types.ts",
+        "chronolog:docs/SHARING.md"
       ],
       "related": [
         "join-across-devices",
@@ -303,7 +304,8 @@
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
         "tendriller:docs/BROWSER_API.md",
-        "tendriller:docs/PROTOCOL.md"
+        "tendriller:docs/PROTOCOL.md",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/choose-data-model/COOKBOOK.md",
       "runnable": false,
@@ -374,7 +376,8 @@
         "tendriller:docs/MEMBERSHIP.md",
         "tendriller:session/admission.mjs",
         "chronolog:packages/materializer/src/std/admission.ts",
-        "chronolog:packages/peer-session/src/session-types.ts"
+        "chronolog:packages/peer-session/src/session-types.ts",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
       "runnable": false,
@@ -871,7 +874,8 @@
         "chronolog:packages/peer-session/src/key-groups.test.ts",
         "chronolog:packages/peer-session/src/lockbox-set.ts",
         "chronolog:packages/peer-session/src/large-groups.test.ts",
-        "chronolog:docs/PERFORMANCE.md"
+        "chronolog:docs/PERFORMANCE.md",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md",
       "runnable": false,
@@ -1038,7 +1042,8 @@
         "chronolog:packages/peer-session/src/assumptions.test.ts",
         "chronolog:packages/peer-session/src/read-view-gc.test.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
-        "chronolog:docs/BRANCHING.md"
+        "chronolog:docs/BRANCHING.md",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/guard-crdt-assumptions/COOKBOOK.md",
       "runnable": false,
@@ -1334,7 +1339,8 @@
         "tendriller:docs/tutorial/shared/helpers/finality-ux.mjs",
         "tendriller:docs/tutorial/shared/helpers/allowances.mjs",
         "chronolog:packages/materializer/src/std/admission.ts",
-        "chronolog:docs/CRDT_CONTRACT.md"
+        "chronolog:docs/CRDT_CONTRACT.md",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/make-results-final/COOKBOOK.md",
       "runnable": false,
@@ -1494,7 +1500,8 @@
         "tendriller:docs/tutorial/shared/helpers/devices-view.mjs",
         "tendriller:server/src/passkey-broker.ts",
         "tendriller:tools/cli/lib/cli.mjs",
-        "tendriller:docs/PASSKEY_UNLOCK.md"
+        "tendriller:docs/PASSKEY_UNLOCK.md",
+        "tendriller:docs/INFORMATION_SHARING.md"
       ],
       "path": "cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md",
       "runnable": false,
@@ -1626,7 +1633,8 @@
         "tendriller:tools/cli/lib/templates.mjs",
         "tendriller:docs/tutorial/shared/page-build.mjs",
         "tendriller:docs/SESSION_PAGES.md",
-        "chronolog:docs/TEMPLATES.md"
+        "chronolog:docs/TEMPLATES.md",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/produce-pages-from-templates/COOKBOOK.md",
       "runnable": false,
@@ -1861,7 +1869,8 @@
         "chronolog:docs/BRANCHING.md",
         "chronolog:packages/peer-session/src/session-branches.ts",
         "chronolog:packages/peer-session/src/snapshot.ts",
-        "chronolog:packages/peer-session/src/admission.ts"
+        "chronolog:packages/peer-session/src/admission.ts",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
       "runnable": false,
@@ -1991,7 +2000,8 @@
       ],
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
-        "chronolog:packages/peer-session/src/fact-store.ts"
+        "chronolog:packages/peer-session/src/fact-store.ts",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
       "runnable": true,
@@ -2163,7 +2173,8 @@
       ],
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
-        "chronolog:packages/materializer/src/std/seals.ts"
+        "chronolog:packages/materializer/src/std/seals.ts",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md",
       "runnable": false,
@@ -2317,6 +2328,43 @@
         "cookbooks/share-live-signals/snippets/token-preview.mjs"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-live-signals/COOKBOOK.md. Send typing, presence, cursors, progress and transient messages through a bounded live channel with explicit expiry and delivery policy. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
+      "id": "share-verified-information",
+      "title": "Share verified information between logs",
+      "summary": "Connect independent logs using replayable exports or a fixed proof-backed projection, with explicit disclosure, coverage and revocation semantics.",
+      "group": "Keep work dependable",
+      "tags": [
+        "sharing",
+        "privacy",
+        "admission",
+        "peers",
+        "proofs"
+      ],
+      "choices": [
+        "Disclose a replay witness or use the fixed private device predicate",
+        "Display a result or maintain a revocable permission",
+        "Deliver evidence directly or through a retrying bridge"
+      ],
+      "capabilities": [],
+      "evidence": "explained",
+      "related": [
+        "run-a-peer-application",
+        "choose-page-governance",
+        "encrypt-rows-and-scale-group-keys",
+        "boot-and-reconnect-private-pages"
+      ],
+      "sources": [
+        "chronolog:docs/SHARING.md",
+        "chronolog:packages/peer-session/src/observations.ts",
+        "chronolog:packages/peer-session/src/sharing.ts",
+        "chronolog:proofs/device-registry/README.md",
+        "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md"
+      ],
+      "path": "cookbooks/share-verified-information/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-verified-information/COOKBOOK.md. Connect independent logs using replayable exports or a fixed proof-backed projection, with explicit disclosure, coverage and revocation semantics. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "show-agent-progress",

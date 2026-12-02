@@ -8,7 +8,7 @@ choices: ["Copy application structure or authorized live state", "Independent fo
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/peer-session/src/session-branches.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts"]
+sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/peer-session/src/session-branches.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Remix application structure or fork a live page with reviewed merges
@@ -255,3 +255,7 @@ A fork has a new log identity. To enable Home recovery for it, enroll the fork s
    still wait for audit.
 
 These are verification scenarios for the adaptation, not claims of a browser run.
+
+## Verified cross-log sharing
+
+A foreign observation needs independently verified ancestry to genesis; an administrator-trusted snapshot or branch rewrite does not prove its source state. Sharing-dependent snapshots carry verified evidence but currently require signed history before frontier adoption, so cold peers must complete ordinary history sync. Fact packing remains safe; destructive history compaction is disabled for maintained contexts. See [share verified information](../share-verified-information/COOKBOOK.md).

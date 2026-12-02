@@ -8,7 +8,7 @@ choices: ["Thin instance or copied source", "Variant or new template", "Sync eve
 capabilities: ["session-pages", "page-lifecycle"]
 evidence: "exercised"
 related: ["run-a-session-companion-page"]
-sources: ["tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md"]
+sources: ["tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md"]
 ---
 
 # Produce pages in volume from templates
@@ -101,3 +101,7 @@ state into a new log and updating hosts and peers together.
 Exercised on the local release host: instances created in about 3.3 to 5.4 seconds each
 (publishing the page files dominates), three instances synced after a template change.
 Unit tests: `tools/cli/test/templates.test.mjs`.
+
+## Verified cross-log sharing
+
+Templates that connect independent logs should configure explicit source exports and target observation relationships. Keep source disclosure separate from target roles; never present a reusable Home custody secret as sufficient proof of device authorization. Existing Home links need the sharing migration before they can use the new admission path. See [share verified information](../share-verified-information/COOKBOOK.md).
