@@ -29,7 +29,7 @@ The new device evaluates the passkey, rebuilds the keyring's keys, opens the key
 | --- | --- | --- |
 | `account` (default) | Most owners: one passkey, one prompt, every page | The passkey lives on the service origin. Its broker gives each page only a secret derived for that page's origin, but the broker code itself is served by the host. |
 | `page` | The owner does not want to trust the host-served broker, or the page has a custom domain | One passkey per page in the password manager. |
-| `home` | Pre-cleared unlock from a Personal or Org Home Tendril (`tendril home link <slug>`), including browsers without WebAuthn PRF | Zero host knowledge: Home derives an isolated per-page secret (`HKDF(homeSeed, pageOrigin, logId)`) and hands it via `window.open` + `postMessage` or a `#fragment` bounce; any device logged into Home can open linked pages until removed from Home. |
+| `home` | Recovery from a personal Home, including browsers without WebAuthn PRF | Each child credential is stored in the Home owner’s encrypted recovery group and delivered only to that child origin and log. Use `tendril home rotate <slug>` to replace it and revoke the previous child keyring. |
 | `off` | New devices must wait for a person or the agent (paranoid mode, shared computers) | No instant open. |
 
 The agent decides and tells the person in plain words. Keep the browser simple: the person sees only **Set up a passkey** in Devices and access and **Open with passkey** on a waiting device.
