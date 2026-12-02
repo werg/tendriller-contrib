@@ -30,6 +30,8 @@ adds conversation, attachment ownership, and claim/result domain primitives.
 These examples remain independently installed public consumers, not another
 application database or production connection manager.
 
+Retain the original command, input and operation ID on the device before sending. After a lost reply, look up that ID locally and retry it. Clear the editor only if it still contains the submitted draft. A member can resolve a private topic binding only after receiving its group key.
+
 ## Choose the data model and history policy
 
 | Need | Starting point | Important boundary |

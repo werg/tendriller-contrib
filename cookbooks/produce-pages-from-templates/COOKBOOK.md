@@ -16,7 +16,8 @@ sources: ["tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/sh
 When an agent makes the same kind of page again and again (one per session, per
 customer, per incident), copying source into every page makes each one drift. Keep the
 source once in **repo-scoped** `.tendriller/templates/<name>/` (highest precedence, committed
-alongside your repository's code) or **workspace** `templates/<name>/` and make pages thin
+alongside your repository's code) or **workspace** `templates/<name>/` (falling back to the
+**built-in** starter templates embedded in `@tendriller/kit` and the standalone SEA binary) and make pages thin
 instances of it. Every connected page also chooses its own descriptive, distinct `--handle`
 (`tendril page new <slug> --handle <name> --template <template>`).
 
@@ -39,10 +40,12 @@ for first-time device admission.
 `template.json` declares typed params (`string`, `number`, `boolean`, `list` with `enum`),
 page defaults (`name` with `{{param}}` placeholders, icon, theme color) and a `choose`
 hint that tells agents when to pick it. A variant is a manifest that `extends` a base and
-changes only defaults (`tendril template new triage --extends session-review [--repo .]`); it
-builds from the base's source and resolves `extends` across repo and workspace scopes. Use
+changes only defaults (`tendril template new triage --extends session [--repo .]`); it
+builds from the base's source and resolves `extends` across repo, workspace, and built-in scopes. Use
 `tendril template new code-review --from session --repo .` to scaffold a full bespoke repo
 template and verify it visually at desktop and phone widths.
+
+A repo template extending a template with presets can select an inherited preset. For example, `feature-run --preset review` applies the session review preset over the repo template.
 
 ## One build
 

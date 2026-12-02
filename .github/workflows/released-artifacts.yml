@@ -33,16 +33,4 @@ jobs:
           node --version
           npm run check
           npm run build
-          node distribution/scorecard.mjs --verify-only
-
-      - name: Verify cookbook archive integrity using pure Node
-        run: |
-          node -e "
-            import { readFileSync } from 'node:fs';
-            import { gunzipSync } from 'node:zlib';
-            const manifest = JSON.parse(readFileSync('dist/manifest.json', 'utf8'));
-            const tgz = readFileSync('dist/' + manifest.artifacts[0].file);
-            const tar = gunzipSync(tgz);
-            if (tar.byteLength < 1024) throw new Error('Invalid tar.gz archive');
-            console.log('Verified pure-Node cookbook archive:', manifest.artifacts[0].file, tgz.byteLength, 'bytes');
-          "
+          node distribution/verify-snapshot.mjs

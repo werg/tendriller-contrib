@@ -13,7 +13,7 @@ function checkSource(id, source) {
   assert.ok(match && SOURCE_REPOS.has(match[1]), `${id}: source must be <repo>:<path>, got ${source}`);
   const here = fileURLToPath(new URL('../', import.meta.url));
   const base = match[1] === 'tendriller-contrib' ? here : join(here, '..', match[1]);
-  if (match[1] === 'tendriller-contrib' || existsSync(base)) assert.ok(existsSync(join(base, match[2])), `${id}: source ${source} does not exist`);
+  if (process.argv.includes('--require-siblings') || match[1] === 'tendriller-contrib' || existsSync(base)) assert.ok(existsSync(join(base, match[2])), `${id}: source ${source} does not exist`);
 }
 const root=fileURLToPath(new URL('../',import.meta.url));
 const entries=readCookbooks(root);

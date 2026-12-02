@@ -1401,7 +1401,7 @@
       "sources": [
         "tendriller:docs/tutorial/shared/helpers/session-companion.mjs",
         "tendriller:docs/tutorial/shared/ui/charts.mjs",
-        "tendriller:docs/tutorial/templates/session-monitor/template.json"
+        "tendriller:docs/tutorial/templates/session/template.json"
       ],
       "path": "cookbooks/monitor-a-run-from-the-session-page/COOKBOOK.md",
       "runnable": false,
