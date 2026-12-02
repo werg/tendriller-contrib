@@ -96,7 +96,7 @@ export function readTemplates(root) {
   return out;
 }
 
-export function templateCatalog(entries, { catalogUrl = DEFAULT_TEMPLATE_CATALOG_URL, sourceBase } = {}) {
+export function templateCatalog(entries, { catalogUrl = DEFAULT_TEMPLATE_CATALOG_URL, sourceBase, includeArchiveHashes = true } = {}) {
   return {
     format: TEMPLATE_CATALOG_FORMAT,
     catalogUrl,
@@ -111,8 +111,7 @@ export function templateCatalog(entries, { catalogUrl = DEFAULT_TEMPLATE_CATALOG
       ...(entry.manifest.page ? { page: entry.manifest.page } : {}),
       ...(entry.manifest.params ? { params: entry.manifest.params } : {}),
       archive: entry.archiveFile,
-      sha256: entry.sha256,
-      size: entry.size,
+      ...(includeArchiveHashes ? { sha256: entry.sha256, size: entry.size } : {}),
       digest: entry.digest,
       files: entry.files,
       ...(sourceBase ? { sourceUrl: `${sourceBase}/templates/${entry.name}` } : {}),

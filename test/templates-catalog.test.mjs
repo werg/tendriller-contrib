@@ -19,18 +19,22 @@ test('global template catalog packs every official template deterministically wi
 
   const index = JSON.parse(readFileSync(resolve(root, 'templates/index.json'), 'utf8'));
   assert.equal(index.format, TEMPLATE_CATALOG_FORMAT);
-  assert.deepEqual(index, templateCatalog(entries));
+  assert.deepEqual(index, templateCatalog(entries, { includeArchiveHashes: false }));
 
+  const builtIndexPath = resolve(root, 'dist/static/templates/index.json');
+  const builtIndex = existsSync(builtIndexPath) ? JSON.parse(readFileSync(builtIndexPath, 'utf8')) : null;
   for (const entry of entries) {
     const record = index.templates.find(t => t.name === entry.name);
     assert.ok(record, entry.name);
     const pathname = new URL(record.archive, index.catalogUrl).pathname;
     assert.equal(pathname, `/templates/${entry.name}.tgz`);
-    assert.equal(record.sha256, sha256(entry.archiveBytes));
-    assert.equal(record.size, entry.archiveBytes.byteLength);
+    assert.equal(record.digest, entry.digest);
     const builtArchive = resolve(root, 'dist/static', '.' + pathname);
-    if (existsSync(builtArchive)) {
-      assert.equal(sha256(readFileSync(builtArchive)), record.sha256);
+    if (existsSync(builtArchive) && builtIndex) {
+      const builtRecord = builtIndex.templates.find(t => t.name === entry.name);
+      assert.equal(builtRecord.sha256, sha256(entry.archiveBytes));
+      assert.equal(builtRecord.size, entry.archiveBytes.byteLength);
+      assert.equal(sha256(readFileSync(builtArchive)), builtRecord.sha256);
     }
   }
 });

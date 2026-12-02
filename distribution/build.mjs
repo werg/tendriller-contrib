@@ -51,7 +51,7 @@ ${llmsGroups}
 `;
 const outputs = new Map([
  ['catalog.json',JSON.stringify(catalog,null,2)+'\n'],['index.html',gallery(entries)],['README.md',readme],['agent.md',agent],
- ['llms.txt',llms],['templates/index.json',JSON.stringify(templateCatalog(templateEntries),null,2)+'\n'],
+ ['llms.txt',llms],['templates/index.json',JSON.stringify(templateCatalog(templateEntries, { includeArchiveHashes: false }),null,2)+'\n'],
 
 ]);
 for(const [path,content] of outputs){if(check){if(readFileSync(resolve(root,path),'utf8')!==content)throw Error(`Generated file is stale: ${path}; run npm run build`);}else writeFileSync(resolve(root,path),content);}
