@@ -24,10 +24,11 @@ test('global template catalog packs every official template deterministically wi
   for (const entry of entries) {
     const record = index.templates.find(t => t.name === entry.name);
     assert.ok(record, entry.name);
-    assert.equal(record.archive, `templates/${entry.name}.tgz`);
+    const pathname = new URL(record.archive, index.catalogUrl).pathname;
+    assert.equal(pathname, `/templates/${entry.name}.tgz`);
     assert.equal(record.sha256, sha256(entry.archiveBytes));
     assert.equal(record.size, entry.archiveBytes.byteLength);
-    const builtArchive = resolve(root, 'dist/static', record.archive);
+    const builtArchive = resolve(root, 'dist/static', '.' + pathname);
     if (existsSync(builtArchive)) {
       assert.equal(sha256(readFileSync(builtArchive)), record.sha256);
     }

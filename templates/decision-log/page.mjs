@@ -151,7 +151,7 @@ const list = mountCollection(shell.main, {
 
 async function render() {
   if (!session) return;
-  const result = await session.query('decisions', {});
+  const { value: result } = await session.query('list', {});
   decisions = result?.decisions ?? [];
   list.setItems(decisions);
 }

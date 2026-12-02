@@ -73,7 +73,7 @@ const composerCard = el('section.ds-card.habit-composer');
 const form = el('form', {
   onsubmit: async event => {
     event.preventDefault();
-    const name = input.getValue().trim();
+    const name = input.value.trim();
     if (!name || !session) return;
     const id = `hab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
     await session.command('addHabit', { id, name });
@@ -119,7 +119,7 @@ function lastSevenDays() {
 
 async function render() {
   if (!session) return;
-  const res = (await session.query('habits')) ?? {};
+  const { value: res } = await session.query('board');
   habits = res.habits ?? [];
   checkins = res.checkins ?? [];
   const doneSet = new Set(checkins.map(c => `${c.habit_id}:${c.day}`));

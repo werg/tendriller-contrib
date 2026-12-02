@@ -110,7 +110,7 @@ export function templateCatalog(entries, { catalogUrl = DEFAULT_TEMPLATE_CATALOG
       ...(entry.manifest.choose?.length ? { choose: entry.manifest.choose } : {}),
       ...(entry.manifest.page ? { page: entry.manifest.page } : {}),
       ...(entry.manifest.params ? { params: entry.manifest.params } : {}),
-      archive: `templates/${entry.archiveFile}`,
+      archive: entry.archiveFile,
       sha256: entry.sha256,
       size: entry.size,
       digest: entry.digest,

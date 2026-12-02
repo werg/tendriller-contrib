@@ -50,6 +50,8 @@ tendril template publish <name> --to account   # or --to org:<name>
 
 Each installed template records a `.template-source.json` lockfile so `tendril template update` never clobbers local edits unless `--force` is passed.
 
+Updates follow the original library page ID, even after an account or organization changes its Home. Run install explicitly to select a different library. Interrupted updates retain the previous template and recover on retry.
+
 ## Manifests and variants
 
 `template.json` declares typed params (`string`, `number`, `boolean`, `list` with `enum`),
@@ -93,6 +95,8 @@ An ordinary reducer seal blocks edits to the whole ambient import map. A sealed
 import edits. Template sync works within the log's pinned runtime. Moving from the legacy
 `quickjs-ng@0.32.0` identifier to `quickjs-ng@0.32.0-chronolog.1` requires migrating trusted
 state into a new log and updating hosts and peers together.
+
+For existing Inventory pages, sync the updated template, run its administrator command `resetBinGrants`, and reissue approved bin grants. This replaces the old grant-table policy in the page’s signed history.
 
 ## Evidence
 

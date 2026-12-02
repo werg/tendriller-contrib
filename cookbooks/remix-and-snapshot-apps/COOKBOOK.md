@@ -229,6 +229,8 @@ logs the shared admission checkpoint closes public control history only. See
 [history admission](../make-results-final/COOKBOOK.md).
 
 For a Notes fork that includes photo evidence, edit a caption and verify that the note still opens the original content reference. Deleting and undoing the note should restore both the reference and the revision at capture.
+A fork has a new log identity. To enable Home recovery for it, enroll the fork separately with `tendril home link <fork-slug>` and verify the child’s keyring.
+
 
 ## Verify the intended boundary
 
