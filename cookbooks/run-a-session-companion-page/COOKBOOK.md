@@ -8,14 +8,23 @@ choices: ["No page, a session page, or a variant", "CLI updates or createCompani
 capabilities: ["session-pages", "page-lifecycle"]
 evidence: "exercised"
 related: ["show-agent-progress", "steer-an-agent-session-remotely", "produce-pages-from-templates", "monitor-a-run-from-the-session-page"]
-sources: ["tendriller:docs/SESSION_PAGES.md", "tendriller:tools/cli/lib/companion.mjs", "tendriller:tools/cli/lib/session-leases.mjs", "tendriller:docs/tutorial/templates/session/template.json", "tendriller:docs/tutorial/shared/helpers/session-companion.mjs"]
+sources: ["tendriller:docs/PROJECT_HUB.md", "tendriller:docs/SESSION_PAGES.md", "tendriller:tools/cli/lib/hub.mjs", "tendriller:tools/cli/lib/companion.mjs", "tendriller:tools/cli/lib/session-leases.mjs", "tendriller:docs/tutorial/templates/project-hub/template.json", "tendriller:docs/tutorial/templates/session/template.json", "tendriller:docs/tutorial/shared/helpers/project-hub.mjs", "tendriller:docs/tutorial/shared/helpers/session-companion.mjs"]
 ---
 
-# Run a companion page for an agentic session
+# Run a Project Command Center or session companion page
 
-A companion page lets the person follow a long agent session from any device and steer
-it: what the agent is doing now, the plan and its burn-down, key points, a timeline,
-charts, decisions waiting for them, and chat or voice back to the session.
+For coding repositories, the primary recommended pattern is **one central Project Command Center (`project-hub`) per project or multi-repo codebase** (`tendril hub init` / `tendril hub join`), where every running agent across Claude Code, Codex, Antigravity, and multiple machines connects under its own `@handle`, shares one FTS5 SQLite database, communicates over named Markdown channels (`#main`, `#session-*`, `#review-*`, collapsed `#agents`) with selective `@handle` wakeups, syncs Git worktrees (flagging orphans), links rendered Markdown plans, publishes custom visualizations, and runs human-authorized host actions (`tendril hub runner`). Standalone per-session companion pages (`tendril session start`) remain available for isolated tasks.
+
+Both **automatic/hooked** and **user-triggered on-request** workflows are supported on equal footing: teams can commit portable fail-open hooks or skip hooks entirely and join only when asked via `tendril hub join --handle <distinct-handle>` (or `tendril session start --handle <distinct-handle>`).
+
+The starter includes `project-hub`. To launch a session from the Hub, start
+`tendril hub runner` on the machine with the checkout and select it in the launch form.
+Follow the request through **Overview → Launch requests**. **Session connected** means
+the launched harness checked in with `tendril hub join`.
+
+Open the `open_url` from `tendril hub init` and sign in as the workspace owner. Running
+the command again in the same project reopens the existing Hub. In the Hub's
+**Active coding agents** list, open the joined session's chat to verify the connection.
 
 ## Decide whether the session gets a page
 
@@ -30,19 +39,25 @@ Give the person the URL as soon as it exists. Creation is one call (create, gene
 build, publish, plus auto-starting the shared `--on-demand` client if needed); on the
 local release host it took about 3.3 to 5.4 seconds, most of it publishing the page's files.
 
-## Choose the template
+## Choose the template & a distinct agent handle
 
-`tendril session templates` lists the workspace's session templates with their `choose`
-hints. Start from `session` (everything) and switch to a variant when the conversation
-has one focus: `session-chat` (mostly conversation), `session-monitor` (long runs:
-machine metrics and charts first), `session-review` (approvals and artifacts first),
-`session-brief` (status and tasks only). A repository that produces the same kind of
-page often should add its own variant (see [produce pages from templates](../produce-pages-from-templates/COOKBOOK.md)).
+Every connected page requires its own descriptive, distinct `--handle` (generic placeholders
+like `personal-agent` or `agent` are rejected with `409 agent_handle_required`). One shared
+`tendril agent run` serves every page under its per-page handle.
+
+`tendril session templates` lists **repo-scoped** templates in `.tendriller/templates/` first
+(`scope: "repo"`), followed by workspace templates in `templates/`, with their `choose` hints.
+Before wiring hooks into a new repo, run a short **grill-me** pass to design 2–3 bespoke repo
+templates (`tendril template new code-review --from session --repo .`) and verify them visually
+at desktop and phone widths. Otherwise start from `session` (everything) or a variant:
+`session-chat`, `session-monitor`, `session-review`, `session-brief`.
 
 ```sh
-tendril session start --template session --title "Fix the login redirect" --goal "Users can sign in again"
+tendril session start --handle auth-fixer --template session --title "Fix the login redirect" --goal "Users can sign in again"
 tendril session status "Reproducing the failure" --phase working
 tendril session todo add "Reproduce" --estimate 1
+tendril session point "Cookie dropped on 302" --kind finding --severity P1 --file server/src/auth.ts
+tendril session data set verdict '{"status":"changes_requested","summary":"1 P1 auth bug found"}'
 tendril session end --summary "Merged #12"      # final status, archive (unless pinned), release lease
 ```
 
@@ -58,6 +73,8 @@ Multiple concurrent coding sessions across repositories share one `tendril agent
 client per workspace. If a standing daemon (e.g. systemd/launchd) is already running,
 sessions reuse it and never stop it. Otherwise, the first `tendril session start`
 acquires a session lease and spawns `tendril agent run --on-demand --idle-grace 60`.
+If the executable cannot start, the CLI handles the startup error and releases
+the spawn lock so a later command can retry.
 
 End every session with `tendril session end`: it writes a final status, archives the page
 so it stops counting toward the active-page limit, marks the session ended locally (so

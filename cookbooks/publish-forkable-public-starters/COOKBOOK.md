@@ -48,7 +48,8 @@ mountPublicStarterBar({
    page, where future writes are encrypted. Keep both pages open until the
    transfer finishes. A tryout only uses a free active-page slot; it never
    archives your other pages. The service's `/fork?lifetime=ephemeral`
-   confirmation is a fallback for a copy of the published app files.
+   confirmation offers a copy of the published app files. It shows the source
+   title only after checking that the signed-in account can copy the source.
 3. **Keep a copy.** Use **Keep this Tendril** before expiration to convert the
    temporary page to a resident page in the active slot it already holds (or pin
    it). A closed fork copies the starter's state (`state`) or keeps only the

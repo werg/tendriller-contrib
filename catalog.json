@@ -2030,10 +2030,14 @@
         "monitor-a-run-from-the-session-page"
       ],
       "sources": [
+        "tendriller:docs/PROJECT_HUB.md",
         "tendriller:docs/SESSION_PAGES.md",
+        "tendriller:tools/cli/lib/hub.mjs",
         "tendriller:tools/cli/lib/companion.mjs",
         "tendriller:tools/cli/lib/session-leases.mjs",
+        "tendriller:docs/tutorial/templates/project-hub/template.json",
         "tendriller:docs/tutorial/templates/session/template.json",
+        "tendriller:docs/tutorial/shared/helpers/project-hub.mjs",
         "tendriller:docs/tutorial/shared/helpers/session-companion.mjs"
       ],
       "path": "cookbooks/run-a-session-companion-page/COOKBOOK.md",
@@ -2378,7 +2382,9 @@
         "coordinate-participants"
       ],
       "sources": [
+        "tendriller:docs/PROJECT_HUB.md",
         "tendriller:docs/SESSION_PAGES.md",
+        "tendriller:tools/cli/lib/hub.mjs",
         "tendriller:tools/cli/lib/companion.mjs",
         "tendriller:tools/cli/lib/session-leases.mjs",
         "tendriller:docs/CONVERSATION_DELIVERY.md",

@@ -15,13 +15,20 @@ sources: ["tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/sh
 
 When an agent makes the same kind of page again and again (one per session, per
 customer, per incident), copying source into every page makes each one drift. Keep the
-source once in `templates/<name>/` and make pages thin instances of it.
+source once in **repo-scoped** `.tendriller/templates/<name>/` (highest precedence, committed
+alongside your repository's code) or **workspace** `templates/<name>/` and make pages thin
+instances of it. Every connected page also chooses its own descriptive, distinct `--handle`
+(`tendril page new <slug> --handle <name> --template <template>`).
+
+For your first starter page, the thin-instance command creates and publishes the
+page in one call. Open the returned `open_url` and use the owning workspace's agent
+for first-time device admission.
 
 ## Instance or copy
 
 | | Thin instance (`tendril page new --template`) | Copied source (`npm run page:new`) |
 | --- | --- | --- |
-| `pages/<slug>/` holds | `instance.json`: template, version, digest, params | The whole source plus `origin.json` |
+| `pages/<slug>/` holds | `instance.json`: template, version, digest, `templateRepo`, params | The whole source plus `origin.json` |
 | Follows template changes | Yes, `tendril page sync-template` | No; edit it like any app |
 | Use for | Pages produced in volume | One app you will customize |
 
@@ -32,8 +39,10 @@ source once in `templates/<name>/` and make pages thin instances of it.
 `template.json` declares typed params (`string`, `number`, `boolean`, `list` with `enum`),
 page defaults (`name` with `{{param}}` placeholders, icon, theme color) and a `choose`
 hint that tells agents when to pick it. A variant is a manifest that `extends` a base and
-changes only defaults (`tendril template new triage --extends session-review`); it builds
-from the base's source.
+changes only defaults (`tendril template new triage --extends session-review [--repo .]`); it
+builds from the base's source and resolves `extends` across repo and workspace scopes. Use
+`tendril template new code-review --from session --repo .` to scaffold a full bespoke repo
+template and verify it visually at desktop and phone widths.
 
 ## One build
 
@@ -56,6 +65,10 @@ program, upgrades unsealed `$reducers` imports whose CAS hash changed after a dr
 `blockedBySeals`; pass `--std-modules` to also diff and upgrade pinned `chronolog/*`
 standard modules). Keep reducer changes compatible with rows earlier versions wrote: add
 tables, columns and actions, never reinterpret stored data.
+
+For declared key groups, sync also compares the reducer modules and bindings of
+existing topics inside each group. When the agent lacks a group's key, a sealed
+request carries the changes for a group administrator to apply.
 
 An ordinary reducer seal blocks edits to the whole ambient import map. A sealed
 `closedImports: true` binding or recognized builtin-only standard module allows unrelated

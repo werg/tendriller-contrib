@@ -8,19 +8,32 @@ choices: ["Hooks, a background waiter, or a bridge", "Quick action or free text"
 capabilities: ["session-pages", "multi-agent-roster"]
 evidence: "exercised"
 related: ["run-a-session-companion-page", "coordinate-participants"]
-sources: ["tendriller:docs/SESSION_PAGES.md", "tendriller:tools/cli/lib/companion.mjs", "tendriller:tools/cli/lib/session-leases.mjs", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:docs/tutorial/shared/helpers/agent-requests.mjs"]
+sources: ["tendriller:docs/PROJECT_HUB.md", "tendriller:docs/SESSION_PAGES.md", "tendriller:tools/cli/lib/hub.mjs", "tendriller:tools/cli/lib/companion.mjs", "tendriller:tools/cli/lib/session-leases.mjs", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:docs/tutorial/shared/helpers/agent-requests.mjs"]
 ---
 
-# Steer a running agent session from its page
+# Steer running agent sessions from a Project Hub or session page
 
-Page messages are ordinary signed operations on the agent request pipe (`agent/message`
-with receipts and replies). Writing one is always local and immediate; when the running
-session *reads* it depends on the host route. Say which route is active, and never
-promise more than it does.
+Page messages are ordinary signed operations on the multi-agent request pipe (`agent/message`
+with named `room` channels, `fromHandle`, `toHandles`, receipts, and replies). Writing one is
+always local and immediate; humans stay unified across devices via `$admission.members`
+`accountId` (never mislabeled as agents), and addressing `@handle` wakes ONLY that handle
+without disturbing sibling agents sharing a workspace key. Format replies with Markdown and
+branch-safe intra-SPA deep links (`[Plan](#/plans/<slug>)`, `[Widget](#/widgets/<id>)`,
+`[Worktrees](#/worktrees)`). Use either portable fail-open hooks OR zero-hook on-request
+`tendril hub join` / `tendril hub wait --handle <name>` (non-daemon background task).
+
+`tendril hub review <branch-or-worktree> --machine <runner-id>` requests approval for
+that review. Approving queues it on the selected runner. Open **Overview → Launch
+requests** to see it check in, inspect an error, or cancel it while queued.
+
+The launch form suggests checkouts reported by the selected runner. If sending a
+chat message was interrupted, use **Check send** to recover the same message attempt.
 
 ## Portable per-repo setup
 
-Install fail-open hooks for all three harnesses in any Git repository with one command:
+First run a short **grill-me** pass to scaffold 2–3 bespoke repo templates in
+`.tendriller/templates/` (`tendril template new code-review --from session --repo .`), then
+install fail-open hooks for all three harnesses in any Git repository with one command:
 
 ```sh
 tendril workspace default ~/agent                         # once per machine
@@ -28,6 +41,7 @@ tendril session install --harness all --portable          # once per repo (safe 
 ```
 
 Hooks fail open (`exit 0`, zero output) for contributors without Tendriller configured.
+Every session page requires a descriptive, distinct `--handle` (`tendril session start --handle <name>`).
 
 ## Routes
 
@@ -66,4 +80,5 @@ auto-started on `session start` and exited cleanly once all leases were released
 continues a turn at most once per new message (`stop_hook_active` / `continuationActive`).
 Idle wake holds only while the session is open and a waiter is armed; a closed terminal
 receives nothing until it resumes. Unit tests: `tools/cli/test/companion.test.mjs`,
-`tools/cli/test/session-leases.test.mjs`.
+`tools/cli/test/session-leases.test.mjs`. The lease tests also check that a
+missing daemon executable releases the spawn lock for a retry.
