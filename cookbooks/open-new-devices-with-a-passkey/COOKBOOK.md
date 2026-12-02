@@ -56,4 +56,6 @@ Tell the person: "With a passkey, your new devices open this page instantly. Who
 
 ## Verify it in a browser
 
+For Home recovery, link a fresh child with `tendril home link <slug>`, open it from the personal Home in a new browser profile, and confirm the child records the new device.
+
 Test with Chromium's virtual authenticator (`WebAuthn.addVirtualAuthenticator` with `hasPrf: true`): set up the passkey on the first profile, close it, keep the agent program stopped, open the page in a new profile with the same passkey, tap **Open with passkey**, and confirm the existing data renders and a new edit saves. Then check a browser without PRF: it shows no passkey button, and the agent admits it once it runs.
