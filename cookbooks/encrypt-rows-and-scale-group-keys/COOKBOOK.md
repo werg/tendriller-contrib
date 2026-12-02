@@ -58,6 +58,11 @@ policy rotates the dropped holders out (planned until `--apply`).
 `session.groups.visibility('journal')` and the kit's `mountVisibilityLabel`
 say who can read it, without telling non-holders anything.
 
+Initialization and template sync put reducer modules and their dependencies in
+the groups whose topics use them. A module required by default topics remains
+readable to the default group. Earlier releases of reducer code remain in the
+immutable history of the group that received them.
+
 For `history: 'from-join'`, an administrator rotates the group to an unlinked epoch
 when admitting a newcomer. The encrypted metadata update carries the group's current reducer
 bindings and private package DAGs, so newcomers can replay post-join writes from the blind mailbox

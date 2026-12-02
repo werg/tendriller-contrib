@@ -46,6 +46,9 @@ Never let a visitor type personal or confidential information into an unencrypte
 - **Metadata-hardened private spaces:** Each key group in `$keys.groups` carries its own policy: `minSuite: 'hpke-xwing-aes256gcm'` for hybrid post-quantum X-Wing lockboxes, `hideEnvelopeAuthor` and `paddingBucketBytes` for anonymous padded envelopes checked against each epoch's `mailboxVerifyKey`, and `distribution: 'tree'` for Key-Tagged TreeKEM. Large flat groups keep their lockboxes in public CAS (lockbox sets and grant nodes), so a removal from a 1,000-member post-quantum group stays one small op. See [Encrypt topics and rows with key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
 - **Subsets of readers:** org-group rules decide who becomes a member and with which role; declared key groups (`tendril.json` `"groups"`, members `owner`, `account:<id>`, `role:<role>`, `agents`, optional `"agents": false`) decide which members receive which keys. A `role:` selector connects the two.
 
+Initialize a new page with declared groups through the agent so each group's
+reducer code starts in its own encrypted partition.
+
 ## Decide which other logs may contribute
 
 Every operation signs its source `logId`. `$admission.authorizeLogTarget` compares
