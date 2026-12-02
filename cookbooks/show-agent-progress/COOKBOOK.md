@@ -53,7 +53,9 @@ risk, an open question); keep a handful. Attach `--severity P0|P1|P2`, `--file p
 timeline (tests run, commits, deploys, warnings) and can be many. For domain-specific
 summary blocks (such as a review `verdict` banner or a pass/fail `checks` matrix), write
 structured JSON via `tendril session data set <key> <json>` (or `companion.data.set(key, value)`),
-which `mountData` renders automatically and hides when empty. Put links on events and
+which `mountData` renders automatically (nested values as readable labelled fields, never
+raw JSON) and hides when empty. A question's `options` become one-tap answers beside a
+free-text reply; an approval shows Approve / Deny first with an optional note. Put links on events and
 artifacts only as http(s) URLs; the components render anything else as text.
 
 ## Accessibility

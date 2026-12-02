@@ -26,6 +26,10 @@ Open the `open_url` from `tendril hub init` and sign in as the workspace owner. 
 the command again in the same project reopens the existing Hub. In the Hub's
 **Active coding agents** list, open the joined session's chat to verify the connection.
 
+To install an executable Repo Tool, run `tendril hub tool sync` with a page publisher.
+For Copy Editor, choose the checkout runner before applying a batch. If the original
+copy has changed, refresh the preview and review the current text.
+
 ## Decide whether the session gets a page
 
 | Situation | Page? |
@@ -49,8 +53,8 @@ like `personal-agent` or `agent` are rejected with `409 agent_handle_required`).
 (`scope: "repo"`), followed by workspace templates in `templates/`, with their `choose` hints.
 Before wiring hooks into a new repo, run a short **grill-me** pass to design 2–3 bespoke repo
 templates (`tendril template new code-review --from session --repo .`) and verify them visually
-at desktop and phone widths. Otherwise start from `session` (everything) or a variant:
-`session-chat`, `session-monitor`, `session-review`, `session-brief`.
+at desktop and phone widths. Otherwise start from `session` (everything) or a preset:
+`--preset chat`, `--preset monitor`, `--preset review`, `--preset brief`.
 
 ```sh
 tendril session start --handle auth-fixer --template session --title "Fix the login redirect" --goal "Users can sign in again"
@@ -66,6 +70,8 @@ The session id comes from `--agent-session`, `CLAUDE_CODE_SESSION_ID`, `CODEX_TH
 session, so two sessions never share a page. Workspace discovery checks `--workspace` /
 `TENDRIL_WORKSPACE`, nearest `tendriller.json`, nearest `.tendriller-workspace`, and the
 machine default set via `tendril workspace default <dir>`.
+
+For a private local Hub pointer, run `hub connect` from the Git checkout. The command verifies that Git ignores the pointer before writing the page ID.
 
 ## Lifecycle & shared on-demand client
 

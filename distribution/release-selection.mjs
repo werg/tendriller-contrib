@@ -12,10 +12,10 @@ export class ReleaseSelectionError extends Error {
 
 /** Exactly the profiles a current release must bind (mirrors the core release composition). */
 export const CURRENT_PROFILES = Object.freeze({
-  events: Object.freeze({ session: 'session', packages: Object.freeze(['sdk', 'tools', 'authority', 'session']) }),
-  sql: Object.freeze({ session: 'session-sql-browser', packages: Object.freeze(['sdk', 'tools', 'authority', 'session-sql-browser']) }),
+  events: Object.freeze({ session: 'session', packages: Object.freeze(['sdk', 'kit', 'tools', 'authority', 'session']) }),
+  sql: Object.freeze({ session: 'session', packages: Object.freeze(['sdk', 'kit', 'tools', 'authority', 'session']) }),
 });
-export const SELECTED_ROLES = Object.freeze(['sdk', 'runtime', 'tools', 'authority', 'session', 'session-sql-browser']);
+export const SELECTED_ROLES = Object.freeze(['sdk', 'runtime', 'tools', 'authority', 'session', 'kit']);
 
 const SHA40 = /^[a-f0-9]{40}$/u, SHA64 = /^[a-f0-9]{64}$/u, SAFE_NAME = /^[A-Za-z0-9._-]+$/u;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -36,10 +36,9 @@ function readJson(path, code, label) {
 }
 
 function expectedFile(role, version, source) {
-  if (['sdk', 'runtime', 'tools'].includes(role)) return `tendriller-${role}-${version}.tgz`;
+  if (['sdk', 'runtime', 'kit', 'tools'].includes(role)) return `tendriller-${role}-${version}.tgz`;
   if (role === 'authority') return `chronolog-authority-${source}.tgz`;
-  if (role === 'session') return `chronolog-peer-session-${source}.tgz`;
-  return `chronolog-peer-session-${source}-sql-browser.tgz`;
+  return `chronolog-peer-session-${source}.tgz`;
 }
 
 function cleanSource(identity, repository, label) {
@@ -68,12 +67,10 @@ export function selectRelease(distDir) {
   if (composition.core.source !== manifest.source_commit || composition.core.sourceTree !== manifest.source_tree)
     fail('SOURCE_MISMATCH', 'The composition core source must equal the manifest source.');
   cleanSource(composition.chronolog?.authority, 'werg/chronolog', 'Chronolog authority source');
-  for (const role of ['session', 'authority', 'session-sql-browser']) {
-    cleanSource(composition.chronolog?.[role], 'werg/chronolog', `Chronolog ${role} source`);
-    if (composition.chronolog[role].source !== composition.chronolog.authority.source ||
-        composition.chronolog[role].sourceTree !== composition.chronolog.authority.sourceTree)
-      fail('SOURCE_MISMATCH', 'The Chronolog session, authority and SQL archives must come from one source.');
-  }
+  const session = composition.chronolog?.session;
+  cleanSource(session, 'werg/chronolog', 'Chronolog session source');
+  if (session.source !== composition.chronolog.authority.source || session.sourceTree !== composition.chronolog.authority.sourceTree)
+    fail('SOURCE_MISMATCH', 'The Chronolog session and authority archives must come from one source.');
   if (!sameJson(composition.profiles, CURRENT_PROFILES))
     fail('PROFILES', 'The release must bind exactly the current events and browser SQL profiles; an obsolete or extended profile set is not accepted.');
 

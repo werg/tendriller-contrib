@@ -81,8 +81,8 @@ async function collectLocalTelemetry() {
     runtimeBytes: bytes('runtime'),
     toolsBytes: bytes('tools'),
     chronologAuthorityBytes: bytes('authority'),
-    chronologSessionEventsBytes: bytes('session'),
-    chronologSessionSqlBrowserBytes: bytes('session-sql-browser'),
+    chronologSessionBytes: bytes('session'),
+    coreKitBytes: bytes('kit'),
     profileEventsTotalBytes: profileBytes(release, 'events'),
     profileSqlTotalBytes: profileBytes(release, 'sql'),
   };
@@ -202,10 +202,10 @@ function renderMarkdown(doc) {
     `| \`@tendriller/runtime\` tarball | ${kb(a.runtimeBytes)} | — |`,
     `| \`@tendriller/tools\` tarball | ${kb(a.toolsBytes)} | — |`,
     `| \`@chronolog/authority\` tarball | ${kb(a.chronologAuthorityBytes)} | — |`,
-    `| \`@chronolog/peer-session\` events profile tarball | ${kb(a.chronologSessionEventsBytes)} | — |`,
-    `| \`@chronolog/peer-session\` browser SQL profile tarball | ${kb(a.chronologSessionSqlBrowserBytes)} | — |`,
-    `| Events profile total (sdk + tools + authority + session) | ${kb(a.profileEventsTotalBytes)} | < 15 MB |`,
-    `| SQL profile total (sdk + tools + authority + browser SQL session) | ${kb(a.profileSqlTotalBytes)} | < 15 MB |`,
+    `| \`@chronolog/peer-session\` universal tarball | ${kb(a.chronologSessionBytes)} | — |`,
+    `| \`@tendriller/kit\` tarball | ${kb(a.coreKitBytes)} | — |`,
+    `| Events profile total (sdk + kit + tools + authority + session) | ${kb(a.profileEventsTotalBytes)} | < 15 MB |`,
+    `| SQL profile total (sdk + kit + tools + authority + session) | ${kb(a.profileSqlTotalBytes)} | < 15 MB |`,
     `| Capability probe (\`tendril probe\`, verified tools archive) | ${b.probeCapabilitiesMs ?? 'n/a'} ms | < 500 ms |`,
     `| Source handoff (\`tendril handoff source\`, synthetic two-file project) | ${b.sourceHandoffMs ?? 'n/a'} ms | < 15,000 ms |`,
     `| \`chronolog\` \`pnpm test:fast\` (${b.chronologFastLane?.passedFiles ?? 'n/a'} pure-JS test files) | ${b.chronologFastLane ? b.chronologFastLane.durationSec + ' s' : b.chronologFastLaneBlocked ? 'blocked: ' + b.chronologFastLaneBlocked : 'n/a'} | < 30 s target |`,
@@ -236,11 +236,15 @@ function renderMarkdown(doc) {
   return lines.join('\n');
 }
 
-const jsonPath = resolve(root, 'qualification-matrix.json');
-const mdPath = resolve(root, 'QUALIFICATION_MATRIX.md');
+if (process.argv.includes('--verify-only')) {
+  await import('./verify-snapshot.mjs');
+} else {
+  const jsonPath = resolve(root, 'qualification-matrix.json');
+  const mdPath = resolve(root, 'QUALIFICATION_MATRIX.md');
 
-const telemetry = await collectLocalTelemetry();
-const doc = buildMatrixDocument(telemetry);
-writeFileSync(jsonPath, JSON.stringify(doc, null, 2) + '\n');
-writeFileSync(mdPath, renderMarkdown(doc));
-console.log(`Generated qualification-matrix.json and QUALIFICATION_MATRIX.md (${telemetry.gates?.length ?? 0} gates).`);
+  const telemetry = await collectLocalTelemetry();
+  const doc = buildMatrixDocument(telemetry);
+  writeFileSync(jsonPath, JSON.stringify(doc, null, 2) + '\n');
+  writeFileSync(mdPath, renderMarkdown(doc));
+  console.log(`Generated qualification-matrix.json and QUALIFICATION_MATRIX.md (${telemetry.gates?.length ?? 0} gates).`);
+}

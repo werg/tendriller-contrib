@@ -27,7 +27,8 @@ that review. Approving queues it on the selected runner. Open **Overview → Lau
 requests** to see it check in, inspect an error, or cancel it while queued.
 
 The launch form suggests checkouts reported by the selected runner. If sending a
-chat message was interrupted, use **Check send** to recover the same message attempt.
+chat message was interrupted, use **Check send** to recover the same message attempt. Hub chat uses the signed author
+and the agent's registered handle to attribute replies.
 
 ## Portable per-repo setup
 
@@ -42,6 +43,8 @@ tendril session install --harness all --portable          # once per repo (safe 
 
 Hooks fail open (`exit 0`, zero output) for contributors without Tendriller configured.
 Every session page requires a descriptive, distinct `--handle` (`tendril session start --handle <name>`).
+
+When two repositories have similar names, pass the intended page ID to `tendril hub connect`. Automatic discovery looks for the exact project Hub slug.
 
 ## Routes
 

@@ -8,7 +8,7 @@ choices: ["Metric tile or chart", "Batch interval", "Which series to keep"]
 capabilities: ["session-pages", "streams"]
 evidence: "exercised"
 related: ["present-live-measurements", "ingest-bounded-telemetry", "show-agent-progress"]
-sources: ["tendriller:docs/tutorial/shared/helpers/session-companion.mjs", "tendriller:docs/tutorial/shared/ui/charts.mjs", "tendriller:docs/tutorial/templates/session-monitor/template.json"]
+sources: ["tendriller:docs/tutorial/shared/helpers/session-companion.mjs", "tendriller:docs/tutorial/shared/ui/charts.mjs", "tendriller:docs/tutorial/templates/session/template.json"]
 ---
 
 # Monitor a long run from the session page
@@ -21,7 +21,7 @@ wants a glance at the machine and the results without a terminal.
 `tendril session metric cpu 63 --unit %` (or `companion.metrics.push('cpu', 63, { unit: '%' })`)
 appends a point to the chart `machine.cpu`. Each metric gets its own chart because a chart
 has one y-axis and one unit; mixing CPU percent and memory megabytes on one axis makes both
-unreadable. The `session-monitor` template shows the latest value of each `machine.*`
+unreadable. The `session` template with `--preset monitor` shows the latest value of each `machine.*`
 chart as a tile with a sparkline and the full chart under Activity.
 
 Result series that belong together (passed and failed tests, loss and validation loss)

@@ -228,6 +228,8 @@ late delivered intent when scheduling a policy that does close history; on priva
 logs the shared admission checkpoint closes public control history only. See
 [history admission](../make-results-final/COOKBOOK.md).
 
+For a Notes fork that includes photo evidence, edit a caption and verify that the note still opens the original content reference. Deleting and undoing the note should restore both the reference and the revision at capture.
+
 ## Verify the intended boundary
 
 1. Export a populated blueprint and inspect its absence of private rows, keys and

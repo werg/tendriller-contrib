@@ -11,7 +11,7 @@ const CORE = 'a'.repeat(40), CORE_TREE = 'b'.repeat(40), KERNEL = 'c'.repeat(40)
 const files = {
   sdk: `tendriller-sdk-${VERSION}.tgz`, runtime: `tendriller-runtime-${VERSION}.tgz`, tools: `tendriller-tools-${VERSION}.tgz`,
   authority: `chronolog-authority-${KERNEL}.tgz`, session: `chronolog-peer-session-${KERNEL}.tgz`,
-  'session-sql-browser': `chronolog-peer-session-${KERNEL}-sql-browser.tgz`,
+  kit: `tendriller-kit-${VERSION}.tgz`,
 };
 
 // Build a complete synthetic release directory; `mutate` edits the documents before the composition id is sealed.
@@ -25,7 +25,7 @@ function release(mutate = () => {}) {
   const source = { repository: 'werg/chronolog', source: KERNEL, sourceTree: KERNEL_TREE, dirty: false };
   const body = {
     format: 'tendriller-release-composition-v1', version: VERSION, contract: 3, core: { repository: 'werg/tendriller', source: CORE, sourceTree: CORE_TREE, dirty: false },
-    runtime: 'e'.repeat(64), chronolog: { session: source, authority: source, 'session-sql-browser': source },
+    runtime: 'e'.repeat(64), chronolog: { session: source, authority: source },
     profiles: structuredClone(CURRENT_PROFILES), components,
   };
   const manifest = {
@@ -46,10 +46,10 @@ test('a complete current release selects exact, hash-verified archives and profi
   const dir = release();
   try {
     const selected = selectRelease(dir);
-    assert.deepEqual(Object.keys(selected.components), ['sdk', 'runtime', 'tools', 'authority', 'session', 'session-sql-browser']);
+    assert.deepEqual(Object.keys(selected.components), ['sdk', 'runtime', 'tools', 'authority', 'session', 'kit']);
     assert.equal(selected.version, VERSION);
     assert.equal(selected.source.chronolog.source, KERNEL);
-    assert.equal(profileBytes(selected, 'events'), ['sdk', 'tools', 'authority', 'session'].reduce((n, r) => n + `archive:${r}`.length, 0));
+    assert.equal(profileBytes(selected, 'events'), ['sdk', 'kit', 'tools', 'authority', 'session'].reduce((n, r) => n + `archive:${r}`.length, 0));
     assert.equal(inspectRelease(dir).status, 'verified');
   } finally { cleanup(dir); }
 });
@@ -93,7 +93,7 @@ test('manifest and composition must agree on every selected archive', () => {
 test('dirty or mixed sources and non-current profiles are rejected', () => {
   let dir = release(({ body }) => { body.chronolog.session.dirty = true; });
   try { expectCode(dir, 'SOURCE_NOT_CLEAN'); } finally { cleanup(dir); }
-  dir = release(({ body }) => { body.chronolog['session-sql-browser'] = { ...body.chronolog['session-sql-browser'], source: 'f'.repeat(40) }; });
+  dir = release(({ body }) => { body.chronolog.session = { ...body.chronolog.session, source: 'f'.repeat(40) }; });
   try { expectCode(dir, 'SOURCE_MISMATCH'); } finally { cleanup(dir); }
   dir = release(({ body }) => { body.profiles = { events: { session: 'session', packages: ['sdk', 'tools', 'authority', 'session', 'control'] }, sql: body.profiles.sql }; });
   try { expectCode(dir, 'PROFILES'); } finally { cleanup(dir); }
