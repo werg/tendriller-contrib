@@ -67,6 +67,11 @@ this; use the starter's owner rather than adding a tab lock.
 
 After bootstrap, each session holds one HTTP sync-v3 link to the host
 (`connectHttpSync`, composed by Tendriller's `session/host-sync.mjs`).
+The link pages complete encoded requests within its 8 MiB default budget and
+host replies within their 16 MiB ceiling. That accounting includes the larger
+ML-DSA identities/signatures and encoded CAS bytes. A `casMore` continuation
+keeps fetching the remaining CAS pages before reporting convergence; it does
+not create another transport path or treat a partial object as complete.
 `sync/control` exchanges public control facts and the public CAS they name.
 `sync/mailbox` exchanges opaque encrypted envelopes and requires reader
 membership. Each envelope uses an epoch the destination key group has reached;

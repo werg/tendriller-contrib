@@ -196,6 +196,9 @@ Same-profile tabs each run their own Worker over one shared device store; one ta
 leads host sync and relay while every tab keeps local reads and Save. Facts reach
 the host over one HTTP sync-v3 link per session; a `429 sync_busy` or a refused
 fact is a delivery status, never a reason to open another path.
+Sync budgets count complete encoded pages, including ML-DSA keys/signatures and
+CAS payloads. The default request budget is 8 MiB and the response ceiling is
+16 MiB; `casMore` keeps the same link following bounded CAS continuation pages.
 Keep locally available content visible offline. Enable ordinary Save from signing
 and storage prerequisites, not from a connection flag, remote refresh or checkpoint signer.
 
