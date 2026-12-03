@@ -8,7 +8,7 @@ choices: ["Copy application structure or authorized live state", "Independent fo
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:session/branches.mjs", "tendriller:session/private-publication.mjs", "tendriller:scripts/test/page-fork-private.test.mjs", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/materializer/src/execution-state.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:packages/peer-session/src/session-branches.ts", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tutorial/shared/helpers/branches-view.mjs", "tendriller:session/browser-branches.mjs", "tendriller:session/branches.mjs", "tendriller:session/private-publication.mjs", "tendriller:scripts/test/page-fork-private.test.mjs", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/materializer/src/execution-state.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:packages/peer-session/src/session-branches.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Remix application structure or fork a live page with reviewed merges
@@ -61,9 +61,17 @@ lost reply must resume the retained exact fork intent; changing it creates a
 new origin. A source revision guard makes a review stale when the source has
 changed before capture.
 
-In the browser's **Forks and branches** panel, choose **Copy state** or
-**Copy state and allow parent updates**. The browser handoff has the same retry
-rule. After an uncertain host reply, resume the
+In the browser's **Forks and branches** panel, **Starting data** offers **Copy
+current data** and **Start clean (keep app and source)**. **Parent changes**
+selects an independent copy or explicitly delivered later changes; following
+requires current data and disables the clean choice. The browser handoff has
+the same retry rule: pending choices are displayed and locked. **Retry this
+copy** preserves the request ID and original choices, including after reload.
+A fresh request rejected before transfer for unsupported encrypted attachments
+or hidden private following offers **Choose a different copy**. That explicit
+action keeps the already allocated page and unlocks a new request; it never
+deletes a page. An uncertain or restored request remains retry-only. After an
+uncertain host reply, resume the
 received package and exact saved genesis with the original target signer. A
 different hosted genesis is a conflict to resolve before replacing local state,
 even when the host already reports the destination as initialized.
