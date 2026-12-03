@@ -8,7 +8,7 @@ choices: ["Events or permissioned SQL", "Open history or a scheduled history adm
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "recover-outdated-work", "resume-across-sessions", "observe-long-running-process", "manage-sensitive-data", "publish-coherent-updates", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/SHARING.md"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Build a local-first peer application
@@ -17,6 +17,11 @@ Use the public `@chronolog/peer-session` composition for browser and native
 participants. Each authorized author durably stores their signed transaction
 without another participant, application server or checkpoint signer. Replicas union
 immutable authenticated operations and derive their own application views.
+
+Devices retain one ML-DSA-65 signing key and one X-Wing `wrapKey`. Use these
+through the public device/session APIs, and preserve the original signed bytes
+on retry. See [Post-quantum application cryptography](../../guides/post-quantum-cryptography.md)
+for the key sizes and external transport/account boundaries.
 
 The only application order is signed author timestamp, signing public-key bytes,
 and stable `opId` bytes. Delivery order is not application order. Earlier

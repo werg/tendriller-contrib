@@ -1,14 +1,14 @@
 ---
 id: "share-verified-information"
 title: "Share verified information between logs"
-summary: "Connect independent logs using replayable exports or a fixed proof-backed projection, with explicit disclosure, coverage and revocation semantics."
+summary: "Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics."
 group: "Keep work dependable"
 tags: ["sharing", "privacy", "admission", "peers", "proofs"]
-choices: ["Disclose a replay witness or use the fixed private device predicate", "Display a result or maintain a revocable permission", "Deliver evidence directly or through a retrying bridge"]
+choices: ["Disclose a replay witness or wait for a qualified private proof profile", "Display a result or maintain a revocable permission", "Deliver evidence directly or through a retrying bridge"]
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
+sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
 ---
 
 # Share verified information between logs
@@ -39,11 +39,11 @@ A reducer may query the configured `$observations` relationship or call `ctx.obs
 
 Coverage joins across all observed projections of a source. Incomparable input sets require union replay or a new proof over their union. An older valid proof cannot overwrite knowledge of newer history. Identical authenticated evidence and held target history produce identical results, independent of delivery order; permanently withheld evidence cannot be discovered by this protocol.
 
-## Choose proof-backed privacy deliberately
+## Private proof qualification
 
-The optional `risc0-device-registry/v1` profile proves a specific target/device/wrap-key predicate over a fixed immutable registry. Its transparent ZK receipt is checked against a locally pinned program and verifier. It hides the remaining witness while revealing the source, query, operation IDs and boolean result. It does not prove arbitrary application reducers, SQL, branches or nested cross-log computations.
+Use strict replay for current observations. The previous optional `risc0-device-registry/v1` guest and receipts certify Ed25519/X25519 semantics and are rejected by the post-quantum runtime. Relabeling those artifacts would not establish ML-DSA-65 or X-Wing predicates.
 
-Both proof and replay certificates enter the same verified observation context. Proving is asynchronous work performed by a witness holder. Verification is deterministic and bounded; unsupported or unavailable evidence never grants permission.
+A future private device profile needs a new ML-DSA-65 guest with the fixed FIPS context, full-sized keys and bounded execution, followed by newly pinned program/verifier binaries, receipts, and independent replay/browser qualification. The old sources and fixtures are inactive references. Unsupported proof evidence never grants permission. Until the replacement is qualified, avoid exporting a replay witness whose public verification closure contains sensitive information.
 
 ## Verify the whole lifecycle
 

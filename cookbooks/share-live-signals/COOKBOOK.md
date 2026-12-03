@@ -8,6 +8,7 @@ choices: ["Live signal or durable event", "Every transient message or latest val
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "coordinate-devices", "observe-long-running-process", "present-live-measurements", "run-a-peer-application"]
+sources: ["chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/signals/src/index.ts"]
 ---
 
 # Share live signals without recording history
@@ -27,6 +28,12 @@ not connectivity or delivery, and an unconfigured send fails immediately.
 Signal-only applications do not need to open a SQL database. The host handles
 control, publication and introductions; it does not supply a separate live-data
 channel through the page's control socket.
+
+Each authenticated signal uses the current ML-DSA-65 signing contract. Budget
+for its 1,952-byte signer and 3,309-byte signature as well as payload bytes;
+coalesce high-frequency presence or cursor updates and re-measure the actual
+browser/native transport. A pre-change Ed25519 throughput figure is not a
+qualification of the current lane.
 
 ## Choose what may be lost
 

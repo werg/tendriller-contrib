@@ -1,4 +1,4 @@
-import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session/browser';
+import { defineApplication, defineCommand, defineQuery, isSigningPublicKeyHex, MLDSA65_PUBLIC_KEY_BYTES } from '@chronolog/peer-session/browser';
 import {
   DEFAULT_EMBED_DIMS,
   HYBRID_MEMORY_REDUCER_SOURCE,
@@ -6,6 +6,7 @@ import {
 import { PRIVATE_GROUPS_TOPIC, privateGroupsTopic } from '@tendriller/kit/helpers/private-rows';
 
 const idSchema = { type: 'string', minLength: 1, maxLength: 128 };
+const signerKeySchema = { type: 'string', minLength: MLDSA65_PUBLIC_KEY_BYTES * 2, maxLength: MLDSA65_PUBLIC_KEY_BYTES * 2 };
 const topicSchema = { type: 'string', enum: ['memory', 'personal'] };
 const resolveTopic = input => (input?.topic === 'personal' ? 'personal' : 'memory');
 const dims = DEFAULT_EMBED_DIMS;
@@ -104,9 +105,9 @@ export const definition = defineApplication({
     }),
     grantMemoryWrites: defineCommand({
       description: 'Grant another peer update/delete rights over memories via memory_grants RLS table.',
-      input: { type: 'object', properties: { topic: topicSchema, publicKey: { type: 'string', minLength: 64, maxLength: 64 } }, required: ['publicKey'], additionalProperties: false },
+      input: { type: 'object', properties: { topic: topicSchema, publicKey: signerKeySchema }, required: ['publicKey'], additionalProperties: false },
       prepare: ({ topic, publicKey }) => {
-        if (!/^[0-9a-f]{64}$/.test(publicKey)) throw Error('Invalid recipient public key');
+        if (!isSigningPublicKeyHex(publicKey)) throw Error('Invalid recipient public key');
         return [{
           topic: resolveTopic({ topic }),
           input: { action: 'grantMemoryWrites', publicKey },
