@@ -17,9 +17,9 @@ sources: ["tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md"
 
 Use this when you ship a template (official Home/Hub templates, or an internal team template) to many downstream Tendrils and want:
 
-- **Unmodified downstream pages** to prompt their owner and upgrade **in-place inside the browser** — no local agent, no bundler — by verifying and reusing upstream's attested `chronolog-drv/v2` build outputs (re-encrypting in the browser Worker for private releases).
-- **Customized / diverged pages** to hand off cleanly to a coding agent that merges upstream into a **Published Branch View** (`P~upgrade-upstream/`) for live preview before landing on `main`.
-- **Generalized cross-log awareness** that never trusts the host: non-Paranoid pages get lightweight untrusted wake-up hints (`_tendril/upstream/hints` + `bootstrap=1`), while Paranoid pages reject host watches (`403 paranoid_mode_no_host_watches`) and poll directly via `createCrossLogWatcher({ mode: 'poll' })`.
+- **Unmodified (or dry-run-verified additive-schema) downstream pages** to prompt their owner and upgrade **in-place inside the browser** — no local agent, no bundler — by verifying and reusing upstream's attested `chronolog-drv/v2` build outputs (re-encrypting in the browser Worker for private releases), with a 45-second **boot-failure rollback watchdog** and 1-click **append-only rollback** to any prior signed release.
+- **Customized / diverged pages** to hand off cleanly to a coding agent that merges upstream into a **Published Branch View** (`P~upgrade-upstream/` or `#~upgrade-upstream/`), where a sticky **Upgrade Preview Bar** shows the offline source diff and lets the owner **Approve & land on `main`** or **Discard preview** in one click.
+- **Generalized cross-log awareness** that never trusts the host: non-Paranoid forks and Homes automatically register watches and receive real-time untrusted wake-up hints (`_tendril/upstream/hints`, `bootstrap=1`, and live discovery WebSocket `upstream_hint` push frames, surfaced as **Updates** badges in Home), while Paranoid pages reject host watches & pushes (`403 paranoid_mode_no_host_watches`) and poll directly via `createCrossLogWatcher({ mode: 'poll' })`.
 
 ## 1. Track an upstream template in `tendril.json`
 
