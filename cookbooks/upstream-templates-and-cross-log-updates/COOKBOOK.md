@@ -8,16 +8,24 @@ choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
 evidence: exercised
 related: ["publish-coherent-updates", "boot-and-reconnect-private-pages", "run-a-peer-application"]
-sources: ["tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md", "tendriller:session/upstream.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:tools/cli/lib/upstream-merge.mjs", "chronolog:packages/peer-session/src/cross-log.ts"]
+sources: ["tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:tools/cli/lib/upstream-merge.mjs", "chronolog:packages/peer-session/src/cross-log.ts"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
+
+## Verification boundary
+
+A Tendril upstream requires an independently pinned `logId`. Its release descriptor carries original signed history and CAS dependencies; the generic operation-sequence verifier derives the exact `$publications` branch, tree, entry, files, and source reducer policy. A detached signature or host-provided bootstrap state cannot authorize an upgrade. The target retains and reconciles verified source observations before applying, so a valid older packet cannot override already-known later history. This supports public sources and public or private targets without a ZK prover.
+
+The HTTP witness transport is bounded to 4,096 operations, 8,192 CAS nodes, and 16 MiB decoded bytes. Missing dependencies, unsupported source histories, and oversized witnesses block automatic application; use ordinary source synchronization instead. This is provisional knowledge, not proof that no disconnected participant holds a later source fact.
+
+The official `home-bundle` artifact adapter separately requires `manifestHash`, the independently obtained SHA-256 of exact manifest bytes. A claimed `bundleHash`, service URL, or installed baseline is not an authenticity pin. Without that pin, inspection remains available but automatic application is blocked. Every downloaded file requires its pinned SHA-256.
 
 ## When to use this pattern
 
 Use this when you ship a template (official Home/Hub templates, or an internal team template) to many downstream Tendrils and want:
 
-- **Unmodified (or dry-run-verified additive-schema) downstream pages** to prompt their owner and upgrade **in-place inside the browser** — no local agent, no bundler — by verifying and reusing upstream's attested `chronolog-drv/v2` build outputs (re-encrypting in the browser Worker for private releases), with a 45-second **boot-failure rollback watchdog** and 1-click **append-only rollback** to any prior signed release.
+- **Unmodified (or dry-run-verified additive-schema) downstream pages** to prompt their owner and upgrade **in-place inside the browser** — no local agent, no bundler — by independently replaying the pinned source publication and reusing its exact content-hashed files (re-encrypting in the browser Worker for private releases), with a 45-second **boot-failure rollback watchdog** and 1-click **append-only rollback** to any prior signed release.
 - **Customized / diverged pages** to hand off cleanly to a coding agent that merges upstream into a **Published Branch View** (`P~upgrade-upstream/` or `#~upgrade-upstream/`), where a sticky **Upgrade Preview Bar** shows the offline source diff and lets the owner **Approve & land on `main`** or **Discard preview** in one click.
 - **Generalized cross-log awareness** that never trusts the host: non-Paranoid forks and Homes automatically register watches and receive real-time untrusted wake-up hints (`_tendril/upstream/hints`, `bootstrap=1`, and live discovery WebSocket `upstream_hint` push frames, surfaced as **Updates** badges in Home), while Paranoid pages reject host watches & pushes (`403 paranoid_mode_no_host_watches`) and poll directly via `createCrossLogWatcher({ mode: 'poll' })`.
 
