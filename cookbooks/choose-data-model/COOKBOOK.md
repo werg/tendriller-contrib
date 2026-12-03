@@ -110,4 +110,4 @@ Race independent sessions on the same guarded record. Lose a reply and reopen th
 
 ## Verified cross-log sharing
 
-For a limited result from another log, use a verified JSON-path or deterministic query projection rather than copying foreign rows as authoritative local state. Replay exports disclose their complete verification history. The optional fixed device-registry ZK profile hides its witness but still exposes its journal metadata; it is not an arbitrary SQL or QuickJS prover. See [share verified information](../share-verified-information/COOKBOOK.md).
+For a limited result from another log, use a verified JSON-path or deterministic query projection rather than copying foreign rows as authoritative local state. Replay exports disclose their complete verification history. The experimental device-registry ZK backend remains disabled pending post-quantum qualification; private-witness claims require new qualified receipts and portable verifier evidence. Its fixed profile is not an arbitrary SQL or QuickJS prover. See [share verified information](../share-verified-information/COOKBOOK.md).

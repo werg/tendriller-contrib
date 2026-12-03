@@ -40,8 +40,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: werg/tendriller
-          # Check the same coordinated sources as the packaged PQ consumers.
-          ref: 84f047c7674fc9be2f2900e83fef4dfd8ca1e922
+          # Check immutable checkpoints of the coordinated source changes.
+          ref: 95c796fdaa2b3ddf0d536668e04435b575cdac68
           path: tendriller
       - uses: actions/checkout@v4
         with:

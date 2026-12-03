@@ -30,6 +30,13 @@ To install an executable Repo Tool, run `tendril hub tool sync` with a page publ
 For Copy Editor, choose the checkout runner before applying a batch. If the original
 copy has changed, refresh the preview and review the current text.
 
+When composing a custom Hub view, use `hubView` for plan previews, the latest 100
+activity events, and up to 50 archived sessions; fetch full plans and more history
+through their dedicated queries. Activity summaries expose `authorFingerprint`, a
+SHA-256 digest of the complete authenticated ML-DSA-65 public key. Use it for display
+and correlation. The signed event retains its complete author key, as do verified
+agent aliases and authorization checks.
+
 ## Decide whether the session gets a page
 
 | Situation | Page? |
