@@ -138,7 +138,9 @@
         "chronolog:packages/materializer/src/materialized-cache.ts",
         "chronolog:packages/peer-session/src/http-sync.ts",
         "chronolog:packages/peer-session/src/browser-tab-owner.ts",
-        "chronolog:packages/peer-session/src/session-types.ts"
+        "chronolog:packages/peer-session/src/session-types.ts",
+        "tendriller:session/host-sync.mjs",
+        "chronolog:docs/SHARING.md"
       ],
       "related": [
         "join-across-devices",
@@ -308,7 +310,8 @@
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
         "tendriller:docs/BROWSER_API.md",
-        "tendriller:docs/PROTOCOL.md"
+        "tendriller:docs/PROTOCOL.md",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/choose-data-model/COOKBOOK.md",
       "runnable": false,
@@ -379,7 +382,8 @@
         "tendriller:docs/MEMBERSHIP.md",
         "tendriller:session/admission.mjs",
         "chronolog:packages/materializer/src/std/admission.ts",
-        "chronolog:packages/peer-session/src/session-types.ts"
+        "chronolog:packages/peer-session/src/session-types.ts",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
       "runnable": false,
@@ -729,6 +733,49 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/detect-meaningful-changes/COOKBOOK.md. Choose baseline, hysteresis, debounce, and cooldown according to the cost of false triggers and missed events. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "develop-self-hosted-tendrils-with-git",
+      "title": "Develop self-hosted Tendrils with Git, two-way GitHub mirror, or MCP source tools",
+      "summary": "Keep a Tendril's own editable source in its `chronolog/source` Git repository with `@tendriller/kit` and `tendril.json`, develop with `git-remote-tendril` or git-less MCP `source_*` tools, map Chronolog forks as Git remotes, and mirror supported Git histories with GitHub.",
+      "group": "Build and evolve",
+      "tags": [
+        "source",
+        "git",
+        "github",
+        "mirror",
+        "mcp",
+        "kit",
+        "self-hosted",
+        "forks"
+      ],
+      "choices": [
+        "Local coding agent with git-remote-tendril or git-less MCP source tools",
+        "Standalone Tendril repo with tendril.json + @tendriller/kit or workspace template instance",
+        "Optional two-way GitHub mirror"
+      ],
+      "capabilities": [],
+      "evidence": "explained",
+      "related": [
+        "produce-pages-from-templates",
+        "remix-and-snapshot-apps",
+        "publish-coherent-updates",
+        "evolve-live-schema-and-reducers"
+      ],
+      "sources": [
+        "tendriller:docs/SELF_HOSTED_SOURCE.md",
+        "tendriller:session/source.mjs",
+        "tendriller:tools/cli/lib/source-git.mjs",
+        "tendriller:tools/cli/bin/git-remote-tendril.mjs",
+        "tendriller:server/src/mcp-participant.ts",
+        "tendriller:contract/source-tools.mjs",
+        "chronolog:packages/materializer/src/std/source.ts",
+        "chronolog:packages/records/src/git-source.ts"
+      ],
+      "path": "cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md. Keep a Tendril's own editable source in its `chronolog/source` Git repository with `@tendriller/kit` and `tendril.json`, develop with `git-remote-tendril` or git-less MCP `source_*` tools, map Chronolog forks as Git remotes, and mirror supported Git histories with GitHub. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "discover-capabilities",
       "title": "Discover capabilities and design around them",
       "summary": "Distinguish API presence from usable permission and offer a task-completing alternative before requesting access.",
@@ -797,7 +844,7 @@
     {
       "id": "encrypt-rows-and-scale-group-keys",
       "title": "Encrypt topics and rows with key groups, and scale group rotation",
-      "summary": "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and rotate large groups in O(log N) with Key-Tagged TreeKEM.",
+      "summary": "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and keep rotations of large groups small with CAS lockbox sets.",
       "group": "Access and identity",
       "tags": [
         "encryption",
@@ -809,7 +856,7 @@
       ],
       "choices": [
         "Separate private log vs envelope key group vs private group row boxes vs sealFor()",
-        "Flat lockboxes vs O(log N) Key-Tagged TreeKEM (distribution: 'tree')",
+        "Flat lockboxes (inline or CAS lockbox sets) vs Key-Tagged TreeKEM (distribution: 'tree')",
         "Default envelopes vs X-Wing minSuite with padded anonymous envelopes"
       ],
       "capabilities": [],
@@ -822,15 +869,24 @@
         "seal-rules-and-enforce-invariants"
       ],
       "sources": [
+        "tendriller:docs/MEMBERSHIP.md",
+        "tendriller:session/groups.mjs",
+        "tendriller:docs/tutorial/shared/helpers/visibility.mjs",
+        "chronolog:packages/peer-session/src/group-policy.ts",
+        "chronolog:packages/peer-session/src/topic-names.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md",
         "chronolog:packages/materializer/src/std/groups.ts",
-        "chronolog:packages/peer-session/src/key-groups.test.ts"
+        "chronolog:packages/peer-session/src/key-groups.test.ts",
+        "chronolog:packages/peer-session/src/lockbox-set.ts",
+        "chronolog:packages/peer-session/src/large-groups.test.ts",
+        "chronolog:docs/PERFORMANCE.md",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md. Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and rotate large groups in O(log N) with Key-Tagged TreeKEM. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md. Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and keep rotations of large groups small with CAS lockbox sets. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "evolve-live-schema-and-reducers",
@@ -992,7 +1048,8 @@
         "chronolog:packages/peer-session/src/assumptions.test.ts",
         "chronolog:packages/peer-session/src/read-view-gc.test.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
-        "chronolog:docs/BRANCHING.md"
+        "chronolog:docs/BRANCHING.md",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/guard-crdt-assumptions/COOKBOOK.md",
       "runnable": false,
@@ -1288,7 +1345,8 @@
         "tendriller:docs/tutorial/shared/helpers/finality-ux.mjs",
         "tendriller:docs/tutorial/shared/helpers/allowances.mjs",
         "chronolog:packages/materializer/src/std/admission.ts",
-        "chronolog:docs/CRDT_CONTRACT.md"
+        "chronolog:docs/CRDT_CONTRACT.md",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/make-results-final/COOKBOOK.md",
       "runnable": false,
@@ -1355,7 +1413,7 @@
       "sources": [
         "tendriller:docs/tutorial/shared/helpers/session-companion.mjs",
         "tendriller:docs/tutorial/shared/ui/charts.mjs",
-        "tendriller:docs/tutorial/templates/session-monitor/template.json"
+        "tendriller:docs/tutorial/templates/session/template.json"
       ],
       "path": "cookbooks/monitor-a-run-from-the-session-page/COOKBOOK.md",
       "runnable": false,
@@ -1448,7 +1506,8 @@
         "tendriller:docs/tutorial/shared/helpers/devices-view.mjs",
         "tendriller:server/src/passkey-broker.ts",
         "tendriller:tools/cli/lib/cli.mjs",
-        "tendriller:docs/PASSKEY_UNLOCK.md"
+        "tendriller:docs/PASSKEY_UNLOCK.md",
+        "tendriller:docs/INFORMATION_SHARING.md"
       ],
       "path": "cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md",
       "runnable": false,
@@ -1580,7 +1639,8 @@
         "tendriller:tools/cli/lib/templates.mjs",
         "tendriller:docs/tutorial/shared/page-build.mjs",
         "tendriller:docs/SESSION_PAGES.md",
-        "chronolog:docs/TEMPLATES.md"
+        "chronolog:docs/TEMPLATES.md",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/produce-pages-from-templates/COOKBOOK.md",
       "runnable": false,
@@ -1613,6 +1673,48 @@
       "runnable": false,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/publish-coherent-updates/COOKBOOK.md. Keep authored assets, runtime identity, nested paths, and draft-aware updates consistent within one target system. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
+      "id": "publish-forkable-public-starters",
+      "title": "Publish public starters with temporary forks",
+      "summary": "Publish a read-only Tendril with editable source so visitors can try it locally, create a temporary private fork, or keep a permanent copy.",
+      "group": "Keep work dependable",
+      "tags": [
+        "public",
+        "starter",
+        "fork",
+        "ephemeral",
+        "try",
+        "self-hosted",
+        "templates"
+      ],
+      "choices": [
+        "Instant browser-local tryout before sign-in vs real 24h private ephemeral fork",
+        "Clean start, start with sample data, or follow upstream updates",
+        "Read-only public starter vs live open-write public Tendril with Fork"
+      ],
+      "capabilities": [],
+      "evidence": "explained",
+      "related": [
+        "develop-self-hosted-tendrils-with-git",
+        "remix-and-snapshot-apps",
+        "choose-page-governance",
+        "produce-pages-from-templates"
+      ],
+      "sources": [
+        "tendriller:docs/SELF_HOSTED_SOURCE.md",
+        "tendriller:docs/PAGE_BRANCHES.md",
+        "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs",
+        "tendriller:server/src/page-branches.ts",
+        "tendriller:server/src/owner-pages.ts",
+        "tendriller:server/src/lifetime.ts",
+        "tendriller:session/branches.mjs",
+        "tendriller:server/src/router.ts"
+      ],
+      "path": "cookbooks/publish-forkable-public-starters/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/publish-forkable-public-starters/COOKBOOK.md. Publish a read-only Tendril with editable source so visitors can try it locally, create a temporary private fork, or keep a permanent copy. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "publish-smallest-page",
@@ -1771,11 +1873,13 @@
         "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs",
         "tendriller:docs/tutorial/templates/notes/domain.mjs",
         "chronolog:docs/BRANCHING.md",
-        "chronolog:packages/records/src/shared-values.ts",
+        "chronolog:packages/materializer/src/execution-state.ts",
         "chronolog:packages/records/src/cas-retention.ts",
         "chronolog:packages/records/src/cas.ts",
         "chronolog:packages/peer-session/src/snapshot.ts",
-        "chronolog:packages/peer-session/src/admission.ts"
+        "chronolog:packages/peer-session/src/admission.ts",
+        "chronolog:packages/peer-session/src/session-branches.ts",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
       "runnable": false,
@@ -1905,7 +2009,8 @@
       ],
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
-        "chronolog:packages/peer-session/src/fact-store.ts"
+        "chronolog:packages/peer-session/src/fact-store.ts",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
       "runnable": true,
@@ -1918,7 +2023,7 @@
     {
       "id": "run-a-session-companion-page",
       "title": "Run a companion page for an agentic session",
-      "summary": "Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it when the session ends.",
+      "summary": "Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it with ref-counted daemon shutdown when the session ends.",
       "group": "Guide and coordinate work",
       "tags": [
         "agents",
@@ -1929,7 +2034,8 @@
       "choices": [
         "No page, a session page, or a variant",
         "CLI updates or createCompanion in code",
-        "Archive at session end or keep (pin)"
+        "Archive at session end or keep (pin)",
+        "Standing daemon or ref-counted --on-demand client"
       ],
       "capabilities": [
         "session-pages",
@@ -1943,15 +2049,20 @@
         "monitor-a-run-from-the-session-page"
       ],
       "sources": [
+        "tendriller:docs/PROJECT_HUB.md",
         "tendriller:docs/SESSION_PAGES.md",
+        "tendriller:tools/cli/lib/hub.mjs",
         "tendriller:tools/cli/lib/companion.mjs",
+        "tendriller:tools/cli/lib/session-leases.mjs",
+        "tendriller:docs/tutorial/templates/project-hub/template.json",
         "tendriller:docs/tutorial/templates/session/template.json",
+        "tendriller:docs/tutorial/shared/helpers/project-hub.mjs",
         "tendriller:docs/tutorial/shared/helpers/session-companion.mjs"
       ],
       "path": "cookbooks/run-a-session-companion-page/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-session-companion-page/COOKBOOK.md. Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it when the session ends. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-session-companion-page/COOKBOOK.md. Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it with ref-counted daemon shutdown when the session ends. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "run-measurement-experiment",
@@ -2071,7 +2182,8 @@
       ],
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
-        "chronolog:packages/materializer/src/std/seals.ts"
+        "chronolog:packages/materializer/src/std/seals.ts",
+        "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md",
       "runnable": false,
@@ -2227,6 +2339,48 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-live-signals/COOKBOOK.md. Send typing, presence, cursors, progress and transient messages through a bounded live channel with explicit expiry and delivery policy. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "share-verified-information",
+      "title": "Share verified information between logs",
+      "summary": "Connect independent logs using replayable exports or a fixed proof-backed projection, with explicit disclosure, coverage and revocation semantics.",
+      "group": "Keep work dependable",
+      "tags": [
+        "sharing",
+        "privacy",
+        "admission",
+        "peers",
+        "proofs"
+      ],
+      "choices": [
+        "Disclose a replay witness or use the fixed private device predicate",
+        "Display a result or maintain a revocable permission",
+        "Deliver evidence directly or through a retrying bridge"
+      ],
+      "capabilities": [],
+      "evidence": "explained",
+      "related": [
+        "run-a-peer-application",
+        "choose-page-governance",
+        "encrypt-rows-and-scale-group-keys",
+        "boot-and-reconnect-private-pages"
+      ],
+      "sources": [
+        "chronolog:docs/SHARING.md",
+        "chronolog:docs/VERIFICATION.md",
+        "chronolog:tools/verify-crypto.mjs",
+        "chronolog:packages/verify/src/observation-coverage.test.ts",
+        "chronolog:specs/tla/PrivateProjectionCoverage.tla",
+        "chronolog:packages/peer-session/src/observations.ts",
+        "chronolog:packages/peer-session/src/sharing.ts",
+        "chronolog:proofs/device-registry/README.md",
+        "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md",
+        "tendriller:scripts/examples/verified-sharing.mjs"
+      ],
+      "path": "cookbooks/share-verified-information/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-verified-information/COOKBOOK.md. Connect independent logs using replayable exports or a fixed proof-backed projection, with explicit disclosure, coverage and revocation semantics. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "show-agent-progress",
       "title": "Show an agent's progress people can trust",
       "summary": "Model status, tasks, key points and events so a person can tell at a glance what an agent is doing, how much is left, and what needs them.",
@@ -2270,6 +2424,8 @@
         "agents",
         "remote control",
         "Claude Code",
+        "Codex",
+        "Antigravity",
         "approvals",
         "voice"
       ],
@@ -2288,8 +2444,11 @@
         "coordinate-participants"
       ],
       "sources": [
+        "tendriller:docs/PROJECT_HUB.md",
         "tendriller:docs/SESSION_PAGES.md",
+        "tendriller:tools/cli/lib/hub.mjs",
         "tendriller:tools/cli/lib/companion.mjs",
+        "tendriller:tools/cli/lib/session-leases.mjs",
         "tendriller:docs/CONVERSATION_DELIVERY.md",
         "tendriller:docs/tutorial/shared/helpers/agent-requests.mjs"
       ],

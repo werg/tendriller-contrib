@@ -8,7 +8,7 @@ choices: ["Mutable $reducers vs selective kernel-enforced $seals (frozen / appen
 capabilities: []
 evidence: "explained"
 related: ["evolve-live-schema-and-reducers", "choose-page-governance", "make-results-final", "guard-crdt-assumptions"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/materializer/src/std/seals.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/materializer/src/std/seals.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`
@@ -57,8 +57,9 @@ When an invariant spans multiple topics (for example, every treasury disbursemen
 ## 3. Lock finalized rules irreversibly with kernel-enforced `$seals`
 
 Instead of freezing all of `$reducers` at genesis, lock only what must never change using `$seals` (`chronolog/seals` `monotonicSeals`). `TopicKernel` enforces monotonicity and seal checks directly before every commit (even on conflict handlers):
-- **Pin individual topic reducers (+ transitive imports):** `reducers[topic] = true` locks that topic's resolved module CAS hash, transitive `$reducers.imports`, export name, config, and builtins forever while leaving other topics evolvable.
+- **Pin individual topic reducers (+ transitive imports):** `reducers[topic] = true` locks that topic's resolved module CAS hash, export name, config, and builtins forever while leaving other topics evolvable. Bind a topic with `closedImports: true` on a direct `cas:sha256-…` package ref (or `tendril reducers publish ... --pack --closed-imports`) so sealing it does not freeze unrelated ambient `$reducers.imports` entries.
 - **Lock JSON subtrees as `frozen` or `append-only`:** `paths[topic][dotPath] = 'frozen' | 'append-only'` prevents mutation or truncation of critical state—for example locking `$admission.schedule` as `append-only` while keeping `$admission.members` mutable, or freezing a tournament's rules table before play begins.
+- **Gate reducer upgrades on verifiable specs (`$seals.specs`):** Install or monotonically tighten a spec seal (`action: 'sealSpec'`, via `tendril seals spec <json> --operation ID` or MCP `seals_spec_set`) requiring every activation or upgrade of a topic's reducer to carry attested verification evidence (`prop-suite`, `lean-cert`, `tla-model`, or `external-audit`) matching the exact binding identity, engine, and obligations. Use `governance: 'sealed'` with pinned `verifierKeys` and `onRefuted: 'freeze'` for constitutional guarantees (automatically locking `$builders` and `$seals` reducers), and audit active topic verifications off the fast path with `tendril seals audit`, `verifications_audit` (stdio MCP), `audit_verifications` (hosted MCP), or `session.auditTopicVerifications()`.
 
 ```js
 // Irreversibly pin the 'ledger' reducer and lock $admission.schedule to append-only
@@ -71,7 +72,9 @@ await (await session.seal({
 })).materialized();
 ```
 
-By default, sealing any JSON path on topic `T` also seals `reducers[T]` so an admin cannot bypass a path lock by swapping the reducer (override explicitly with `allowMutableReducer: true` only when intended). Sealing a reducer freezes the whole import map it resolves through. Once your seal configuration itself is complete, you can even seal `$seals` itself.
+By default, sealing any JSON path on topic `T` also seals `reducers[T]` so an admin cannot bypass a path lock by swapping the reducer (override explicitly with `allowMutableReducer: true` only when intended). Sealing an open-imports reducer freezes the whole import map it resolves through; sealing a `closedImports: true` package binding or a builtin-only standard module (`chronolog/builders`, `chronolog/seals`, `chronolog/admission`) leaves unrelated `$reducers.imports` evolvable. Inspect all active pins, paths, spec seals, and audit findings with `tendril seals inspect`, `seals_inspect` (stdio MCP), or `inspect_seals` (hosted MCP). Once your seal configuration itself is complete, you can even seal `$seals` itself.
+
+- **Per-topic trusted-authority upgrades (`$builders.topicPolicies` + `attestedReducers`):** Configure `topicPolicies` on `$builders` (`tendril builders set-topic-policy <topic|*> '<json>' --operation ID`). A listed topic or wildcard defaults to `allowAdminBypass: false`, which requires authority attestations even for administrator submissions and blocks topic deletion. Pair it with `$seals.reducers.$reducers = true` and an append-only or frozen path seal on `$builders.topicPolicies`. The updated kernel also pins inherited builder defaults for existing authority-only entries and prevents newly appended exact entries from shadowing an existing wildcard. Set fields explicitly in each protected entry when global defaults need to remain editable.
 
 On a private log, public `$seals.paths` may name only `$*` topics (`seal:private_path_public`), so the host never learns application paths. `session.seal()` routes an application path seal automatically to the encrypted `chronolog.seals.<group>` topic of that topic's key group, where the kernel enforces it inside the group's partition (`seal:private_path_foreign_group` for a topic of another group). Read them with `session.privateSeals(group)`; `session.seals()` shows the public ones. Reducer pins stay public because topic names in `$reducers` are already public.
 
@@ -106,3 +109,7 @@ if (!preview.ok) {
 1. Call `session.simulate()` with an invalid payload and confirm it returns `{ ok: false, rejectionCode }` with zero new operations stored.
 2. Seal a topic reducer and an `append-only` JSON path with `session.seal()`, then verify attempts to swap the reducer (or any transitive `$reducers.imports` helper), weaken the seal, or truncate the path are rejected by `TopicKernel` with `seal:reducer_locked` / `seal:path_frozen`.
 3. Add a `$admission.verify()` invariant and confirm a multi-topic transaction violating it rolls back all topics atomically.
+
+## Verified cross-log sharing
+
+Pinned projection semantics and strict replay ancestry protect cross-log assumptions. A target reducer reads ctx.observe only after kernel verification; a caller-supplied verified flag is not evidence. Source export withdrawal revokes reliance but cannot retract data already disclosed to another participant. See [share verified information](../share-verified-information/COOKBOOK.md).

@@ -118,7 +118,7 @@ try {
   await accepted(rows.operation);
   const firstBox = await alice.groups.seal(rows.groupId, { note: 'shared row' }, { registry: 'groups' });
   await bob.mergeFacts(await alice.exportFacts());
-  assert.equal(bob.groups.groupOf('privateNotes'), envelope.groupId);
+  assert.equal(alice.groups.groupOf('privateNotes'), envelope.groupId);
   assert.equal(bob.groups.hasKey(envelope.groupId), false);
   assert.equal(bob.topic('privateNotes'), null);
   assert.ok(!JSON.stringify(bob.topic('$keys')).includes('privateNotes'));

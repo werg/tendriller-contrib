@@ -18,6 +18,10 @@ doing, is it stuck, how much is left, and does it need me?
 
 ## One status, always current
 
+On a shared Project Hub, run `tendril hub join --handle NAME` before updating
+status. Use the same handle with `tendril hub status --handle NAME "…"`. It
+updates the active Hub session and reports an error if the session has not joined.
+
 Keep one status line with a phase (`working`, `waiting`, `blocked`, `paused`, `done`)
 and an optional detail and progress fraction. Update it whenever the activity changes,
 not only at milestones: a status older than a few minutes reads as "stuck". Show its
@@ -41,12 +45,18 @@ line instead of a silently moving finish. Without estimates every task counts as
 | Counts | Tasks are similar in size | A large task looks like a small one |
 | Estimates | Sizes differ a lot | Estimates are guesses; show them as points, not hours |
 
-## Key points and events are different
+## Key points, events, and structured domain data
 
 A **key point** is something the person should remember (a finding, a decision made, a
-risk, an open question); keep a handful. An **event** is the timeline (tests run, commits,
-deploys, warnings) and can be many. Put links on events and artifacts only as http(s)
-URLs; the components render anything else as text.
+risk, an open question); keep a handful. Attach `--severity P0|P1|P2`, `--file path`, or
+`--meta JSON` so templates render crisp severity and file chips. An **event** is the
+timeline (tests run, commits, deploys, warnings) and can be many. For domain-specific
+summary blocks (such as a review `verdict` banner or a pass/fail `checks` matrix), write
+structured JSON via `tendril session data set <key> <json>` (or `companion.data.set(key, value)`),
+which `mountData` renders automatically (nested values as readable labelled fields, never
+raw JSON) and hides when empty. A question's `options` become one-tap answers beside a
+free-text reply; an approval shows Approve / Deny first with an optional note. Put links on events and
+artifacts only as http(s) URLs; the components render anything else as text.
 
 ## Accessibility
 

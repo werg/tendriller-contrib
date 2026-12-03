@@ -6,7 +6,7 @@ const $ = selector => document.querySelector(selector), nodes = new Map();
 let session, live, snapshot, draft = '', references = [], submitting = false, selected = location.hash.slice(1);
 const storageKey = 'peer-workspace-view-v1';
 try { const saved = JSON.parse(localStorage.getItem(storageKey) ?? '{}'); draft = saved.draft ?? ''; references = saved.references ?? []; } catch { /* View conveniences are optional. */ }
-const saveView = () => { try { localStorage.setItem(storageKey, JSON.stringify({ draft, references })); } catch { /* Never gate durable authoring. */ } };
+const saveView = () => { try { localStorage.setItem(storageKey, JSON.stringify({ draft, references })); return true; } catch { return false; } };
 const error = failure => { $('#error').hidden = !failure; $('#error').textContent = failure?.message ?? ''; };
 const element = (tag, value) => { const node = document.createElement(tag); node.textContent = value; return node; };
 async function derive(view) {
@@ -28,7 +28,7 @@ async function inspect() {
     row.append(element('strong', reference.input.text ?? reference.operationId), element('p', !state ? 'Intent unavailable on this device.' :
       `${state.stored ? 'Stored locally' : 'Not stored'} · ${state.materialized ? `materialized ${state.materialized.outcome}` : 'materialization pending'} · retained by ${state.retained.length} peer(s) · ${state.finalized ? 'finalized' : 'not finalized'}${state.excluded ? ' · excluded under the configured policy' : ''}`));
     const check = element('button', 'Retry exact intent'); check.type = 'button'; check.onclick = async () => {
-      try { const retried = await session.operations.retry(reference.operationId); await retried.materialized(); await inspect(); } catch (failure) { error(failure); }
+      await submit(reference.name, reference.input, reference);
     }; row.append(check); return row;
   }));
 }
@@ -52,14 +52,35 @@ function paint(value) {
   }));
   detail(); void inspect().catch(error);
 }
-async function submit(name, input) {
-  if (submitting) return; submitting = true; updateStatus(session.status);
-  const reference = { name, input, operationId: crypto.randomUUID() };
+async function submit(name, input, retry) {
+  if (submitting) return;
+  submitting = true;
+  updateStatus(session.status);
+  const existing = retry ?? references.find(ref => ref.pending && ref.name === name && JSON.stringify(ref.input) === JSON.stringify(input));
+  const reference = existing ?? { name, input, operationId: crypto.randomUUID(), pending: true };
+  const clearDraft = reference.pending && name === 'postMessage';
   try {
-    const operation = await session.command(name, input, { operationId: reference.operationId });
-    references.push(reference); if (name === 'postMessage') { draft = ''; $('#message').value = ''; }
-    saveView(); await inspect(); await operation.materialized(); await live.refresh();
-  } catch (failure) { error(failure); }
+    if (!existing) {
+      references.push(reference);
+      if (!saveView()) {
+        references.pop();
+        throw Error('Could not retain the retry ID on this device. Your draft is still in the editor.');
+      }
+    }
+    const known = existing && await session.operations.get(reference.operationId);
+    const operation = known
+      ? await session.operations.retry(reference.operationId)
+      : await session.command(name, input, { operationId: reference.operationId });
+    reference.pending = false;
+    if (clearDraft && draft === input.text) {
+      draft = '';
+      $('#message').value = '';
+    }
+    saveView();
+    await inspect();
+    await operation.materialized();
+    await live.refresh();
+  } catch (failure) { error(failure); await inspect().catch(error); }
   finally { submitting = false; updateStatus(session.status); }
 }
 function updateStatus(status) {

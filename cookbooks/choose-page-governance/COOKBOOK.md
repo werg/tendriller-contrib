@@ -8,7 +8,7 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Choose page governance and public access honestly
@@ -22,8 +22,9 @@ Before choosing, work out the app's whole security scenario (readers, writers, p
 | Model | `privateLog` | Visitor sign-in | Who governs membership | When to choose it |
 | --- | --- | --- | --- | --- |
 | **`attestedAdmission` (default)** | `true` (E2EE) | GitHub or Google OAuth + 1-RTT host attestation (with `pqWrapKey`) | Owner & admitted administrators (+ on-log `groupPolicy` org rules) | Personal tools, family pages, private team workspaces. |
-| **`openAdmission` (read-only)** | `false` (plaintext) | None for readers | Listed `admins` & writers | Public status boards, shared portfolios, embeddable interactive microsites, live event schedules. |
-| **`openAdmission` (open-write)** | `false` (plaintext) | None for readers or writers | Listed `admins` (`setOpen`, `setAdmin`, `vouchAuthor`, `setAntiSpam`) | Open guestbooks, public polls, collaborative community boards—paired with `chronolog/rls` write predicates! |
+| **`openAdmission` (read-only)** | `false` (plaintext) | None for readers | Listed `admins` & writers | Public status boards, shared portfolios, embeddable interactive microsites, live event schedules. Passive viewers read edge-cached snapshots, fact packs and public feeds without joining the WebRTC mesh. |
+| **`openAdmission` (authenticated-public)** | `false` (plaintext) | Signed-in account (for a host pass) | Listed `admins` & `moderators` + `$admission.admission.passes` | Public community boards, wikis, or comments where any signed-in user can write with a host pass (a `chronolog/host-attestation/v2` record with `grant: 'pass'`, enrollment action `pass`) without growing `$admission.members` (keeps `$admission` $O(\text{moderators} + \text{bans})$). |
+| **`openAdmission` (open-write)** | `false` (plaintext) | None for readers or writers | Listed `admins` & `moderators` (`setOpen`, `setAdmin`, `setModerator`, `vouchAuthor`, `setAntiSpam`) | Open guestbooks, public polls, collaborative community boards—paired with `chronolog/rls` write predicates and `chronolog/quotas`! |
 | **`multisigAdmission` / custom `createAdmission({ base, ... })`** | `true` or `false` | Optional / key-based (Ed25519 or WebAuthn P-256 via `crypto@2`) | `M`-of-`N` signers (`propose` / `approve`) or custom `{ authorize, verify, admit, query }` overlaid on a preset `base` | Shared treasuries, high-assurance team logs, passkey-gated spaces, or cross-topic invariant enforcement. |
 
 ## Make deviations from private E2EE visible
@@ -41,7 +42,12 @@ Never let a visitor type personal or confidential information into an unencrypte
 - **Attested admission is bound to the log.** Host attestations use `chronolog/host-attestation/v2`: the signed payload names the log id, the device keys (including `wrapKey` and `pqWrapKey`) and an expiry. `$admission` rejects an attestation for another log (`attestation_log_mismatch`), an expired one (`attestation_expired`), or one whose wrap key differs from the member record (`attestation_wrap_key_mismatch`). Each admitted member records `admittedBy`.
 - **Read membership through the roster.** Every preset stores `$admission.members` keyed by public key (`{ [publicKey]: record }`, each record naming its `publicKey`), so a custom `initialState` starts from `members: {}`. `session.admission.roster().members` and the `{ kind: 'roster' }` query return the sorted list; `{ kind: 'members', publicKeys }` answers just the keys you name. `ctx.query()` results are deep-frozen: copy before changing one.
 - **Invite caps and expiry are on the log.** `createInvite` records `maxUses` and `expiresAtMs`; the kernel rejects a non-administrator admission past the cap (`invite_exhausted`) or authored at or after the expiry (`invite_expired`), with no admin online. The host also refuses both early.
-- **Metadata-hardened private spaces:** Each key group in `$keys.groups` carries its own policy: `minSuite: 'hpke-xwing-aes256gcm'` for hybrid post-quantum X-Wing lockboxes, `hideEnvelopeAuthor` and `paddingBucketBytes` for anonymous padded envelopes checked against each epoch's `mailboxVerifyKey`, and `distribution: 'tree'` for O(log N) Key-Tagged TreeKEM. See [Encrypt topics and rows with key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
+- **An account, not a link, holds a role.** Once an account has a member device, another device of that account (subject `device`, host-attested for it) is pre-authorized with the role of the account's highest-ranked member device, never higher: any online member admits it, and the host opens the page's plain URL for it because the account is a member on the log. Paranoid pages instead hold it for one administrator approval at that role. The role ends when every device of the account is removed (`tendril page remove-account <slug> <account-id>`); removing one device does not. Tell the person: whoever controls the account's sign-in gets its role on a new device.
+- **Metadata-hardened private spaces:** Each key group in `$keys.groups` carries its own policy: `minSuite: 'hpke-xwing-aes256gcm'` for hybrid post-quantum X-Wing lockboxes, `hideEnvelopeAuthor` and `paddingBucketBytes` for anonymous padded envelopes checked against each epoch's `mailboxVerifyKey`, and `distribution: 'tree'` for Key-Tagged TreeKEM. Large flat groups keep their lockboxes in public CAS (lockbox sets and grant nodes), so a removal from a 1,000-member post-quantum group stays one small op. See [Encrypt topics and rows with key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
+- **Subsets of readers:** org-group rules decide who becomes a member and with which role; declared key groups (`tendril.json` `"groups"`, members `owner`, `account:<id>`, `role:<role>`, `agents`, optional `"agents": false`) decide which members receive which keys. A `role:` selector connects the two.
+
+Initialize a new page with declared groups through the agent so each group's
+reducer code starts in its own encrypted partition.
 
 ## Decide which other logs may contribute
 
@@ -62,13 +68,15 @@ hashes at review time; see [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.m
 
 ## Decide whether a passkey may let the owner's devices in
 
+Organization Home discovery uses verified identity-group membership. Designation and removal also require a delegation in the service database’s `org_home_managers` table. Agents need a `host:manage` grant on the affected pages.
+
 On attested private pages, a passkey keyring (a reader-only `$admission` member with `subject: 'keyring'`) lets the owner's new devices admit themselves with no member online, with exactly the owner grant. It is on by default as an offer (`account` scope), never required, and off in paranoid mode, on multisig and open pages. `tendril page passkey <slug> account|page|off` sets it. See [Open a private page on a new device with a passkey](../open-new-devices-with-a-passkey/COOKBOOK.md).
 
 Paranoid mode is the signed policy value `admission.mode: 'paranoid'`. Turning it on (`tendril page paranoid <slug> on`) requires administrator authority and removes automatic admissions, all passkey keyrings (including page-scoped ones) and snapshot trust. It clears the page's unmetered reducer list where seals allow, refuses hosted MCP, and makes the host check published-file access without its grant cache. When enabled, the account's paranoid default also requires newly created pages to use it. Turning it off additionally requires a verified owner-account device; an agent cannot grant itself that authority by changing its label. An owner device that created genesis without enrolling obtains a verified self-attestation during the explicit `admission.paranoid(false)` action. The self-member proof and policy change are one atomic operation and preserve its existing roles. Disabling paranoid mode restores `snapshotTrust: 'administrators'`, but does not restore the unmetered list.
 
 ## Decide whose snapshots a new device trusts
 
-`$admission.snapshotTrust` is part of governance. New Tendriller pages using the standard presets explicitly default to `administrators`; a custom admission retains its own policy. Chronolog treats an absent field as `verify`. Under `verify`, a snapshot without matching admission evidence is provisional until checked by replay; a forged one is discarded with a visible notice. `administrators` skips replay for administrator-sealed bundles: fast, but it trusts administrators not to forge state, including content attributed to others, so keep it for single-owner pages. `none` always replays, and the host neither stores nor serves snapshots. Administrators change it with `setSnapshotTrust { mode }` (`tendril page snapshot-trust <slug> <mode>`).
+`$admission.snapshotTrust` is part of governance. New Tendriller pages using the standard presets explicitly default to `administrators`; a custom admission retains its own policy. Chronolog treats an absent field as `verify`. Under `verify`, a snapshot without matching admission evidence is provisional until checked by replay; a forged one is discarded with a visible notice. `administrators` skips replay for administrator-sealed bundles: fast, but it trusts administrators not to forge state, including content attributed to others, so keep it for single-owner pages. `none` always replays, and the host neither stores nor serves snapshots. Administrators change it with `setSnapshotTrust { mode }` (`tendril page snapshot-trust <slug> <mode>`). The command reads the mode back and reports `snapshot_trust_unsupported` if the pinned admission module needs an upgrade.
 
 Administrator trust remains conditional on current policy and the original sealer's authority, including after reload. A device cannot turn that shortcut into independent evidence by signing another bundle: snapshot exports are unavailable and admission checkpoint signing requires a successful audit first. See [checked snapshot bootstrap](../boot-and-reconnect-private-pages/COOKBOOK.md) for the status and export boundary.
 
@@ -78,9 +86,15 @@ Refresh membership and action availability on `session.onChange`, including chan
 
 Opening a page with `openAdmission` (`openRead: true`) allows anonymous browsers to load page files and sync the public Chronolog log peer-to-peer, but it must **never** expose owner management (`_tendril/manage`), Hosted MCP (`_tendril/mcp/*`), outbound OAuth connections (`_tendril/connections/*`), or organization group rules (`_tendril/groups/*`). Keep those endpoints strictly authenticated and owner-gated (`403` for anonymous `openPublic` callers).
 
-## Pair open-write with `chronolog/rls`
+## Pair open-write with `chronolog/rls`, quotas, and stateless passes
 
-On an `openWrite: true` public page, any anonymous visitor generates a local Ed25519 key pair in their browser and signs their own operations. Inside a `chronolog/sql` database topic, use Postgres-style write RLS (`chronolog/rls`) so each visitor can only edit or delete their own contributions (`OLD.author = actor()`) while admins retain moderation rights. If an open board needs to freeze contributions, an admin can switch it to read-only instantaneously with a single signed `$admission` operation (`setOpen({ openRead: true, openWrite: false })`).
+On an `openWrite: true` public page, any anonymous visitor generates a local Ed25519 key pair in their browser and signs their own operations. Inside a `chronolog/sql` database topic, use Postgres-style write RLS (`chronolog/rls`) so each visitor can only edit or delete their own contributions (`OLD.author = actor()`) while admins and `moderators` retain moderation rights. Protect public collaborative pages with:
+
+- **Host passes (`passes`):** For authenticated-public pages (`openRead: true, openWrite: false`), create the page with `authority: { mode: 'open', passes: { capabilities: ['writer'], maxAgeMs } }` and the host's `hostKey` (or `{ action: 'setPasses', passes }` later). Signed-in visitors fetch a short-lived pass (`peers.requestPass(publicKey)`) and attach it to `session.submit({ ..., attestation })`. A pass is the host's member attestation with `grant: 'pass'`: it grants only `writer`, never admits a member, and the kernel rejects it on private logs, so a blind host can never mint itself access. The host also refuses pass ops that arrive after expiry or from a suspended account.
+- **Deterministic anti-spam & quotas:** Configure `setAntiSpam({ minIntervalMs, maxPayloadBytes })` on `openAdmission`, and use `chronolog/quotas` (`enforcePublicQuota`, `moderateItem`, bounded `maxBuckets`) or `ctx.authorLastOpTime()` inside custom reducers for per-author write throttling and moderator hide/tombstone actions.
+- **Isolated host budgets:** Anonymous `openPublic` traffic charges the page's isolated budget (never the owner's `ACCOUNT_RATE` bucket), and open-write anonymous mailbox uploads are isolated per author (`public-author:<author>`) so one spammy visitor cannot evict another visitor's ops.
+
+If an open board needs to freeze contributions, an admin can switch it to read-only instantaneously with a single signed `$admission` operation (`setOpen({ openRead: true, openWrite: false })`).
 
 ## Verify
 
@@ -88,3 +102,7 @@ On an `openWrite: true` public page, any anonymous visitor generates a local Ed2
 2. Verify `_tendril/manage`, `_tendril/mcp/grants`, `_tendril/connections`, and `_tendril/groups` return `403` for the anonymous visitor.
 3. Open a public open-write page: verify the warning banner is visible, two anonymous tabs converge P2P, and RLS prevents Tab B from modifying Tab A's rows.
 4. On a `multisigAdmission` (2-of-2) page: verify a single signer's `propose` does not execute until the second signer's `approve` arrives, and that cancellation works before threshold is met.
+
+## Verified cross-log sharing
+
+A target can condition membership on an independently verified source observation. The target supplies local roles; the source supplies facts under its own governance. These are separate decisions: a single owner or multisig may govern the source, but neither an owner signature nor a quorum substitutes for computation verification. Removing and readmitting a source controller starts a new membership lifetime and cannot revive its retired device grants. See [share verified information](../share-verified-information/COOKBOOK.md).

@@ -24,7 +24,7 @@ Never stuff photos, PDFs, audio recordings, or large attachments into eager CAS 
 
 ## Peer-backed `$publications` version history, SW P2P recovery & rollbacks
 
-The Tendriller host keeps a short rolling 3-version R2 HTTP cache for fast cold loads, while every signed release manifest stays forever in `$publications`. Connected agents and browsers seed published assets into `session.content` via `retainPublicationBlobs` (pinned by default). Call `wireServiceWorkerP2pRecovery({ runtime, session })` so the page Service Worker automatically recovers host-pruned (`404`/`410`) publication assets from connected peers with SHA-256 verification, or recover manually with `tendril publication-recover <rev> [dir]` and roll back cleanly via a signed `$publications` `rollback` operation.
+The Tendriller host keeps a short rolling 3-version R2 HTTP cache for fast cold loads, while every signed release manifest stays forever in `$publications`. Connected agents and browsers seed published assets into `session.content` via `retainPublicationBlobs` (pinned by default). Call `wireServiceWorkerP2pRecovery({ runtime, session })` so the page Service Worker automatically recovers host-pruned (`404`/`410`) publication assets from connected peers: peers find each file's blob through the release's `treeRoot` (`recoverPublication(session, release, { mirror })`) and every byte is verified against the file's SHA-256, or recover manually with `tendril publication-recover <rev> [dir]` and roll back cleanly via a signed `$publications` `rollback` operation.
 
 ## Verify
 

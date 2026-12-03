@@ -8,7 +8,7 @@ choices: ["Open history vs a scheduled history admission policy", "Which checkpo
 capabilities: []
 evidence: "explained"
 related: ["guard-crdt-assumptions", "choose-page-governance", "work-offline-and-reconnect", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
-sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:docs/CRDT_CONTRACT.md"]
+sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline
@@ -82,7 +82,15 @@ const { evidence } = await session.admission.createCheckpoint({
 await session.admission.submitEvidence([evidence]);
 ```
 
-The checkpoint names the log, scope, closed time, included op ids, state root,
+When a page schedules its host's attestation key as the `signed-frontier`
+signer, the owner can use hosted notarization. The host advances from the last
+admitted computation and reads the unfinalized suffix. Every checkpoint, hosted
+or member-signed, signs a public CAS reference (`coverageRef`) to the exact
+covered operation IDs in the shared coverage format; there is no inline
+inclusion list. A member can advance an admitted frontier from its state and
+the suffix after the covered operation bodies are gone. See the [host authority guide](https://github.com/werg/tendriller/blob/HEAD/docs/AUTHORITY_AND_PUBLICATIONS.md#hosted-notarization).
+
+The checkpoint names the log, scope, closed time, the coverage of its included op ids, state root,
 history digest and a required replay derivation; its state root includes explicit
 receipt, revision, deduplication and epoch-counter maps. The derivation is
 `{ drvRef, outputRef, runtime }`. The shared computation attestation has
@@ -115,6 +123,14 @@ any author-time range. A public control proof cannot bootstrap full private stat
 (`CHECKPOINT_CONTROL_SCOPE_ONLY`); use an encrypted materialized state snapshot
 and the destination's snapshot trust policy for that state transfer.
 
+For long-lived logs with thousands of membership or key-rotation operations, rely on
+control snapshots and the host's history archive rather than deleting history: a stored
+control snapshot moves the control ops it covers into immutable archive segments, cold
+replicas boot from the snapshot plus the uncovered tail, and the covered ops stay
+fetchable (`GET _tendril/history/head`, `history/segment/<hash>`) for audits and for
+late earlier ops. The host never pins a frontier of its own; only a closed history
+admission frontier the page agreed on (`$admission.schedule`) lets archived bytes go.
+
 ## Show each operation's status calmly
 
 `session.admission.opStatus(opId)` returns one of five values. The starter's
@@ -131,7 +147,7 @@ and the destination's snapshot trust policy for that state transfer.
 `session.admission.status()` returns `closedThroughMs`, the schedule, included
 and excluded ids, equivocations and any locally pinned frontier. The starter's
 `mountHistoryAdmission({ root, session })` (`shared/helpers/admission-view.mjs`)
-renders status, a consent-gated schedule control and a checkpoint form. Pair
+renders a plain-language status, a consent-gated schedule control and a checkpoint form that picks the time with presets or a date (the exact milliseconds stay in a collapsed field, `[data-finality=through]`). Pair
 `excluded` with the SQL conflicts table so a person or agent can offer an
 alternative (`listUnresolvedConflicts`, `resolveConflictEntry`).
 
@@ -147,7 +163,7 @@ holder spends offline without a checkpoint per spend and cannot overspend its
 reservation.
 
 ```js
-import { grantAgentAllowance, spendAgentAllowance } from '../../shared/helpers/allowances.mjs';
+import { grantAgentAllowance, spendAgentAllowance } from '@tendriller/kit/helpers/allowances';
 
 const { allowanceId } = await grantAgentAllowance(adminSession, {
   fromAccount: 'treasury', grantee: agentPublicKey, amount: 2000,
@@ -181,3 +197,7 @@ protocol; an allowance bounds the amount, not the delivery.
 
 The [packed peer check](../run-a-peer-application/checks/README.md) runs steps
 2 to 4 with a one-administrator `member-quorum`.
+
+## Verified cross-log sharing
+
+Cross-log observations remain provisional over authenticated finite coverage. History admission or a checkpoint signature cannot substitute for replay or proof verification, and discovering additional source history can invalidate an observation even after target-local checkpointing. Use explicit settlement semantics before irreversible external effects. See [share verified information](../share-verified-information/COOKBOOK.md).

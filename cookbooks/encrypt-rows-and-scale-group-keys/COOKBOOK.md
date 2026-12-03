@@ -1,14 +1,14 @@
 ---
 id: "encrypt-rows-and-scale-group-keys"
 title: "Encrypt topics and rows with key groups, and scale group rotation"
-summary: "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and rotate large groups in O(log N) with Key-Tagged TreeKEM."
+summary: "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and keep rotations of large groups small with CAS lockbox sets."
 group: "Access and identity"
 tags: ["encryption", "key-groups", "rls", "treekem", "post-quantum", "privacy"]
-choices: ["Separate private log vs envelope key group vs private group row boxes vs sealFor()", "Flat lockboxes vs O(log N) Key-Tagged TreeKEM (distribution: 'tree')", "Default envelopes vs X-Wing minSuite with padded anonymous envelopes"]
+choices: ["Separate private log vs envelope key group vs private group row boxes vs sealFor()", "Flat lockboxes (inline or CAS lockbox sets) vs Key-Tagged TreeKEM (distribution: 'tree')", "Default envelopes vs X-Wing minSuite with padded anonymous envelopes"]
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "manage-sensitive-data", "collect-private-responses", "setup-social-recovery", "seal-rules-and-enforce-invariants"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:packages/peer-session/src/group-policy.ts", "chronolog:packages/peer-session/src/topic-names.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md", "chronolog:docs/SHARING.md"]
 ---
 
 # Encrypt topics and rows with key groups, and scale group rotation
@@ -25,15 +25,48 @@ standard module `chronolog/groups` validates every rotation, grant and lockbox.
 | Need | Mechanism | Who can read | What the host sees |
 | --- | --- | --- | --- |
 | Separate audience and metadata | Another `privateLog: true` page | That page's `$admission` readers | A separate log and control plane |
-| Whole topics for a subset, such as `payroll` | Envelope key group: `session.groups.create({ members, topics })` | Holders of that group's current epoch | An opaque 64-hex group id and its epochs in `$keys`; never the topic name or label |
+| Whole topics for a subset, such as `payroll` | Declared key group (`tendril.json` `"groups"`, members by person and role) or `session.groups.create({ members, topics, memberPolicy })` | Holders of that group's current epoch | An opaque 64-hex group id and its epochs in `$keys`; never the topic name, label or policy |
 | Individual rows or projects, such as `deal:acme` | Private group in an encrypted registry topic (`chronolog/groups` `privateGroups`) | The private group's members | Nothing: membership, admins and rotations stay inside the encrypted partition |
 | A one-off field for named people | `session.sealFor(recipients, payload)` / `session.unseal(box)` | The listed public keys | Nothing beyond the ordinary encrypted op |
 
 `default` is the log key. Every other envelope group id is an opaque 64-hex id;
-readable labels are rejected, so keep labels in your own encrypted state. A
-topic binds to a group through `$reducers.topics[t].group`. On a private log
-that binding is immutable (`reducers:group_binding_immutable`), so create a
-topic with its group rather than planning to move it later.
+readable labels are rejected publicly. A group's label and member policy live
+encrypted inside the group (`g.<id>.chronolog.members`), and its topics are
+bound inside its own partition as `g.<id>.<name>`; applications keep using the
+plain name, which only holders can resolve. A topic's group never changes, so
+create a topic with its group rather than planning to move it later.
+
+## Declare groups by person and role
+
+In a Tendriller page, declare the group beside the domain and let the tools
+reconcile it (`tendril page init`, `sync-template`, `tendril page groups <slug>
+[--apply]`):
+
+```json
+"groups": {
+  "journal": { "members": ["owner"], "agents": false, "topics": ["journal"] },
+  "stats":   { "members": ["owner", "account:acct_bob"], "topics": ["stats"] }
+}
+```
+
+Members are `owner`, `account:<id>`, `role:admin|writer|reader`, `agents` or a
+key. Agents are included by default; `"agents": false` keeps the agent from
+ever holding the key, so the owner's browser creates (and later rotates) the
+group on its next visit from a sealed request. Admission grants a selected
+newcomer the key in the same op, online holders heal the rest, and narrowing a
+policy rotates the dropped holders out (planned until `--apply`).
+`session.groups.visibility('journal')` and the kit's `mountVisibilityLabel`
+say who can read it, without telling non-holders anything.
+
+Initialization and template sync put reducer modules and their dependencies in
+the groups whose topics use them. A module required by default topics remains
+readable to the default group. Earlier releases of reducer code remain in the
+immutable history of the group that received them.
+
+For `history: 'from-join'`, an administrator rotates the group to an unlinked epoch
+when admitting a newcomer. The encrypted metadata update carries the group's current reducer
+bindings and private package DAGs, so newcomers can replay post-join writes from the blind mailbox
+with their new epoch key.
 
 The kernel enforces the boundary. An encrypted op of group `g` may write only
 topics bound to `g` (`group:mismatch`) and sees only `$*` topics plus its own
@@ -51,6 +84,7 @@ const { groupId, operation } = await session.groups.create({
 });
 await operation.materialized();
 
+session.resolveTopic('payroll');        // `g.${groupId}.payroll` on holders
 session.groups.groupOf('payroll');      // groupId
 session.groups.hasKey(groupId);         // true on Alice and Bob, false elsewhere
 await (await session.command('payroll:set', { key: 'alice', value: 100 })).materialized();
@@ -170,19 +204,57 @@ await (await session.setKeysPolicy({
 
 `session.wipeSecrets()` zeroes every held key on a device you are retiring.
 
-## Rotate large groups in O(log N)
+## Rotate large groups
 
-Flat epochs seal one lockbox per member. With hybrid X-Wing boxes over 1 KiB
-each, rotating a group of thousands publishes megabytes. Set
-`distribution: 'tree'` on an envelope group, or call
-`session.rotateTreeEpoch({ group })` or `session.groups.rotate(groupId, { mode: 'tree' })`,
-to switch it to Key-Tagged TreeKEM (`chronolog-keytree/v1`):
+Flat epochs seal one lockbox per member, about 2.5 KB each with hybrid X-Wing.
+Inline, a removal from a 250-member group was a 616 KB op, over the 256 KiB
+bound every control op must respect (`MAX_CONTROL_OP_BYTES`; a session refuses
+to author a larger one with `CONTROL_OP_TOO_LARGE`), and grants filled `$keys`
+past its 4 MiB topic-state limit before 1,000 members. Sessions now move large
+lockbox maps to public CAS on their own:
 
-- A rotation writes O(log N) structural-sharing CAS nodes and O(log N)
-  `targetPubKeyHash`-tagged copath boxes, plus one self-box for the updater.
+- **CAS lockbox sets.** A rotation whose boxes exceed 32 KiB (about 13 X-Wing
+  recipients) stores them as a `chronolog-lockbox-set/v1` root with one
+  `chronolog-lockboxes/v1` bucket per first public-key byte, and the op names
+  the root by hash (`boxesRef`). `chronolog/groups` validates every box exactly
+  as inline ones and records the recipients as the epoch's `activeMembers`, so
+  confidentiality and `rotateOnRemove` are unchanged. A removal from a
+  1,000-member group is one 640-byte op beside ~2.5 MB of public CAS.
+- **CAS grant nodes.** Once a group's latest epoch has 64 holders, admitting a
+  member writes its boxes to a `chronolog-lockbox-grant/v1` node and `$keys`
+  keeps `{ ref }` for it: ~620 KB of `$keys` after 1,000 X-Wing members.
+- **Reading a box yourself.** A box may be inline, `{ ref }` into a grant node,
+  or in the epoch's lockbox set. Use `resolveGrantedBox(value, epoch, get)` or
+  `readLockboxFromSet(boxesRef, publicKey, get)` from `@chronolog/peer-session`
+  (`get` returns a public CAS node's bytes), never `epoch.boxes[pk]` alone. A
+  missing node suspends the op until it syncs, and blind hosts keep the nodes as
+  control-referenced CAS (on Tendriller within a per-page quota that grows with
+  the group: about 15 rotations of a 1,000-member X-Wing group).
+
+Key-Tagged TreeKEM (`distribution: 'tree'`, `session.rotateTreeEpoch({ group })`
+or `session.groups.rotate(groupId, { mode: 'tree' })`, `chronolog-keytree/v1`)
+writes structural-sharing CAS nodes and `targetPubKeyHash`-tagged copath boxes:
+
+- A rotation updates O(log N) structural-sharing CAS nodes and writes
+  `targetPubKeyHash`-tagged copath boxes plus a self-box for the updater. Large
+  hybrid X-Wing copath sets automatically split into chunked `chronolog-keytree-boxes/v1`
+  CAS chunks so individual nodes stay well under transport and DO limits.
+- Opening a tree epoch loads only the member's O(log N) leaf-to-root path from CAS
+  (`openTreeEpochFromCas`) rather than scanning the full tree.
+- Set `policy.autoTreeThreshold` (for example `32` or `64`) to promote a group
+  from `flat` to `tree` automatically as membership grows, and set
+  `policy.historyBackfill: 'current-only' | 'none'` (or pass `minEpoch` to
+  `admitMember` / `groups.addMember`) to control backfill. `current-only` shares the existing latest epoch; `none`
+  gives the newcomer a fresh epoch when admitted by an administrator.
 - It needs no delivery service. Concurrent offline removals do not fork the
   group; `keysNeedsRotation()` deterministically names stale members, and the
-  next online administrator heals them with one rotation.
+  next online administrator heals them with one rotation. Tree epochs accept
+  write-once grant boxes for readers admitted later (`box_already_exists` for a
+  member that already holds the epoch, unless an administrator replaces it).
+- A rotation follows the updater's path, but recipients in a blank subtree
+  still need individual boxes. Sparse trees and initial builds may therefore
+  write O(N) boxes. Chunking bounds the size of each CAS node. Flat distribution
+  with CAS lockbox sets is also available for large groups.
 - A cold device pulls missing tree nodes from peers or the CAS mirror before it
   can open its path.
 
@@ -208,12 +280,18 @@ and matches every replica there. Compare `partitionRoots()`, not the combined
 4. With `hideEnvelopeAuthor` and `paddingBucketBytes`, inspect exported
    envelopes: the outer author is all zeros, a 64-byte `mailboxTag` is present,
    ciphertext lengths align to the bucket, and the host rejects a tampered tag.
-5. Rotate a large tree group and confirm the copath box count grows as O(log N).
-   Remove a member offline on two devices and confirm `keysNeedsRotation()`
-   reports them until one rotation heals the group.
+5. Admit 100+ X-Wing members to a flat group and remove one: the removal op
+   stays far below 256 KiB, the epoch names `boxesRef`, and every remaining
+   member opens the new epoch through `readLockboxFromSet`. Remove a member
+   offline on two devices and confirm `keysNeedsRotation()` reports them until
+   one rotation heals the group.
 6. Compare `partitionRoots()` between a member and a non-member: `public` and
    `default` match, and only the member has the group partition.
 
 The [packed peer check](../run-a-peer-application/checks/README.md) exercises the
 envelope group, private group removal and partition roots on two native
 replicas.
+
+## Verified cross-log sharing
+
+A maintained cross-log permission can disappear after keys were delivered. Sharing-enabled sessions retain independently authenticated key-exposure facts, derive rotation debt from current authorization, and repair affected groups before ordinary encrypted authoring. Rolling back a membership operation cannot erase an exposed key. Do not retain an unconditional recovery keyring as a hidden route to fresh epochs. See [share verified information](../share-verified-information/COOKBOOK.md).

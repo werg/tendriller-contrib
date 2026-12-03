@@ -8,7 +8,7 @@ choices: ["Events or permissioned SQL", "Open history or a scheduled history adm
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "recover-outdated-work", "resume-across-sessions", "observe-long-running-process", "manage-sensitive-data", "publish-coherent-updates", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Build a local-first peer application
@@ -29,6 +29,8 @@ the independent guarantees. The [multi-participant reference](../coordinate-part
 adds conversation, attachment ownership, and claim/result domain primitives.
 These examples remain independently installed public consumers, not another
 application database or production connection manager.
+
+Retain the original command, input and operation ID on the device before sending. After a lost reply, look up that ID locally and retry it. Clear the editor only if it still contains the submitted draft. A member can resolve a private topic binding only after receiving its group key.
 
 ## Choose the data model and history policy
 
@@ -73,7 +75,7 @@ is required. See [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
 
 1. Create or resume the retained device store. Use `identity.publicKey` as the signing identity.
 2. Pin the exact `LogGenesis` with the reducer imports, topic bindings, initial rights and history policy.
-3. On a private log, an administrator creates the initial epoch with `rotateEpoch()` or by admitting a reader (`admitMember`). An enrolled device opens its lockbox in `$keys.groups.default` locally. Topics that need a narrower audience get their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md). Use the selected service’s admission helper for hosted pages.
+3. On a private log, an administrator creates the initial epoch with `rotateEpoch()` or by admitting a reader (`admitMember`). An enrolled device opens its lockbox in `$keys.groups.default` locally (the session does this; code that reads a box itself uses `resolveGrantedBox` / `readLockboxFromSet`, because a large group keeps its boxes in public CAS). Topics that need a narrower audience get their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md). Use the selected service’s admission helper for hosted pages.
 4. Reopen the retained identity, genesis, keys and facts before starting remote discovery. An offline browser reload also needs the immutable application assets cached.
 
 Use `createApplicationSession({ device, definition, genesis, casNodes })` for initial open and the retained log ID for reopening. SQL binds the built-in `chronolog/sql` topic. Apply `initializeTaskBoard` as an ordinary signed command. Its migration installs write predicates that bind task claims to `actor()`. After a disconnected claim race the earlier eligible operation wins by authored time, and the other intent remains inspectable.
@@ -134,3 +136,7 @@ Keep participating pages or native processes open for live synchronization. They
 are not required to save local work. A history-admission checkpoint signer must be online
 to advance its frontier; its absence does not prevent local provisional writes.
 No page residency promise implies wake-up of an existing assistant conversation.
+
+## Verified cross-log sharing
+
+Use session.observations to export, verify, receive and reconcile cross-log results. Independent observation facts travel through ordinary fact/CAS sync after import; a transport bridge must still deliver new source evidence. The followObservation helper retries failed delivery with capped backoff and exposes close() for lifecycle cleanup. See [share verified information](../share-verified-information/COOKBOOK.md).

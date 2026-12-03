@@ -1,0 +1,26 @@
+{
+  "format": "tendriller-template/v1",
+  "name": "habit-tracker",
+  "version": "1.1.0",
+  "title": "Daily Habit Tracker",
+  "description": "Offline-first personal or shared routine tracker with daily check-ins, streaks, and weekly grid.",
+  "icon": "🌿",
+  "tags": ["personal", "habits", "routines", "tracking"],
+  "choose": [
+    "daily habits and routine check-ins",
+    "personal streak tracking",
+    "shared accountability routines"
+  ],
+  "params": {
+    "title": {
+      "type": "string",
+      "default": "Daily Habits",
+      "description": "Heading shown in the page header"
+    }
+  },
+  "page": {
+    "name": "{{title}}",
+    "icon": "🌿",
+    "themeColor": "#15803d"
+  }
+}

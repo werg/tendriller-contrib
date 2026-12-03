@@ -62,6 +62,8 @@ Portable content does not transfer owner credentials, device identities, authori
 
 A restored page may render while its agent receiver, optional trusted workflow, or source collector is unavailable. Show those readiness states separately and verify them before promising a working live experience. Reauthorize access to private evidence; a copied ID or digest is not a grant. Do not restart sensors, timers, or external actions merely because the source snapshot mentioned them.
 
+When a restored page has a new log ID or origin, enroll it as a new child in its owner’s personal Home. Keep recovery credentials out of directory exports.
+
 ## Close the restore with a receipt
 
 After apply, show the actual destination identity, accepted counts, unchanged/skipped items, unresolved references, and required setup. Preserve a bounded import receipt that links the reviewed manifest to the result. If the reply is lost, reconcile the original operation before applying a second copy. Removing a staged import or downloaded file should describe only what that action actually removes.

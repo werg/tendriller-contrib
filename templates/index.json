@@ -1,0 +1,207 @@
+{
+  "format": "tendriller-template-catalog/v1",
+  "catalogUrl": "https://cookbooks.tendriller.dev/templates/index.json",
+  "templates": [
+    {
+      "name": "call",
+      "version": "1.0.0",
+      "title": "Live call & notes",
+      "description": "WebRTC video/audio room with captions, shared notes and hot-swappable facets.",
+      "icon": "📞",
+      "choose": [
+        "a live call or meeting room",
+        "real-time media with an agent following along"
+      ],
+      "page": {
+        "name": "{{title}}",
+        "icon": "📞",
+        "themeColor": "#0f5c6e"
+      },
+      "params": {
+        "title": {
+          "type": "string",
+          "maxLength": 200,
+          "default": "Live call & notes",
+          "description": "Page name shown in the browser and the dashboard"
+        }
+      },
+      "archive": "call.tgz",
+      "digest": "694093875cf4e41b9b7d8c5aeeeeacb4ef04ede0b33992911144711884cb30b6",
+      "files": {
+        "agent.mjs": "a619b9fedb3dd6719f7cf2cf2387fdab34706a40a5c10112c75c5542c93e5c37",
+        "build.mjs": "1c8785ff7c48be9df2b6211a6840740955c0f1a9bf5c67607fc6565a11ad70d1",
+        "domain.mjs": "ea94da5451ee4423affbddd9e8bbb5a1f14fecb8d1cfdefd898d398ed9062f5b",
+        "facets.json": "3cf102bdb462b8bc22f86d3e57cede8103d6f4771d121054afb56282d56df732",
+        "facets/notes.mjs": "dbbc017bc51c48ce71442746c9f60a5b5d9b34774f67dc543ccf455bc3b2898e",
+        "facets/stage.mjs": "3872b5f07052134f62d4d7f0dd3db7c0381ba96563d2c6b5620136ea70aa87a1",
+        "index.html": "84fc12eebf71eeef4f3c775b42db1292c846b96bc0c666aa612128fc50238481",
+        "page.mjs": "29f8c15b3169848643d11ed2f7fe3b698c213e1a6bf33e240140065f0e9a098f",
+        "setup.mjs": "d57906bc45bcec250d9ec6f7c4c5ee851e6e1b1014551e92bfb7c1d8b2e6af1f",
+        "template.json": "24bec5f1dbe179c3218c294df959efc8fe09625d231b0e088aa6afa7781fea9f",
+        "worker.mjs": "140c3145d169d886c5947d486b6a9110b43c0b50fb196b0c885e671d9b655746"
+      }
+    },
+    {
+      "name": "decision-log",
+      "version": "1.1.0",
+      "title": "Decision Log (ADR)",
+      "description": "Local-first team decision log with context, options considered, status lifecycle, and searchable history.",
+      "icon": "🧭",
+      "tags": [
+        "team",
+        "engineering",
+        "adr",
+        "planning"
+      ],
+      "choose": [
+        "architecture decision records (ADRs)",
+        "product or engineering decision log",
+        "recording rationale and alternatives with status transitions"
+      ],
+      "page": {
+        "name": "{{title}}",
+        "icon": "🧭",
+        "themeColor": "#1d4ed8"
+      },
+      "params": {
+        "title": {
+          "type": "string",
+          "default": "Decision Log",
+          "description": "Heading shown in the page header"
+        },
+        "team": {
+          "type": "string",
+          "default": "Team",
+          "description": "Team or project label"
+        }
+      },
+      "archive": "decision-log.tgz",
+      "digest": "dbe36e9cf465f83846e01c4984b145c498aadc1f7b6dd6875930c04b4dee972f",
+      "files": {
+        "domain.mjs": "8593117d9f604488c0573dce88c176ecea1e62bc4038ab5a5f2b03b5675b6d41",
+        "index.html": "f24300b62b812f6a3e080cf9c0ffe46b31efc3741af4f7746a9868b129400c5c",
+        "page.mjs": "71c0fec0d61943c0890ef1af5286e1c59b20535e353e7ed86d99ec30b272928e",
+        "template.json": "248d95d06f012773a2471990f525e873904bd8d202ebf8c9e46b67ecfb542996",
+        "tendril.json": "b84ff03a6fb2e0374fe1d2c02a0a38ee99b785cfc829a1aa19080e8dd87e59bd",
+        "worker.mjs": "44b2322a110796917be7f4d725e6630106d00e5cc28b6c36010fb16d50ffe728"
+      }
+    },
+    {
+      "name": "habit-tracker",
+      "version": "1.1.0",
+      "title": "Daily Habit Tracker",
+      "description": "Offline-first personal or shared routine tracker with daily check-ins, streaks, and weekly grid.",
+      "icon": "🌿",
+      "tags": [
+        "personal",
+        "habits",
+        "routines",
+        "tracking"
+      ],
+      "choose": [
+        "daily habits and routine check-ins",
+        "personal streak tracking",
+        "shared accountability routines"
+      ],
+      "page": {
+        "name": "{{title}}",
+        "icon": "🌿",
+        "themeColor": "#15803d"
+      },
+      "params": {
+        "title": {
+          "type": "string",
+          "default": "Daily Habits",
+          "description": "Heading shown in the page header"
+        }
+      },
+      "archive": "habit-tracker.tgz",
+      "digest": "d842142b78918b0e4283b7441895f1e30abef1661b5bfd046ab79b895df8e04e",
+      "files": {
+        "domain.mjs": "198bc82115be23a3d81e053e2dea0461190d8fce03c32b59c063abb54cef1664",
+        "index.html": "b3b03c0dff68b1e034c33615e3fde2740f1ea4954dd7310ae1f0d2b9b8390e5d",
+        "page.mjs": "5012774a86c433eb13c29092346ba63641a995fb9073c9c816a7ed7519dee9e0",
+        "template.json": "d342d79ace0f0c7b807c13e8a4300a8ba2f21f296ad7595bb086696bdd60d7a1",
+        "tendril.json": "e43c9f85ed1a8604dec9bde62a6c538c3be576227869a8824b743e6fa0c1c164",
+        "worker.mjs": "44b2322a110796917be7f4d725e6630106d00e5cc28b6c36010fb16d50ffe728"
+      }
+    },
+    {
+      "name": "inventory",
+      "version": "1.1.0",
+      "title": "Shared inventory",
+      "description": "Declarative SQL (chronolog/sql) with write RLS, preconditions and user-owned tables.",
+      "icon": "📦",
+      "choose": [
+        "tabular records with rules about who may change what",
+        "stock, bookings or anything with SQL constraints"
+      ],
+      "page": {
+        "name": "{{title}}",
+        "icon": "📦",
+        "themeColor": "#1f5f8b"
+      },
+      "params": {
+        "title": {
+          "type": "string",
+          "maxLength": 200,
+          "default": "Shared inventory",
+          "description": "Page name shown in the browser and the dashboard"
+        }
+      },
+      "archive": "inventory.tgz",
+      "digest": "4dbc128bd95e9554f27f7a30f6599cb75cd1179a624029377ae1cd63feb7c759",
+      "files": {
+        "README.md": "01cd8b5387cd2909030d420b0d718d9a8144902f922fef2501931b8d29068505",
+        "agent.mjs": "5cd401b277bd37b0ff4e384221f2168efe94694a49ca269b9b88e149c2061a29",
+        "build.mjs": "208ef94f96d141518688810eb4edfab112b5da0897a49919440ad26107e5ca01",
+        "demo.mjs": "0bc177c29dff1b8a02614b591fa2ab8535bd2a23b38e1afe2a71e2e23e258b87",
+        "domain.mjs": "f28b5b41d161d580a652b73068e92bf18ebd61a919f7e2957593b7a01672ac5f",
+        "engine.mjs": "ff9ea3ce9b15f9a15c2b99cb6d66f8509915a127ceab55874b5d22e08093bce8",
+        "index.html": "d04bafa744ed6f08508dda2eb972ddbed2b882dcf97d73bdeabaa25c9fd4a442",
+        "page.mjs": "cc9b12978cc93a4bce473d4a1f38e7afda4952c3146ec098951b6f1ae0794780",
+        "setup.mjs": "9361c3d0d5ee0c21737f2649d82ff269dd20a537f4f5d3752c9a70dc011cc113",
+        "template.json": "e8e8e180550233a494888ecfe0bd94f48eac6ce90962848b808d599a226477db",
+        "ui-state.mjs": "7438552b2987a128646a869d497be78c7639a900b01c714509c8d2fea20f1486",
+        "worker.mjs": "44b2322a110796917be7f4d725e6630106d00e5cc28b6c36010fb16d50ffe728"
+      }
+    },
+    {
+      "name": "knowledge",
+      "version": "1.0.0",
+      "title": "Knowledge & AI memory",
+      "description": "Encrypted local-first FTS5 + sqlite-vec hybrid search memory with write RLS.",
+      "icon": "🧠",
+      "choose": [
+        "searchable memory, documents or research notes",
+        "hybrid keyword and vector search"
+      ],
+      "page": {
+        "name": "{{title}}",
+        "icon": "🧠",
+        "themeColor": "#5b3c99"
+      },
+      "params": {
+        "title": {
+          "type": "string",
+          "maxLength": 200,
+          "default": "Knowledge & AI memory",
+          "description": "Page name shown in the browser and the dashboard"
+        }
+      },
+      "archive": "knowledge.tgz",
+      "digest": "4f84267c0d3c7711e955a0bd072345fba5b198f087ae645ff5dfbae07411496a",
+      "files": {
+        "README.md": "b6060d53f7ddce40ed2005e836115c016833382148e0d30bf2093afb60906bdd",
+        "agent.mjs": "5cd401b277bd37b0ff4e384221f2168efe94694a49ca269b9b88e149c2061a29",
+        "build.mjs": "f822aa2e122de1f0c877af15fe0d87c301c844f341bbd9f09c8365ff29110018",
+        "domain.mjs": "3a0e7079cdbcf50fec73df9217c73420c419c6986704bf70f626f1ad2ea3fa68",
+        "index.html": "7d8282a3ce6b89178260e94e74024eaa6c9617d685917149d03886576d903ad2",
+        "page.mjs": "31838e8693ce8f78509d697e9cc96d4c855f0823258e8791c8e4cc7b1c989658",
+        "setup.mjs": "9361c3d0d5ee0c21737f2649d82ff269dd20a537f4f5d3752c9a70dc011cc113",
+        "template.json": "d89a956260dde70649776b7ee91787cad56c331bfc61893b762da89a474de836",
+        "worker.mjs": "44b2322a110796917be7f4d725e6630106d00e5cc28b6c36010fb16d50ffe728"
+      }
+    }
+  ]
+}
