@@ -65,3 +65,9 @@ Test with Chromium's virtual authenticator (`WebAuthn.addVirtualAuthenticator` w
 Home's credential alone cannot authorize a new device. The device signs its membership from a verified scoped source grant; the target supplies the roles locally. Its Home custodian supplies authenticated epoch keys and is separately conditioned on the exact recovery-group epoch commitment. The admitted device signs its own key receipts, so retiring custody preserves otherwise valid device memberships and offline writes. After Home removal, deliver the source evidence, check that the revoked device and custodian lose effective rights, and verify that target key rotation excludes them. Redelivery of an older proof must not restore either permission. Browser enrollment and renewal require explicit approval on the target: a public source proof alone cannot authenticate an opener's supplied recovery secret. Explicit independent recovery grants remain separate authority.
 
 See [share verified information](../share-verified-information/COOKBOOK.md) for coverage, disclosure and snapshot constraints. The account/page passkey flow above is distinct from Home's maintained sharing path.
+
+When embedding Devices in a sheet, use `onAttention` to show new admission requests
+and `onAttentionEnd` to react when they finish. Track whether the page opened the
+sheet automatically, and close only that automatic presentation. A person who opens
+Devices to inspect access should keep that view when a request completes. Pending
+attention is scoped to the application and view, so another page cannot dismiss it.
