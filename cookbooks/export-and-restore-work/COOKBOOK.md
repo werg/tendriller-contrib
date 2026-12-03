@@ -62,7 +62,7 @@ Portable content does not transfer owner credentials, device identities, authori
 
 A restored page may render while its agent receiver, optional trusted workflow, or source collector is unavailable. Show those readiness states separately and verify them before promising a working live experience. Reauthorize access to private evidence; a copied ID or digest is not a grant. Do not restart sensors, timers, or external actions merely because the source snapshot mentioned them.
 
-When a restored page has a new log ID or origin, enroll it as a new child in its owner’s personal Home. Keep recovery credentials out of directory exports.
+When a restored page has a new log ID or origin, enroll it as a new child in its owner’s personal Home. Keep recovery credentials out of directory exports. Preserve the authored favicon with the portable file graph and verify that Home shows it after publication; the creation/metadata `icon` is only a fallback, not an override for restored artwork.
 
 ## Close the restore with a receipt
 
