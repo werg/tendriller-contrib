@@ -4,6 +4,8 @@ const id = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,
 const encoder = new TextEncoder();
 // Includes a 3,904-character ML-DSA-65 recipient plus the bounded question.
 const MAX_REQUEST_BYTES = 8 * 1024;
+// Leave space for the ML-DSA-65 public key and signature in the 16 KiB frame.
+const MAX_RESPONSE_BYTES = 10_000;
 export function validateObservationRequest(event, { session, requester, now = Date.now() }) {
   const value = event?.payload;
   if (event?.authorId !== requester || event.scope !== session.applicationId || !Number.isFinite(event.expiresAtMs) || event.expiresAtMs <= now
@@ -68,6 +70,9 @@ export function createObservationReview({ session, request, retainEvidence, onSt
         current.signal.throwIfAborted(); expired();
         const response = Object.freeze({ requestId: request.requestId, recipient: request.requester, operationId,
           text: reviewedText, reference, observedAt: captured ? candidateAt : null });
+        // Check the combined encoded size before a retention command can spend
+        // authority or a signal can become uncertain. Never truncate review text.
+        if (encoder.encode(JSON.stringify(response)).length > MAX_RESPONSE_BYTES) throw Error('Shorten the reviewed description before sending.');
         if (keep) {
           // The application callback submits its DECLARED command with this
           // stable operationId and frozen original task context. No auto retry.
