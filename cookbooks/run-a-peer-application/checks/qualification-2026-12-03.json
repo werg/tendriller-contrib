@@ -3,7 +3,7 @@
   "source": "0fbedcd10cac44d9478e6a9cb14502b384fc1d25",
   "sourceTree": "d99611a458e2b4bbab1168bb8d750431206a51dc",
   "archiveSha256": "7c6623a30c48418669e13482ca33d3be525f24bddc1be83174c9d1e9240a2e13",
-  "dependencyLockSha256": "1e0c1eda823666ae796b7cfec30453bbf32a3a72613078b80cf3306701c6c337",
+  "dependencyLockSha256": "58b9a0f3558c44e27c2785173f57faaf8ae5193f4ea58e6cfa4f56224393b7e2",
   "fixtures": {
     "peer-consumer.mjs": "8078953f036174e96ecca18a6e731d6996e4dbdeca02ed6b592094da3a4a3d8c",
     "peer-conversation.mjs": "270054900728aa37963ee69cb37696592ccb4209d5b85e7dc8b6eef1afe23378",
@@ -11,14 +11,14 @@
     "packed-collaboration.mjs": "25d8b462b69aa557db4e955c740e5889cc9a2b37264edd50728f538e693b0261"
   },
   "result": {
-    "logId": "f5e5fad0b405d212ec2afed41d12703a981f8dc0908285500bb736d614ca4b33",
-    "stateRoot": "534f0b51a452eb584f67cce1550dba3dddc101b2d20ef1308739b2af15659071",
+    "logId": "f3cabc8ea5a216c93bbd882164a1383245331de4420e9042f7a702893aa67f71",
+    "stateRoot": "a6ce49a070c20d3e72911b2aa6934357f4eb5b9e0966c0d60ad36eb5b06284be",
     "messages": 4,
     "claimsConverged": true,
     "simulatedRejection": "claim_required",
     "controlClosedThroughMs": "150",
     "encryptedLateOfflineAccepted": true,
-    "envelopeGroup": "3e0bce0bf374b95f900873e045d001737e4cd68bb3515364dc452482c610b044",
+    "envelopeGroup": "fefad97c05dfaa1a5c8d8b19e35b8dafe7485e63e26981986b6a45b493b1b242",
     "privateGroupRemovalForwardSecret": true,
     "reopened": true,
     "signing": "ML-DSA-65",
@@ -31,9 +31,9 @@
     "rejectsMismatchedSeedAndRecipient": true,
     "rejectsForgedSignatures": true
   },
-  "sdkSha256": "ef26299c66b9ee2e786302e54005cab54c6e0d440718979f83894e6c303ad784",
+  "sdkSha256": "f8e73def57daaa0cae84da9e2776cec7685f10a7722ee398286fb4295fd3296f",
   "collaboration": {
     "collaborationConverged": true,
-    "stateRoot": "1b5347fd60dee9ce5c2d83bc7d6314d9a587026136889e65126fe86900834ea1"
+    "stateRoot": "0aa6e31ee2fcb971344e7772ac3ea44456173af3731a4abd94790aa416078b51"
   }
 }
