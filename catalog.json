@@ -383,6 +383,8 @@
         "encrypt-rows-and-scale-group-keys"
       ],
       "sources": [
+        "tendriller:session/home-device-removal.mjs",
+        "tendriller:session/authority-proposals.mjs",
         "tendriller:docs/MEMBERSHIP.md",
         "tendriller:docs/tutorial/shared/helpers/home-authority.mjs",
         "tendriller:session/admission.mjs",
@@ -2529,7 +2531,7 @@
     {
       "id": "teams-and-cross-log-delegation",
       "title": "First-class Teams, directory URLs, and native authority",
-      "summary": "Keep Team directory ownership separate from native controller governance, pin a Team Home root for direct device grants, and use maintained observations and receive bridges for revocable access. Two-hop Personal Home delegation remains planned.",
+      "summary": "Keep Team directory ownership separate from native controller governance, invite teammates via consent-based links, pin a Team Home root for 1-hop device grants or 2-hop Personal Home delegation with multi-capability role mapping, and use maintained observations and receive bridges for revocable access.",
       "group": "Coordinate participants",
       "tags": [
         "teams",
@@ -2559,15 +2561,17 @@
         "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md",
         "tendriller:docs/INFORMATION_SHARING.md",
         "tendriller:server/src/teams.ts",
+        "tendriller:docs/tutorial/shared/helpers/team-access.mjs",
         "tendriller:session/home-sharing.mjs",
         "tendriller:scripts/test/team-native-authority.test.mjs",
         "chronolog:packages/peer-session/src/native-authority.ts",
-        "chronolog:packages/verify/src/authority-sequence.test.ts"
+        "chronolog:packages/verify/src/authority-sequence.test.ts",
+        "chronolog:packages/verify/src/team-delegation.test.ts"
       ],
       "path": "cookbooks/teams-and-cross-log-delegation/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/teams-and-cross-log-delegation/COOKBOOK.md. Keep Team directory ownership separate from native controller governance, pin a Team Home root for direct device grants, and use maintained observations and receive bridges for revocable access. Two-hop Personal Home delegation remains planned. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/teams-and-cross-log-delegation/COOKBOOK.md. Keep Team directory ownership separate from native controller governance, invite teammates via consent-based links, pin a Team Home root for 1-hop device grants or 2-hop Personal Home delegation with multi-capability role mapping, and use maintained observations and receive bridges for revocable access. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "test-adaptive-page",
