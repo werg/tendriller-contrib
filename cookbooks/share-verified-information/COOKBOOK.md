@@ -41,9 +41,9 @@ Coverage joins across all observed projections of a source. Incomparable input s
 
 ## Private proof qualification
 
-Use strict replay for current observations. The previous optional `risc0-device-registry/v1` guest and receipts certify Ed25519/X25519 semantics and are rejected by the post-quantum runtime. Relabeling those artifacts would not establish ML-DSA-65 or X-Wing predicates.
+Use strict replay for current observations. The optional device-registry proof backend is disabled pending post-quantum qualification. The previous `risc0-device-registry/v1` guest and receipts certify classical signing and wrapping semantics; the current runtime rejects those proofs. Relabeling an artifact cannot establish ML-DSA-65 or X-Wing predicates.
 
-A future private device profile needs a new ML-DSA-65 guest with the fixed FIPS context, full-sized keys and bounded execution, followed by newly pinned program/verifier binaries, receipts, and independent replay/browser qualification. The old sources and fixtures are inactive references. Unsupported proof evidence never grants permission. Until the replacement is qualified, avoid exporting a replay witness whose public verification closure contains sensitive information.
+The experimental v2 guest source verifies ML-DSA-65 with the fixed FIPS context, full-sized keys and bounded execution. Native reference and guest replay checks are useful implementation evidence, but they do not qualify a private proof. Enabling the backend requires complete new receipts, pinned program/verifier binaries, proof-system parameter review, bounded verification fuel and memory measurements, and independent browser/Worker qualification. Unsupported proof evidence never grants permission. Until that work is complete, avoid exporting a replay witness whose public verification closure contains sensitive information.
 
 ## Verify the whole lifecycle
 
