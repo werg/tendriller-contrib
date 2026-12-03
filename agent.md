@@ -50,6 +50,10 @@ Start from an [application journey](guides/use-cases.md) when the user names an 
 - [Keep evidence and interpretation separate](cookbooks/separate-evidence-interpretation/COOKBOOK.md) — Preserve original observations while allowing conclusions, labels, and explanations to evolve.
 - [Store rich media lazily over P2P without bloating host storage](cookbooks/store-lazy-peer-media/COOKBOOK.md) — Use Chronolog's unified session.content pipe for encrypted or public chunked blobs pulled on demand from peers, alongside peer-backed $publications history.
 
+### Coordinate participants
+
+- [First-class Teams, directory-tree URLs, and 2-hop cross-log authority delegation](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md) — Model a Team as a sovereign Team Home Tendril independent of any personal email, route pages cleanly under /@team/<path> and /templates/<name> while preserving browser origin isolation, and delegate blanket, qualified, or custom team access via 2-hop Personal Home <-> Team Home authority chains.
+
 ### Coordinate people and tools
 
 - [Connect an application to an assistant and choose a fallback](cookbooks/connect-chatgpt/COOKBOOK.md) — Keep application state in Chronolog while combining account-linked hosted MCP tools, on-demand event catch-up, explicit card actions, and retained local-agent routes.
