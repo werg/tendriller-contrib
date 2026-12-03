@@ -8,7 +8,7 @@ choices: ["Causal afterOps dependencies vs row-level based_on_row guards", "Auto
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "preview-agent-sql-branches"]
-sources: ["chronolog:packages/peer-session/src/assumptions.test.ts", "chronolog:packages/peer-session/src/read-view-gc.test.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/BRANCHING.md", "chronolog:docs/SHARING.md"]
+sources: ["chronolog:packages/peer-session/src/assumptions.test.ts", "chronolog:packages/peer-session/src/read-view-gc.test.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/BRANCHING.md", "chronolog:docs/SHARING.md", "chronolog:docs/STORAGE_UPGRADES.md"]
 ---
 
 # Guard CRDT edits with causal and row assumptions
@@ -40,6 +40,13 @@ adding more predicates or submitting. The corresponding reducer `ctx` helpers
 remain synchronous; the host loads a missing state page and resumes execution.
 
 ## 1. Causal operation dependencies (`afterOps` and `requiresRejected`)
+
+On an upgrade from older unscoped storage, guard receipts and execution roots must
+reopen from fully verified device-local evidence. The migration retains the old
+physical graphs but grants each log only its frozen authenticated private set.
+A missing or stale signed cache is an explicit recovery state; it must not become
+an apparently empty execution map that changes guard outcomes. Exercise retained
+stores as well as fresh sessions when qualifying these assumptions.
 
 - **`afterOps: [opId]`**: The operation only applies if every listed preceding operation was accepted in canonical timestamp order. `session.command` automatically clamps `authorTimestampMs` past referenced operations so clock skew never orders a child before its parent.
   - If the parent has not arrived yet, the child evaluates deterministically to `assumption:missing_op` without stalling unrelated work — and automatically heals to `accepted` the instant the parent arrives.

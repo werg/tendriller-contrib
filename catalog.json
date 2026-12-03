@@ -140,7 +140,10 @@
         "chronolog:packages/peer-session/src/browser-tab-owner.ts",
         "chronolog:packages/peer-session/src/session-types.ts",
         "tendriller:session/host-sync.mjs",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/SHARING.md",
+        "chronolog:docs/STORAGE_UPGRADES.md",
+        "chronolog:packages/peer-session/src/legacy-store-upgrade.ts",
+        "chronolog:packages/records/src/indexeddb-bytes-store.ts"
       ],
       "related": [
         "join-across-devices",
@@ -387,7 +390,14 @@
         "tendriller:session/admission.mjs",
         "chronolog:packages/materializer/src/std/admission.ts",
         "chronolog:packages/peer-session/src/session-types.ts",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/SHARING.md",
+        "tendriller:server/src/home-account-api.ts",
+        "tendriller:server/src/page-lifecycle.ts",
+        "tendriller:server/src/steward.ts",
+        "tendriller:server/src/router.ts",
+        "tendriller:server/src/tendril.ts",
+        "tendriller:docs/tutorial/templates/home/domain.mjs",
+        "tendriller:docs/tutorial/templates/home/page.mjs"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
       "runnable": false,
@@ -886,7 +896,9 @@
         "chronolog:packages/peer-session/src/lockbox-set.ts",
         "chronolog:packages/peer-session/src/large-groups.test.ts",
         "chronolog:docs/PERFORMANCE.md",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/SHARING.md",
+        "tendriller:docs/tutorial/shared/helpers/page-worker.mjs",
+        "tendriller:server/src/steward.ts"
       ],
       "path": "cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md",
       "runnable": false,
@@ -1054,7 +1066,8 @@
         "chronolog:packages/peer-session/src/read-view-gc.test.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/BRANCHING.md",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/SHARING.md",
+        "chronolog:docs/STORAGE_UPGRADES.md"
       ],
       "path": "cookbooks/guard-crdt-assumptions/COOKBOOK.md",
       "runnable": false,
@@ -1512,7 +1525,10 @@
         "tendriller:server/src/passkey-broker.ts",
         "tendriller:tools/cli/lib/cli.mjs",
         "tendriller:docs/PASSKEY_UNLOCK.md",
-        "tendriller:docs/INFORMATION_SHARING.md"
+        "tendriller:docs/INFORMATION_SHARING.md",
+        "tendriller:session/home-unlock.mjs",
+        "tendriller:docs/tutorial/shared/helpers/page-worker.mjs",
+        "tendriller:server/src/steward.ts"
       ],
       "path": "cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md",
       "runnable": false,
@@ -1716,7 +1732,9 @@
         "tendriller:server/src/owner-pages.ts",
         "tendriller:server/src/lifetime.ts",
         "tendriller:session/branches.mjs",
-        "tendriller:server/src/router.ts"
+        "tendriller:server/src/router.ts",
+        "tendriller:server/src/home-account-api.ts",
+        "tendriller:server/src/accounts/keys.ts"
       ],
       "path": "cookbooks/publish-forkable-public-starters/COOKBOOK.md",
       "runnable": false,
@@ -1891,7 +1909,8 @@
         "chronolog:packages/peer-session/src/snapshot.ts",
         "chronolog:packages/peer-session/src/admission.ts",
         "chronolog:packages/peer-session/src/session-branches.ts",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/SHARING.md",
+        "chronolog:docs/STORAGE_UPGRADES.md"
       ],
       "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
       "runnable": false,
@@ -2397,7 +2416,10 @@
         "chronolog:packages/peer-session/src/sharing.ts",
         "chronolog:proofs/device-registry/README.md",
         "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md",
-        "tendriller:scripts/examples/verified-sharing.mjs"
+        "tendriller:scripts/examples/verified-sharing.mjs",
+        "chronolog:docs/STORAGE_UPGRADES.md",
+        "chronolog:packages/peer-session/src/observations-options.test.ts",
+        "tendriller:session/native.mjs"
       ],
       "path": "cookbooks/share-verified-information/COOKBOOK.md",
       "runnable": false,

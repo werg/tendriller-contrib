@@ -8,7 +8,7 @@ choices: ["Instant browser-local tryout before sign-in vs real 24h private ephem
 capabilities: []
 evidence: "explained"
 related: ["develop-self-hosted-tendrils-with-git", "remix-and-snapshot-apps", "choose-page-governance", "produce-pages-from-templates"]
-sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tutorial/shared/helpers/branches-view.mjs", "tendriller:session/browser-branches.mjs", "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs", "tendriller:server/src/page-branches.ts", "tendriller:server/src/owner-pages.ts", "tendriller:server/src/lifetime.ts", "tendriller:session/branches.mjs", "tendriller:server/src/router.ts"]
+sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tutorial/shared/helpers/branches-view.mjs", "tendriller:session/browser-branches.mjs", "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs", "tendriller:server/src/page-branches.ts", "tendriller:server/src/owner-pages.ts", "tendriller:server/src/lifetime.ts", "tendriller:session/branches.mjs", "tendriller:server/src/router.ts", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/accounts/keys.ts"]
 ---
 
 # Publish public starters with temporary forks
@@ -68,6 +68,14 @@ state copy. Pending choices stay locked for exact retry, including after reload.
 Only a fresh, proven preparation rejection offers an explicit different-copy
 action; it leaves the allocated page in place. Uncertain transfers keep their
 original request and cannot be replaced from that panel.
+
+Signed-in navigation through the service root or the former dashboard entry
+opens the account's canonical Home, provisioning it when needed. Keep starter
+copying on the explicit fork flow and return the resulting page URL; do not make
+the old dashboard HTML part of the transfer protocol. The existing allocation
+routes and Home's account actions still converge on the same `allocateFork`.
+In merge review, **Approve selected changes** approves the retained exact source
+hashes; friendly wording does not broaden that selection or skip the preview.
 
 ## Live open-write public Tendrils
 

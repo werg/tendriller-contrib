@@ -8,7 +8,7 @@ choices: ["Copy application structure or authorized live state", "Independent fo
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tutorial/shared/helpers/branches-view.mjs", "tendriller:session/browser-branches.mjs", "tendriller:session/branches.mjs", "tendriller:session/private-publication.mjs", "tendriller:scripts/test/page-fork-private.test.mjs", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/materializer/src/execution-state.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:packages/peer-session/src/session-branches.ts", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tutorial/shared/helpers/branches-view.mjs", "tendriller:session/browser-branches.mjs", "tendriller:session/branches.mjs", "tendriller:session/private-publication.mjs", "tendriller:scripts/test/page-fork-private.test.mjs", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/materializer/src/execution-state.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:packages/peer-session/src/session-branches.ts", "chronolog:docs/SHARING.md", "chronolog:docs/STORAGE_UPGRADES.md"]
 ---
 
 # Remix application structure or fork a live page with reviewed merges
@@ -47,6 +47,13 @@ agent grants are outside that export. The remixer generates fresh identity and
 key material locally.
 
 ## Fork live work deliberately
+
+An existing source device must complete the scoped-CAS storage upgrade before
+forking. That upgrade freezes each saved log's private grants from its own complete,
+verified device cache. Supplying a new destination genesis, source hash or alias
+cannot claim another saved log's bytes. Missing, invalid or stale caches need
+explicit recovery; preserve the old store instead of trying to bypass the error
+with a new fork identity. See [returning-device boot](../boot-and-reconnect-private-pages/COOKBOOK.md#upgrade-an-existing-retained-store).
 
 ```sh
 tendril page fork SOURCE NEW-SLUG --name "Navigation proposal"
@@ -167,6 +174,14 @@ retention root or link to an omitted node does not let the child's reducer or
 peer export read that node. Transferring a parent pointer does not implicitly
 grant its descendants. These local grants are separate from admission roles and
 the cryptographic keys required to decrypt copied ciphertext.
+
+The same boundary applies when an older current-suite device store first adopts
+scoped CAS ownership. Its frozen migration receipt uses authenticated typed
+roots, not arbitrary bare hashes or public-to-private links. Opening a new fork
+first, or retaining an older input-ownership marker, cannot add the parent's
+private bytes to that fork's grants. Follow the
+[storage-upgrade recovery boundary](../boot-and-reconnect-private-pages/COOKBOOK.md#upgrade-storage-ownership-within-the-current-cryptographic-suite)
+before treating an existing profile as ready to copy.
 
 For resources stored inside opaque data, pass explicit `resourceRoots` as canonical
 `cas:sha256-…` references. A reference serialized into an SQL text cell is not a
@@ -305,6 +320,9 @@ A fork has a new log identity. To enable Home recovery for it, enroll the fork s
    computation as its source without treating it as locally replayed. On the
    source session, exporting a new snapshot or signing admission evidence must
    still wait for audit.
+9. Open a new log before either of two older private logs during migration. Check
+   that each older log preserves its state and resources, while the new log and
+   unrelated aliases gain no private access. Interrupt the upgrade and retry.
 
 These are verification scenarios for the adaptation, not claims of a browser run.
 

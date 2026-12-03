@@ -8,7 +8,7 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/page-lifecycle.ts", "tendriller:server/src/steward.ts", "tendriller:server/src/router.ts", "tendriller:server/src/tendril.ts", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs"]
 ---
 
 # Choose page governance and public access honestly
@@ -93,6 +93,69 @@ Administrator trust remains conditional on current policy and the original seale
 Refresh membership and action availability on `session.onChange`, including changes to `revision.basis.state` or `revision.basis.control`. A snapshot settling or losing trust can change the readable permissions without changing the application digest; do not cache authority by the digest alone.
 
 ## Keep host-level administration isolated
+
+The signed-in service entry now resolves or provisions the person's canonical
+Home; account management lives at that Home's `/_tendril/account/*` routes.
+An arbitrary page, public reader or noncanonical Home must not inherit those
+controls. A same-account agent granted to the canonical Home needs `host:read`
+for account reads and `host:manage` for supported nonfinancial changes. Billing
+payments, credential management, per-page agent grant changes, share-invitation
+creation, Home reassignment, connection revocation and account deletion require
+the owner browser. Archiving,
+deleting or deleting the host data of the canonical Personal Home also requires
+that browser session, including through bulk actions. These host permissions
+remain separate from the page's signed reducer roles.
+
+Home creates guest or display links for an owned page through
+`POST _tendril/account/t/<id>/invite`. The same-origin owner browser must be on
+the canonical Personal Home, and the target page checks its own current account
+owner before creating the link. A Home agent, guest or display link cannot use
+this route. Creating a host link does not independently admit a device to an
+encrypted log or deliver its keys; the target's signed admission rules still apply.
+
+For bulk lifecycle actions, interpret each returned page result. HTTP 200 can
+contain rejected items. Keep the requested action and selection fixed while the
+request is pending, report which pages succeeded, and retain failed selections
+for review. If the result is uncertain, refresh page status before retrying;
+do not report the entire batch as applied merely because the request succeeded.
+
+Canonical Personal and Organization Homes are excluded from automatic headroom
+and idle archival, and from automatic deletion of archived host data. Authorized
+explicit lifecycle actions remain available.
+
+By default, provisioning reuses an existing canonical Home. Concurrent requests for the same
+account and organization argument share one in-flight request within a Worker
+isolate. This is not a durable exactly-once creation guarantee across isolates,
+organization aliases or different delegated managers. After an uncertain request,
+resolve the canonical Home again before treating an allocated page as selected.
+
+### Saved Homes keep their signed reducer
+
+Home directory link rules live in the signed, hash-pinned reducer built from
+`docs/tutorial/templates/home/domain.mjs`. The current rule preserves an existing
+log binding when an update omits `logId`; changing its origin or supplying a
+different log ID requires an administrator or the link's original creator.
+Those rules reach a Home through new genesis or an authorized reducer upgrade.
+Reusing an existing canonical Home does not install a new reducer, and deploying
+new service assets alone does not replace its pinned rules. Check the saved
+Home's actual module before claiming the newer rule is active.
+
+The deployed service's owner-browser, account-ownership and lifecycle guards run
+independently of that saved reducer version. Keep their qualification separate
+from an encrypted Home reducer upgrade.
+
+### Show effective authority
+
+Render the active member list from effective reader, writer or administrator
+rights. Retained inactive rows may still explain a removal notice or provide
+verification history; their existence is not current access.
+
+A previously admitted browser can report `access-unavailable` while its effective
+roles are absent without a verified direct removal. Disable new submissions and
+keep local data and drafts. New verified evidence can restore admission; a revoked
+source grant can also leave access unavailable. Do not infer either restoration or
+confirmed removal from that phase. Local forgetting follows the controller's
+separate confirmed `selfRemoved` contract, not a temporarily missing member row.
 
 Opening a page with `openAdmission` (`openRead: true`) allows anonymous browsers to load page files and sync the public Chronolog log peer-to-peer, but it must **never** expose owner management (`_tendril/manage`), Hosted MCP (`_tendril/mcp/*`), outbound OAuth connections (`_tendril/connections/*`), or organization group rules (`_tendril/groups/*`). Keep those endpoints strictly authenticated and owner-gated (`403` for anonymous `openPublic` callers).
 
