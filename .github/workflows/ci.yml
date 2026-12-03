@@ -7,8 +7,8 @@ permissions:
   contents: read
 # Immutable integration checkpoints; update these together when source contracts change.
 env:
-  TENDRILLER_SOURCE: ef13dfe7381e072b5675105b4699d6ca7005c301
-  CHRONOLOG_SOURCE: 1abcf0cd8ccdd421938173a8fbcf9257fa51228b
+  TENDRILLER_SOURCE: 69e3db5b97ad76e894ee4b00233497c65e523d66
+  CHRONOLOG_SOURCE: e769211f009279f0e16befac5eaab51c998d574e
 jobs:
   content:
     runs-on: ubuntu-latest
@@ -56,6 +56,33 @@ jobs:
           node-version: '24'
       - run: node distribution/check.mjs --require-siblings
         working-directory: tendriller-contrib
+      - name: Verify the installed proof package against the pinned source fixtures
+        working-directory: tendriller-contrib
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync } from 'node:fs';
+          import { resolve } from 'node:path';
+          const sourceGit = args => execFileSync('git', ['-C', '../chronolog', ...args], { encoding: 'utf8' }).trim();
+          assert.equal(sourceGit(['status', '--porcelain']), '', 'Proof fixtures must come from the clean pinned checkout');
+          const dependency = JSON.parse(readFileSync('../tendriller/package.json', 'utf8')).devDependencies['@chronolog/peer-session'];
+          assert.ok(dependency.startsWith('file:'), 'Tendriller must select the exact public package archive');
+          const output = resolve(process.env.RUNNER_TEMP, 'packed-device-proof');
+          execFileSync(process.execPath, ['cookbooks/share-verified-information/checks/run-packed.mjs',
+            '--artifact', resolve('../tendriller', dependency.slice(5)),
+            '--fixtures', resolve('../chronolog/proofs/device-registry/fixtures'), '--output', output], { stdio: 'inherit' });
+          const report = JSON.parse(readFileSync(resolve(output, 'report.json'), 'utf8'));
+          assert.equal(report.source, sourceGit(['rev-parse', 'HEAD']));
+          assert.equal(report.sourceTree, sourceGit(['rev-parse', 'HEAD^{tree}']));
+          assert.equal(sourceGit(['status', '--porcelain']), '');
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installed-proof-consumer
+          path: ${{ runner.temp }}/packed-device-proof/report.json
+          if-no-files-found: error
+
 
   packed-peer:
     name: Packed peer and collaboration / Node ${{ matrix.node }}

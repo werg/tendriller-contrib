@@ -62,14 +62,14 @@ qualify the revised signer and recipient encodings.
 ## Qualified native composition, 3 December 2026
 
 The [recorded packed-consumer result](qualification-2026-12-03.json) passed on
-Node 24.22.3, Linux x64, from cookbook source
-`06974630ff33455ad53259ec513197bfe3eeb403`. Both supplied packages were built
+Node 24.22.3, Linux x64, using the unchanged consumer fixtures from
+`92ff480aeb9a96c01d670d4e941d6a22e1b31fa3`. Both supplied packages were built
 from clean sources with `dirty: false`:
 
 | Package | Source commit | Archive SHA-256 |
 | --- | --- | --- |
-| Chronolog peer session | `d8a56067340247082e3fa8eb17c5b1f4e75e20e8` | `d78f54a95d55e9d47abc39b40198d17b01bf8bbd7664858ee7bfa14a2b6a4d27` |
-| Tendriller SDK | `81aa8f7e754d7d53899b34fdf0f95ee354ec26f8` | `cdfcb9ecab9224e118eeda13fcb2fca1b25cfb9b5355a5e93bd4f5838637c1d1` |
+| Chronolog peer session | `e769211f009279f0e16befac5eaab51c998d574e` | `7b082e63127d08bef959981371994c16d805089b0e4c938e95316cbdef826ce9` |
+| Tendriller SDK | `69e3db5b97ad76e894ee4b00233497c65e523d66` | `6316bb0abb3da195328724bb3b5b2be8aeadeca2f18c866826c7b625be5df14d` |
 
 The SDK hash and source were checked against Tendriller's clean
 `dist/provenance.json`. The report records the installed dependency lock and
@@ -78,7 +78,13 @@ private SQL convergence, exact retry, group removal, native reopen and the
 public SDK collaboration scenario. It does not qualify the device-registry ZK
 proof, browser/Worker execution, network transports or deployment.
 
-The [Tendriller development guide](https://github.com/werg/tendriller/blob/HEAD/docs/DEVELOPMENT.md)
+The separate [installed proof consumer](../../share-verified-information/checks/README.md)
+qualifies both genuine fixed-v2 proof fixtures through the public dynamic/static
+APIs and cold public CAS on this same core archive. Its report records the exact
+receipt, verifier and consumer hashes. Browser/Worker proof qualification and
+actual host admission remain independently measured gates.
+
+The [Tendriller development guide](https://github.com/werg/tendriller/blob/69e3db5b97ad76e894ee4b00233497c65e523d66/docs/DEVELOPMENT.md)
 documents the maintained host, browser, native transport and first-app gates.
 Run those against the same archive graph to qualify RTC, relay, actual Worker
 storage, publication and live failover. This cookbook's fact transfer is direct,

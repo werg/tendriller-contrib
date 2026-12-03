@@ -63,6 +63,11 @@ Remote or sandboxed agents without local `git` use the exact same commit graph v
 
 Hosted MCP, `tendril mcp-stdio` and `tendril source` share one tool table (`SOURCE_TOOLS`), so the tools behave the same everywhere:
 
+Hosted source tools run as the admitted MCP participant. If its authority depends
+on another log, the session materializes the retained verified observation
+evidence before applying the current target permissions. A source publication or
+available proof object does not bypass membership or revive a revoked grant.
+
 1. `source_refs`, `source_branches`, `source_tree` and `source_read` to inspect branches, published branch policies/routes, and files (listings are paginated with `cursor`); `source_branch_policy` and `source_route` change a branch's policy and who lands on it.
 2. `source_log` and `source_diff` to inspect history and changes; `source_publication` (with optional `branch`) to see which commit tree a branch's served release was built from (`drift`).
 3. `source_commit` with `{ patch: { 'page.mjs': '...', 'old.mjs': null }, message, expectedOldSha, dryRunReducerPath: 'domain.mjs', operationId }` to dry-run any changed reducer in QuickJS and commit; `source_delete_ref` and `source_default_branch` to manage refs and the default branch. Keep `operationId` on retry: the first outcome is returned.

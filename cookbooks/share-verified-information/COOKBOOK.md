@@ -1,14 +1,14 @@
 ---
 id: "share-verified-information"
 title: "Share verified information between logs"
-summary: "Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics."
+summary: "Connect independent logs using ML-DSA signed replay or pinned device-authorization proofs, with explicit disclosure, coverage and revocation semantics."
 group: "Keep work dependable"
 tags: ["sharing", "privacy", "admission", "peers", "proofs"]
-choices: ["Disclose a replay witness or wait for a qualified private proof profile", "Display a result or maintain a revocable permission", "Deliver evidence directly or through a retrying bridge"]
+choices: ["Disclose a replay witness or use the fixed private device proof", "Display a result or maintain a revocable permission", "Deliver evidence directly or through a retrying bridge"]
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
+sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:packages/verify/src/observation-maintenance.test.ts", "chronolog:packages/verify/src/observation-publication-retention.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "chronolog:proofs/device-registry/qualification.json", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "tendriller:server/src/cloud-participants.ts", "tendriller:server/test/observations.public.test.ts"]
 ---
 
 # Share verified information between logs
@@ -47,11 +47,49 @@ the resulting permission: settling known evidence can restore a still-valid
 grant or remove a revoked one. Completion does not discover withheld source
 updates or grant authority while a projection remains unresolved.
 
-## Private proof qualification
+Background maintenance remembers newer verified evidence received during an
+active reconciliation and follows it with another pass when the inputs change.
+A settled context prevents an obsolete follow-up pass, and closing the session stops
+further scheduling. An unavailable witness or failed replay is not retried in an
+immediate loop without changed evidence. Keep showing unresolved permissions as
+pending until the accumulated coverage has been verified and materialized.
 
-Use strict replay for current observations. The optional device-registry proof backend is disabled pending post-quantum qualification. The previous `risc0-device-registry/v1` guest and receipts certify classical signing and wrapping semantics; the current runtime rejects those proofs. Relabeling an artifact cannot establish ML-DSA-65 or X-Wing predicates.
+Session-managed observation operations retain the required CAS graph until the
+exported/shared packet is fully copied or received evidence is durably
+materialized. Verification retains its inputs through the verdict; failed or
+transient work releases its temporary hold. Concurrent collection therefore
+cannot remove half-published evidence during these operations. Custom CAS
+publishers must manage their own publication lifetime using the
+[shared-store collection rules](../boot-and-reconnect-private-pages/COOKBOOK.md#keep-cas-safe-across-logs-and-tabs).
+Retention protects availability; it grants neither read access nor authority.
 
-The experimental v2 guest source verifies ML-DSA-65 with the fixed FIPS context, full-sized keys and bounded execution. Native reference and guest replay checks are useful implementation evidence, but they do not qualify a private proof. Enabling the backend requires complete new receipts, pinned program/verifier binaries, proof-system parameter review, bounded verification fuel and memory measurements, and independent browser/Worker qualification. Unsupported proof evidence never grants permission. Until that work is complete, avoid exporting a replay witness whose public verification closure contains sensitive information.
+A short-lived hosted participant needs the retained observation evidence as well
+as the public operations and CAS nodes. Tendriller passes its verified fact
+records into each cloud participant session, where Chronolog checks them again
+while materializing authority. Copying CAS bytes alone does not establish an
+observed grant. Newly learned evidence returns through the host's ordinary
+verified sync store even when the session authored no operation. The real Worker
+regression checks that both the blind host and the hosted participant recognize
+a valid grant, that a session can retain revocation evidence which removes its
+own authority, and that revocation survives restart and prevents reopening.
+
+## Private device-authorization proofs
+
+Use `risc0-device-registry/v2` for the fixed `device-authorized` predicate when its source history must remain private. The guest verifies ML-DSA-65 signed registry operations and binds the source, exact target, complete ML-DSA and X-Wing public keys, sorted operation coverage and Boolean result. A false result still teaches the receiver its source coverage. Other JSON-path and query projections use strict replay; arbitrary SQL, QuickJS and recursive private proofs require separate qualified profiles.
+
+The fixed registry has one immutable administrator and at most 64 ever-issued scoped entries, including permanent tombstones. An add fixes the target/device/wrap key; removal cannot be undone by redelivering an old grant.
+
+The receiver pins the program, verifier and proof-system roots locally. It accepts a fully resolved succinct STARK, with no Groth16 wrapper, fake receipt or publisher-selected verifier. The checked-in proof fixtures are independently verified natively and in Node, Chromium and workerd. Verification has a two-million-unit fuel ceiling, a 16 MiB WASM memory maximum, a 1 MiB receipt cap and a 32 KiB journal cap. Public certificate and disclosure metadata is separately capped at 65,536 encoded JSON bytes before parsing. Workers use the matching statically imported metered verifier through trusted host configuration; receiving a module or hash from a peer never establishes that trust.
+
+Proof generation is CPU-intensive and produces private execution checkpoints; transmit only the public receipt, journal and required verification material. The 128-operation parser bound is not a promise of practical generation latency. The STARK's security assumptions are independent of ML-DSA-65: the proof does not inherit the signature scheme's category-3 strength. See the pinned profile's [source and qualification record](../../SOURCES.md) for the actual parameters, artifact identities, runtime measurements and upstream qualifications.
+
+The witness is omitted, but source and target identities, both public keys, operation IDs/count and the result remain public. A proof does not hide previously disclosed history or make an openly retrievable log private. Target governance must still enforce the source's disclosure grant, local admission policy and all accumulated coverage. An older valid receipt cannot restore a permission after a newer signed revocation is learned.
+
+The [installed-package proof check](checks/README.md) verifies both genuine
+projection/admission fixtures through public dynamic and static APIs, publishes
+certificates into public CAS and verifies them again from a cold public closure.
+Its report binds the exact clean archive, source tree, consumer and fixture
+hashes. The pinned-siblings CI job checks those source identities again.
 
 ## Verify the whole lifecycle
 
@@ -70,7 +108,10 @@ The maintained verification suite checks that duplicated or reordered evidence c
 restore a permission after source-wide revocation knowledge, and that contradictory
 results over equal coverage are rejected. A controlled concurrent-reconciliation
 regression checks that completion waits for the target to materialize verified
-evidence before synchronous authority reads. The bounded private-projection model learns
+evidence before synchronous authority reads. Another holds an active pass while
+genuine signed history advances, then checks automatic recovery of a still-valid
+grant while a removed device remains denied; companion cases check close
+cancellation and unchanged-input retry suppression. The bounded private-projection model learns
 coverage even when a verified predicate is false; a mutation check requires forgetting
 that knowledge to produce a counterexample. These checks cover admission logic, not
 cryptographic soundness by themselves. Run the separate proof-verifier, cross-host

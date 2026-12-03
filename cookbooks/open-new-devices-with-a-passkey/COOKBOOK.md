@@ -67,7 +67,11 @@ Tell the person: "With a passkey, your new devices open this page instantly. Who
 
 ## Verify it in a browser
 
-For Home recovery, link a fresh child with `tendril home link <slug>`, open it from the personal Home in a new browser profile, and confirm the child records the new device.
+For Home recovery, use **Enable instant unlock** on the child's page card in the
+Personal Home browser and approve enrollment on the target page. The default
+recovery group is owner-device-only, so a CLI agent cannot enroll the child for
+the owner. Open the linked child from Home in a new browser profile and confirm
+the child records the new device.
 Check the full condition: the device first waits, current scoped Home evidence
 admits it, and subsequent source revocation removes its effective authority.
 An online administrator must not make the waiting step disappear through
@@ -80,6 +84,11 @@ Test with Chromium's virtual authenticator (`WebAuthn.addVirtualAuthenticator` w
 Home's credential alone cannot authorize a new device. The device signs its membership from a verified scoped source grant; the target supplies the roles locally. Its Home custodian supplies authenticated epoch keys and is separately conditioned on the exact recovery-group epoch commitment. The admitted device signs its own key receipts, so retiring custody preserves otherwise valid device memberships and offline writes. After Home removal, deliver the source evidence, check that the revoked device and custodian lose effective rights, and verify that target key rotation excludes them. Redelivery of an older proof must not restore either permission. Browser enrollment and renewal require explicit approval on the target: a public source proof alone cannot authenticate an opener's supplied recovery secret. Explicit independent recovery grants remain separate authority.
 
 See [share verified information](../share-verified-information/COOKBOOK.md) for coverage, disclosure and snapshot constraints. The account/page passkey flow above is distinct from Home's maintained sharing path.
+
+When making an authority-sensitive decision in code, await
+`session.observations.reconcile()` before reading synchronous membership. It
+waits for pending target materialization, including evidence another concurrent
+reconciliation already verified; unresolved or revoked authority still fails.
 
 When embedding Devices in a sheet, use `onAttention` to show new admission requests
 and `onAttentionEnd` to react when they finish. Track whether the page opened the

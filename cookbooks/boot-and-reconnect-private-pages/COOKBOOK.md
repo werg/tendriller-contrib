@@ -363,9 +363,11 @@ retained profile opens its session from local genesis, so a weak network never
 blocks launch. Pass `storage: liveViewStorage(profileId)` (the starter's
 `persisted-view.mjs`) with `persistKey` to `createLiveView` so the last snapshot
 is kept in the profile's IndexedDB and painted, marked stale, before the Worker
-opens. Pass the session through `adoptedSnapshotReads(session)` (same module):
-while `status.snapshot` is set it reads with `readView({ settled: false })`, so
-the adopted state renders without waiting for the newer envelopes to fold. The
+opens. Pass the session through `currentSnapshotReads(session)` (same module).
+While catching up, it uses `adoptedSnapshotReads`: when `status.snapshot` is set,
+`readView({ settled: false })` paints the adopted state without waiting for newer
+envelopes to fold. Once history is current, reads wait for local materialization
+too. The
 page runtime starts the page Worker during document boot; `openBrowserOwner`
 takes it with `tendril.takeWorker(workerUrl)` and passes it as `worker` to
 `connectTabWorkerOwner`, and constructs its own when none is handed over. A first open that fails for a transient reason (host
@@ -386,7 +388,18 @@ round turns `current` into `unknown`. A round that ended only because its link
 was closed (a tab handing over the network role) is not a failure.
 Show "Joining — waiting for approval" or "Syncing existing records…" until then
 (`zeroRecordState` in the starter's `persisted-view.mjs`) and keep Save
-available. After the back/forward cache, `attachment.resume()` re-sends status
+available. A read started before the transition may finish afterwards: its
+non-stale flag means it is a live coherent view, not that it began after the
+current host round. Call `reads.updateHistory(status.extensions?.history ?? null)`
+on status changes, pass `reads` to `createLiveView`, and derive zero-record copy
+from `zeroRecordState(reads.historyFor(shownSnapshot))`. On a transition to
+current, call `reads.refresh(live)` and refresh only the displayed snapshot's
+readiness when it completes. Do not render the returned value over a newer
+snapshot. The helper starts a fresh read if refresh first joins an older
+in-flight derive; this also handles unchanged-revision notification dedup, so a
+legitimately empty page does not wait forever for a future edit. Saved snapshots
+and earlier read generations can show their records immediately, but cannot
+certify emptiness. After the back/forward cache, `attachment.resume()` re-sends status
 and one change notice, so live views re-derive without a manual refresh.
 
 Treat `revision.basis.state` and `revision.basis.control` as part of the readable

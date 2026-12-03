@@ -8,7 +8,7 @@ choices: ["Separate private log vs envelope key group vs private group row boxes
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "manage-sensitive-data", "collect-private-responses", "setup-social-recovery", "seal-rules-and-enforce-invariants"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:packages/peer-session/src/group-policy.ts", "chronolog:packages/peer-session/src/topic-names.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/groups.mjs", "tendriller:session/groups.d.mts", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:packages/peer-session/src/group-policy.ts", "chronolog:packages/peer-session/src/topic-names.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md", "chronolog:docs/SHARING.md"]
 ---
 
 # Encrypt topics and rows with key groups, and scale group rotation
@@ -83,6 +83,10 @@ ever holding the key, so the owner's browser creates (and later rotates) the
 group on its next visit from a sealed request. Admission grants a selected
 newcomer the key in the same op, online holders heal the rest, and narrowing a
 policy rotates the dropped holders out (planned until `--apply`).
+An eligible administrator's browser also materializes missing declared groups
+from the page configuration when it opens the page. This lets a Home created by
+Cloud Steward defer its owner-device-only recovery group until an owner visits;
+the Steward does not receive that group's key.
 `session.groups.visibility('journal')` and the kit's `mountVisibilityLabel`
 say who can read it, without telling non-holders anything.
 
@@ -90,6 +94,12 @@ Initialization and template sync put reducer modules and their dependencies in
 the groups whose topics use them. A module required by default topics remains
 readable to the default group. Earlier releases of reducer code remain in the
 immutable history of the group that received them.
+
+Custom browser integrations calling the SDK's `partitionGroupReducers()` or
+`ensureDeclaredGroups()` should pass their compiled QuickJS `wasmModule` in the
+options, so reducer import analysis uses the same runtime as the session. The
+maintained page worker supplies this module automatically; native callers can
+use the default loader.
 
 For `history: 'from-join'`, an administrator rotates the group to an unlinked epoch
 when admitting a newcomer. The encrypted metadata update carries the group's current reducer

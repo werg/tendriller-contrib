@@ -875,6 +875,8 @@
       "sources": [
         "tendriller:docs/MEMBERSHIP.md",
         "tendriller:session/groups.mjs",
+        "tendriller:session/groups.d.mts",
+        "tendriller:docs/tutorial/shared/helpers/page-worker.mjs",
         "tendriller:docs/tutorial/shared/helpers/visibility.mjs",
         "chronolog:packages/peer-session/src/group-policy.ts",
         "chronolog:packages/peer-session/src/topic-names.ts",
@@ -2022,6 +2024,8 @@
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:packages/peer-session/src/fact-store.ts",
+        "chronolog:packages/records/src/bytes-store.ts",
+        "tendriller:docs/SERVERLESS_HOST.md",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:packages/peer-session/src/wrap-keys.ts",
         "chronolog:docs/SHARING.md"
@@ -2363,7 +2367,7 @@
     {
       "id": "share-verified-information",
       "title": "Share verified information between logs",
-      "summary": "Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics.",
+      "summary": "Connect independent logs using ML-DSA signed replay or pinned device-authorization proofs, with explicit disclosure, coverage and revocation semantics.",
       "group": "Keep work dependable",
       "tags": [
         "sharing",
@@ -2373,7 +2377,7 @@
         "proofs"
       ],
       "choices": [
-        "Disclose a replay witness or wait for a qualified private proof profile",
+        "Disclose a replay witness or use the fixed private device proof",
         "Display a result or maintain a revocable permission",
         "Deliver evidence directly or through a retrying bridge"
       ],
@@ -2392,17 +2396,22 @@
         "chronolog:tools/verify-crypto.mjs",
         "chronolog:packages/verify/src/observation-coverage.test.ts",
         "chronolog:packages/verify/src/observation-reconciliation-work.test.ts",
+        "chronolog:packages/verify/src/observation-maintenance.test.ts",
+        "chronolog:packages/verify/src/observation-publication-retention.test.ts",
         "chronolog:specs/tla/PrivateProjectionCoverage.tla",
         "chronolog:packages/peer-session/src/observations.ts",
         "chronolog:packages/peer-session/src/sharing.ts",
         "chronolog:proofs/device-registry/README.md",
+        "chronolog:proofs/device-registry/qualification.json",
         "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md",
-        "tendriller:scripts/examples/verified-sharing.mjs"
+        "tendriller:scripts/examples/verified-sharing.mjs",
+        "tendriller:server/src/cloud-participants.ts",
+        "tendriller:server/test/observations.public.test.ts"
       ],
       "path": "cookbooks/share-verified-information/COOKBOOK.md",
-      "runnable": false,
+      "runnable": true,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-verified-information/COOKBOOK.md. Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-verified-information/COOKBOOK.md. Connect independent logs using ML-DSA signed replay or pinned device-authorization proofs, with explicit disclosure, coverage and revocation semantics. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "show-agent-progress",
