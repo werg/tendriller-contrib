@@ -8,7 +8,7 @@ choices: ["Disclose a replay witness or wait for a qualified private proof profi
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
+sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
 ---
 
 # Share verified information between logs
@@ -39,6 +39,14 @@ A reducer may query the configured `$observations` relationship or call `ctx.obs
 
 Coverage joins across all observed projections of a source. Incomparable input sets require union replay or a new proof over their union. An older valid proof cannot overwrite knowledge of newer history. Identical authenticated evidence and held target history produce identical results, independent of delivery order; permanently withheld evidence cannot be discovered by this protocol.
 
+After receiving newer evidence, await `target.observations.reconcile()` before
+reading synchronous membership or making an authority-sensitive decision. The
+call waits for pending target materialization even when another reconciliation
+has already supplied sufficient verified evidence. Check its `pending` count and
+the resulting permission: settling known evidence can restore a still-valid
+grant or remove a revoked one. Completion does not discover withheld source
+updates or grant authority while a projection remains unresolved.
+
 ## Private proof qualification
 
 Use strict replay for current observations. The optional device-registry proof backend is disabled pending post-quantum qualification. The previous `risc0-device-registry/v1` guest and receipts certify classical signing and wrapping semantics; the current runtime rejects those proofs. Relabeling an artifact cannot establish ML-DSA-65 or X-Wing predicates.
@@ -60,7 +68,9 @@ The initial replay profile is bounded to root logs with open source replay conte
 
 The maintained verification suite checks that duplicated or reordered evidence cannot
 restore a permission after source-wide revocation knowledge, and that contradictory
-results over equal coverage are rejected. The bounded private-projection model learns
+results over equal coverage are rejected. A controlled concurrent-reconciliation
+regression checks that completion waits for the target to materialize verified
+evidence before synchronous authority reads. The bounded private-projection model learns
 coverage even when a verified predicate is false; a mutation check requires forgetting
 that knowledge to produce a counterexample. These checks cover admission logic, not
 cryptographic soundness by themselves. Run the separate proof-verifier, cross-host

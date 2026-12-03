@@ -2375,6 +2375,7 @@
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:tools/verify-crypto.mjs",
         "chronolog:packages/verify/src/observation-coverage.test.ts",
+        "chronolog:packages/verify/src/observation-reconciliation-work.test.ts",
         "chronolog:specs/tla/PrivateProjectionCoverage.tla",
         "chronolog:packages/peer-session/src/observations.ts",
         "chronolog:packages/peer-session/src/sharing.ts",
