@@ -19,7 +19,7 @@ It is a speed-up, never a requirement. Browsers without the WebAuthn PRF extensi
 
 ## What happens underneath
 
-The page holds a **keyring**: an ordinary member that can only read, whose ML-DSA-65 signing and X-Wing wrap keys are domain-separated derivations from the passkey's PRF output. An administrator device adds it once. From then on every key rotation seals the new key to the keyring's public keys, so nobody is ever asked for the passkey again until a new device needs it.
+The page holds a **keyring**: an ordinary member that can only read, whose ML-DSA-65 signing and ML-KEM-768 wrap keys are domain-separated derivations from the passkey's PRF output. An administrator device adds it once. From then on every key rotation seals the new key to the keyring's public keys, so nobody is ever asked for the passkey again until a new device needs it.
 
 The new device evaluates the passkey, rebuilds the keyring's keys, opens the keyring's sealed keys and signs one operation as the keyring. That operation admits the device with exactly the owner rights the page's policy already grants to the owner's signed-in devices, and seals the keys to the device's own keys. The host checks the operation like any other and learns nothing secret.
 
@@ -40,7 +40,6 @@ device; a passkey shortcut is an explicit choice of admission authority.
 | --- | --- | --- |
 | `account` (default) | Most owners: one passkey, one prompt, every page | The passkey lives on the service origin. Its broker gives each page only a secret derived for that page's origin, but the broker code itself is served by the host. |
 | `page` | The owner does not want to trust the host-served broker, or the page has a custom domain | One passkey per page in the password manager. |
-| `home` | Recovery from a personal Home, including browsers without WebAuthn PRF | Verified device evidence controls admission; an epoch-bound keyring supplies custody. Home epoch rotation expires that custody. Renew with a fresh secret from an authorized target administrator and Home device; a new target device may wait for a current key holder until renewal. |
 | `off` | New devices must wait for a person or the agent (paranoid mode, shared computers) | No instant open. |
 
 The agent decides and tells the person in plain words. Keep the browser simple: the person sees only **Set up a passkey** in Devices and access and **Open with passkey** on a waiting device.
@@ -67,7 +66,7 @@ Tell the person: "With a passkey, your new devices open this page instantly. Who
 
 ## Verify it in a browser
 
-For Home recovery, link a fresh child with `tendril home link <slug>`, open it from the personal Home in a new browser profile, and confirm the child records the new device.
+For Home access, connect a fresh child from an authorized Home browser, open it in a new browser profile, and confirm the child records the new device. The native `tendril home link <slug>` route requires an owner or organization-administrator attachment that holds the private Home access-group key; default Home access groups exclude ordinary workspace agents, so they must direct the person to the browser flow.
 Check the full condition: the device first waits, current scoped Home evidence
 admits it, and subsequent source revocation removes its effective authority.
 An online administrator must not make the waiting step disappear through
@@ -77,7 +76,27 @@ Test with Chromium's virtual authenticator (`WebAuthn.addVirtualAuthenticator` w
 
 ## Home sharing and revocation
 
-Home's credential alone cannot authorize a new device. The device signs its membership from a verified scoped source grant; the target supplies the roles locally. Its Home custodian supplies authenticated epoch keys and is separately conditioned on the exact recovery-group epoch commitment. The admitted device signs its own key receipts, so retiring custody preserves otherwise valid device memberships and offline writes. After Home removal, deliver the source evidence, check that the revoked device and custodian lose effective rights, and verify that target key rotation excludes them. Redelivery of an older proof must not restore either permission. Browser enrollment and renewal require explicit approval on the target: a public source proof alone cannot authenticate an opener's supplied recovery secret. Explicit independent recovery grants remain separate authority.
+Home is a separate group receive-bridge flow, not a passkey keyring scope. A target
+administrator verifies the Home root and its owner-only `homeAccess` group epoch,
+then installs a bridge encrypted to that group's derived recipient key. Home
+stores the bridge identifier and group, never a reusable recovery secret.
+
+A device requires a verified native grant for the exact target. An allowed child
+origin cannot issue that grant; an unknown device requires explicit controller
+approval, and quorum proposals stay pending. The Home group holder opens the
+bridge inside its Worker and rewraps the target keys to that exact authorized
+device. The device signs its own admission and key receipt, preserving its
+otherwise valid membership and offline writes when delivery is unavailable.
+
+Revoke the native device generation to retract its target permissions. Ordinary
+Home member removal is distinct; source group rotation expires an old bridge.
+Deliver the new evidence, verify target rotation debt and repair excludes the old
+recipients, and confirm old packets cannot restore permission. Renew an expired
+bridge using an authorized Home device and target administrator; no fresh bearer
+secret is created. Target enrollment confirms the origin and exact Home root,
+with proof material sent over a bound browser exchange rather than in the URL.
+Old Home bearer links require explicit relinking. Independent account/page
+passkeys and target recovery grants remain separate authority.
 
 See [share verified information](../share-verified-information/COOKBOOK.md) for coverage, disclosure and snapshot constraints. The account/page passkey flow above is distinct from Home's maintained sharing path.
 
@@ -86,3 +105,7 @@ and `onAttentionEnd` to react when they finish. Track whether the page opened th
 sheet automatically, and close only that automatic presentation. A person who opens
 Devices to inspect access should keep that view when a request completes. Pending
 attention is scoped to the application and view, so another page cannot dismiss it.
+
+The unified sequence proof API can evaluate native-authority queries over controller endorsements, but does not automatically activate Home admission or deliver wrapping keys. Keep source proof verification, target permission, and authorized group-key delivery as distinct required steps. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+
+New Home roots are founded by the owner browser's native controller policy. Organization setup explicitly selects cryptographic controllers and threshold; OAuth group membership and passkey recovery remain separate adapters. Neither sign-in nor recovering an ordinary Home member automatically completes a native device-authority proposal. A legacy host-founded Home must be recreated and its targets explicitly relinked.

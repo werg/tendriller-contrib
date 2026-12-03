@@ -14,8 +14,8 @@ npm run test:packed-peer -- \
 The runner checks the archive's `provenance.json` and file digests and installs with lifecycle
 scripts disabled. The report records the archive, fixture and dependency-lock
 hashes plus observed results. The scenario opens two native stores, checks the
-ML-DSA-65 signer/signature and X-Wing recipient sizes, distributes
-epoch keys in signed X-Wing lockboxes, checks ML-DSA-65 mailbox proofs and padded anonymous envelopes, races
+ML-DSA-65 signer/signature and ML-KEM-768 recipient sizes, distributes
+epoch keys in signed ML-KEM-768 lockboxes, checks ML-DSA-65 mailbox proofs and padded anonymous envelopes, races
 disconnected SQL claims, and merges the signed facts in both directions. It
 checks the revised losing claim, byte-for-byte retention of the encrypted
 signed intent on retry, a `session.simulate()` dry run
@@ -23,7 +23,7 @@ that stores nothing, the rejected completion by the wrong signer, and the
 chronological conversation.
 
 Negative checks reject a signing seed paired with another valid identity,
-incorrect seed sizes, noncanonical/classical-sized identities, an X-Wing box
+incorrect seed sizes, noncanonical/classical-sized identities, an ML-KEM-768 box
 opened by the wrong recipient, a classical-sized recipient, and mutated or
 classical-sized operation signatures. Observation-request tests separately
 reject recipients and authenticated authors that differ after the first
@@ -44,12 +44,12 @@ replica sees the topic's group binding but holds no key for it, and `$keys`
 does not name the topic. It unseals a group box sealed before its removal but
 not one sealed after. Both replicas report identical `public` and `default`
 partition roots. The original signer then reopens offline with the same
-projection and identical X-Wing recipient key.
+projection and identical ML-KEM-768 recipient key.
 
 The scenario needs a clean post-quantum Chronolog archive with scoped key groups
-(`session.groups`, `chronolog/groups`). Devices expose one X-Wing `wrapKey`;
+(`session.groups`, `chronolog/groups`). Devices expose one ML-KEM-768 `wrapKey`;
 ML-DSA-65 public keys are 1,952 bytes and signatures are 3,309 bytes.
-The runner never treats participant keys as 32-byte content hashes. X-Wing is
+The runner never treats participant keys as 32-byte content hashes. ML-KEM-768 is
 mandatory even when `minSuite` is omitted; the scenario exercises that default and
 checks the private-group epoch's explicit suite and original log scope through
 ordinary group creation, unsealing and removal.
@@ -75,8 +75,8 @@ The SDK hash and source were checked against Tendriller's clean
 `dist/provenance.json`. The report records the installed dependency lock and
 exact fixture hashes. It covers the PQ identity and envelope checks above,
 private SQL convergence, exact retry, group removal, native reopen and the
-public SDK collaboration scenario. It does not qualify the device-registry ZK
-proof, browser/Worker execution, network transports or deployment.
+public SDK collaboration scenario. It does not qualify the sequence ZK
+proof profiles, browser/Worker execution, network transports or deployment.
 
 The [Tendriller development guide](https://github.com/werg/tendriller/blob/HEAD/docs/DEVELOPMENT.md)
 documents the maintained host, browser, native transport and first-app gates.

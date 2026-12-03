@@ -8,7 +8,7 @@ choices: ["Disclose a replay witness or wait for a qualified private proof profi
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
+sources: ["chronolog:docs/SEQUENCE_PROOFS.md", "chronolog:proofs/sequence/README.md", "chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "chronolog:docs/VERIFIED_SHARING.md", "chronolog:packages/peer-session/src/key-groups.ts", "chronolog:packages/protocol/src/receive-bridge.ts", "tendriller:session/home-sharing.mjs", "tendriller:docs/INFORMATION_SHARING.md"]
 ---
 
 # Share verified information between logs
@@ -31,7 +31,7 @@ const result = await target.observations.get('directory');
 
 A small projection does **not** make its replay witness private. This profile reveals the complete public verification closure, including control history, code and relevant CAS data. Private logs may export their public control partition. Do not export sensitive application history through this path.
 
-For continued delivery, use `followObservation({source, target, exportName: 'summary', onError})` from `@chronolog/peer-session`. Await `ready`, observe errors, and call `close()` when the bridge ends. Imported evidence then synchronizes among target participants normally. Neither endpoint has to trust the bridge to compute correctly.
+For continued delivery, use `followObservation({source, target, exportName: 'summary', onError})` from `@chronolog/peer-session`. Await `ready`, observe errors, and await `close()` when the bridge ends. It uses recipient-bound `prepareExport` packets and incremental CAS hydration, releasing transport holds on completion, cancellation or failure. Imported evidence then synchronizes among target participants normally. Neither endpoint has to trust the bridge to compute correctly.
 
 ## Consume a maintained condition
 
@@ -49,22 +49,54 @@ updates or grant authority while a projection remains unresolved.
 
 ## Private proof qualification
 
-Use strict replay for current observations. The optional device-registry proof backend is disabled pending post-quantum qualification. The previous `risc0-device-registry/v1` guest and receipts certify classical signing and wrapping semantics; the current runtime rejects those proofs. Relabeling an artifact cannot establish ML-DSA-65 or X-Wing predicates.
-
-The experimental v2 guest source verifies ML-DSA-65 with the fixed FIPS context, full-sized keys and bounded execution. Native reference and guest replay checks are useful implementation evidence, but they do not qualify a private proof. Enabling the backend requires complete new receipts, pinned program/verifier binaries, proof-system parameter review, bounded verification fuel and memory measurements, and independent browser/Worker qualification. Unsupported proof evidence never grants permission. Until that work is complete, avoid exporting a replay witness whose public verification closure contains sensitive information.
+Choose native authority or outbox evidence for their isolated semantics, replay for general disclosed computation, and the unified `risc0-sequence/v1` proof profile for its supported private claims. The obsolete device-registry proof backend is removed. Fresh authentication, authorization and native-authority snapshot receipts for the current native-authority images have been produced and independently verified together. That result does not qualify every profile or platform: records receipts, proof-system review and the full portable verification matrix remain pending. Consult the sequence implementation report and Tendriller implementation ledger for exact image identities and measured verification costs. Unsupported evidence never grants permission. Do not disclose a sensitive replay witness merely because a desired private profile remains unavailable.
 
 ## Verify the whole lifecycle
 
-Tendriller's `node scripts/examples/verified-sharing.mjs` runs a three-log public-package example: separate device authority and project exports feed a Home view, producers stop before verification, a cold peer reconstructs the result, and later evidence retracts a dependent note without disturbing the independent project observation.
+Tendriller's `node scripts/examples/verified-sharing.mjs` runs a three-log public-package example: a native controller-endorsed device grant and a general project replay export feed a Home view. Producers stop before verification, a cold peer reconstructs the result, and later native revocation evidence retracts a dependent note without disturbing the independent project observation.
 
 - Deliver the same valid packets in different orders, including incomparable frontiers; reconcile and compare target revisions.
 - Remove or revoke a source grant, deliver the evidence after a target write, and check that effective permissions and dependent state retract.
 - Redeliver an old valid proof and confirm that it cannot resurrect permission.
 - Cold-boot a target from retained facts and CAS; check blind-host and participant agreement.
-- Verify rotation debt after key exposure. Reusing an old shared custody secret cannot safely restore access to fresh epochs.
+- Verify rotation debt after key exposure. A retired group receive bridge cannot supply new target epochs; renewal requires the target administrator's explicit permission for the current source epoch.
 - Stop the bridge, work offline, then reconnect and deliver every retained update. Label availability limits honestly.
 
-The initial replay profile is bounded to root logs with open source replay context, at most 1,024 signed operations and 16 MiB history, metered execution, and a single source hop. Sharing-dependent snapshots retain evidence but require signed history before adoption. General recursive composition and arbitrary private proof programs need additional qualified profiles.
+Native authority and replay share canonical CAS pages, bounded per-operation verification and a one-million-operation profile capacity. Cold verification remains linear; warm execution reuse requires the identical complete authority and observation context. Composed observations share a verification graph and budgets; exact verified dependency contexts determine whether a result remains usable after upstream knowledge changes. Sharing-dependent snapshots retain evidence but require signed history before adoption. Arbitrary private QuickJS/SQLite programs require additional qualified proof profiles.
+
+Home uses the general `prepareReceiveBridge` / `exportReceiveBridge` /
+`openReceiveBridge` / `acceptReceiveBridge` flow. Its private directory stores
+bridge identifiers, never per-page bearer secrets or a shared signing identity.
+The target grants specified group-key access to a source epoch; an independently
+authorized device signs its own admission and durable key receipts. An unknown
+device requires explicit Home controller approval, and replacing an existing
+standalone administrator grant retires that grant before conditional admission.
+Revocation must not restore the retired independent grant. Routine authorization
+and encrypted outboxes work without a ZK prover. The native peerless and
+desktop/phone Home lifecycle checks pass against the clean integration package;
+complete repository and release qualification are separate gates.
+
+A receive bridge grants key access without adding a shared signing principal to
+target membership. Personal Home's access group excludes agents and belongs to
+the owner; an organization uses its administrator group with agents excluded.
+Controller endorsements govern device authorization separately: any holder of
+the access-group key can decrypt the bridged history, even when controller
+changes require a quorum. Select both audiences deliberately.
+
+Bridge keys include the actual authenticated backward key chain. Before releasing
+ciphertext, record exposure for every reachable ancestor, both for the source
+group recipient and for each exact device receiving a rewrapped capsule. The
+target verifies the complete exposure closure before installing keys; stripping
+ancestor notices must fail. A chain break grants no earlier keys. These bridges
+currently require visible-history target groups and reject from-join history.
+Source epoch retirement leaves the target's bridge descriptor for audit but
+disables delivery and creates rotation debt for exposed keys. It does not erase
+previously disclosed plaintext or independently revoke native device membership.
+
+Replay exports may omit independent key-exposure facts only when neither replay
+nor the projected query reads them. The verifier rejects exposure-dependent
+execution, including nested or caught reads, rather than asserting an empty
+exposure set. Rotation-debt checks still use the locally retained exposure facts.
 
 The maintained verification suite checks that duplicated or reordered evidence cannot
 restore a permission after source-wide revocation knowledge, and that contradictory
@@ -77,3 +109,53 @@ cryptographic soundness by themselves. Run the separate proof-verifier, cross-ho
 determinism, Lean and symbolic crypto checks. Use `pnpm verify:crypto --require-tools`
 for qualification: every native model must succeed; missing tools, counterexamples and
 inconclusive results fail. The symbolic models remain abstractions of protocol behavior.
+
+## Programmable sequence proofs
+
+Use `verifyEvidence` to authenticate source/program evidence before joining its
+coverage into persistent source knowledge. A valid but incomparable proof still
+contributes evidence; use its result only after its coverage includes the union.
+The convenience `verify` method additionally checks an explicit coverage requirement.
+
+The standalone `createSequenceProofVerifier` API verifies a query receipt together
+with every matching operation-authentication receipt. The source of truth is the
+original signed operation sequence; intermediate state is a proved derivative.
+The receiver independently selects the source, program and required coverage.
+Authentication proofs are reusable across narrow predicates, aggregates and
+records-topic snapshots. A final predicate can hide the underlying aggregate.
+
+`signed-updates` establishes authored content, not source acceptance. Accepted
+records and native authority authorization have their own pinned governance
+profiles. The snapshot profile reconstructs the complete bounded records topic
+from empty genesis; it does not certify arbitrary QuickJS/SQLite or native
+execution-state checkpoints. Encrypted-operation histories and branch ancestry
+are outside this profile.
+
+The standalone verifier grants no membership. The observation dispatcher checks
+the pinned sequence profile and joins its independently verified coverage; the
+target's admission policy decides whether the particular projection grants rights.
+Consult Chronolog's sequence proof implementation report for actual receipt,
+browser and performance qualification. No coverage root proves that a peer has
+seen every operation, and no ZK receipt erases already disclosed information.
+
+Native authority owns device enrollment: `session.authority.endorse`, `trust`, `export` and `join` use isolated controller operations and 64-hex generation commitments. Native outboxes name an authority origin (or `self`) and channels. Exact-recipient private invitation capsules add pending receive permission without member powers, record key exposure before ciphertext publication and permit owner-side self-admission with other participants offline. The sharing specification listed in this cookbook's sources documents current limits.
+
+For histories exceeding one packet, use `authority.prepare(query)`,
+`observations.prepare(projection)`, or `outbox.prepare(operation, index)` and
+bounded `readNodes(hashes)` transfers. Carry the returned `verification` handle
+between `observations.verifyStep(packet, {verification})` calls; keep it through
+dependent consumption, then `cancelVerification` in `finally`. `receiveStep`
+additionally persists completed evidence and releases its temporary hold. Verify
+reciprocal bridge evidence without importing it as a maintained observation, so
+transport does not accidentally create a dependency cycle. An empty missing list
+means bounded local verification work remains: yield and continue. Source packets
+carry independent `transfer` leases; release each exact lease after acknowledgment
+or cancellation. `preparedTransfers()` discovers crash-surviving acquisitions for
+explicit cleanup. `export` remains a complete-packet convenience limited to 64 MiB.
+
+Canonical pages remove the former small native and generic history-certificate
+ceilings, including Home group and receive-bridge queries. Locally verified prefix
+folds bind the source, program, predecessor and complete authority/context; late
+earlier operations and newly learned revocations invalidate affected reuse. The
+profile still limits coverage to one million IDs and enforces memory and work
+budgets. Do not promise unlimited storage or constant cold verification cost.

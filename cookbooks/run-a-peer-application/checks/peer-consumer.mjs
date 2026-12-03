@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { createApplicationSession, createLogGenesis, decodeEncryptedEnvelope, decodeSignedOperation, verifySignedOperation,
-  exportSigningIdentity, importSigningIdentity, importSigningPrivateKey, generateXWingKeyPair,
-  hpkeSealBase, hpkeOpenBase, hexToBytes, MLDSA65_PUBLIC_KEY_BYTES, MLDSA65_SIGNATURE_BYTES, XWING_PUBLIC_KEY_BYTES } from '@chronolog/peer-session';
+  exportSigningIdentity, importSigningIdentity, importSigningPrivateKey, generateMlKemKeyPair,
+  hpkeSealBase, hpkeOpenBase, hexToBytes, MLDSA65_PUBLIC_KEY_BYTES, MLDSA65_SIGNATURE_BYTES, MLKEM_PUBLIC_KEY_BYTES } from '@chronolog/peer-session';
 import { replayBlindHostControl } from '@chronolog/peer-session/kernel';
 import { openNativeDevice } from '@chronolog/peer-session/native';
 import { conversationImports, conversationTopics } from './peer-conversation.mjs';
@@ -21,18 +21,18 @@ const aliceWrapKey = a.wrapKey.publicKey;
 const bobKey = b.identity.publicKey;
 assert.equal(aliceKey.length, MLDSA65_PUBLIC_KEY_BYTES * 2);
 assert.equal(bobKey.length, MLDSA65_PUBLIC_KEY_BYTES * 2);
-assert.equal(a.wrapKey.publicKey.length, XWING_PUBLIC_KEY_BYTES * 2);
-assert.equal(b.wrapKey.publicKey.length, XWING_PUBLIC_KEY_BYTES * 2);
+assert.equal(a.wrapKey.publicKey.length, MLKEM_PUBLIC_KEY_BYTES * 2);
+assert.equal(b.wrapKey.publicKey.length, MLKEM_PUBLIC_KEY_BYTES * 2);
 for (const device of [a, b]) {
   assert.match(device.identity.publicKey, new RegExp(`^[a-f0-9]{${MLDSA65_PUBLIC_KEY_BYTES * 2}}$`, 'u'));
-  assert.match(device.wrapKey.publicKey, new RegExp(`^[a-f0-9]{${XWING_PUBLIC_KEY_BYTES * 2}}$`, 'u'));
+  assert.match(device.wrapKey.publicKey, new RegExp(`^[a-f0-9]{${MLKEM_PUBLIC_KEY_BYTES * 2}}$`, 'u'));
 }
 // Full-size but mismatched private material must fail, as must malformed seeds.
 const retainedIdentity = await exportSigningIdentity(a.identity);
 await assert.rejects(importSigningIdentity({ ...retainedIdentity, publicKey: bobKey }), /AUTHORITY_SIGNER_MISMATCH/);
 for (const length of [31, 33]) {
   await assert.rejects(importSigningPrivateKey(new Uint8Array(length)));
-  assert.throws(() => generateXWingKeyPair(new Uint8Array(length)));
+  assert.throws(() => generateMlKemKeyPair(new Uint8Array(length)));
 }
 for (const publicKey of [aliceKey.slice(0, 64), aliceKey.toUpperCase(), 'zz' + aliceKey.slice(2)]) {
   await assert.rejects(importSigningIdentity({ ...retainedIdentity, publicKey }), /AUTHORITY_HEX_INVALID/);
@@ -52,7 +52,7 @@ const created = await createLogGenesis({
   creator: seed(a, true), members: [seed(b)], privateLog: true,
   imports: conversationImports,
   topics: { ...conversationTopics, ...taskTopics, groups: { module: 'chronolog/groups', export: 'privateGroups' } },
-  // Omitting minSuite still requires X-Wing; metadata protections are independent.
+  // Omitting minSuite still requires ML-KEM-768; metadata protections are independent.
   keysPolicy: { hideEnvelopeAuthor: true, paddingBucketBytes: 1024 },
   seals: { reducers: ['conversation'] },
 });
@@ -61,7 +61,7 @@ const sessions = [];
 try {
   const alice = await createApplicationSession({ ...options, device: a });
   sessions.push(alice);
-  assert.equal(alice.topic('$keys').groups.default.policy.minSuite, 'hpke-xwing-aes256gcm');
+  assert.equal(alice.topic('$keys').groups.default.policy.minSuite, 'hpke-mlkem768-aes256gcm');
   const bob = await createApplicationSession({ ...options, device: b });
   sessions.push(bob);
   const submit = (session, command, input, operationId, time) =>
@@ -214,8 +214,8 @@ try {
     logId: created.logId, stateRoot: root, messages: messages.length, claimsConverged: true,
     simulatedRejection: preview.rejectionCode, controlClosedThroughMs: '150', encryptedLateOfflineAccepted: true,
     envelopeGroup: envelope.groupId, privateGroupRemovalForwardSecret: true, reopened: true,
-    signing: 'ML-DSA-65', wrapping: 'hpke-xwing-aes256gcm', defaultSuiteRequired: true, exactSignedRetry: true,
-    signingPublicKeyBytes: MLDSA65_PUBLIC_KEY_BYTES, mailboxSignatureBytes: MLDSA65_SIGNATURE_BYTES, wrapPublicKeyBytes: XWING_PUBLIC_KEY_BYTES, rejectsMismatchedSeedAndRecipient: true, rejectsForgedSignatures: true,
+    signing: 'ML-DSA-65', wrapping: 'hpke-mlkem768-aes256gcm', defaultSuiteRequired: true, exactSignedRetry: true,
+    signingPublicKeyBytes: MLDSA65_PUBLIC_KEY_BYTES, mailboxSignatureBytes: MLDSA65_SIGNATURE_BYTES, wrapPublicKeyBytes: MLKEM_PUBLIC_KEY_BYTES, rejectsMismatchedSeedAndRecipient: true, rejectsForgedSignatures: true,
   }));
 } finally {
   await Promise.allSettled(sessions.reverse().map(session => session.close()));

@@ -18,7 +18,7 @@
 
 ## Access and identity
 
-- [Encrypt topics and rows with key groups, and scale group rotation](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md): Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require X-Wing key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets.
+- [Encrypt topics and rows with key groups, and scale group rotation](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md): Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require ML-KEM-768 key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets.
 - [Open a private page on a new device with a passkey](cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md): Let the owner's new phone or laptop open an encrypted page at once, with no agent or other device online, by unlocking a reader-only keyring member with a synced passkey.
 - [Set up trusted backup contacts for social recovery](cookbooks/setup-social-recovery/COOKBOOK.md): Protect encrypted spaces against total device loss using M-of-N trusted backup contacts who hold encrypted recovery shares and must meet the chosen threshold.
 

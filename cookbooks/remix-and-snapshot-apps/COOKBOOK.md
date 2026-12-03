@@ -283,7 +283,7 @@ logs the shared admission checkpoint closes public control history only. See
 [history admission](../make-results-final/COOKBOOK.md).
 
 For a Notes fork that includes photo evidence, edit a caption and verify that the note still opens the original content reference. Deleting and undoing the note should restore both the reference and the revision at capture.
-A fork has a new log identity. To enable Home recovery for it, enroll the fork separately with `tendril home link <fork-slug>` and verify the child’s keyring.
+A fork has a new log identity. Connect it separately from an authorized Home browser using “Connect Home access”, and explicitly approve its device for the new target. Verify the target's receive bridge and native device authorization independently. The CLI `tendril home link <fork-slug>` requires an attachment holding Home's private access group; ordinary workspace agents are excluded. Copying a source page's bridge descriptor does not authorize the fork.
 
 
 ## Verify the intended boundary
@@ -303,13 +303,14 @@ A fork has a new log identity. To enable Home recovery for it, enroll the fork s
    recipients can still decrypt with source scope and unrelated new readers cannot.
 7. Lose the page-creation or merge reply, retry the retained intent and operation
    ID, and confirm no duplicate page origin or duplicate imported effect.
-8. Start from an administrator-trusted snapshot. Confirm the fork records that
-   computation as its source without treating it as locally replayed. On the
-   source session, exporting a new snapshot or signing admission evidence must
-   still wait for audit.
+8. Offer a forged administrator-signed snapshot without original history.
+   Confirm no fork, checkpoint, reads or exported state can adopt its candidate
+   computation. Fetch the originals and independently verify before continuing.
 
 These are verification scenarios for the adaptation, not claims of a browser run.
 
 ## Verified cross-log sharing
 
-A foreign observation needs independently verified ancestry to genesis; an administrator-trusted snapshot or branch rewrite does not prove its source state. Sharing-dependent snapshots carry verified evidence but currently require signed history before frontier adoption, so cold peers must complete ordinary history sync. Fact packing remains safe; destructive history compaction is disabled for maintained contexts. See [share verified information](../share-verified-information/COOKBOOK.md).
+A foreign observation needs independently verified ancestry to genesis; an administrator-signed snapshot or branch rewrite does not prove its source state. Sharing-dependent snapshots carry verified evidence but currently require signed history before frontier adoption, so cold peers must complete ordinary history sync. Fact packing remains safe; original signed history remains recoverable for independent replay. See [share verified information](../share-verified-information/COOKBOOK.md).
+
+A sequence-proved records snapshot is derived from original operations under a pinned empty genesis. It is not a native execution checkpoint and cannot replace branch ancestry or initialize a resumed kernel without its required execution state. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).

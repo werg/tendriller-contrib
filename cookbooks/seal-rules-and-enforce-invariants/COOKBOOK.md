@@ -4,7 +4,7 @@ title: "Seal immutable rules, verify cross-topic invariants, and preview edits w
 summary: "Write self-describing reducers with defineReducer, enforce global cross-topic invariants via $admission.verify(), lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate()."
 group: "Keep work dependable"
 tags: ["seals", "immutability", "invariants", "admission", "reducers", "simulate", "webauthn"]
-choices: ["Mutable $reducers vs selective kernel-enforced $seals (frozen / append-only)", "Per-topic ctx.can() attenuation vs cross-topic $admission.verify(before, after) post-conditions", "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@3) proofs"]
+choices: ["Mutable $reducers vs selective kernel-enforced $seals (frozen / append-only)", "Per-topic ctx.can() attenuation vs cross-topic $admission.verify(before, after) post-conditions", "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@4) proofs"]
 capabilities: []
 evidence: "explained"
 related: ["evolve-live-schema-and-reducers", "choose-page-governance", "make-results-final", "guard-crdt-assumptions"]
@@ -87,9 +87,9 @@ state predicates then evolve sequentially in one atomic destination partition.
 A rejection rolls the whole inclusion back. Freeze a proposal's source hashes
 and preview it against the actual destination rules before approval.
 
-## 4. Verify WebAuthn P-256 passkeys and HMAC proofs inside reducers (`crypto@3`)
+## 4. Verify WebAuthn P-256 passkeys and HMAC proofs inside reducers (`crypto@4`)
 
-`chronolog:crypto` (`crypto@3`) exposes deterministic SHA-256, HMAC-SHA256 (`hmacSha256(keyHex, messageBytes)`), strict ML-DSA-65 verification (`verifyMLDSA65(publicKeyHex, messageBytes, signatureHex)`) and `verifyP256(publicKeyHex, messageBytes, signatureHex, 'der' | 'compact')` inside QuickJS-NG reducers. Name the signature format explicitly: WebAuthn assertions are DER, raw 64-byte signatures are `compact`. These helpers are deterministic across browsers, Node and blind hosts.
+`chronolog:crypto` (`crypto@4`) exposes deterministic SHA-256, HMAC-SHA256 (`hmacSha256(keyHex, messageBytes)`), strict ML-DSA-65 verification (`verifyMLDSA65(publicKeyHex, messageBytes, signatureHex)`) and `verifyP256(publicKeyHex, messageBytes, signatureHex, 'der' | 'compact')` inside QuickJS-NG reducers. Name the signature format explicitly: WebAuthn assertions are DER, raw 64-byte signatures are `compact`. These helpers are deterministic across browsers, Node and blind hosts.
 ML-DSA verification uses the fixed FIPS context `chronolog/ML-DSA-65/v1`;
 application messages must still bind their purpose, log, subject and expiry.
 Public keys contain 1,952 bytes and signatures 3,309 bytes, so their hex
@@ -124,3 +124,5 @@ if (!preview.ok) {
 ## Verified cross-log sharing
 
 Pinned projection semantics and strict replay ancestry protect cross-log assumptions. A target reducer reads ctx.observe only after kernel verification; a caller-supplied verified flag is not evidence. Source export withdrawal revokes reliance but cannot retract data already disclosed to another participant. See [share verified information](../share-verified-information/COOKBOOK.md).
+
+Sequence verification pins the guest images, source identity and requested program. An administrator-signed state root or caller-supplied verifier cannot substitute for the complete sequence-authentication and computation proof chain. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).

@@ -83,12 +83,12 @@ await session.admission.submitEvidence([evidence]);
 ```
 
 When a page schedules its host's attestation key as the `signed-frontier`
-signer, the owner can use hosted notarization. The host advances from the last
-admitted computation and reads the unfinalized suffix. Every checkpoint, hosted
+signer, the owner can use hosted notarization. The host independently replays the original admitted history before signing
+the next checkpoint. Previous inclusion evidence does not endorse computation. Every checkpoint, hosted
 or member-signed, signs a public CAS reference (`coverageRef`) to the exact
 covered operation IDs in the shared coverage format; there is no inline
-inclusion list. A member can advance an admitted frontier from its state and
-the suffix after the covered operation bodies are gone. See the [host authority guide](https://github.com/werg/tendriller/blob/HEAD/docs/AUTHORITY_AND_PUBLICATIONS.md#hosted-notarization).
+inclusion list. Original signed operation bodies remain available for independent replay;
+packing them into durable archives preserves that requirement. See the [host authority guide](https://github.com/werg/tendriller/blob/HEAD/docs/AUTHORITY_AND_PUBLICATIONS.md#hosted-notarization).
 
 The checkpoint names the log, scope, closed time, the coverage of its included op ids, state root,
 history digest and a required replay derivation; its state root includes explicit
@@ -201,3 +201,7 @@ The [packed peer check](../run-a-peer-application/checks/README.md) runs steps
 ## Verified cross-log sharing
 
 Cross-log observations remain provisional over authenticated finite coverage. History admission or a checkpoint signature cannot substitute for replay or proof verification, and discovering additional source history can invalidate an observation even after target-local checkpointing. Use explicit settlement semantics before irreversible external effects. See [share verified information](../share-verified-information/COOKBOOK.md).
+
+A sequence proof establishes a computation over explicit covered operations, not globally complete history or finality. New evidence still requires union reconciliation and can invalidate an older proved result. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+
+An exact-recipient invitation capsule does not finalize authorization or retract secrets already disclosed. Pending key-receipt permission is separate from target membership; native source revocation and newly learned evidence can invalidate either. Treat successful offline self-admission as provisional and preserve exposure evidence until fresh key rotation removes the risk.

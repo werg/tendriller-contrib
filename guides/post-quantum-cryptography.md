@@ -1,10 +1,9 @@
 # Post-quantum application cryptography
 
 New Tendriller applications use Chronolog's **ML-DSA-65 signatures** and
-**X-Wing recipient keys**. X-Wing combines ML-KEM-768 and X25519; it is the one
-supported key-wrapping construction, not an optional upgrade from a classical
-default. The public participant shape is `publicKey` (the ML-DSA-65 signer) and
-`wrapKey` (the X-Wing recipient). Use the public device/session helpers to create,
+**ML-KEM-768 recipient keys**. Native recipient wrapping uses pure ML-KEM-768
+with AES-256-GCM; it does not include X25519 or RSA. The public participant shape is `publicKey` (the ML-DSA-65 signer) and
+`wrapKey` (the ML-KEM-768 recipient). Use the public device/session helpers to create,
 retain and use these keys.
 
 This is a coordinated change to the unreleased protocol. Examples and archives
@@ -15,17 +14,17 @@ key importer, classical-only fallback, or algorithm negotiation to configure.
 
 - Treat signer and wrap keys as opaque identifiers from the session. A signer
   is no longer a 32-byte value: ML-DSA-65 public keys are 1,952 bytes and signatures
-  are 3,309 bytes. The X-Wing public key is 1,216 bytes. Hex encoding doubles
+  are 3,309 bytes. The ML-KEM-768 public key is 1,184 bytes. Hex encoding doubles
   those lengths. Keep a log/content hash distinct from a participant key.
 - Preserve the original signed operation for retries. Fresh ML-DSA signatures
   can differ even when their message is identical. Use the retained operation
   APIs; do not generate another signature and label it the same delivery.
-- Put custom verified evidence under `chronolog:crypto`'s `crypto@3`
+- Put custom verified evidence under `chronolog:crypto`'s `crypto@4`
   `verifyMLDSA65(publicKeyHex, message, signatureHex)`. Bind the purpose,
   destination log and reviewed payload in the signed message, and check the
   signer's actual authority. Signature validity alone grants no role.
-- Keep `minSuite: 'hpke-xwing-aes256gcm'` when spelling out a group's policy.
-  It is also the default. Tree distribution uses `hpke-tree-xwing-aes256gcm`.
+- Keep `minSuite: 'hpke-mlkem768-aes256gcm'` when spelling out a group's policy.
+  It is also the default. Tree distribution uses `hpke-tree-mlkem768-aes256gcm`.
   Padding, author hiding, history sharing and removal rotation remain separate
   policy choices.
 
@@ -46,7 +45,7 @@ guarantee.
 The reducer's `verifyP256` helper remains available for an explicitly selected
 external WebAuthn integration. P-256 evidence is classical: do not make it the
 sole grant of administrator authority or a substitute for ML-DSA signed
-authorization. A passkey PRF can unlock locally derived ML-DSA/X-Wing keyring
+authorization. A passkey PRF can unlock locally derived ML-DSA/ML-KEM-768 keyring
 keys, but that does not make the authenticator, account recovery or sync service
 post-quantum. Choose the [governance model](../cookbooks/choose-page-governance/COOKBOOK.md)
 and [passkey offer](../cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md)
@@ -74,5 +73,5 @@ calls for immediate acceleration of post-quantum adoption. Its public statement
 does not identify a demonstrated Ed25519 break. The narrower inference about
 256-bit elliptic curves comes from
 [Filippo Valsorda's analysis](https://words.filippo.io/nsa-advisory/).
-Chronolog adopts the standardized signature and hybrid encapsulation choices
+Chronolog adopts the standardized signature and post-quantum encapsulation choices
 without treating that inference as a disclosed attack.
