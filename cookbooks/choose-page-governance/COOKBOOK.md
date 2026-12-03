@@ -8,7 +8,7 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/router.ts"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/page-lifecycle.ts", "tendriller:server/src/steward.ts", "tendriller:server/src/router.ts"]
 ---
 
 # Choose page governance and public access honestly
@@ -99,9 +99,21 @@ Home; account management lives at that Home's `/_tendril/account/*` routes.
 An arbitrary page, public reader or noncanonical Home must not inherit those
 controls. A same-account agent granted to the canonical Home needs `host:read`
 for account reads and `host:manage` for supported nonfinancial changes. Billing
-payments, credential management, Home reassignment, connection revocation and
-account deletion still require the owner browser. These host permissions remain
-separate from the page's signed reducer roles.
+payments, credential management, per-page agent grant changes, Home reassignment,
+connection revocation and account deletion require the owner browser. Archiving,
+deleting or deleting the host data of the canonical Personal Home also requires
+that browser session, including through bulk actions. These host permissions
+remain separate from the page's signed reducer roles.
+
+Canonical Personal and Organization Homes are excluded from automatic headroom
+and idle archival, and from automatic deletion of archived host data. Authorized
+explicit lifecycle actions remain available.
+
+By default, provisioning reuses an existing canonical Home. Concurrent requests for the same
+account and organization argument share one in-flight request within a Worker
+isolate. This is not a durable exactly-once creation guarantee across isolates,
+organization aliases or different delegated managers. After an uncertain request,
+resolve the canonical Home again before treating an allocated page as selected.
 
 Render the active member list from effective reader, writer or administrator
 rights. Retained inactive rows may still explain a removal notice or provide

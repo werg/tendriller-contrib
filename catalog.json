@@ -392,6 +392,8 @@
         "chronolog:packages/peer-session/src/session-types.ts",
         "chronolog:docs/SHARING.md",
         "tendriller:server/src/home-account-api.ts",
+        "tendriller:server/src/page-lifecycle.ts",
+        "tendriller:server/src/steward.ts",
         "tendriller:server/src/router.ts"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
