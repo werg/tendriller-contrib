@@ -8,7 +8,7 @@ choices: ["Copy application structure or authorized live state", "Independent fo
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/materializer/src/execution-state.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:packages/peer-session/src/session-branches.ts", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:session/branches.mjs", "tendriller:session/private-publication.mjs", "tendriller:scripts/test/page-fork-private.test.mjs", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/materializer/src/execution-state.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:packages/peer-session/src/session-branches.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Remix application structure or fork a live page with reviewed merges
@@ -69,13 +69,38 @@ different hosted genesis is a conflict to resolve before replacing local state,
 even when the host already reports the destination as initialized.
 
 Private state remains encrypted outside public genesis. Each destination
-envelope group gets fresh key material. A sealed field or private-group row
+envelope group gets fresh key material. On modern private pages, selected
+application bindings and seals stay in encrypted per-group registries;
+public `$reducers` remains control-only. A clean fork retains these bindings
+while resetting application data. Hidden private topics currently refuse open
+following (`BRANCH_PRIVATE_FOLLOW_REQUIRES_TARGET_POLICY`), because their names
+cannot be exposed in a public admission allowlist.
+
+Readable current private UI releases travel inside the recipient-encrypted
+package and are re-encrypted for the destination. Retained operation identities
+and retention keys make a lost publication reply safe to retry. Explicit topic
+subsets omit UI releases unless `copyPrivatePublications: true` is requested.
+Bound source repositories transfer verified Git objects and refs, rebuild their
+SQL source index as child operations and preserve Git SHAs. Future source updates
+use the fork's Git remotes; source-index operations are excluded from the parent
+follow allowlist. After `initializeBranchKeys`, custom Tendriller transports call
+`initializePageForkSource` and `initializePageForkPublications` before exporting
+facts for host initialization. Handoffs have explicit size and object-count
+bounds; larger source repositories use a separate Git export/import.
+
+A sealed field or private-group row
 retains its original cryptographic source scope; copying it does not grant its
 key to every new reader. Inherited encrypted attachments likewise retain their
 original application scope and recipient keys. Their reference IDs are manifest
 CAS roots, so their ciphertext closure transfers without local cache metadata.
-Show unavailable sealed content honestly and use an explicit group grant when
-the original audience should expand.
+The same workspace identity retains its existing access. A fresh recipient's
+declared encrypted resource graph or private content reference nested in selected
+JSON state fails with `PAGE_FORK_RESOURCE_REKEY_REQUIRED`;
+offer a clean fork or an explicit application migration that re-encrypts selected
+objects and rewrites their references. Do not hand over source epoch keys to make
+an otherwise unreadable attachment appear to work. The bounded resource scan
+counts selected SQLite graph bytes toward its 8 MiB / 8192-object limit; references
+inside opaque cells still require `forkResources`.
 
 For a custom peer application, `session.fork()` returns genesis, CAS nodes and
 private `groupEpochKeys`; its recipient plan is committed in the genesis's

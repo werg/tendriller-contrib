@@ -1869,6 +1869,9 @@
       "sources": [
         "tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md",
         "tendriller:docs/PAGE_BRANCHES.md",
+        "tendriller:session/branches.mjs",
+        "tendriller:session/private-publication.mjs",
+        "tendriller:scripts/test/page-fork-private.test.mjs",
         "tendriller:docs/tools/CLI.md",
         "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs",
         "tendriller:docs/tutorial/templates/notes/domain.mjs",

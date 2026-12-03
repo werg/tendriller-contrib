@@ -55,7 +55,12 @@ mountPublicStarterBar({
    it). A closed fork copies the starter's state (`state`) or keeps only the
    source and reducer bindings (`clean`).
    Following upstream requires an unencrypted log to accept public source
-   operations, and a peer must deliver those operations to the child.
+   application operations, and a peer must deliver those operations to the child.
+   Git source is transferred through verified export/import with unchanged Git
+   SHAs and destination content keys; further source changes use Git remotes.
+   Private UI transfers retain exact retry identities. Hidden private reducer
+   topics support closed state and clean forks; their names never enter a public
+   follow allowlist.
 
 ## Live open-write public Tendrils
 

@@ -5,6 +5,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Immutable integration checkpoints; update these together when source contracts change.
+env:
+  TENDRILLER_SOURCE: 1494d827fbf9b57060005e6a67b0be5a9f17790b
+  CHRONOLOG_SOURCE: 2e5d0be0cac328ad7a2373dde97ff44809db28a4
 jobs:
   content:
     runs-on: ubuntu-latest
@@ -40,13 +44,75 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: werg/tendriller
+          ref: ${{ env.TENDRILLER_SOURCE }}
           path: tendriller
       - uses: actions/checkout@v4
         with:
           repository: werg/chronolog
+          ref: ${{ env.CHRONOLOG_SOURCE }}
           path: chronolog
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - run: node distribution/check.mjs --require-siblings
         working-directory: tendriller-contrib
+
+  packed-peer:
+    name: Packed peer and collaboration / Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.15.0', '24']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tendriller-contrib
+      - uses: actions/checkout@v4
+        with:
+          repository: werg/tendriller
+          ref: ${{ env.TENDRILLER_SOURCE }}
+          path: tendriller
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: tendriller/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: tendriller
+      - run: npm run build
+        working-directory: tendriller
+      - name: Verify the exact clean composition and exercise public consumers
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          import { execFileSync } from 'node:child_process';
+          import { resolve } from 'node:path';
+          const json = file => JSON.parse(readFileSync(file, 'utf8'));
+          const root = resolve('tendriller');
+          const proof = json(resolve(root, 'dist/provenance.json'));
+          assert.equal(proof.repository, 'werg/tendriller');
+          assert.equal(proof.source, process.env.TENDRILLER_SOURCE);
+          assert.equal(proof.dirty, false);
+          const sdk = proof.artifacts.find(artifact => artifact.name === '@tendriller/core');
+          assert.ok(sdk);
+          const sdkPath = resolve(root, 'dist', sdk.file);
+          assert.equal(createHash('sha256').update(readFileSync(sdkPath)).digest('hex'), sdk.sha256);
+          const pin = json(resolve(root, 'package.json')).devDependencies['@chronolog/peer-session'];
+          assert.ok(pin.startsWith('file:test/artifacts/'));
+          assert.equal(json(resolve(root, 'node_modules/@chronolog/peer-session/provenance.json')).source, process.env.CHRONOLOG_SOURCE);
+          execFileSync(process.execPath, [
+            'tendriller-contrib/cookbooks/run-a-peer-application/checks/run-packed.mjs',
+            '--artifact', resolve(root, pin.slice(5)), '--sdk', sdkPath,
+            '--output', resolve(process.env.RUNNER_TEMP, 'packed-peer'),
+          ], { stdio: 'inherit' });
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: packed-peer-node-${{ matrix.node }}
+          path: ${{ runner.temp }}/packed-peer/report.json
+          if-no-files-found: warn
