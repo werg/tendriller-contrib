@@ -2359,7 +2359,8 @@
         "chronolog:packages/peer-session/src/observations.ts",
         "chronolog:packages/peer-session/src/sharing.ts",
         "chronolog:proofs/device-registry/README.md",
-        "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md"
+        "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md",
+        "tendriller:scripts/examples/verified-sharing.mjs"
       ],
       "path": "cookbooks/share-verified-information/COOKBOOK.md",
       "runnable": false,

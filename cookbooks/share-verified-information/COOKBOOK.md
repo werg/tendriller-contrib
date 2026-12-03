@@ -8,7 +8,7 @@ choices: ["Disclose a replay witness or use the fixed private device predicate",
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/SHARING.md", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md"]
+sources: ["chronolog:docs/SHARING.md", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
 ---
 
 # Share verified information between logs
@@ -46,6 +46,8 @@ The optional `risc0-device-registry/v1` profile proves a specific target/device/
 Both proof and replay certificates enter the same verified observation context. Proving is asynchronous work performed by a witness holder. Verification is deterministic and bounded; unsupported or unavailable evidence never grants permission.
 
 ## Verify the whole lifecycle
+
+Tendriller's `node scripts/examples/verified-sharing.mjs` runs a three-log public-package example: separate device authority and project exports feed a Home view, producers stop before verification, a cold peer reconstructs the result, and later evidence retracts a dependent note without disturbing the independent project observation.
 
 - Deliver the same valid packets in different orders, including incomparable frontiers; reconcile and compare target revisions.
 - Remove or revoke a source grant, deliver the evidence after a target write, and check that effective permissions and dependent state retract.
