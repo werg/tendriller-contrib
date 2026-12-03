@@ -1,14 +1,14 @@
 ---
 id: teams-and-cross-log-delegation
 title: First-class Teams, directory URLs, and native authority
-summary: Keep Team directory ownership separate from native controller governance, pin a Team Home root for direct device grants, and use maintained observations and receive bridges for revocable access. Two-hop Personal Home delegation remains planned.
+summary: Keep Team directory ownership separate from native controller governance, invite teammates via consent-based links, pin a Team Home root for 1-hop device grants or 2-hop Personal Home delegation with multi-capability role mapping, and use maintained observations and receive bridges for revocable access.
 group: Coordinate participants
 tags: ["teams", "authority", "delegation", "directory-urls", "cross-log", "paranoid", "multisig"]
 choices: ["Team-owned pages or single-account personal ownership", "Broad audiences or explicit target roots for direct device grants", "Host hints for discovery or direct checks without host watches"]
 capabilities: ["Chronolog application session", "Native authority and maintained observations"]
 evidence: exercised
 related: ["upstream-templates-and-cross-log-updates", "coordinate-participants", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "tendriller:docs/INFORMATION_SHARING.md", "tendriller:server/src/teams.ts", "tendriller:session/home-sharing.mjs", "tendriller:scripts/test/team-native-authority.test.mjs", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/authority-sequence.test.ts"]
+sources: ["tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "tendriller:docs/INFORMATION_SHARING.md", "tendriller:server/src/teams.ts", "tendriller:docs/tutorial/shared/helpers/team-access.mjs", "tendriller:session/home-sharing.mjs", "tendriller:scripts/test/team-native-authority.test.mjs", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/authority-sequence.test.ts", "chronolog:packages/verify/src/team-delegation.test.ts"]
 ---
 
 # First-class Teams and native authority
@@ -21,13 +21,14 @@ Interactive visits to `/@<team>`, `/@<team>/<path>`, and `/templates/<name>` red
 
 ## Create a Team and directory routes
 
-The Home UI offers **Teams → Create a team** without requiring a GitHub Organization or Google Workspace domain. The corresponding authenticated APIs are:
+The Home UI offers **Teams → Create a team** without requiring a GitHub Organization or Google Workspace domain, and the CLI provides `tendril team list|show|create|invite|mount|unmount|transfer`. The corresponding authenticated APIs use consent-based single-use invite links (zero email enumeration):
 
 ```text
 POST /api/teams
   { "slug": "acme-studio", "name": "Acme Studio" }
-POST /api/teams/acme-studio/members
-  { "email": "bob@acme.test", "role": "admin" }
+POST /api/teams/acme-studio/invites
+  { "role": "admin", "email": "bob@acme.test", "label": "Bob" }
+  -> returns /team/invite/acme-studio/<token> (recipient explicitly accepts)
 POST /api/teams/acme-studio/transfer
   { "pageId": "<12-char-id>", "path": "roadmap" }
 ```
@@ -65,6 +66,8 @@ await (await candidate.authority.join({
 
 Here `candidate` is the candidate device's session on the target log. It receives the target's signed control policy before joining. The packet supplies original source evidence, not a publisher's answer; every target independently verifies the same source genesis and governance history. Routine operation needs no ZK prover.
 
+For **2-hop Personal Home ↔ Team Home delegation** and **multi-capability role mapping** on one target, trust the Team Home with a `capabilities` map (`team:admin`, `team:writer`, `team:reader`), endorse `action: 'delegate'` on Team Home naming the teammate's Personal Home `delegateLogId`, and let any device authorized on their Personal Home call `authority.join({ source, generation, capability, packet, delegate: { source: homeLogId, generation: deviceGen, packet: homePacket } })`. Adding a new phone on Personal Home requires zero Team Home admin signatures, while revoking the teammate's delegation once on Team Home immediately retracts all of their devices across every trusting target.
+
 Private targets also require key delivery. Use the existing Home receive bridge, with explicit target administrator approval of the source root and group. Exact-recipient capsules and authenticated exposure notices bind delivery to authorized devices and preserve rotation obligations after revocation. A controller key alone does not grant custody keys; the Home access group excludes agents by default.
 
 ## Revocation and discovery
@@ -73,8 +76,21 @@ A native quorum-approved `revoke` retracts dependent target rights once its evid
 
 Host hints and `createCrossLogWatcher` only schedule checks; HTTP publication metadata and numeric revisions do not establish authority. Paranoid mode avoids host watch registration. Disconnected peers may temporarily lack a revocation; no transport can promise instantaneous delivery.
 
-## Planned extensions, not current guarantees
+## Verification boundary and further extensions
 
-Two-hop **Team Home → Personal Home → device** delegation remains a design goal. It needs a native log-delegation grant and a maintained conjunction of both independently verified histories, with exact source roots, generations, capabilities, audiences, and device keys. Missing dependencies must remain pending, and revocation at either source must retract target access. A detached chain with caller-supplied controllers or revocation arrays cannot implement this safely.
+Two-hop delegation must maintain both independently verified histories, with exact source roots, generations, capabilities, audiences, and device keys. Missing dependencies remain pending, and revocation at either source retracts target access. A detached chain with caller-supplied controllers or revocation arrays cannot implement this safely. Qualification of replay does not qualify ZK receipts for changed verifier images.
 
 Team-specific query conditions need exact replay-backed query dependencies. Native time-based expiry needs a convergent time/evidence policy; local `Date.now()` is insufficient. Neither feature is supplied by the removed detached Team authority helpers.
+
+## Team invitation and access experience
+
+Accepting a directory invitation consumes the link and writes membership in one
+transaction. The same recipient can reopen an accepted link while still a member;
+a removed member cannot use it to regain membership. Concurrent acceptance gives
+one recipient the link. A failed membership write leaves the link usable.
+
+Directory membership alone does not approve devices for private pages. Device
+requests appear in Home’s Devices & access review list; manual public-key grants
+are an advanced tool. Team-page access forms keep selections across background
+refreshes, review the intended role before writing, and retain an uncertain
+request for retry. A policy changed by another manager requires a fresh review.

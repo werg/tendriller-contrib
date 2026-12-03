@@ -177,7 +177,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 ### Coordinate participants
 
-- [First-class Teams, directory URLs, and native authority](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md) — Keep Team directory ownership separate from native controller governance, pin a Team Home root for direct device grants, and use maintained observations and receive bridges for revocable access. Two-hop Personal Home delegation remains planned.
+- [First-class Teams, directory URLs, and native authority](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md) — Keep Team directory ownership separate from native controller governance, invite teammates via consent-based links, pin a Team Home root for 1-hop device grants or 2-hop Personal Home delegation with multi-capability role mapping, and use maintained observations and receive bridges for revocable access.
 
 ### Coordinate people and tools
 

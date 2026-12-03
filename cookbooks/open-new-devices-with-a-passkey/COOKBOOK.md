@@ -109,3 +109,11 @@ attention is scoped to the application and view, so another page cannot dismiss 
 The unified sequence proof API can evaluate native-authority queries over controller endorsements, but does not automatically activate Home admission or deliver wrapping keys. Keep source proof verification, target permission, and authorized group-key delivery as distinct required steps. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
 
 New Home roots are founded by the owner browser's native controller policy. Organization setup explicitly selects cryptographic controllers and threshold; OAuth group membership and passkey recovery remain separate adapters. Neither sign-in nor recovering an ordinary Home member automatically completes a native device-authority proposal. A legacy host-founded Home must be recreated and its targets explicitly relinked.
+
+## Home approval feedback
+
+Home-based opening shows progress while waiting for approval, provides Cancel
+request, and detects a closed Home window. Cancellation preserves approvals
+already saved. A Home address is remembered only after successful verification;
+Find my Home opens the service’s `/home` entry point. Ordinary tasks use device
+names; exact fingerprints remain available where an approval needs comparison.

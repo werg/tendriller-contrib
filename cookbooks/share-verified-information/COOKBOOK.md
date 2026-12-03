@@ -159,3 +159,13 @@ folds bind the source, program, predecessor and complete authority/context; late
 earlier operations and newly learned revocations invalidate affected reuse. The
 profile still limits coverage to one million IDs and enforces memory and work
 budgets. Do not promise unlimited storage or constant cold verification cost.
+
+## Presenting access requests
+
+Keep ordinary access decisions independent of proof-profile terminology. Home
+shows exact signed-history requests as scope-and-permission reviews, with raw
+commands in technical details. Progress distinguishes waiting for a manager,
+checking evidence, and confirmed access. Closing the requesting window never
+pretends to cancel endorsements already recorded. Native grant removal can be
+requested alongside Home membership removal, but pending quorum votes and
+propagation delay remain visible; neither is an atomic cross-log removal.

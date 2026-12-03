@@ -55,8 +55,8 @@ const banner = mountUpstreamUpdateBanner(bannerSlot, {
 });
 ```
 
-- When the page is unmodified (`fastForwardEligible: true`), clicking **Upgrade now** downloads upstream's verified files, checks every SHA-256 digest, checks `$reducers.runtime` and `$seals`, signs the new `$publications` release (or re-encrypts in-Worker via `publishPrivateRelease`), and reloads cleanly without losing encrypted state or devices.
-- When local commits exist (`status: 'diverged'`), clicking **Ask agent to merge** (or copying the CLI command) hands off to a real 3-way Git merge.
+- When the page is unmodified (`fastForwardEligible: true`), clicking **Update page** downloads upstream's verified files, checks every SHA-256 digest, checks `$reducers.runtime` and `$seals`, signs the new `$publications` release (or re-encrypts in-Worker via `publishPrivateRelease`), and reloads cleanly without losing encrypted state or devices.
+- When local commits exist (`status: 'diverged'`), clicking **Ask agent to prepare update** (or copying a plain-language request for the maintainer) hands off to a real 3-way Git merge.
 
 ## 3. Agent-assisted 3-way merge & multi-hop propagation
 
@@ -87,3 +87,11 @@ const watcher = createCrossLogWatcher({
   }],
 });
 ```
+
+## Recovery and review
+
+Failed update checks stay visible with Check again; they never imply that the
+page is current. Unverified publisher information keeps the current page usable.
+Manual digest entry is under developer settings and still requires an independent
+trusted source. Preview copy explains that edits use the real shared data before
+the user chooses Use this version. Developer commands remain available in details.

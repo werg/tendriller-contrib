@@ -8,7 +8,7 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:docs/tutorial/shared/helpers/home-authority.mjs", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "chronolog:packages/protocol/src/native-authority.ts", "tendriller:server/src/steward.ts"]
+sources: ["tendriller:session/home-device-removal.mjs", "tendriller:session/authority-proposals.mjs", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/tutorial/shared/helpers/home-authority.mjs", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "chronolog:packages/protocol/src/native-authority.ts", "tendriller:server/src/steward.ts"]
 ---
 
 # Choose page governance and public access honestly
@@ -127,13 +127,17 @@ Home's private access group and its authority controllers answer different quest
 
 ## Home controller genesis
 
-A new Home reserves its setup shell on the host; the owner browser creates its native `$authority` root and signs the page/application/scope/genesis binding. Personal Home starts with that device as its sole controller. An organization explicitly chooses distinct full controller signing keys and a threshold, including 1-of-1 if intended. OAuth group admission and ordinary administrators do not confer native controller power. The first device's membership/outbox proposal remains pending until its exact command has enough controller endorsements. Host-founded older roots require explicit recreation and target relinking, never silent reinterpretation.
+A new Home reserves its setup shell on the host; the owner browser creates its native `$authority` root and signs the page/application/scope/genesis binding. Personal Home starts with that device as its sole controller. Team setup defaults to this device as its first manager after an explicit Create team Home action. Optional shared-approval settings let the creator select a larger quorum. OAuth group admission and ordinary administrators do not confer native controller power. The first device's membership/outbox proposal remains pending until its exact command has enough controller endorsements. Host-founded older roots require explicit recreation and target relinking, never silent reinterpretation.
 
 
-Home's native authority panel is separate from ordinary page membership. It lists
-current controllers, device generations and target audiences. Controllers import
-an exact source-bound proposal, review it and endorse the same digest; pending
-quorum proposals never become effective through a host or OAuth approval. Use
-this panel to revoke a native generation or propose a replacement controller
-policy with an explicit carried-grant list. Ordinary Home member removal does
-not itself revoke a native generation. Drafting a proposal makes no change.
+Home’s Devices & access screen includes pending approval requests recovered from
+verified original operations. Managers review the scope and permissions and
+approve without copying JSON. Known manager devices can be selected by name;
+advanced key entry and exact command import remain available. Manager changes
+keep existing access by default and preview removal if that choice is cleared.
+
+Remove device handles native grant revocations and Home membership removal as
+one reviewed workflow, while reporting pending quorum approvals honestly. The
+two signed changes are not atomic. A manager device must first be retired through
+an explicit policy review. The lower-level `admission.remove` API still changes
+membership alone. Retrying an uncertain endorsement retains the command ID.
