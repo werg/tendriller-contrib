@@ -1704,6 +1704,8 @@
       "sources": [
         "tendriller:docs/SELF_HOSTED_SOURCE.md",
         "tendriller:docs/PAGE_BRANCHES.md",
+        "tendriller:docs/tutorial/shared/helpers/branches-view.mjs",
+        "tendriller:session/browser-branches.mjs",
         "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs",
         "tendriller:server/src/page-branches.ts",
         "tendriller:server/src/owner-pages.ts",
@@ -1869,6 +1871,8 @@
       "sources": [
         "tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md",
         "tendriller:docs/PAGE_BRANCHES.md",
+        "tendriller:docs/tutorial/shared/helpers/branches-view.mjs",
+        "tendriller:session/browser-branches.mjs",
         "tendriller:session/branches.mjs",
         "tendriller:session/private-publication.mjs",
         "tendriller:scripts/test/page-fork-private.test.mjs",
