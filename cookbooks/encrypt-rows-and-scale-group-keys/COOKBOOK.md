@@ -8,7 +8,7 @@ choices: ["Separate private log vs envelope key group vs private group row boxes
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "manage-sensitive-data", "collect-private-responses", "setup-social-recovery", "seal-rules-and-enforce-invariants"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:packages/peer-session/src/group-policy.ts", "chronolog:packages/peer-session/src/topic-names.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:packages/peer-session/src/group-policy.ts", "chronolog:packages/peer-session/src/topic-names.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/groups.ts", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md", "chronolog:docs/SHARING.md", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:server/src/steward.ts"]
 ---
 
 # Encrypt topics and rows with key groups, and scale group rotation
@@ -57,6 +57,15 @@ newcomer the key in the same op, online holders heal the rest, and narrowing a
 policy rotates the dropped holders out (planned until `--apply`).
 `session.groups.visibility('journal')` and the kit's `mountVisibilityLabel`
 say who can read it, without telling non-holders anything.
+
+The maintained page Worker also calls `ensureDeclaredGroups` after admission to
+materialize missing configured groups on an eligible administrator's device.
+For example, Cloud Steward can provision Home while its `agents: false` recovery
+group waits for the owner's browser. The helper checks whether the administrator
+is selected by the declared policy and creates missing groups or bindings; it
+does not generally reconcile policy drift in an already bound group. Provisioning
+the page does not itself give the steward access to that recovery group. A custom Worker should preserve this
+admission-triggered reconciliation and expose an explicit retry when needed.
 
 Initialization and template sync put reducer modules and their dependencies in
 the groups whose topics use them. A module required by default topics remains

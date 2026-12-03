@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/sync-scheduler.mjs", "tendriller:session/readiness.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/peer-session/src/cas-ownership.ts", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts", "tendriller:session/host-sync.mjs", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/sync-scheduler.mjs", "tendriller:session/readiness.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/peer-session/src/cas-ownership.ts", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts", "tendriller:session/host-sync.mjs", "chronolog:docs/SHARING.md", "chronolog:docs/STORAGE_UPGRADES.md", "chronolog:packages/peer-session/src/legacy-store-upgrade.ts", "chronolog:packages/records/src/indexeddb-bytes-store.ts"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -215,6 +215,37 @@ facts; a missing atomic-store capability or exhausted retry keeps the individual
 records. An index delivered after a sibling missed those keys still schedules
 its missing operations for materialization. A stale tab's CAS collection cannot
 delete the packed journal bodies.
+
+## Upgrade an existing retained store
+
+Plan storage upgrades as part of returning-device boot. Before changing an older
+runtime, flush its materialized cache, close its sessions cleanly, and preserve an
+authenticated device backup. The scoped-CAS upgrade freezes per-log grants from
+fully verified own-device caches and retains every original physical CAS body,
+including unopened logs and unattributed data. It runs before caller-supplied
+genesis or imported nodes enter the store. A newly created log receives no old
+private grants merely because it opens first.
+
+The built-in IndexedDB backend advances to version 5 to exclude older writers.
+Close or reload older tabs when that upgrade is blocked. Custom backends must
+provide real atomic batches and establish exclusion of every pre-migration writer
+before declaring `legacyCasUpgradeSafe: true`; an object-local queue is insufficient.
+Do not reopen migrated native storage with an older binary.
+
+Treat `SESSION_LEGACY_CACHE_REQUIRED`, `SESSION_LEGACY_CACHE_INVALID` and
+`SESSION_LEGACY_CACHE_STALE` as recovery states. The last case means durable facts
+extend beyond the signed cache, so successfully showing only the older projection
+would lose visible work. Preserve the store and recover into a fresh store from an
+authenticated backup or authorized replica. Replacing a cache or clearing migration
+metadata after selection cannot authorize additional bytes. Interrupted valid
+migrations resume from their frozen manifest; their conservative legacy owners
+remain afterward and may retain old garbage.
+
+Verify this path with bytes produced by the actual previous package, including a
+crash after durable journal writes but before cache persistence. The current
+Chronolog fixtures cover two private logs, attachments, folded history, interrupted
+ownership writes and new-log-first isolation. They do not establish automatic
+recovery for cache-less or stale stores.
 
 ## Keep CAS safe across logs and tabs
 

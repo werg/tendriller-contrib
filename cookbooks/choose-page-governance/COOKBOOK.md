@@ -8,7 +8,7 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/router.ts"]
 ---
 
 # Choose page governance and public access honestly
@@ -83,6 +83,19 @@ Administrator trust remains conditional on current policy and the original seale
 Refresh membership and action availability on `session.onChange`, including changes to `revision.basis.state` or `revision.basis.control`. A snapshot settling or losing trust can change the readable permissions without changing the application digest; do not cache authority by the digest alone.
 
 ## Keep host-level administration isolated
+
+The signed-in service entry now resolves or provisions the person's canonical
+Home; account management lives at that Home's `/_tendril/account/*` routes.
+An arbitrary page, public reader or noncanonical Home must not inherit those
+controls. A same-account agent granted to the canonical Home needs `host:read`
+for account reads and `host:manage` for supported nonfinancial changes. Billing
+payments, credential management, Home reassignment, connection revocation and
+account deletion still require the owner browser. These host permissions remain
+separate from the page's signed reducer roles.
+
+Render the active member list from effective reader, writer or administrator
+rights. Retained inactive rows may still explain a removal notice or provide
+verification history; their existence is not current access.
 
 Opening a page with `openAdmission` (`openRead: true`) allows anonymous browsers to load page files and sync the public Chronolog log peer-to-peer, but it must **never** expose owner management (`_tendril/manage`), Hosted MCP (`_tendril/mcp/*`), outbound OAuth connections (`_tendril/connections/*`), or organization group rules (`_tendril/groups/*`). Keep those endpoints strictly authenticated and owner-gated (`403` for anonymous `openPublic` callers).
 

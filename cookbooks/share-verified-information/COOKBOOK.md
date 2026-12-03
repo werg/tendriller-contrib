@@ -8,7 +8,7 @@ choices: ["Disclose a replay witness or use the fixed private device predicate",
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
+sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "chronolog:docs/STORAGE_UPGRADES.md", "chronolog:packages/peer-session/src/observations-options.test.ts", "tendriller:session/native.mjs"]
 ---
 
 # Share verified information between logs
@@ -33,6 +33,14 @@ A small projection does **not** make its replay witness private. This profile re
 
 For continued delivery, use `followObservation({source, target, exportName: 'summary', onError})` from `@chronolog/peer-session`. Await `ready`, observe errors, and call `close()` when the bridge ends. Imported evidence then synchronizes among target participants normally. Neither endpoint has to trust the bridge to compute correctly.
 
+The methods returning an application operation (`trustDevices`, `revokeDevice`,
+`admitDevice`, `connect`, `disconnect`, `defineExport` and `withdrawExport`) accept
+`{ operationId, authorTimestampMs }` as an optional second argument. Keep the
+operation ID across an uncertain reply, then inspect or retry that same operation.
+By default, native owner attachments scope these IDs to the caller's binding, including
+automatically generated IDs. `authorizeDevice` returns a proof packet rather than
+an operation handle and has a different result contract.
+
 ## Consume a maintained condition
 
 A reducer may query the configured `$observations` relationship or call `ctx.observe(sourceId, projection)`. Require verified status and the expected value; relationship queries also enforce target enablement and source disclosure. A newer source history can retract permissions and dependent target writes. Display pending or reconciling status instead of keeping a stale result as current authority.
@@ -53,6 +61,9 @@ Tendriller's `node scripts/examples/verified-sharing.mjs` runs a three-log publi
 - Remove or revoke a source grant, deliver the evidence after a target write, and check that effective permissions and dependent state retract.
 - Redeliver an old valid proof and confirm that it cannot resurrect permission.
 - Cold-boot a target from retained facts and CAS; check blind-host and participant agreement.
+- Upgrade real old device stores. Complete authenticated caches retain their
+  observation and execution graphs; missing or stale caches must preserve bytes
+  and report recovery instead of silently dropping evidence.
 - Verify rotation debt after key exposure. Reusing an old shared custody secret cannot safely restore access to fresh epochs.
 - Stop the bridge, work offline, then reconnect and deliver every retained update. Label availability limits honestly.
 

@@ -8,14 +8,14 @@ choices: ["One account-wide passkey or one per page", "Offer the passkey or keep
 capabilities: []
 evidence: "explained"
 related: ["join-across-devices", "choose-page-governance", "setup-social-recovery"]
-sources: ["tendriller:session/keyring.mjs", "tendriller:session/admission.mjs", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/PASSKEY_UNLOCK.md", "tendriller:docs/INFORMATION_SHARING.md"]
+sources: ["tendriller:session/keyring.mjs", "tendriller:session/admission.mjs", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/PASSKEY_UNLOCK.md", "tendriller:docs/INFORMATION_SHARING.md", "tendriller:session/home-unlock.mjs", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:server/src/steward.ts"]
 ---
 
 # Open a private page on a new device with a passkey
 
 A private page encrypts everything, and a new device has no keys. Normally an online member, usually the agent program, lets it in and seals the keys to it. When the laptop is closed and the agent is stopped, the new phone waits. A passkey removes that wait: one tap and one fingerprint or face prompt, and the phone is in.
 
-It is a speed-up, never a requirement. Browsers without the WebAuthn PRF extension never see a passkey button and keep the usual member admission.
+It is a speed-up, never a requirement. Browsers without the WebAuthn PRF extension show an unavailable explanation and offer Home or another online device as alternatives. Keep the ordinary member-admission path available.
 
 ## What happens underneath
 
@@ -58,9 +58,17 @@ Tell the person: "With a passkey, your new devices open this page instantly. Who
 
 For Home recovery, link a fresh child with `tendril home link <slug>`, open it from the personal Home in a new browser profile, and confirm the child records the new device.
 
-Test with Chromium's virtual authenticator (`WebAuthn.addVirtualAuthenticator` with `hasPrf: true`): set up the passkey on the first profile, close it, keep the agent program stopped, open the page in a new profile with the same passkey, tap **Open with passkey**, and confirm the existing data renders and a new edit saves. Then check a browser without PRF: it shows no passkey button, and the agent admits it once it runs.
+Test with Chromium's virtual authenticator (`WebAuthn.addVirtualAuthenticator` with `hasPrf: true`): set up the passkey on the first profile, close it, keep the agent program stopped, open the page in a new profile with the same passkey, tap **Open with passkey**, and confirm the existing data renders and a new edit saves. Then check a browser without PRF: it explains the unavailable shortcut, offers a working alternative, and admits the device through that alternative's actual authority checks.
 
 ## Home sharing and revocation
+
+**Open my Home** uses the service entry to resolve or provision the account's
+canonical Home. Initial Home provisioning and access to its encrypted recovery
+group are separate stages: an eligible owner browser creates an `agents: false`
+group that the provisioning steward cannot hold. In an encrypted page's waiting
+shell, keep Devices and access reachable so the person can choose Home, a passkey
+or another admitted device. A completed enrollment should say that returning to
+Home is safe; it must not hide a still-pending key or evidence check.
 
 Home's credential alone cannot authorize a new device. The device signs its membership from a verified scoped source grant; the target supplies the roles locally. Its Home custodian supplies authenticated epoch keys and is separately conditioned on the exact recovery-group epoch commitment. The admitted device signs its own key receipts, so retiring custody preserves otherwise valid device memberships and offline writes. After Home removal, deliver the source evidence, check that the revoked device and custodian lose effective rights, and verify that target key rotation excludes them. Redelivery of an older proof must not restore either permission. Browser enrollment and renewal require explicit approval on the target: a public source proof alone cannot authenticate an opener's supplied recovery secret. Explicit independent recovery grants remain separate authority.
 
