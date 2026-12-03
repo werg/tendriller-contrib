@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/sync-scheduler.mjs", "tendriller:session/readiness.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/peer-session/src/cas-ownership.ts", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts", "tendriller:session/host-sync.mjs", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/sync-scheduler.mjs", "tendriller:session/readiness.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/peer-session/src/cas-ownership.ts", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts", "tendriller:session/host-sync.mjs", "chronolog:docs/SHARING.md"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -26,7 +26,7 @@ waits. Once enrolled, the phone has the same offline path.
    returned control revision with the bundle. Keep the exact locally retained
    genesis and key material when an initialization reply is lost.
 3. A new browser sends one timestamped, nonce-bound enrollment proof
-   (`issuedAt` + single-use `nonce`) with its ML-DSA-65 signing key and one X-Wing
+   (`issuedAt` + single-use `nonce`) with its ML-DSA-65 signing key and one ML-KEM-768
    `wrapKey`, bound to the page's selection id. There is no other
    proof form. It needs no control state, so the starter sends it at boot,
    beside the bootstrap request, and only on a first visit. The host signs a
@@ -117,85 +117,42 @@ both independently of the local render and checkpoint status.
   for each arrival. The first acts immediately. The scheduler wakes other
   members after a delay to retry if the arrival is still pending.
 
-## Start from a checked snapshot
+## Verify snapshots against original operations
 
-A fresh device can adopt an encrypted materialized snapshot instead of
-replaying the whole log. The bundle's plaintext header states what it covers:
-state and history roots, partition roots, the covered signed operation ids and
-envelope digests, and the replay derivation and admission
-evidence that attest it. The current v6 bundle binds the exact materialized cache,
-including explicit execution-state roots and their CAS dependencies,
-to the derivation output; branch origins remain genesis provenance, not operation
-bodies. The replica evaluates embedded proof against its own admission policy.
-New Tendriller pages using the standard presets explicitly choose
-`snapshotTrust: 'administrators'` unless configured otherwise; paranoid pages use
-`'none'`. A custom admission keeps its own policy, and Chronolog treats an absent
-`snapshotTrust` field as `'verify'`. With the verification policy there are two
-outcomes:
+A foreign snapshot is a candidate computation result. Its seal authenticates the
+sender and bytes; it never grants authority over state, even when the sender is
+an administrator. The recipient checks the original signed operations, canonical
+order, admission rules and deterministic computation before using the result.
+Admission checkpoint evidence proves its particular history policy, not arbitrary
+reducer execution. Neither a checkpoint signer nor a host supplies trusted state.
 
-- **Verified:** its last evidence record is a checkpoint that the log's
-  `$admission` policy verifies, and the checkpoint's roots and inclusion set
-  match the header. The state is adopted as an attested frontier.
-- **Provisional:** anything else, under `$admission.snapshotTrust: 'verify'`.
-  An unverified bundle whose sealer does not qualify for administrator trust
-  is provisional under `'administrators'` too. The state is shown as a first
-  paint (`session.snapshotProvisional`)
-  but never re-exported, and replay of the covered ops settles it
-  (`settleProvisionalSnapshot()`): matching roots establish the local state, a mismatch
-  discards it (`status.snapshotRejections`), re-derives from signed ops and
-  never adopts it again. Tendriller shows a security notice in Devices and
-  access ("A snapshot from <member> did not match the page's history and was
-  discarded"). Chronolog stores a provisionally adopted bundle on the device and
-  re-adopts it when the session opens again, so a reload before replay settles
-  it shows the snapshot's state again, not just the newer operations.
-  Checking the displayed state does not verify every remote derivation field;
-  the session compiles fresh local provenance from the signed facts before
-  using that computation as a verified base.
+While that check is incomplete, `session.status.snapshot` or
+`session.status.controlSnapshot` reports `'pending-verification'`. Candidate
+state supplies no reads, membership, authoring base, checkpoint or exported
+snapshot. The starter's `syncState(status)` shows syncing. Matching replay
+establishes local state; a mismatch discards the candidate and records a visible
+rejection. A reload must preserve this boundary. Do not display foreign state as
+a provisional first paint.
 
-`session.status.snapshot` reports which case applies: `'provisional'` while
-replay is pending, `'trusted'` for an administrator's bundle used without
-replay, and absent for own or verified state. The starter's `syncState(status)`
-shows "Syncing…" only for `'provisional'`.
+Host sync fetches every required original history segment, including history
+covered by a candidate snapshot. Storage may pack and archive those bytes but
+must retain them for independent replay. Missing original history fails closed
+with `REPLAY_HISTORY_UNAVAILABLE`; a signed state bundle cannot repair it.
+`auditSnapshot()` can force backfill and verification, but verification does not
+depend on a user requesting an audit. Snapshot trust settings and administrator
+or sampled trust modes have been removed.
 
-`snapshotTrust: 'administrators'` serves a bundle an administrator sealed
-immediately (`session.snapshotTrusted`). Once every covered signed operation is
-held, including operations in cold journal packs, an application snapshot is
-audited in the background. The replayed kernel becomes the main one, restoring
-covered events as well as state (`revision().eventsFrom` becomes `0`).
-`auditSnapshot()` waits for a running application audit and audits trusted control
-snapshots on demand.
-Host sync fetches the history a bundle covers only for a provisional bundle's
-verifying replay or an audit (the network owner backfills before it calls
-`auditSnapshot()`), so under `administrators` a cold device downloads only what
-is newer than the bundle.
-It trusts administrators not to forge state, including content attributed to
-others: keep it for single-owner pages, or choose `verify` when other
-administrators should not have that authority. The host serves an administrator
-checkpoint only while its sealer is still an administrator. This trust stays
-conditional on the device too. The device
-retains the original signed bundle and checks the sealer's current authority and
-the policy again on reload; it cannot turn that bundle into independent proof by
-sealing a local copy. App/control snapshot exports and snapshot deltas return
-`null` while they depend on administrator-trusted state. Admission checkpoint
-signing fails with `CHECKPOINT_BASE_AUDIT_REQUIRED` until a successful audit;
-receiving the covered facts starts the application audit but does not by itself
-clear the trust dependency.
-`snapshotTrust: 'none'` never adopts another device's bundle, and the host neither
-stores nor serves those snapshots. Set the policy with
-`npm run init -- <slug> --snapshot-trust` or `tendril page snapshot-trust`.
+Only locally verified computation can produce a reusable frontier. The in-process
+frontier is an opaque capability; serialized caches must reconstruct correctness
+from original facts. A saved local UI view may still render as stale while its
+Worker opens, but it does not become an authorization input. Bounded proof-backed
+projections are a separate optional verification route for supported computations;
+they do not prove arbitrary QuickJS or SQL snapshots.
 
-The bundle's seal identifies who sealed it and detects tampering; it does not
-make the bundle trusted, and neither do membership signatures (except an
-administrator's under `snapshotTrust: 'administrators'`). An independently
-verified local cache uses the same bundle format sealed by the device's own key;
-pending or administrator-trusted state keeps its original bundle instead.
-Snapshots are not exported
-while non-default key groups are bound. A device waiting for its key prefetches
-the snapshot and holds back the mailbox until the snapshot is adopted. Label a
-provisional first paint as such. A replay checkpoint can be computed under open
-history without closing author time; it does not acquire trusted admission evidence
-merely by existing. Public admission checkpoints on private logs cover public
-control operations only. Full private replay histories and outputs stay private.
+Paranoid mode disables host snapshot distribution as a privacy choice. All modes
+require independent computation verification. Public admission checkpoints on
+private logs cover the public control partition; private application history and
+outputs remain encrypted.
 
 Local suffix folding limits repeated reducer work in a long-lived session. Its
 stored checkpoints retain application state and complete execution-state roots;
@@ -260,7 +217,7 @@ set, published only after all durable ownership unions finish. Concurrent opens
 with different sets may replace that receipt, but cannot remove one another's
 retained inputs. A failed union leaves no completion receipt for that set.
 This local optimization does not bypass CAS imports, private grants or snapshot
-trust checks.
+verification checks.
 
 For a custom multi-node CAS producer, use `cas.beginPublication()` and write
 through its scoped `publication.cas`. Finish only when the durable reference and
@@ -311,14 +268,11 @@ a different hosted genesis is a conflict, not a reason to silently replace it.
 
 The starter uses `session/checkpoint-writer.mjs` after a completed host sync,
 scheduling backoff tasks through the session's `sync-scheduler`.
-On an `administrators` page an administrator may write the checkpoint; under
-`verify` an eligible writer may do so. The writer defers export while either
-`status.snapshot` or `status.controlSnapshot` is `provisional` or `trusted`;
-`none` policy and paranoid mode also stop it. Both application and public control state must pass
-the audit boundary above before a new signature can attest them. The controller
-can schedule an idle audit on suitable administrator devices and retry an
-incomplete audit after later synchronization. A `null` export does not advance
-its uploaded frontier or consume the next upload attempt.
+An eligible writer may upload independently verified local computation. The
+writer defers while application or control verification remains pending; paranoid
+mode disables host distribution. A `null` export does not advance its uploaded
+frontier or consume the next upload attempt. Snapshot storage eligibility never
+makes the writer an authority over the recipient's computed state.
 
 The writer compares the cost of uncovered history with export and upload cost,
 using the host's checkpoint frontier and cold-visit bucket. It starts with a
@@ -354,7 +308,7 @@ the bound; a quiet HTTP interval alone is insufficient.
 The host endpoint in `server/src/app-snapshot.ts` checks the current policy,
 sealer, epoch and exact known operation/envelope coverage before storing a
 replacement. An encrypted bundle alone does not authorize deletion of private
-mailbox facts: compaction needs matching verified admission evidence.
+mailbox facts: original signed history stays recoverable in the archive.
 
 ## Open from the device, whatever the network does
 
@@ -363,10 +317,8 @@ retained profile opens its session from local genesis, so a weak network never
 blocks launch. Pass `storage: liveViewStorage(profileId)` (the starter's
 `persisted-view.mjs`) with `persistKey` to `createLiveView` so the last snapshot
 is kept in the profile's IndexedDB and painted, marked stale, before the Worker
-opens. Pass the session through `adoptedSnapshotReads(session)` (same module):
-while `status.snapshot` is set it reads with `readView({ settled: false })`, so
-the adopted state renders without waiting for the newer envelopes to fold. The
-page runtime starts the page Worker during document boot; `openBrowserOwner`
+opens. Pass the session directly to `createLiveView`; foreign snapshots remain
+pending until checked and never supply a view. The page runtime starts the page Worker during document boot; `openBrowserOwner`
 takes it with `tendril.takeWorker(workerUrl)` and passes it as `worker` to
 `connectTabWorkerOwner`, and constructs its own when none is handed over. A first open that fails for a transient reason (host
 unreachable, timeout, 429, 5xx) retries by itself with backoff; show the wait
@@ -390,8 +342,9 @@ available. After the back/forward cache, `attachment.resume()` re-sends status
 and one change notice, so live views re-derive without a manual refresh.
 
 Treat `revision.basis.state` and `revision.basis.control` as part of the readable
-revision. Each is `replayed`, `provisional` or `trusted`: a settlement, rejection
-or trust change can alter current permissions without changing the state digest.
+revision. Both bases are `replayed`; foreign candidates never replace them.
+Snapshot progress is reported separately through status, and coherent revision
+notifications still govern access decisions.
 `session.onChange` reports those transitions, and `sameReadableRevision` compares
 the basis as well as the digest and event coverage. Re-read access decisions
 from the new coherent view; a digest-only cache must not keep a removed reader's
@@ -413,7 +366,7 @@ at boot; the runtime asks on install or when writes cannot be delivered. See
 
 ## Harden what the host sees
 
-Every private log already requires X-Wing key distribution, including when
+Every private log already requires ML-KEM-768 key distribution, including when
 `minSuite` is omitted. For sensitive metadata, additionally configure padding
 (`paddingBucketBytes`) and `hideEnvelopeAuthor` on the default key group. The signed inner operation still names its author. The
 mailbox checks the epoch's `mailboxTag` and still sees the upload account or
@@ -437,14 +390,13 @@ which phase is slow. It makes no network request.
 - Force a `429 sync_busy` and a refused fact; confirm the link backs off, the
   UI shows the permanent refusal (`status.extensions.hostRefused`) and the page
   still reaches `history: current`.
-- With `snapshotTrust: 'verify'`, bootstrap a fresh device from an unattested
-  snapshot and confirm it is labelled
-  provisional until replay settles it. Reload before it settles and confirm
-  the view shows the snapshot's records again, never only the newer ones.
-- Under `administrators`, reload trusted state and confirm the original sealer
-  and policy are rechecked. Snapshot export and checkpoint signing must remain
-  blocked until audit succeeds. Revoke that sealer or change the policy before
-  reopening; the old trust must not survive through a locally sealed copy.
+- Bootstrap a fresh device with a forged administrator-signed snapshot and
+  missing original history. Confirm candidate state supplies no reads or roles,
+  including after reload. Fetch the originals and check independent replay
+  rejects the forged state and converges with an established peer.
+- Confirm snapshot export and checkpoint signing never launder foreign state
+  through a locally sealed cache. Removing the signer does not affect a result
+  already independently verified from its original operations.
 - Settle a control snapshot without changing the application digest. Confirm
   the change notification refreshes current membership and available actions.
 - Disconnect the peers, author distinct work, reconnect and compare coherent
@@ -466,3 +418,9 @@ service composition for actual enrollment, offline reload and transport behavior
 ## Verified cross-log sharing
 
 Observation and key-exposure context is included in state/control snapshots and checked independently on import. A sharing-dependent frontier needs its signed history for later correction. If evidence reaches an older history-free frontier, the session reports OBSERVATION_REPLAY_HISTORY_UNAVAILABLE, blocks effective rights and authoring, and persists the barrier until ordinary sync restores the named history dependencies. See [share verified information](../share-verified-information/COOKBOOK.md).
+
+A sequence-proved records-topic snapshot verifies application contents only. It must not bypass native snapshot admission or substitute for the execution receipts, control state and partition context needed for resumed authoring. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+
+Exact-recipient private invitations can prepare a native-authority receive permit and ML-KEM key capsule before the recipient arrives. With the target public/control history and evidence retained, the invited Worker can self-admit and persist its own normal group boxes while every other participant is offline. A pending receive permit alone grants no member or write capability; a capsule for an older rotated epoch cannot provide fresh keys.
+
+Home browser bootstrap also retains the exact signed initialization envelope and initial authority-endorsement operation ID across uncertain replies. The host prepares assets without generating a founding controller or epoch key. After owner-created genesis, normal signed startup publication and local durable authoring use the existing browser-first flow. Organization controller thresholds are explicit; a pending proposal does not become authority merely because the application booted successfully.

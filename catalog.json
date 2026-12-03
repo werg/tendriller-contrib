@@ -115,7 +115,7 @@
         "tendriller:docs/LOCAL_FIRST.md",
         "tendriller:docs/PERFORMANCE_PLAN.md",
         "tendriller:docs/PROTOCOL.md",
-        "tendriller:docs/design/ADMIN_CHECKPOINTS.md",
+        "tendriller:docs/VERIFIED_CHECKPOINTS.md",
         "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs",
         "tendriller:session/checkpoint-writer.mjs",
         "tendriller:session/participation.mjs",
@@ -384,10 +384,13 @@
       ],
       "sources": [
         "tendriller:docs/MEMBERSHIP.md",
+        "tendriller:docs/tutorial/shared/helpers/home-authority.mjs",
         "tendriller:session/admission.mjs",
         "chronolog:packages/materializer/src/std/admission.ts",
         "chronolog:packages/peer-session/src/session-types.ts",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/SHARING.md",
+        "chronolog:packages/protocol/src/native-authority.ts",
+        "tendriller:server/src/steward.ts"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
       "runnable": false,
@@ -848,7 +851,7 @@
     {
       "id": "encrypt-rows-and-scale-group-keys",
       "title": "Encrypt topics and rows with key groups, and scale group rotation",
-      "summary": "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require X-Wing key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets.",
+      "summary": "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require ML-KEM-768 key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets.",
       "group": "Access and identity",
       "tags": [
         "encryption",
@@ -861,7 +864,7 @@
       "choices": [
         "Separate private log vs envelope key group vs private group row boxes vs sealFor()",
         "Flat lockboxes (inline or CAS lockbox sets) vs Key-Tagged TreeKEM (distribution: 'tree')",
-        "Mandatory X-Wing with optional padded anonymous envelopes"
+        "Mandatory ML-KEM-768 with optional padded anonymous envelopes"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -891,7 +894,7 @@
       "path": "cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md. Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require X-Wing key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md. Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require ML-KEM-768 key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "evolve-live-schema-and-reducers",
@@ -1645,7 +1648,10 @@
         "tendriller:docs/tutorial/shared/page-build.mjs",
         "tendriller:docs/SESSION_PAGES.md",
         "chronolog:docs/TEMPLATES.md",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/SHARING.md",
+        "tendriller:docs/tutorial/templates/home/tendril.json",
+        "tendriller:docs/tutorial/templates/home/domain.mjs",
+        "tendriller:server/src/steward.ts"
       ],
       "path": "cookbooks/produce-pages-from-templates/COOKBOOK.md",
       "runnable": false,
@@ -2184,7 +2190,7 @@
       "choices": [
         "Mutable $reducers vs selective kernel-enforced $seals (frozen / append-only)",
         "Per-topic ctx.can() attenuation vs cross-topic $admission.verify(before, after) post-conditions",
-        "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@3) proofs"
+        "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@4) proofs"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -2386,6 +2392,8 @@
         "boot-and-reconnect-private-pages"
       ],
       "sources": [
+        "chronolog:docs/SEQUENCE_PROOFS.md",
+        "chronolog:proofs/sequence/README.md",
         "chronolog:docs/SHARING.md",
         "chronolog:docs/VERIFICATION.md",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
@@ -2395,9 +2403,13 @@
         "chronolog:specs/tla/PrivateProjectionCoverage.tla",
         "chronolog:packages/peer-session/src/observations.ts",
         "chronolog:packages/peer-session/src/sharing.ts",
-        "chronolog:proofs/device-registry/README.md",
         "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md",
-        "tendriller:scripts/examples/verified-sharing.mjs"
+        "tendriller:scripts/examples/verified-sharing.mjs",
+        "chronolog:docs/VERIFIED_SHARING.md",
+        "chronolog:packages/peer-session/src/key-groups.ts",
+        "chronolog:packages/protocol/src/receive-bridge.ts",
+        "tendriller:session/home-sharing.mjs",
+        "tendriller:docs/INFORMATION_SHARING.md"
       ],
       "path": "cookbooks/share-verified-information/COOKBOOK.md",
       "runnable": false,

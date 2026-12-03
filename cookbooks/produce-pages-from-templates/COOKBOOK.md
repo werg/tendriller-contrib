@@ -8,7 +8,7 @@ choices: ["Thin instance or copied source", "Variant or new template", "Sync eve
 capabilities: ["session-pages", "page-lifecycle"]
 evidence: "exercised"
 related: ["run-a-session-companion-page"]
-sources: ["tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:server/src/steward.ts"]
 ---
 
 # Produce pages in volume from templates
@@ -104,4 +104,8 @@ Unit tests: `tools/cli/test/templates.test.mjs`.
 
 ## Verified cross-log sharing
 
-Templates that connect independent logs should configure explicit source exports and target observation relationships. Keep source disclosure separate from target roles; never present a reusable Home custody secret as sufficient proof of device authorization. Existing Home links need the sharing migration before they can use the new admission path. See [share verified information](../share-verified-information/COOKBOOK.md).
+Templates that connect independent logs should configure explicit source exports and target observation relationships. Keep source disclosure separate from target roles. Home uses native device grants and target-approved group receive bridges; no per-page bearer secret supplies authority. Development roots from the retired Home custody format must be recreated and explicitly relinked. See [share verified information](../share-verified-information/COOKBOOK.md).
+
+For new Home instances, the host prepares a setup shell and the owner browser creates the authority genesis. Organization setup requires explicit controller keys and threshold. Keep the template's private `homeAccess` directory in an agents-excluded access group; use owner membership for personal Home and administrator membership for organization Home. Store target bridge descriptors, never child secrets. Connecting a new target requires its administrator's approval and a separate explicit device grant before peerless admission.
+
+For applications that need private record predicates, Chronolog supplies a fixed `createSequenceRecordsGenesis` profile with programmable queries. Its writer set, reducer semantics and empty initial state are pinned; changing that template requires a new qualified proof profile. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).

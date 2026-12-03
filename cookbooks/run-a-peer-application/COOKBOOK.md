@@ -18,7 +18,7 @@ participants. Each authorized author durably stores their signed transaction
 without another participant, application server or checkpoint signer. Replicas union
 immutable authenticated operations and derive their own application views.
 
-Devices retain one ML-DSA-65 signing key and one X-Wing `wrapKey`. Use these
+Devices retain one ML-DSA-65 signing key and one ML-KEM-768 `wrapKey`. Use these
 through the public device/session APIs, and preserve the original signed bytes
 on retry. See [Post-quantum application cryptography](../../guides/post-quantum-cryptography.md)
 for the key sizes and external transport/account boundaries.
@@ -130,7 +130,7 @@ facts directly to exercise the authored operation set and local storage.
 ## Qualify the exact artifact graph
 
 Run the [packed peer check](checks/README.md) with the candidate archive. Its
-native scenario covers SQL, X-Wing lockboxes, anonymous envelopes, exact retry,
+native scenario covers SQL, ML-KEM-768 lockboxes, anonymous envelopes, exact retry,
 `simulate()`, `member-quorum` control checkpoints and continued acceptance of late encrypted work, an envelope key
 group, private-group removal, partition roots, blind control replay and durable
 reopen. Use the selected Tendriller
@@ -145,3 +145,5 @@ No page residency promise implies wake-up of an existing assistant conversation.
 ## Verified cross-log sharing
 
 Use session.observations to export, verify, receive and reconcile cross-log results. Independent observation facts travel through ordinary fact/CAS sync after import; a transport bridge must still deliver new source evidence. The followObservation helper retries failed delivery with capped backoff and exposes close() for lifecycle cleanup. See [share verified information](../share-verified-information/COOKBOOK.md).
+
+The kernel SDK exposes `createSequenceProofVerifier` and `sequenceSnapshotCommitment` for standalone private projections. Provide the locally pinned verifier WASM and every authentication receipt named by the query proof; a query receipt alone is insufficient. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).

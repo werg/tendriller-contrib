@@ -1,10 +1,10 @@
 ---
 id: "encrypt-rows-and-scale-group-keys"
 title: "Encrypt topics and rows with key groups, and scale group rotation"
-summary: "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require X-Wing key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets."
+summary: "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require ML-KEM-768 key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets."
 group: "Access and identity"
 tags: ["encryption", "key-groups", "rls", "treekem", "post-quantum", "privacy"]
-choices: ["Separate private log vs envelope key group vs private group row boxes vs sealFor()", "Flat lockboxes (inline or CAS lockbox sets) vs Key-Tagged TreeKEM (distribution: 'tree')", "Mandatory X-Wing with optional padded anonymous envelopes"]
+choices: ["Separate private log vs envelope key group vs private group row boxes vs sealFor()", "Flat lockboxes (inline or CAS lockbox sets) vs Key-Tagged TreeKEM (distribution: 'tree')", "Mandatory ML-KEM-768 with optional padded anonymous envelopes"]
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "manage-sensitive-data", "collect-private-responses", "setup-social-recovery", "seal-rules-and-enforce-invariants"]
@@ -23,16 +23,16 @@ standard module `chronolog/groups` validates every rotation, grant and lockbox.
 ## Use the application cryptography contract
 
 Every application identity signs with ML-DSA-65. Every recipient has one
-mandatory X-Wing `wrapKey` (ML-KEM-768 + X25519); X25519 is a component of
-that hybrid construction, never a separate classical-only choice. The ML-KEM
-contribution is required even if a group's `minSuite` is omitted.
+mandatory pure ML-KEM-768 `wrapKey`. Native wrapping contains no curve or RSA
+component, including when a group's `minSuite` is omitted. External standards
+adapters retain their separately documented classical trust boundaries.
 
 | Value | Bytes | Hex characters |
 | --- | ---: | ---: |
 | ML-DSA-65 participant public key | 1,952 | 3,904 |
 | ML-DSA-65 signature, including `mailboxTag` | 3,309 | 6,618 |
-| X-Wing public `wrapKey` | 1,216 | 2,432 |
-| X-Wing encapsulated key | 1,120 | 2,240 |
+| ML-KEM-768 public `wrapKey` | 1,184 | 2,368 |
+| ML-KEM-768 encapsulated key | 1,088 | 2,176 |
 | Log/content hash or symmetric key | 32 | 64 |
 
 Use the SDK's public validators and constants for wire data. Participant
@@ -40,7 +40,7 @@ identities remain complete public keys in rosters, operation authors, SQL
 `actor()`, authorization and map keys. A short display label or hash must not
 replace the authenticated identity. Signing uses fresh randomness; retain the
 original signed operation and retry those exact bytes after an uncertain reply.
-Keep private signing handles and X-Wing secrets in the owning device store.
+Keep private signing handles and ML-KEM-768 secrets in the owning device store.
 
 This changes application cryptography only. OAuth, external JOSE, WebAuthn,
 Web Push and TLS/DTLS retain their own authentication and transport rules.
@@ -203,7 +203,7 @@ to `default`), in `groups.create({ policy })`, or later with
 
 ```js
 await (await session.setKeysPolicy({
-  minSuite: 'hpke-xwing-aes256gcm', // only supported flat suite; mandatory if omitted
+  minSuite: 'hpke-mlkem768-aes256gcm', // only supported flat suite; mandatory if omitted
   hideEnvelopeAuthor: true,         // outer author zeroed, mailboxTag proves membership
   paddingBucketBytes: 1024,         // ciphertext lengths fall into fixed buckets
   rotateOnRemove: true,
@@ -211,10 +211,10 @@ await (await session.setKeysPolicy({
 }, { group: groupId })).materialized();
 ```
 
-- **X-Wing lockboxes.** Every device and agent carries an ML-DSA-65 identity
-  and one X-Wing `wrapKey`. Lockboxes use an RFC 9180 HPKE key schedule and
-  always name their suite. Flat boxes require `hpke-xwing-aes256gcm`; tree
-  boxes require `hpke-tree-xwing-aes256gcm`. The group rejects an unsupported
+- **ML-KEM-768 lockboxes.** Every device and agent carries an ML-DSA-65 identity
+  and one ML-KEM-768 `wrapKey`. Lockboxes use an RFC 9180 HPKE key schedule and
+  always name their suite. Flat boxes require `hpke-mlkem768-aes256gcm`; tree
+  boxes require `hpke-tree-mlkem768-aes256gcm`. The group rejects an unsupported
   suite instead of accepting an unauthenticated algorithm choice.
 - **One AEAD suite.** Envelopes use `hkdf-aes-256-gcm`: a per-operation
   HKDF-SHA256 subkey with a 24-byte nonce. The envelope carries its group id,
@@ -235,7 +235,7 @@ await (await session.setKeysPolicy({
 
 ## Rotate large groups
 
-Flat epochs seal one X-Wing lockbox per member. Each recipient is also named
+Flat epochs seal one ML-KEM-768 lockbox per member. Each recipient is also named
 by its full ML-DSA public key, and the operation itself carries an ML-DSA
 signature. Measure the complete serialized operation and state, including
 those repeated identities. Every control op must stay within 256 KiB
@@ -271,7 +271,7 @@ writes structural-sharing CAS nodes and `targetPubKeyHash`-tagged copath boxes:
 
 - A rotation updates O(log N) structural-sharing CAS nodes and writes
   `targetPubKeyHash`-tagged copath boxes plus a self-box for the updater. Large
-  hybrid X-Wing copath sets automatically split into chunked `chronolog-keytree-boxes/v1`
+  ML-KEM-768 copath sets automatically split into chunked `chronolog-keytree-boxes/v1`
   CAS chunks so individual nodes stay well under transport and DO limits.
 - Opening a tree epoch loads only the member's O(log N) leaf-to-root path from CAS
   (`openTreeEpochFromCas`) rather than scanning the full tree.
@@ -314,7 +314,7 @@ and matches every replica there. Compare `partitionRoots()`, not the combined
 4. With `hideEnvelopeAuthor` and `paddingBucketBytes`, inspect exported
    envelopes: the outer author is all zeros, a 3,309-byte ML-DSA-65 `mailboxTag` is present,
    ciphertext lengths align to the bucket, and the host rejects a tampered tag.
-5. Admit 100+ X-Wing members to a flat group and remove one: the removal op
+5. Admit 100+ ML-KEM-768 members to a flat group and remove one: the removal op
    stays far below 256 KiB, the epoch names `boxesRef`, and every remaining
    member opens the new epoch through `readLockboxFromSet`. Remove a member
    offline on two devices and confirm `keysNeedsRotation()` reports them until
@@ -329,3 +329,7 @@ replicas.
 ## Verified cross-log sharing
 
 A maintained cross-log permission can disappear after keys were delivered. Sharing-enabled sessions retain independently authenticated key-exposure facts, derive rotation debt from current authorization, and repair affected groups before ordinary encrypted authoring. Rolling back a membership operation cannot erase an exposed key. Do not retain an unconditional recovery keyring as a hidden route to fresh epochs. See [share verified information](../share-verified-information/COOKBOOK.md).
+
+Sequence proof witnesses hide data from the proof recipient, not from the prover. The initial programmable profiles reject encrypted operation contexts; they do not prove that supplied plaintext opens a source ciphertext. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+
+For private peerless invitations, `prepareInvitation` records the exact native source grant, recipient keys and committed group epochs, then persists exposure before returning ML-KEM capsules. `acceptInvitation` checks those bindings in the owner and self-admits before persisting normal boxes. `revokeInvitation` ends pending receipt permission; independently admitted membership remains source-governed. At most eight visible-history envelope groups are supported; from-join groups are rejected. No bearer-secret single-decryption guarantee is implied.

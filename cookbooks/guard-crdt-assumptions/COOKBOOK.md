@@ -83,3 +83,5 @@ create no applied-effect coverage when that state is forked.
 ## Verified cross-log sharing
 
 Maintained external conditions use the kernel-verified observation context. Require verified status, sufficient source-wide coverage and the expected value; incomparable coverage remains reconciling. Keep evidence independent of the target operation it may invalidate. Neither a producer signature nor an observed read trace proves complete source computation. See [share verified information](../share-verified-information/COOKBOOK.md).
+
+Programmable sequence proofs retain rejected operations in coverage and consume first idempotency handles even when the update is rejected. An authored-update predicate proves authorship only; use an accepted-record or authorization profile for claims about valid effects. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).

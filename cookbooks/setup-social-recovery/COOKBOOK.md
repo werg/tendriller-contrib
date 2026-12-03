@@ -13,7 +13,7 @@ sources: ["tendriller:docs/tutorial/shared/helpers/social-recovery.mjs", "chrono
 
 # Set up trusted backup contacts for social recovery
 
-End-to-end encrypted spaces should never have a host password-reset backdoor — yet losing every phone and laptop shouldn't mean losing your data forever. Chronolog supports threshold social recovery built directly into `$admission` and `$keys` (requiring one hybrid post-quantum X-Wing `wrapKey` per contact, and restoring the keys of every key group, including private groups), with zero cryptographic jargon exposed to humans.
+End-to-end encrypted spaces should never have a host password-reset backdoor — yet losing every phone and laptop shouldn't mean losing your data forever. Chronolog supports threshold social recovery built directly into `$admission` and `$keys` (requiring one post-quantum ML-KEM-768 `wrapKey` per contact, and restoring the keys of every key group, including private groups), with zero cryptographic jargon exposed to humans.
 
 ## 1. Configure trusted contacts (zero-read guarantee)
 
@@ -32,7 +32,7 @@ await setupTrustedContacts(session, {
 });
 ```
 
-Under the hood, Chronolog encrypts every held key-group epoch key inside a recovery vault, splits the 32-byte recovery key into `N` Shamir shares (`M`-of-`N`), and X-Wing HPKE-seals each share to its contact's wrap key. The 32-byte recovery
+Under the hood, Chronolog encrypts every held key-group epoch key inside a recovery vault, splits the 32-byte recovery key into `N` Shamir shares (`M`-of-`N`), and ML-KEM-768 HPKE-seals each share to its contact's wrap key. The 32-byte recovery
 key remains a symmetric secret; it is not a participant identity. With a
 threshold above one, a contact's share alone cannot unlock the vault. The
 chosen threshold can reconstruct that key, so trusted contacts jointly form a
