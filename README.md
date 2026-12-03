@@ -175,6 +175,10 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 - [Keep evidence and interpretation separate](cookbooks/separate-evidence-interpretation/COOKBOOK.md) — Preserve original observations while allowing conclusions, labels, and explanations to evolve.
 - [Store rich media lazily over P2P without bloating host storage](cookbooks/store-lazy-peer-media/COOKBOOK.md) — Use Chronolog's unified session.content pipe for encrypted or public chunked blobs pulled on demand from peers, alongside peer-backed $publications history.
 
+### Coordinate participants
+
+- [First-class Teams, directory-tree URLs, and 2-hop cross-log authority delegation](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md) — Model a Team as a sovereign Team Home Tendril independent of any personal email, route pages cleanly under /@team/<path> and /templates/<name> while preserving browser origin isolation, and delegate blanket, qualified, or custom team access via 2-hop Personal Home <-> Team Home authority chains.
+
 ### Coordinate people and tools
 
 - [Connect an application to an assistant and choose a fallback](cookbooks/connect-chatgpt/COOKBOOK.md) — Keep application state in Chronolog while combining account-linked hosted MCP tools, on-demand event catch-up, explicit card actions, and retained local-agent routes.
@@ -248,6 +252,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 - [Seal immutable rules, verify cross-topic invariants, and preview edits with simulate()](cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md) — Write self-describing reducers with defineReducer, enforce global cross-topic invariants via $admission.verify(), lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate().
 - [Share verified information between logs](cookbooks/share-verified-information/COOKBOOK.md) — Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics.
 - [Test an adaptive page honestly](cookbooks/test-adaptive-page/COOKBOOK.md) — Use exact authored files and explicit fixtures, then verify authority and transactions at the real service boundary.
+- [Upstream templates, agent-free upgrades, and cross-log awareness](cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md) — Publish canonical templates as public Tendrils, propagate multi-hop team templates, apply agent-free in-browser fast-forward upgrades reusing attested builds, and combine untrusted host hints with Paranoid direct polling.
 - [Keep a task useful offline and reconnect deliberately](cookbooks/work-offline-and-reconnect/COOKBOOK.md) — Prepare the exact page for offline use, preserve local drafts and pending intent, and reconcile current authority and task context on return.
 
 ### Make sense of information

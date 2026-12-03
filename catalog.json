@@ -2527,6 +2527,46 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/store-lazy-peer-media/COOKBOOK.md. Use Chronolog's unified session.content pipe for encrypted or public chunked blobs pulled on demand from peers, alongside peer-backed $publications history. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "teams-and-cross-log-delegation",
+      "title": "First-class Teams, directory-tree URLs, and 2-hop cross-log authority delegation",
+      "summary": "Model a Team as a sovereign Team Home Tendril independent of any personal email, route pages cleanly under /@team/<path> and /templates/<name> while preserving browser origin isolation, and delegate blanket, qualified, or custom team access via 2-hop Personal Home <-> Team Home authority chains.",
+      "group": "Coordinate participants",
+      "tags": [
+        "teams",
+        "authority",
+        "delegation",
+        "directory-urls",
+        "cross-log",
+        "paranoid",
+        "multisig"
+      ],
+      "choices": [
+        "Team-owned pages (owner_team_id) or single-account personal ownership",
+        "Blanket team access (audiences: 'any'), qualified allowlists, or team-custom reducer predicates",
+        "1-hop direct device grants or 2-hop Personal Home <-> Team Home delegation"
+      ],
+      "capabilities": [
+        "Chronolog application session",
+        "Cross-log Team Authority delegation"
+      ],
+      "evidence": "exercised",
+      "related": [
+        "upstream-templates-and-cross-log-updates",
+        "coordinate-participants",
+        "boot-and-reconnect-private-pages"
+      ],
+      "sources": [
+        "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md",
+        "tendriller:server/src/teams.ts",
+        "tendriller:session/team-authority.mjs",
+        "chronolog:packages/peer-session/src/team-authority.ts"
+      ],
+      "path": "cookbooks/teams-and-cross-log-delegation/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/teams-and-cross-log-delegation/COOKBOOK.md. Model a Team as a sovereign Team Home Tendril independent of any personal email, route pages cleanly under /@team/<path> and /templates/<name> while preserving browser origin isolation, and delegate blanket, qualified, or custom team access via 2-hop Personal Home <-> Team Home authority chains. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "test-adaptive-page",
       "title": "Test an adaptive page honestly",
       "summary": "Use exact authored files and explicit fixtures, then verify authority and transactions at the real service boundary.",
@@ -2674,6 +2714,48 @@
       "runnable": false,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/undo-and-revise-work/COOKBOOK.md. Choose local undo, revision history, guarded reversal, or explicit compensation according to what changed and who may have acted on it. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
+      "id": "upstream-templates-and-cross-log-updates",
+      "title": "Upstream templates, agent-free upgrades, and cross-log awareness",
+      "summary": "Publish canonical templates as public Tendrils, propagate multi-hop team templates, apply agent-free in-browser fast-forward upgrades reusing attested builds, and combine untrusted host hints with Paranoid direct polling.",
+      "group": "Keep work dependable",
+      "tags": [
+        "templates",
+        "upstream",
+        "derivations",
+        "cross-log",
+        "paranoid",
+        "git",
+        "preview-branches"
+      ],
+      "choices": [
+        "Fast-forward in-browser build reuse or agent-assisted 3-way Git merge into a preview branch",
+        "Untrusted host wake-up hints or Paranoid direct client polling",
+        "Direct fork from an official template or multi-hop org/team template propagation"
+      ],
+      "capabilities": [
+        "Chronolog application session",
+        "Self-hosted source topic"
+      ],
+      "evidence": "exercised",
+      "related": [
+        "publish-coherent-updates",
+        "boot-and-reconnect-private-pages",
+        "run-a-peer-application"
+      ],
+      "sources": [
+        "tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md",
+        "tendriller:session/upstream.mjs",
+        "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs",
+        "tendriller:server/src/upstream-hints.ts",
+        "tendriller:tools/cli/lib/upstream-merge.mjs",
+        "chronolog:packages/peer-session/src/cross-log.ts"
+      ],
+      "path": "cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md. Publish canonical templates as public Tendrils, propagate multi-hop team templates, apply agent-free in-browser fast-forward upgrades reusing attested builds, and combine untrusted host hints with Paranoid direct polling. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "work-offline-and-reconnect",
