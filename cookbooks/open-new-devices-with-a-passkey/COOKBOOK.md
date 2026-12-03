@@ -52,7 +52,7 @@ Tell the person: "With a passkey, your new devices open this page instantly. Who
 - **Paranoid mode turns it off.** In paranoid mode an administrator approves every device; turning it on (`tendril page paranoid <slug> on`) removes all keyrings, including page-scoped ones, and rotates the key. A page-scoped passkey still enables automatic admission, so it is not an exception.
 - **Passkeys do not cross ecosystems.** An iPhone and an Android phone hold different passkeys. Set up one on each; each becomes its own keyring.
 - **Losing the passkey loses only the shortcut.** Members still hold the keys; remove the keyring and set up a new passkey.
-- **A stolen sign-in is a separate risk.** An online agent admits any owner-account device with or without a passkey. Paranoid mode requires approval even after a successful sign-in.
+- **A stolen sign-in is a separate risk.** Ordinary automatic admission may admit an owner-account device without a passkey. Accounts configured for Home observation require verified source admission; background administrator enrollment must not bypass it. Explicit administrator approval and agent grants remain separate authority. Paranoid mode requires approval even after a successful sign-in.
 
 ## Verify it in a browser
 
