@@ -1,7 +1,8 @@
-import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session/browser';
+import { defineApplication, defineCommand, defineQuery, isSigningPublicKeyHex, MLDSA65_PUBLIC_KEY_BYTES } from '@chronolog/peer-session/browser';
 import { agentPipe } from '@tendriller/kit/helpers/agent-pipe';
 
 const id = { type: 'string', minLength: 1, maxLength: 128 };
+const signerKeySchema = { type: 'string', minLength: MLDSA65_PUBLIC_KEY_BYTES * 2, maxLength: MLDSA65_PUBLIC_KEY_BYTES * 2 };
 const quantity = { type: 'integer', minimum: 0, maximum: 1_000_000 };
 
 /**
@@ -217,9 +218,9 @@ export const definition = defineApplication({
     }),
     grantBinWrites: defineCommand({
       description: 'Grant another member bin update rights via the RLS bin_grants table.',
-      input: { type: 'object', properties: { publicKey: { type: 'string', minLength: 64, maxLength: 64 } }, required: ['publicKey'], additionalProperties: false },
+      input: { type: 'object', properties: { publicKey: signerKeySchema }, required: ['publicKey'], additionalProperties: false },
       prepare: ({ publicKey }) => {
-        if (!/^[0-9a-f]{64}$/.test(publicKey)) throw Error('Invalid recipient key');
+        if (!isSigningPublicKeyHex(publicKey)) throw Error('Invalid recipient key');
         return [{
           topic: 'inventory',
           input: {

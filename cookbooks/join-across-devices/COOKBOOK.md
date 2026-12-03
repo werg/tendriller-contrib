@@ -58,11 +58,11 @@ that browser's signer. Check the session in the browser actually being used;
 sign-in elsewhere does not authenticate an agent-controlled browser.
 
 Enrollment authenticates the account, exact page origin and the browser's own
-device-key proof: one timestamped, single-use proof carrying its signing key and
-its X25519 and X-Wing wrap keys. It is not a transfer of the old device's private
+device-key proof: one timestamped, single-use proof carrying its ML-DSA-65 signing key and
+its X-Wing `wrapKey`. It is not a transfer of the old device's private
 keys. The host returns an attestation bound to this page's log and an expiry. An
 online administrator, or the agent program, then admits the device and seals the
-page key's current and retained epochs to its wrap keys in one signed operation.
+page key's current and retained epochs to its X-Wing wrap key in one signed operation.
 Only then can it read or author. An empty local store cannot invent keys it was
 never given. Keep the retained signing and wrap keys in the owning device store
 across reload and retry. A copied link, successful sign-in or granted metadata
