@@ -2664,6 +2664,48 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/undo-and-revise-work/COOKBOOK.md. Choose local undo, revision history, guarded reversal, or explicit compensation according to what changed and who may have acted on it. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "upstream-templates-and-cross-log-updates",
+      "title": "Upstream templates, agent-free upgrades, and cross-log awareness",
+      "summary": "Publish canonical templates as public Tendrils, propagate multi-hop team templates, apply agent-free in-browser fast-forward upgrades reusing attested builds, and combine untrusted host hints with Paranoid direct polling.",
+      "group": "Keep work dependable",
+      "tags": [
+        "templates",
+        "upstream",
+        "derivations",
+        "cross-log",
+        "paranoid",
+        "git",
+        "preview-branches"
+      ],
+      "choices": [
+        "Fast-forward in-browser build reuse or agent-assisted 3-way Git merge into a preview branch",
+        "Untrusted host wake-up hints or Paranoid direct client polling",
+        "Direct fork from an official template or multi-hop org/team template propagation"
+      ],
+      "capabilities": [
+        "Chronolog application session",
+        "Self-hosted source topic"
+      ],
+      "evidence": "exercised",
+      "related": [
+        "publish-coherent-updates",
+        "boot-and-reconnect-private-pages",
+        "run-a-peer-application"
+      ],
+      "sources": [
+        "tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md",
+        "tendriller:session/upstream.mjs",
+        "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs",
+        "tendriller:server/src/upstream-hints.ts",
+        "tendriller:tools/cli/lib/upstream-merge.mjs",
+        "chronolog:packages/peer-session/src/cross-log.ts"
+      ],
+      "path": "cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md. Publish canonical templates as public Tendrils, propagate multi-hop team templates, apply agent-free in-browser fast-forward upgrades reusing attested builds, and combine untrusted host hints with Paranoid direct polling. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "work-offline-and-reconnect",
       "title": "Keep a task useful offline and reconnect deliberately",
       "summary": "Prepare the exact page for offline use, preserve local drafts and pending intent, and reconcile current authority and task context on return.",

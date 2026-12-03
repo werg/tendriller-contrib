@@ -1,0 +1,81 @@
+---
+id: upstream-templates-and-cross-log-updates
+title: Upstream templates, agent-free upgrades, and cross-log awareness
+summary: Publish canonical templates as public Tendrils, propagate multi-hop team templates, apply agent-free in-browser fast-forward upgrades reusing attested builds, and combine untrusted host hints with Paranoid direct polling.
+group: Keep work dependable
+tags: ["templates", "upstream", "derivations", "cross-log", "paranoid", "git", "preview-branches"]
+choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge into a preview branch", "Untrusted host wake-up hints or Paranoid direct client polling", "Direct fork from an official template or multi-hop org/team template propagation"]
+capabilities: ["Chronolog application session", "Self-hosted source topic"]
+evidence: exercised
+related: ["publish-coherent-updates", "boot-and-reconnect-private-pages", "run-a-peer-application"]
+sources: ["tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md", "tendriller:session/upstream.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:tools/cli/lib/upstream-merge.mjs", "chronolog:packages/peer-session/src/cross-log.ts"]
+---
+
+# Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
+
+## When to use this pattern
+
+Use this when you ship a template (official Home/Hub templates, or an internal team template) to many downstream Tendrils and want:
+
+- **Unmodified downstream pages** to prompt their owner and upgrade **in-place inside the browser** — no local agent, no bundler — by verifying and reusing upstream's attested `chronolog-drv/v2` build outputs (re-encrypting in the browser Worker for private releases).
+- **Customized / diverged pages** to hand off cleanly to a coding agent that merges upstream into a **Published Branch View** (`P~upgrade-upstream/`) for live preview before landing on `main`.
+- **Generalized cross-log awareness** that never trusts the host: non-Paranoid pages get lightweight untrusted wake-up hints (`_tendril/upstream/hints` + `bootstrap=1`), while Paranoid pages reject host watches (`403 paranoid_mode_no_host_watches`) and poll directly via `createCrossLogWatcher({ mode: 'poll' })`.
+
+## 1. Track an upstream template in `tendril.json`
+
+```sh
+tendril source upstream my-app --set https://template-home.tendriller.site/ --branch main --policy prompt
+tendril source upstream my-app --check
+```
+
+## 2. Mount the in-browser upgrade banner
+
+```js
+import { mountUpstreamUpdateBanner } from '@tendriller/kit/helpers/upstream-upgrade';
+
+const banner = mountUpstreamUpdateBanner(bannerSlot, {
+  session,
+  configuration,
+  slug: 'my-app',
+  paranoid: Boolean(admissionState?.paranoid),
+  onAskAgent: async ({ cliCmd, versionLabel }) => {
+    await session.command('postMessage', {
+      channel: 'main',
+      body: `@agent Upstream **${versionLabel}** is ready — please run \`${cliCmd}\` and share \`[Preview](#~upgrade-upstream/overview)\`.`,
+    });
+  },
+});
+```
+
+- When the page is unmodified (`fastForwardEligible: true`), clicking **Upgrade now** downloads upstream's verified files, checks every SHA-256 digest, checks `$reducers.runtime` and `$seals`, signs the new `$publications` release (or re-encrypts in-Worker via `publishPrivateRelease`), and reloads cleanly without losing encrypted state or devices.
+- When local commits exist (`status: 'diverged'`), clicking **Ask agent to merge** (or copying the CLI command) hands off to a real 3-way Git merge.
+
+## 3. Agent-assisted 3-way merge & multi-hop propagation
+
+```sh
+# Merge upstream into a preview branch and publish P~upgrade-upstream/ for live human review
+tendril source merge-upstream my-app --preview-branch upgrade-upstream --publish-preview
+
+# Audit a multi-hop Official -> Org Template -> Team Page graph across a workspace
+tendril source propagate official-hub
+```
+
+## 4. Generalized cross-log awareness (`@chronolog/peer-session`)
+
+Use `createCrossLogWatcher` directly for any cross-log observation or release-head follower:
+
+```js
+import { createCrossLogWatcher } from '@chronolog/peer-session/browser';
+
+const watcher = createCrossLogWatcher({
+  mode: paranoid ? 'poll' : 'hint-driven',
+  sources: [{
+    sourceId: 'upstream',
+    kind: 'release-head',
+    async check({ signal }) {
+      // Cryptographic verification only — never trust a hint payload.
+      return verifiedResult;
+    },
+  }],
+});
+```
