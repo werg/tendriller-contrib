@@ -875,6 +875,8 @@
       "sources": [
         "tendriller:docs/MEMBERSHIP.md",
         "tendriller:session/groups.mjs",
+        "tendriller:session/groups.d.mts",
+        "tendriller:docs/tutorial/shared/helpers/page-worker.mjs",
         "tendriller:docs/tutorial/shared/helpers/visibility.mjs",
         "chronolog:packages/peer-session/src/group-policy.ts",
         "chronolog:packages/peer-session/src/topic-names.ts",
