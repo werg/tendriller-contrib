@@ -8,7 +8,7 @@ choices: ["Disclose a replay witness or use the fixed private device predicate",
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/SHARING.md", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
+sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
 ---
 
 # Share verified information between logs
@@ -57,3 +57,13 @@ Tendriller's `node scripts/examples/verified-sharing.mjs` runs a three-log publi
 - Stop the bridge, work offline, then reconnect and deliver every retained update. Label availability limits honestly.
 
 The initial replay profile is bounded to root logs with open source replay context, at most 1,024 signed operations and 16 MiB history, metered execution, and a single source hop. Sharing-dependent snapshots retain evidence but require signed history before adoption. General recursive composition and arbitrary private proof programs need additional qualified profiles.
+
+The maintained verification suite checks that duplicated or reordered evidence cannot
+restore a permission after source-wide revocation knowledge, and that contradictory
+results over equal coverage are rejected. The bounded private-projection model learns
+coverage even when a verified predicate is false; a mutation check requires forgetting
+that knowledge to produce a counterexample. These checks cover admission logic, not
+cryptographic soundness by themselves. Run the separate proof-verifier, cross-host
+determinism, Lean and symbolic crypto checks. Use `pnpm verify:crypto --require-tools`
+for qualification: every native model must succeed; missing tools, counterexamples and
+inconclusive results fail. The symbolic models remain abstractions of protocol behavior.
