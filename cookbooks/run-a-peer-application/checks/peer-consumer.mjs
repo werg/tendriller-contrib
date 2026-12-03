@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { createApplicationSession, createLogGenesis, decodeEncryptedEnvelope, decodeSignedOperation, verifySignedOperation } from '@chronolog/peer-session';
+import { createApplicationSession, createLogGenesis, decodeEncryptedEnvelope, decodeSignedOperation, verifySignedOperation, MLDSA65_PUBLIC_KEY_BYTES, MLDSA65_SIGNATURE_BYTES, XWING_PUBLIC_KEY_BYTES } from '@chronolog/peer-session';
 import { replayBlindHostControl } from '@chronolog/peer-session/kernel';
 import { openNativeDevice } from '@chronolog/peer-session/native';
 import { conversationImports, conversationTopics } from './peer-conversation.mjs';
@@ -9,13 +9,17 @@ import { taskBoard, taskTopics } from './peer-task-board.mjs';
 const output = process.argv[2];
 const path = name => join(output, name + '.sqlite');
 const seed = (device, administrator = false) => ({
-  publicKey: device.identity.publicKey, wrapKey: device.wrapKey.publicKey, pqWrapKey: device.pqWrapKey.publicKey,
+  publicKey: device.identity.publicKey, wrapKey: device.wrapKey.publicKey,
   reader: true, writer: true, administrator,
 });
 const a = await openNativeDevice({ path: path('alice'), create: true });
 const b = await openNativeDevice({ path: path('bob'), create: true });
 const aliceKey = a.identity.publicKey;
 const bobKey = b.identity.publicKey;
+for (const device of [a, b]) {
+  assert.match(device.identity.publicKey, new RegExp(`^[a-f0-9]{${MLDSA65_PUBLIC_KEY_BYTES * 2}}$`, 'u'));
+  assert.match(device.wrapKey.publicKey, new RegExp(`^[a-f0-9]{${XWING_PUBLIC_KEY_BYTES * 2}}$`, 'u'));
+}
 const created = await createLogGenesis({
   creator: seed(a, true), members: [seed(b)], privateLog: true,
   imports: conversationImports,
@@ -44,8 +48,9 @@ try {
   assert.equal(initialFacts.encryptedEnvelopes.length, 2);
   for (const raw of initialFacts.encryptedEnvelopes) {
     const envelope = decodeEncryptedEnvelope(raw);
+    assert.equal(envelope.author.length, MLDSA65_PUBLIC_KEY_BYTES);
     assert.ok(envelope.author.every(byte => byte === 0));
-    assert.equal(envelope.mailboxTag.length, 64);
+    assert.equal(envelope.mailboxTag.length, MLDSA65_SIGNATURE_BYTES);
     assert.equal(envelope.ciphertext.length % 1024, 16);
   }
   await bob.mergeFacts(initialFacts);
@@ -153,6 +158,9 @@ try {
   assert.deepEqual((await reopened.query('conversation', null)).value.messages, messages);
   assert.equal(reopened.revision().stateRoot, root);
   console.log(JSON.stringify({
+    signing: 'ML-DSA-65', wrapping: 'hpke-xwing-aes256gcm',
+    signingPublicKeyBytes: MLDSA65_PUBLIC_KEY_BYTES, mailboxSignatureBytes: MLDSA65_SIGNATURE_BYTES,
+    wrapPublicKeyBytes: XWING_PUBLIC_KEY_BYTES,
     logId: created.logId, stateRoot: root, messages: messages.length, claimsConverged: true,
     simulatedRejection: preview.rejectionCode, controlClosedThroughMs: '150', encryptedLateOfflineAccepted: true,
     envelopeGroup: envelope.groupId, privateGroupRemovalForwardSecret: true, reopened: true,

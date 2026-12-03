@@ -14,7 +14,8 @@ npm run test:packed-peer -- \
 The runner checks the archive's `provenance.json` and file digests and installs with lifecycle
 scripts disabled. The report records the archive, fixture and dependency-lock
 hashes plus observed results. The scenario opens two native stores, distributes
-epoch keys in signed X-Wing lockboxes, checks padded anonymous envelopes, races
+epoch keys in X-Wing lockboxes authenticated by ML-DSA-65 operations, checks
+full-width public keys and padded anonymous envelopes with ML-DSA mailbox tags, races
 disconnected SQL claims, and merges the signed facts in both directions. It
 checks the revised losing claim, exact retry, a `session.simulate()` dry run
 that stores nothing, the rejected completion by the wrong signer, and the
@@ -37,8 +38,11 @@ not one sealed after. Both replicas report identical `public` and `default`
 partition roots. The original signer then reopens offline with the same
 projection.
 
-The scenario needs the current Chronolog archive with scoped key groups
-(`session.groups`, `chronolog/groups`). It keeps the X-Wing minimum suite and
+The scenario needs a clean post-quantum Chronolog archive with scoped key groups
+(`session.groups`, `chronolog/groups`). Devices expose one X-Wing `wrapKey`;
+ML-DSA-65 public keys are 1,952 bytes and signatures are 3,309 bytes.
+The runner never treats participant keys as 32-byte content hashes. X-Wing is
+mandatory even when `minSuite` is omitted; the scenario names it explicitly and
 checks the private-group epoch's explicit suite and original log scope through
 ordinary group creation, unsealing and removal.
 
