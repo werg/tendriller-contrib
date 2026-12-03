@@ -40,10 +40,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: werg/tendriller
+          # Check the same coordinated sources as the packaged PQ consumers.
+          ref: b3a4c2bcf148e2428e42f0ff742983b13859bf8a
           path: tendriller
       - uses: actions/checkout@v4
         with:
           repository: werg/chronolog
+          ref: 61d2a953ca6bc41aeb61cff872a6a0eb7f3d22c5
           path: chronolog
       - uses: actions/setup-node@v4
         with:

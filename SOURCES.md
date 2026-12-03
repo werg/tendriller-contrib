@@ -14,6 +14,11 @@ repository, and for `tendriller` or `chronolog` when that repository is checked
 out next to this one. A source is a reading pointer, not an installed
 dependency.
 
+CI checks sibling source paths at the immutable Tendriller and Chronolog commits
+recorded in `.github/workflows/ci.yml`. During coordinated changes, update those
+refs with the matching packaged consumer composition. Checking unrelated default
+branches cannot qualify a guide that depends on an unmerged upstream change.
+
 ## Terms
 
 Existing attribution and third-party notices apply; this repository grants no
