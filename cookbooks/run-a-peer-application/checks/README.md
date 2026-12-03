@@ -63,13 +63,13 @@ qualify the revised signer and recipient encodings.
 
 The [recorded packed-consumer result](qualification-2026-12-03.json) passed on
 Node 24.22.3, Linux x64, from cookbook source
-`a28483b62fbb26c6878a91521b76f116dde9e794`. Both supplied packages were built
+`d097b86e8929b74ed62367690760204adbc2be09`. Both supplied packages were built
 from clean sources with `dirty: false`:
 
 | Package | Source commit | Archive SHA-256 |
 | --- | --- | --- |
-| Chronolog peer session | `61d2a953ca6bc41aeb61cff872a6a0eb7f3d22c5` | `edd9a8b35e3222ffbeb7839364934add8bddea6805f0cfa3075520ce6547910d` |
-| Tendriller SDK | `84f047c7674fc9be2f2900e83fef4dfd8ca1e922` | `c8845c6adff6638ea872b938ba585457b679f0e10104763f81bf53b570dc37d1` |
+| Chronolog peer session | `ec280452b5a11eaa512bd47ff0d32d49da4c825a` | `1e1ca44e0b4ee0be23af4ede1802b6494a218215a852e6f4d04dcf663eb7e539` |
+| Tendriller SDK | `32877a46ec27c82b37e74460b2d181cc05d8b861` | `b6b3b3a82e32ac04268fdd2247d19d4fb518c5a91ecb22df030444483666b3e1` |
 
 The SDK hash and source were checked against Tendriller's clean
 `dist/provenance.json`. The report records the installed dependency lock and
