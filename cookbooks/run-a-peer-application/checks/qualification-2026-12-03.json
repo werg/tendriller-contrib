@@ -3,7 +3,7 @@
   "source": "0fbedcd10cac44d9478e6a9cb14502b384fc1d25",
   "sourceTree": "d99611a458e2b4bbab1168bb8d750431206a51dc",
   "archiveSha256": "7c6623a30c48418669e13482ca33d3be525f24bddc1be83174c9d1e9240a2e13",
-  "dependencyLockSha256": "6993466250a695dae518b75480bd59cefbed1df11f15f06cb9d3185c20b52b40",
+  "dependencyLockSha256": "1e0c1eda823666ae796b7cfec30453bbf32a3a72613078b80cf3306701c6c337",
   "fixtures": {
     "peer-consumer.mjs": "8078953f036174e96ecca18a6e731d6996e4dbdeca02ed6b592094da3a4a3d8c",
     "peer-conversation.mjs": "270054900728aa37963ee69cb37696592ccb4209d5b85e7dc8b6eef1afe23378",
@@ -11,14 +11,14 @@
     "packed-collaboration.mjs": "25d8b462b69aa557db4e955c740e5889cc9a2b37264edd50728f538e693b0261"
   },
   "result": {
-    "logId": "86e6b3c215eacb4f7c07e36e7280d0690c1c82a099763f559d1f6fdf16da5c69",
-    "stateRoot": "f3f6e478dd8dc7fac8b71ecececa206154abd95f659878f02637061350bb9647",
+    "logId": "f5e5fad0b405d212ec2afed41d12703a981f8dc0908285500bb736d614ca4b33",
+    "stateRoot": "534f0b51a452eb584f67cce1550dba3dddc101b2d20ef1308739b2af15659071",
     "messages": 4,
     "claimsConverged": true,
     "simulatedRejection": "claim_required",
     "controlClosedThroughMs": "150",
     "encryptedLateOfflineAccepted": true,
-    "envelopeGroup": "5c22350d968d48de4958e0b79c9a1577962992c26e19332e8fb4b2d08c3a3e59",
+    "envelopeGroup": "3e0bce0bf374b95f900873e045d001737e4cd68bb3515364dc452482c610b044",
     "privateGroupRemovalForwardSecret": true,
     "reopened": true,
     "signing": "ML-DSA-65",
@@ -31,9 +31,9 @@
     "rejectsMismatchedSeedAndRecipient": true,
     "rejectsForgedSignatures": true
   },
-  "sdkSha256": "1499451ed0a1fdeeb4f8214268143822d03fb3bcf8cd0ecd05961f0d5218160c",
+  "sdkSha256": "ef26299c66b9ee2e786302e54005cab54c6e0d440718979f83894e6c303ad784",
   "collaboration": {
     "collaborationConverged": true,
-    "stateRoot": "53c6daf46cd75e9e90c65efae8477c34fe62abe03ab4745d356bb2a23fe927ef"
+    "stateRoot": "1b5347fd60dee9ce5c2d83bc7d6314d9a587026136889e65126fe86900834ea1"
   }
 }
