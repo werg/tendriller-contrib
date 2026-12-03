@@ -17,6 +17,7 @@ const seed = (device, administrator = false) => ({
 const a = await openNativeDevice({ path: path('alice'), create: true });
 const b = await openNativeDevice({ path: path('bob'), create: true });
 const aliceKey = a.identity.publicKey;
+const aliceWrapKey = a.wrapKey.publicKey;
 const bobKey = b.identity.publicKey;
 assert.equal(aliceKey.length, MLDSA65_PUBLIC_KEY_BYTES * 2);
 assert.equal(bobKey.length, MLDSA65_PUBLIC_KEY_BYTES * 2);
@@ -51,7 +52,8 @@ const created = await createLogGenesis({
   creator: seed(a, true), members: [seed(b)], privateLog: true,
   imports: conversationImports,
   topics: { ...conversationTopics, ...taskTopics, groups: { module: 'chronolog/groups', export: 'privateGroups' } },
-  keysPolicy: { minSuite: 'hpke-xwing-aes256gcm', hideEnvelopeAuthor: true, paddingBucketBytes: 1024 },
+  // Omitting minSuite still requires X-Wing; metadata protections are independent.
+  keysPolicy: { hideEnvelopeAuthor: true, paddingBucketBytes: 1024 },
   seals: { reducers: ['conversation'] },
 });
 const options = { definition: taskBoard, genesis: created.genesisBytes, casNodes: created.casNodes };
@@ -59,6 +61,7 @@ const sessions = [];
 try {
   const alice = await createApplicationSession({ ...options, device: a });
   sessions.push(alice);
+  assert.equal(alice.topic('$keys').groups.default.policy.minSuite, 'hpke-xwing-aes256gcm');
   const bob = await createApplicationSession({ ...options, device: b });
   sessions.push(bob);
   const submit = (session, command, input, operationId, time) =>
@@ -92,7 +95,16 @@ try {
   await alice.mergeFacts(await bob.exportFacts());
   await bob.mergeFacts(await alice.exportFacts());
   assert.equal((await alice.inspectOperation(late.id)).materialized.outcome, 'rejected');
+  const beforeRetry = await alice.exportFacts();
+  const retainedClaim = beforeRetry.encryptedEnvelopes.find(raw =>
+    Buffer.from(decodeEncryptedEnvelope(raw).opId).toString('hex') === late.id);
+  assert.ok(retainedClaim, 'The original encrypted claim is retained before retry');
   assert.equal((await alice.operations.retry('alice-claim')).id, late.id);
+  const afterRetry = await alice.exportFacts();
+  const retriedClaim = afterRetry.encryptedEnvelopes.filter(raw =>
+    Buffer.from(decodeEncryptedEnvelope(raw).opId).toString('hex') === late.id);
+  assert.equal(retriedClaim.length, 1);
+  assert.deepEqual(retriedClaim[0], retainedClaim, 'Retry reuses the exact retained encrypted signed intent');
   assert.deepEqual((await alice.query('board', null)).value, [
     { id: 'shared', title: 'Review the evidence', claimant: bobKey, status: 'open' },
   ]);
@@ -189,8 +201,10 @@ try {
   assert.equal(blind.admission.closedThroughMs, 150n);
   const root = alice.revision().stateRoot;
   await alice.close();
+  const reopenedDevice = await openNativeDevice({ path: path('alice') });
+  assert.equal(reopenedDevice.wrapKey.publicKey, aliceWrapKey);
   const reopened = await createApplicationSession({
-    device: await openNativeDevice({ path: path('alice') }), applicationId: created.logId, definition: taskBoard,
+    device: reopenedDevice, applicationId: created.logId, definition: taskBoard,
   });
   sessions.push(reopened);
   assert.equal(reopened.identity.publicKey, aliceKey);
@@ -200,7 +214,7 @@ try {
     logId: created.logId, stateRoot: root, messages: messages.length, claimsConverged: true,
     simulatedRejection: preview.rejectionCode, controlClosedThroughMs: '150', encryptedLateOfflineAccepted: true,
     envelopeGroup: envelope.groupId, privateGroupRemovalForwardSecret: true, reopened: true,
-    signing: 'ML-DSA-65', wrapping: 'hpke-xwing-aes256gcm',
+    signing: 'ML-DSA-65', wrapping: 'hpke-xwing-aes256gcm', defaultSuiteRequired: true, exactSignedRetry: true,
     signingPublicKeyBytes: MLDSA65_PUBLIC_KEY_BYTES, mailboxSignatureBytes: MLDSA65_SIGNATURE_BYTES, wrapPublicKeyBytes: XWING_PUBLIC_KEY_BYTES, rejectsMismatchedSeedAndRecipient: true, rejectsForgedSignatures: true,
   }));
 } finally {

@@ -17,7 +17,8 @@ hashes plus observed results. The scenario opens two native stores, checks the
 ML-DSA-65 signer/signature and X-Wing recipient sizes, distributes
 epoch keys in signed X-Wing lockboxes, checks ML-DSA-65 mailbox proofs and padded anonymous envelopes, races
 disconnected SQL claims, and merges the signed facts in both directions. It
-checks the revised losing claim, exact retry, a `session.simulate()` dry run
+checks the revised losing claim, byte-for-byte retention of the encrypted
+signed intent on retry, a `session.simulate()` dry run
 that stores nothing, the rejected completion by the wrong signer, and the
 chronological conversation.
 
@@ -43,11 +44,13 @@ replica sees the topic's group binding but holds no key for it, and `$keys`
 does not name the topic. It unseals a group box sealed before its removal but
 not one sealed after. Both replicas report identical `public` and `default`
 partition roots. The original signer then reopens offline with the same
-projection.
+projection and identical X-Wing recipient key.
 
-The scenario needs the current Chronolog archive with ML-DSA-65 signatures,
-mandatory X-Wing `wrapKey` recipients and scoped key groups
-(`session.groups`, `chronolog/groups`). It keeps the X-Wing suite explicit and
+The scenario needs a clean post-quantum Chronolog archive with scoped key groups
+(`session.groups`, `chronolog/groups`). Devices expose one X-Wing `wrapKey`;
+ML-DSA-65 public keys are 1,952 bytes and signatures are 3,309 bytes.
+The runner never treats participant keys as 32-byte content hashes. X-Wing is
+mandatory even when `minSuite` is omitted; the scenario exercises that default and
 checks the private-group epoch's explicit suite and original log scope through
 ordinary group creation, unsealing and removal.
 
