@@ -32,10 +32,17 @@ copy has changed, refresh the preview and review the current text.
 
 When composing a custom Hub view, use `hubView` for plan previews, the latest 100
 activity events, and up to 50 archived sessions; fetch full plans and more history
-through their dedicated queries. Activity summaries expose `authorFingerprint`, a
-SHA-256 digest of the complete authenticated ML-DSA-65 public key. Use it for display
-and correlation. The signed event retains its complete author key, as do verified
-agent aliases and authorization checks.
+through their dedicated queries. Each `hubView` or `hubHistory` result includes
+complete ML-DSA-65 public keys once in its `identities` array. Resolve `authorRef`,
+`publicKeyRef`, `requestedByRef`, and `decidedByRef` with
+`resolveHubIdentity(snapshot, ref)` from `@tendriller/kit/helpers/project-hub`.
+Keep each reference with its own snapshot or history page; compare the resolved
+full keys across results.
+
+Activity summaries also expose `authorFingerprint`, a SHA-256 digest of the
+complete authenticated key, for display and correlation. The complete author
+remains available through `authorRef`; signed events, verified agent aliases and
+authorization checks retain the full key.
 
 ## Decide whether the session gets a page
 

@@ -2457,7 +2457,8 @@
         "tendriller:tools/cli/lib/companion.mjs",
         "tendriller:tools/cli/lib/session-leases.mjs",
         "tendriller:docs/CONVERSATION_DELIVERY.md",
-        "tendriller:docs/tutorial/shared/helpers/agent-requests.mjs"
+        "tendriller:docs/tutorial/shared/helpers/agent-requests.mjs",
+        "tendriller:docs/tutorial/shared/helpers/project-hub.mjs"
       ],
       "path": "cookbooks/steer-an-agent-session-remotely/COOKBOOK.md",
       "runnable": false,
