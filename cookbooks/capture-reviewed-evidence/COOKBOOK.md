@@ -50,6 +50,11 @@ The request's 8 KiB encoded-byte budget includes the full 3,904-character
 ML-DSA-65 recipient identifier and the bounded question. Keep the 1,000-character
 question and expiry limits; do not shrink the byte budget to the former
 32-byte signer size or silently truncate the recipient.
+Responses have a combined 10,000-byte JSON limit, including the complete recipient,
+reviewed description and content reference, to leave room for the signing key and
+signature in a 16 KiB signal. The 2,000-character description limit is an additional
+bound; a long multibyte description may need shortening. Check the combined limit
+before retention or dispatch and preserve the reviewed text exactly.
 
 Screen capture uses a trusted `getDisplayMedia` gesture, bounds dimensions and
 encoded bytes, and stops tracks before encoding/review. Audio capture uses

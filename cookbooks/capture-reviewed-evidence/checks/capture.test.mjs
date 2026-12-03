@@ -113,6 +113,17 @@ test('retention is an explicit declared callback with stable operation identity;
   await assert.rejects(review.send(gesture, { text: 'duplicate', keep: true }), /dispatched/);
   await assert.rejects(review.discard(), /dispatched/);
 });
+test('complete signing identities and multibyte descriptions fit together before retention or signal dispatch', async () => {
+  const session = sessionFixture(), retained = [], review = createObservationReview({ session, request, now: () => 1000, retainEvidence: async value => retained.push(value) });
+  review.setCandidate(new Blob(['reviewed image'], { type: 'image/jpeg' }));
+  await assert.rejects(review.send(gesture, { text: '漢'.repeat(2000), keep: true }), /Shorten the reviewed description/);
+  assert.equal(session.sends.length, 0); assert.equal(retained.length, 0); assert.equal(review.snapshot().retained, false);
+  assert.equal(review.snapshot().phase, 'error'); assert.deepEqual(session.discards, ['cd'.repeat(32)]);
+  const text = '漢'.repeat(1500), response = await review.send(gesture, { text, keep: true });
+  assert.equal(response.text, text, 'The reviewed description must never be silently truncated.');
+  assert.equal(response.recipient, nativeId); assert.equal(retained.length, 1); assert.equal(session.sends.length, 1);
+  assert(new TextEncoder().encode(JSON.stringify(response)).length <= 10_000);
+});
 test('empty, expired and oversized review cannot send', async () => {
   const session = sessionFixture(), review = createObservationReview({ session, request, now: () => 30000 });
   await assert.rejects(review.send(gesture, { text: 'late' }), /expired/);
