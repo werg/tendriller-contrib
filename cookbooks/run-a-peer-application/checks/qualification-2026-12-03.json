@@ -3,7 +3,7 @@
   "source": "df6302fd59260a1250c24ccdf45f56c0b420e525",
   "sourceTree": "bd58eb98ab607d13359c2ba795c07b993a2bedf2",
   "archiveSha256": "0045e516e7df57ffc72d4a7056b63872008739145586a613131d180e90c2943a",
-  "dependencyLockSha256": "2c06b4fadc41e4111c7af9cfaeb439c40b181b301e9449ef99602a02e4ba5a08",
+  "dependencyLockSha256": "221c288af6cd499706c9fbe431b4ed0a91ea4024a6607f77cae1d5d9a7933e5e",
   "fixtures": {
     "peer-consumer.mjs": "8078953f036174e96ecca18a6e731d6996e4dbdeca02ed6b592094da3a4a3d8c",
     "peer-conversation.mjs": "270054900728aa37963ee69cb37696592ccb4209d5b85e7dc8b6eef1afe23378",
@@ -11,14 +11,14 @@
     "packed-collaboration.mjs": "25d8b462b69aa557db4e955c740e5889cc9a2b37264edd50728f538e693b0261"
   },
   "result": {
-    "logId": "7f36963b11f86c788e75e45490b17afd2b0fef9fa3d6d4d727b28d5ceabd78a5",
-    "stateRoot": "a642dd600eba0fe49f4634e80dd5d1bd444371f7d62f9c52934a49d65263936f",
+    "logId": "7534eed9c650c33693db6ab1a75d8f1c9b992b528846a048ed6513dbe264aa01",
+    "stateRoot": "5bc0ab077dd82747f5111ba9d85aa124a71abd30c537bf5a2a7d47c4367e38af",
     "messages": 4,
     "claimsConverged": true,
     "simulatedRejection": "claim_required",
     "controlClosedThroughMs": "150",
     "encryptedLateOfflineAccepted": true,
-    "envelopeGroup": "4568dbf3784863ac8a63a696fbafcf4d19d28702feb45cc1ecf283c44c8c43b4",
+    "envelopeGroup": "9725ae4804a655dacc2a9efee266ee5d13e76fe1d3a947bba38bbfe5eed6c70c",
     "privateGroupRemovalForwardSecret": true,
     "reopened": true,
     "signing": "ML-DSA-65",
@@ -31,9 +31,9 @@
     "rejectsMismatchedSeedAndRecipient": true,
     "rejectsForgedSignatures": true
   },
-  "sdkSha256": "359657ee3271412919d92a15dfa8205e012eb69219dfd3b332f4594f0bd84f55",
+  "sdkSha256": "fcd9e9c49304075564329a0967b4479af5cedaee401df071133bb4d2583e5bd2",
   "collaboration": {
     "collaborationConverged": true,
-    "stateRoot": "9ddaa48ea9a447b2575914b55a7a8f1165f97d4dddc32c2634c1f0d42b65ef35"
+    "stateRoot": "a4116a7f336ba50567bacb21d3f0f58b03d989172938470bc13058ff4d0732d2"
   }
 }
