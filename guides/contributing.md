@@ -95,11 +95,18 @@ a closed history-admission frontier can exclude late-delivered original intent w
 retimestamping it. Preserve operation ID, author time and signed bytes on retry.
 Call every distributed key a key group: `default` is the log key, other envelope
 groups have opaque ids and bound topics, and private groups live in an encrypted
-registry topic. One account-level agent (one credential, one Ed25519 signer and
-one X25519 and X-Wing wrap key bundle) maintains many granted pages; its optional
+registry topic. One account-level agent (one credential, one ML-DSA-65 signer and
+one X-Wing `wrapKey`) maintains many granted pages; its optional
 program carries control traffic only. Facts reach the host over one sync-v3
 link per session. The host is blind on every path except opt-in hosted MCP,
 which is host-trusted; never describe hosted MCP as blind.
+
+Participant public keys are full 1,952-byte ML-DSA-65 values (3,904 hex
+characters), distinct from 32-byte log/content hashes. The 1,216-byte X-Wing
+`wrapKey` is mandatory; padding and author hiding are separate choices.
+ML-DSA signing uses randomness, so retries must retain the original signed
+bytes instead of signing the same payload again. External OAuth, passkeys,
+Web Push and TLS keep their own cryptographic trust boundaries.
 
 Describe only the current API, in code and prose alike. `npm run check`
 enforces this for executable code and Markdown fences.

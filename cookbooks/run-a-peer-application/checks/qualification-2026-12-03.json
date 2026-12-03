@@ -1,0 +1,39 @@
+{
+  "format": "contrib-packed-peer/v1",
+  "source": "d8a56067340247082e3fa8eb17c5b1f4e75e20e8",
+  "sourceTree": "eef54b9a9a617ae30b4419154e113c1c7d5aa86d",
+  "archiveSha256": "d78f54a95d55e9d47abc39b40198d17b01bf8bbd7664858ee7bfa14a2b6a4d27",
+  "dependencyLockSha256": "c4425def3c5af056f29bd545dbd38e5deda031c2381ff39d4e7e2b46c429f4cb",
+  "fixtures": {
+    "peer-consumer.mjs": "8078953f036174e96ecca18a6e731d6996e4dbdeca02ed6b592094da3a4a3d8c",
+    "peer-conversation.mjs": "270054900728aa37963ee69cb37696592ccb4209d5b85e7dc8b6eef1afe23378",
+    "peer-task-board.mjs": "93cef1f99f47519186bf427b9fcec2885bf5f6937e12741258f75da6bc45dd54",
+    "packed-collaboration.mjs": "25d8b462b69aa557db4e955c740e5889cc9a2b37264edd50728f538e693b0261"
+  },
+  "result": {
+    "logId": "648f9266218aa01168f1fc2c507106d7e5e1ea0e5e3a8fcf2d5b161dbb17d251",
+    "stateRoot": "f1b2789a2341ced4ebed3b4d85bddbdab5dc18ac3ad887320794af61335a0af2",
+    "messages": 4,
+    "claimsConverged": true,
+    "simulatedRejection": "claim_required",
+    "controlClosedThroughMs": "150",
+    "encryptedLateOfflineAccepted": true,
+    "envelopeGroup": "ddd6fbca4361df418e0d2a47abe7c71587e098512538dec3ae09a5a03d83b2a7",
+    "privateGroupRemovalForwardSecret": true,
+    "reopened": true,
+    "signing": "ML-DSA-65",
+    "wrapping": "hpke-xwing-aes256gcm",
+    "defaultSuiteRequired": true,
+    "exactSignedRetry": true,
+    "signingPublicKeyBytes": 1952,
+    "mailboxSignatureBytes": 3309,
+    "wrapPublicKeyBytes": 1216,
+    "rejectsMismatchedSeedAndRecipient": true,
+    "rejectsForgedSignatures": true
+  },
+  "sdkSha256": "cdfcb9ecab9224e118eeda13fcb2fca1b25cfb9b5355a5e93bd4f5838637c1d1",
+  "collaboration": {
+    "collaborationConverged": true,
+    "stateRoot": "a56ad85fdb19bd8a7dec6cba9b14db426039a2f136d674e3d8393d87892ac973"
+  }
+}

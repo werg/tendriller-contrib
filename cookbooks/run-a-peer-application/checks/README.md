@@ -13,12 +13,21 @@ npm run test:packed-peer -- \
 
 The runner checks the archive's `provenance.json` and file digests and installs with lifecycle
 scripts disabled. The report records the archive, fixture and dependency-lock
-hashes plus observed results. The scenario opens two native stores, distributes
-epoch keys in signed X-Wing lockboxes, checks padded anonymous envelopes, races
+hashes plus observed results. The scenario opens two native stores, checks the
+ML-DSA-65 signer/signature and X-Wing recipient sizes, distributes
+epoch keys in signed X-Wing lockboxes, checks ML-DSA-65 mailbox proofs and padded anonymous envelopes, races
 disconnected SQL claims, and merges the signed facts in both directions. It
-checks the revised losing claim, exact retry, a `session.simulate()` dry run
+checks the revised losing claim, byte-for-byte retention of the encrypted
+signed intent on retry, a `session.simulate()` dry run
 that stores nothing, the rejected completion by the wrong signer, and the
 chronological conversation.
+
+Negative checks reject a signing seed paired with another valid identity,
+incorrect seed sizes, noncanonical/classical-sized identities, an X-Wing box
+opened by the wrong recipient, a classical-sized recipient, and mutated or
+classical-sized operation signatures. Observation-request tests separately
+reject recipients and authenticated authors that differ after the first
+32 bytes, so a shared key prefix cannot stand in for the complete identity.
 
 The scenario then schedules `member-quorum` history admission
 (`{ threshold: 1 }`, so one administrator signature closes a control range) and
@@ -35,12 +44,39 @@ replica sees the topic's group binding but holds no key for it, and `$keys`
 does not name the topic. It unseals a group box sealed before its removal but
 not one sealed after. Both replicas report identical `public` and `default`
 partition roots. The original signer then reopens offline with the same
-projection.
+projection and identical X-Wing recipient key.
 
-The scenario needs the current Chronolog archive with scoped key groups
-(`session.groups`, `chronolog/groups`). It keeps the X-Wing minimum suite and
+The scenario needs a clean post-quantum Chronolog archive with scoped key groups
+(`session.groups`, `chronolog/groups`). Devices expose one X-Wing `wrapKey`;
+ML-DSA-65 public keys are 1,952 bytes and signatures are 3,309 bytes.
+The runner never treats participant keys as 32-byte content hashes. X-Wing is
+mandatory even when `minSuite` is omitted; the scenario exercises that default and
 checks the private-group epoch's explicit suite and original log scope through
 ordinary group creation, unsealing and removal.
+
+The collection's `npm run check` does not run this archive integration scenario.
+Record a fresh exact-artifact report before claiming it passed for the new
+cryptographic format. Earlier reports and size/performance figures do not
+qualify the revised signer and recipient encodings.
+
+## Qualified native composition, 3 December 2026
+
+The [recorded packed-consumer result](qualification-2026-12-03.json) passed on
+Node 24.22.3, Linux x64, from cookbook source
+`06974630ff33455ad53259ec513197bfe3eeb403`. Both supplied packages were built
+from clean sources with `dirty: false`:
+
+| Package | Source commit | Archive SHA-256 |
+| --- | --- | --- |
+| Chronolog peer session | `d8a56067340247082e3fa8eb17c5b1f4e75e20e8` | `d78f54a95d55e9d47abc39b40198d17b01bf8bbd7664858ee7bfa14a2b6a4d27` |
+| Tendriller SDK | `81aa8f7e754d7d53899b34fdf0f95ee354ec26f8` | `cdfcb9ecab9224e118eeda13fcb2fca1b25cfb9b5355a5e93bd4f5838637c1d1` |
+
+The SDK hash and source were checked against Tendriller's clean
+`dist/provenance.json`. The report records the installed dependency lock and
+exact fixture hashes. It covers the PQ identity and envelope checks above,
+private SQL convergence, exact retry, group removal, native reopen and the
+public SDK collaboration scenario. It does not qualify the device-registry ZK
+proof, browser/Worker execution, network transports or deployment.
 
 The [Tendriller development guide](https://github.com/werg/tendriller/blob/HEAD/docs/DEVELOPMENT.md)
 documents the maintained host, browser, native transport and first-app gates.

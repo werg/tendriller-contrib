@@ -55,7 +55,7 @@ test('audio late grant after cancellation is closed without creating a recorder'
   const pending = audio.start(gesture); audio.cancel(); await assert.rejects(pending, { name: 'AbortError' });
   grant.resolve({ getTracks: () => [track] }); await tick(); assert.equal(track.stops, 1); assert.equal(Recorder.instances.length, before); audio.dispose();
 });
-const nativeId = '11'.repeat(32), pageId = '22'.repeat(32);
+const nativeId = '11'.repeat(1952), pageId = '22'.repeat(1952);
 const request = { requestId: 'ask-1', requester: nativeId, recipient: pageId, question: 'Show the instrument reading.', expiresAt: 20000 };
 function sessionFixture() {
   const writes = [], sends = [], discards = []; let reference = { profile: 'authored-content-v1', applicationId: 'ab'.repeat(32), id: 'cd'.repeat(32), epoch: 0, bytes: 70000, mediaType: 'image/jpeg' };
@@ -67,8 +67,13 @@ function sessionFixture() {
 test('agent requests are bounded, addressed, expiring, authenticated and only render a card', async () => {
   const session = sessionFixture(), payload = { ...request, requester: undefined }, base = { authorId: nativeId, scope: session.applicationId, expiresAtMs: 20000, payload };
   assert.ok(validateObservationRequest(base, { session, requester: nativeId, now: 1000 }));
+  assert.ok(validateObservationRequest({ ...base, payload: { ...payload, question: '\u754c'.repeat(1000) } }, { session, requester: nativeId, now: 1000 }));
   for (const event of [{ ...base, authorId: 'stranger' }, { ...base, scope: 'other' }, { ...base, expiresAtMs: 1 },
-    { ...base, payload: { ...payload, recipient: 'other' } }, { ...base, payload: { ...payload, question: 'x'.repeat(1001) } }]) {
+    { ...base, payload: { ...payload, recipient: 'other' } }, { ...base, payload: { ...payload, question: 'x'.repeat(1001) } },
+    { ...base, authorId: nativeId.slice(0, -2) + '33' }, { ...base, authorId: nativeId.slice(0, 64) },
+    { ...base, payload: { ...payload, recipient: pageId.slice(0, -2) + '33' } },
+    { ...base, payload: { ...payload, recipient: pageId.slice(0, 64) } },
+    { ...base, payload: { ...payload, extra: 'x'.repeat(8192) } }]) {
     assert.equal(validateObservationRequest(event, { session, requester: nativeId, now: 1000 }), null);
   }
   session.signals.subscribe = async function* () { yield base; yield base; };
@@ -107,6 +112,17 @@ test('retention is an explicit declared callback with stable operation identity;
   assert.equal(review.snapshot().phase, 'uncertain'); assert.equal(review.snapshot().retained, true);
   await assert.rejects(review.send(gesture, { text: 'duplicate', keep: true }), /dispatched/);
   await assert.rejects(review.discard(), /dispatched/);
+});
+test('complete signing identities and multibyte descriptions fit together before retention or signal dispatch', async () => {
+  const session = sessionFixture(), retained = [], review = createObservationReview({ session, request, now: () => 1000, retainEvidence: async value => retained.push(value) });
+  review.setCandidate(new Blob(['reviewed image'], { type: 'image/jpeg' }));
+  await assert.rejects(review.send(gesture, { text: '漢'.repeat(2000), keep: true }), /Shorten the reviewed description/);
+  assert.equal(session.sends.length, 0); assert.equal(retained.length, 0); assert.equal(review.snapshot().retained, false);
+  assert.equal(review.snapshot().phase, 'error'); assert.deepEqual(session.discards, ['cd'.repeat(32)]);
+  const text = '漢'.repeat(1500), response = await review.send(gesture, { text, keep: true });
+  assert.equal(response.text, text, 'The reviewed description must never be silently truncated.');
+  assert.equal(response.recipient, nativeId); assert.equal(retained.length, 1); assert.equal(session.sends.length, 1);
+  assert(new TextEncoder().encode(JSON.stringify(response)).length <= 10_000);
 });
 test('empty, expired and oversized review cannot send', async () => {
   const session = sessionFixture(), review = createObservationReview({ session, request, now: () => 30000 });
