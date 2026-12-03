@@ -2356,6 +2356,10 @@
       ],
       "sources": [
         "chronolog:docs/SHARING.md",
+        "chronolog:docs/VERIFICATION.md",
+        "chronolog:tools/verify-crypto.mjs",
+        "chronolog:packages/verify/src/observation-coverage.test.ts",
+        "chronolog:specs/tla/PrivateProjectionCoverage.tla",
         "chronolog:packages/peer-session/src/observations.ts",
         "chronolog:packages/peer-session/src/sharing.ts",
         "chronolog:proofs/device-registry/README.md",
