@@ -136,8 +136,10 @@ approve without copying JSON. Known manager devices can be selected by name;
 advanced key entry and exact command import remain available. Manager changes
 keep existing access by default and preview removal if that choice is cleared.
 
-Remove device handles native grant revocations and Home membership removal as
-one reviewed workflow, while reporting pending quorum approvals honestly. The
+Remove Home access handles direct native grants for the same key and Home
+membership in one reviewed workflow, while reporting pending quorum approvals
+honestly. Browser keys are per origin: other browser entries still need explicit
+removal; physical-device grouping is not implemented. The
 two signed changes are not atomic. A manager device must first be retired through
 an explicit policy review. The lower-level `admission.remove` API still changes
 membership alone. Retrying an uncertain endorsement retains the command ID.
