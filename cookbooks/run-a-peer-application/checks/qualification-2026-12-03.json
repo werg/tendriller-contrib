@@ -3,7 +3,7 @@
   "source": "e769211f009279f0e16befac5eaab51c998d574e",
   "sourceTree": "35b365611a25ea1c09677142519fd145c2193fbb",
   "archiveSha256": "7b082e63127d08bef959981371994c16d805089b0e4c938e95316cbdef826ce9",
-  "dependencyLockSha256": "1f342efeb046c425043a421d14fb9b07d8c16d38c85eed59fa9f1556fd7fe2ce",
+  "dependencyLockSha256": "183d242f975c64012064eae56f5c74cb44369ee9e13494beef49f7120d6cf5fa",
   "fixtures": {
     "peer-consumer.mjs": "8078953f036174e96ecca18a6e731d6996e4dbdeca02ed6b592094da3a4a3d8c",
     "peer-conversation.mjs": "270054900728aa37963ee69cb37696592ccb4209d5b85e7dc8b6eef1afe23378",
@@ -11,14 +11,14 @@
     "packed-collaboration.mjs": "25d8b462b69aa557db4e955c740e5889cc9a2b37264edd50728f538e693b0261"
   },
   "result": {
-    "logId": "1d3e54e254a112666afc5583f63a0633c57d80ae933683861b6582981d9f6580",
-    "stateRoot": "940b006b556b5bcea9fefa3716e8be4c8539d8131a4a2ea751ebfa6486b47585",
+    "logId": "28e58e76b63ecd6ea123d0cb665228450ab603c509b27cbdb0241754d5408400",
+    "stateRoot": "483c094f798dd459755c76650ef67ae39d6415fb56c69eacdf663f778883d7bb",
     "messages": 4,
     "claimsConverged": true,
     "simulatedRejection": "claim_required",
     "controlClosedThroughMs": "150",
     "encryptedLateOfflineAccepted": true,
-    "envelopeGroup": "0bc3c2d97387c4657427f47b118e325d7d50ef8346c0cc4de51e9ab5e13e7c2e",
+    "envelopeGroup": "3eee0efa515949c40ea3d0fa6dfdd0ae121d44b380b4cef36147703f344f18be",
     "privateGroupRemovalForwardSecret": true,
     "reopened": true,
     "signing": "ML-DSA-65",
@@ -31,9 +31,9 @@
     "rejectsMismatchedSeedAndRecipient": true,
     "rejectsForgedSignatures": true
   },
-  "sdkSha256": "09b0cf33a6420d6c74db68b132be4371d73cbb6216339b7d1d689f68a59e423c",
+  "sdkSha256": "9188a4cc69c557ca4583e30f74077688d21585cd65511dd238a7abf69bc727fb",
   "collaboration": {
     "collaborationConverged": true,
-    "stateRoot": "826d51a80a1f54e79cd722d1f8174b1dfbb1d3030a921241685fcfc53e5a3fc2"
+    "stateRoot": "2d05c9d8aa1c66cd476d864c8147cced1ff935caff9afefced3da0f439dfe223"
   }
 }
