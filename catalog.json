@@ -2382,10 +2382,12 @@
         "chronolog:proofs/device-registry/README.md",
         "chronolog:proofs/device-registry/qualification.json",
         "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md",
-        "tendriller:scripts/examples/verified-sharing.mjs"
+        "tendriller:scripts/examples/verified-sharing.mjs",
+        "tendriller:server/src/cloud-participants.ts",
+        "tendriller:server/test/observations.public.test.ts"
       ],
       "path": "cookbooks/share-verified-information/COOKBOOK.md",
-      "runnable": false,
+      "runnable": true,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-verified-information/COOKBOOK.md. Connect independent logs using ML-DSA signed replay or pinned device-authorization proofs, with explicit disclosure, coverage and revocation semantics. Reading this cookbook does not install software or activate a trusted capability."
     },

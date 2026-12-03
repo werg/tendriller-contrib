@@ -1,9 +1,9 @@
 {
   "format": "contrib-packed-peer/v1",
-  "source": "d8a56067340247082e3fa8eb17c5b1f4e75e20e8",
-  "sourceTree": "eef54b9a9a617ae30b4419154e113c1c7d5aa86d",
-  "archiveSha256": "d78f54a95d55e9d47abc39b40198d17b01bf8bbd7664858ee7bfa14a2b6a4d27",
-  "dependencyLockSha256": "c4425def3c5af056f29bd545dbd38e5deda031c2381ff39d4e7e2b46c429f4cb",
+  "source": "ec0ecf7587320ebe226709f1054463babe90154c",
+  "sourceTree": "9f033f5c04c1c4ebb5a98132f6bd4bdba0a7d352",
+  "archiveSha256": "0dd430987523590e5b47d40f1ac2da965bd2e9a13535c33622119927f453895c",
+  "dependencyLockSha256": "e6cc70e90dc0d02eea226407455433f9319088701a6d9695291e442d8f234c95",
   "fixtures": {
     "peer-consumer.mjs": "8078953f036174e96ecca18a6e731d6996e4dbdeca02ed6b592094da3a4a3d8c",
     "peer-conversation.mjs": "270054900728aa37963ee69cb37696592ccb4209d5b85e7dc8b6eef1afe23378",
@@ -11,14 +11,14 @@
     "packed-collaboration.mjs": "25d8b462b69aa557db4e955c740e5889cc9a2b37264edd50728f538e693b0261"
   },
   "result": {
-    "logId": "648f9266218aa01168f1fc2c507106d7e5e1ea0e5e3a8fcf2d5b161dbb17d251",
-    "stateRoot": "f1b2789a2341ced4ebed3b4d85bddbdab5dc18ac3ad887320794af61335a0af2",
+    "logId": "ead4c838d8db4791a45d226ddc13e3baccc0f12bea038319960238c61d58a119",
+    "stateRoot": "90261c5bf8b1b295eb146f2085b80a2813654a84ed431949a02c26cbe60cd92e",
     "messages": 4,
     "claimsConverged": true,
     "simulatedRejection": "claim_required",
     "controlClosedThroughMs": "150",
     "encryptedLateOfflineAccepted": true,
-    "envelopeGroup": "ddd6fbca4361df418e0d2a47abe7c71587e098512538dec3ae09a5a03d83b2a7",
+    "envelopeGroup": "116be4e0dfb068aa54a3a8388afdeceee1fcc70e4f3e5ffa49009db7a0d59664",
     "privateGroupRemovalForwardSecret": true,
     "reopened": true,
     "signing": "ML-DSA-65",
@@ -31,9 +31,9 @@
     "rejectsMismatchedSeedAndRecipient": true,
     "rejectsForgedSignatures": true
   },
-  "sdkSha256": "cdfcb9ecab9224e118eeda13fcb2fca1b25cfb9b5355a5e93bd4f5838637c1d1",
+  "sdkSha256": "8295152f2070b77c0ec05a7a8aa193f83fa738813987ded781c936eefb7542cd",
   "collaboration": {
     "collaborationConverged": true,
-    "stateRoot": "a56ad85fdb19bd8a7dec6cba9b14db426039a2f136d674e3d8393d87892ac973"
+    "stateRoot": "c9af6294bf418c060b8d7b1898e3f52a4fd448badd4cf5260a463c8497d0acaf"
   }
 }

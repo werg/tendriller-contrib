@@ -41,15 +41,41 @@ jobs:
         with:
           repository: werg/tendriller
           # Check immutable checkpoints of the coordinated source changes.
-          ref: 81aa8f7e754d7d53899b34fdf0f95ee354ec26f8
+          ref: a9b4070a2bb3dbe089971440bd4c8a83c5af01cd
           path: tendriller
       - uses: actions/checkout@v4
         with:
           repository: werg/chronolog
-          ref: a374bbee640fa774e02e2df70bad529a28697cf9
+          ref: ec0ecf7587320ebe226709f1054463babe90154c
           path: chronolog
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - run: node distribution/check.mjs --require-siblings
         working-directory: tendriller-contrib
+      - name: Verify the installed proof package against the pinned source fixtures
+        working-directory: tendriller-contrib
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync } from 'node:fs';
+          import { resolve } from 'node:path';
+          const sourceGit = args => execFileSync('git', ['-C', '../chronolog', ...args], { encoding: 'utf8' }).trim();
+          assert.equal(sourceGit(['status', '--porcelain']), '', 'Proof fixtures must come from the clean pinned checkout');
+          const dependency = JSON.parse(readFileSync('../tendriller/package.json', 'utf8')).devDependencies['@chronolog/peer-session'];
+          assert.ok(dependency.startsWith('file:'), 'Tendriller must select the exact public package archive');
+          const output = resolve(process.env.RUNNER_TEMP, 'packed-device-proof');
+          execFileSync(process.execPath, ['cookbooks/share-verified-information/checks/run-packed.mjs',
+            '--artifact', resolve('../tendriller', dependency.slice(5)),
+            '--fixtures', resolve('../chronolog/proofs/device-registry/fixtures'), '--output', output], { stdio: 'inherit' });
+          const report = JSON.parse(readFileSync(resolve(output, 'report.json'), 'utf8'));
+          assert.equal(report.source, sourceGit(['rev-parse', 'HEAD']));
+          assert.equal(report.sourceTree, sourceGit(['rev-parse', 'HEAD^{tree}']));
+          assert.equal(sourceGit(['status', '--porcelain']), '');
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installed-proof-consumer
+          path: ${{ runner.temp }}/packed-device-proof/report.json
+          if-no-files-found: error

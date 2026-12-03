@@ -1,0 +1,55 @@
+{
+  "format": "contrib-packed-device-proof/v1",
+  "source": "ec0ecf7587320ebe226709f1054463babe90154c",
+  "sourceTree": "9f033f5c04c1c4ebb5a98132f6bd4bdba0a7d352",
+  "archiveSha256": "0dd430987523590e5b47d40f1ac2da965bd2e9a13535c33622119927f453895c",
+  "dependencyLockSha256": "a22bdccd3102746f584ee92c459f61947f82285c520473f5771ad90b52daa3b7",
+  "consumerSha256": "5fb16a27325d301434cc387364d8f7d5bb79d32b5aa6fd56f5d1880ee0d9b450",
+  "fixtures": {
+    "projection/receipt.bin": "193ed9187511f57a0159b95fbb60033d554bc3255d453c72c0b0b7b68e306914",
+    "projection/journal.json": "480ff2e69ad84ee3369fa5cdb2d681c23a4c9a6238aa011f4b9418cc38b1b064",
+    "projection/unresolved-receipt.bin": "4158e82dc0b0622ae336f70974787748f20c4302c5c67c73f7a2324100d1026e",
+    "projection/expected.json": "72c8b2d1eca3b8abc095699efeb9d54d513e3ac68b440d8ef5ae7bb48caf7068",
+    "admission/receipt.bin": "372ed368344d2dc4dd39d1c5eb4d216d181bb2afce061819bd0b442415ba33ea",
+    "admission/journal.json": "ba3bbd57c0ebba2fc596d4b44202575ad897e24ab1b372ba50550e15f7c34f4b",
+    "admission/unresolved-receipt.bin": "d3f694d56a1a948de1d8e5e70bd17298f65594721e54ba725f3bbebb964e56e6",
+    "admission/expected.json": "14f948de79da51a778297a38e94a33cbfc3cc8cdc75e333587ba2d67f540fb4c"
+  },
+  "result": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "profile": "risc0-device-registry/v2",
+    "verifierSha256": "7893587e2485987a6d390bf89876eabee3b13ada011a01078fb93f651de600b0",
+    "meteredVerifierSha256": "1c2d9c2db3a323112a140c9c62817b077f0fce0ccb092ac527a59e70c02c40a0",
+    "staticCompilationAttempted": false,
+    "fixtures": [
+      {
+        "fixture": "projection",
+        "receiptBytes": 236537,
+        "receiptSha256": "193ed9187511f57a0159b95fbb60033d554bc3255d453c72c0b0b7b68e306914",
+        "journalSha256": "480ff2e69ad84ee3369fa5cdb2d681c23a4c9a6238aa011f4b9418cc38b1b064",
+        "publicObservation": true,
+        "coldPublicCas": true,
+        "dynamicAndStaticAgree": true,
+        "rejectsUnresolvedReceipt": true,
+        "rejectsTampering": true,
+        "rejectsWrongTarget": true,
+        "rejectsChangedPredicate": true
+      },
+      {
+        "fixture": "admission",
+        "receiptBytes": 236537,
+        "receiptSha256": "372ed368344d2dc4dd39d1c5eb4d216d181bb2afce061819bd0b442415ba33ea",
+        "journalSha256": "ba3bbd57c0ebba2fc596d4b44202575ad897e24ab1b372ba50550e15f7c34f4b",
+        "publicObservation": true,
+        "coldPublicCas": true,
+        "dynamicAndStaticAgree": true,
+        "rejectsUnresolvedReceipt": true,
+        "rejectsTampering": true,
+        "rejectsWrongTarget": true,
+        "rejectsChangedPredicate": true
+      }
+    ]
+  }
+}

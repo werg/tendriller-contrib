@@ -161,6 +161,13 @@ commands, then replay the unfinalized suffix. Event and time-travel tools need
 signed history within the hosted replay budget. Use a local participant with
 retained history when a call reports a replay limit or missing operations.
 
+Observation-backed rights use the retained, independently verified evidence in
+each ephemeral session. Available CAS objects or an old certificate do not grant
+MCP access by themselves: the target's current materialized membership still
+controls the call. Newly learned verified evidence is retained through the same
+sync path even when a call writes no operation. See [verified information sharing](../share-verified-information/COOKBOOK.md)
+for evidence, coverage and revocation semantics.
+
 `read_application_events` returns retained events and a cursor. Retain the
 cursor, treat each read as revision-scoped, and replace or retract by stable
 event identity when a later operation changes the history. There is no push:

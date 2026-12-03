@@ -83,6 +83,10 @@ ever holding the key, so the owner's browser creates (and later rotates) the
 group on its next visit from a sealed request. Admission grants a selected
 newcomer the key in the same op, online holders heal the rest, and narrowing a
 policy rotates the dropped holders out (planned until `--apply`).
+An eligible administrator's browser also materializes missing declared groups
+from the page configuration when it opens the page. This lets a Home created by
+Cloud Steward defer its owner-device-only recovery group until an owner visits;
+the Steward does not receive that group's key.
 `session.groups.visibility('journal')` and the kit's `mountVisibilityLabel`
 say who can read it, without telling non-holders anything.
 

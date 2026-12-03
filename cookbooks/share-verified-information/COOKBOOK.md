@@ -8,7 +8,7 @@ choices: ["Disclose a replay witness or use the fixed private device proof", "Di
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "chronolog:proofs/device-registry/qualification.json", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
+sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "chronolog:proofs/device-registry/qualification.json", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "tendriller:server/src/cloud-participants.ts", "tendriller:server/test/observations.public.test.ts"]
 ---
 
 # Share verified information between logs
@@ -47,15 +47,33 @@ the resulting permission: settling known evidence can restore a still-valid
 grant or remove a revoked one. Completion does not discover withheld source
 updates or grant authority while a projection remains unresolved.
 
+A short-lived hosted participant needs the retained observation evidence as well
+as the public operations and CAS nodes. Tendriller passes its verified fact
+records into each cloud participant session, where Chronolog checks them again
+while materializing authority. Copying CAS bytes alone does not establish an
+observed grant. Newly learned evidence returns through the host's ordinary
+verified sync store even when the session authored no operation. The real Worker
+regression checks that both the blind host and the hosted participant recognize
+a valid grant, that a session can retain revocation evidence which removes its
+own authority, and that revocation survives restart and prevents reopening.
+
 ## Private device-authorization proofs
 
 Use `risc0-device-registry/v2` for the fixed `device-authorized` predicate when its source history must remain private. The guest verifies ML-DSA-65 signed registry operations and binds the source, exact target, complete ML-DSA and X-Wing public keys, sorted operation coverage and Boolean result. A false result still teaches the receiver its source coverage. Other JSON-path and query projections use strict replay; arbitrary SQL, QuickJS and recursive private proofs require separate qualified profiles.
+
+The fixed registry has one immutable administrator and at most 64 ever-issued scoped entries, including permanent tombstones. An add fixes the target/device/wrap key; removal cannot be undone by redelivering an old grant.
 
 The receiver pins the program, verifier and proof-system roots locally. It accepts a fully resolved succinct STARK, with no Groth16 wrapper, fake receipt or publisher-selected verifier. The checked-in proof fixtures are independently verified natively and in Node, Chromium and workerd. Verification has a two-million-unit fuel ceiling, a 16 MiB WASM memory maximum, a 1 MiB receipt cap and a 32 KiB journal cap. Workers use the matching statically imported metered verifier through trusted host configuration; receiving a module or hash from a peer never establishes that trust.
 
 Proof generation is CPU-intensive and produces private execution checkpoints; transmit only the public receipt, journal and required verification material. The 128-operation parser bound is not a promise of practical generation latency. The STARK's security assumptions are independent of ML-DSA-65: the proof does not inherit the signature scheme's category-3 strength. See the pinned profile's [source and qualification record](../../SOURCES.md) for the actual parameters, artifact identities, runtime measurements and upstream qualifications.
 
 The witness is omitted, but source and target identities, both public keys, operation IDs/count and the result remain public. A proof does not hide previously disclosed history or make an openly retrievable log private. Target governance must still enforce the source's disclosure grant, local admission policy and all accumulated coverage. An older valid receipt cannot restore a permission after a newer signed revocation is learned.
+
+The [installed-package proof check](checks/README.md) verifies both genuine
+projection/admission fixtures through public dynamic and static APIs, publishes
+certificates into public CAS and verifies them again from a cold public closure.
+Its report binds the exact clean archive, source tree, consumer and fixture
+hashes. The pinned-siblings CI job checks those source identities again.
 
 ## Verify the whole lifecycle
 
