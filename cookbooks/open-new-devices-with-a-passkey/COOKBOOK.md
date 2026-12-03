@@ -19,9 +19,16 @@ It is a speed-up, never a requirement. Browsers without the WebAuthn PRF extensi
 
 ## What happens underneath
 
-The page holds a **keyring**: an ordinary member that can only read, whose signing and wrap keys come from the passkey's PRF output. An administrator device adds it once. From then on every key rotation seals the new key to the keyring's public keys, so nobody is ever asked for the passkey again until a new device needs it.
+The page holds a **keyring**: an ordinary member that can only read, whose ML-DSA-65 signing and X-Wing wrap keys are domain-separated derivations from the passkey's PRF output. An administrator device adds it once. From then on every key rotation seals the new key to the keyring's public keys, so nobody is ever asked for the passkey again until a new device needs it.
 
 The new device evaluates the passkey, rebuilds the keyring's keys, opens the keyring's sealed keys and signs one operation as the keyring. That operation admits the device with exactly the owner rights the page's policy already grants to the owner's signed-in devices, and seals the keys to the device's own keys. The host checks the operation like any other and learns nothing secret.
+
+The derived application keys use the mandatory post-quantum suite. The
+authenticator, its synchronization and recovery services, and any host-served
+broker remain separate trust dependencies. This derivation does not establish
+post-quantum security for WebAuthn/P-256 or for the account that gates admission.
+Use administrator approval when access should depend on an already admitted
+device; a passkey shortcut is an explicit choice of admission authority.
 
 ## Choose the scope
 

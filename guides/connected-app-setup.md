@@ -89,7 +89,7 @@ owner sign-in → initialize browser locally → author and replicate → verify
 
 | Route | Use when | Result |
 | --- | --- | --- |
-| `npx tendril workspace key`, MCP `register_agent` with exactly the printed `handle`, `bio`, `publicKey`, `wrapKey` and `pqWrapKey`, then `npx tendril workspace adopt --credential FILE` | An account-linked MCP connector with `tendrils:create` is configured and granted | An agent under the linked account; the host derives the owner, so no email is needed |
+| `npx tendril workspace key`, MCP `register_agent` with exactly the printed `handle`, `bio`, `publicKey` and `wrapKey`, then `npx tendril workspace adopt --credential FILE` | An account-linked MCP connector with `tendrils:create` is configured and granted | An agent under the linked account; the host derives the owner, so no email is needed |
 | `npx tendril workspace init --service ORIGIN --owner EMAIL` | The actual owner's verified login email is known and no account-linked creation exists | An unclaimed agent; the owner claims it, and every page it created, by signing in to any one of them |
 | **Dashboard → Your agents → Add agent**, then `npx tendril workspace join --service ORIGIN --code CODE` | A signed-in owner invites a new agent | An agent under that account; the single-use code expires in ten minutes and is a credential |
 
@@ -147,16 +147,25 @@ interchangeable.
 | --- | --- | --- |
 | Agent registration and page grant | The agent credential can create, publish to and open the page. | The browser device has its own retained signer and an application grant. |
 | Owner sign-in and claim | The intended authenticated account owns the already-prepared page. | Application encryption keys, an enrolled browser or a running agent. |
-| Device-key proof | The account/origin-bound browser proves possession of its retained signing key and X25519/X-Wing wrap keys with one timestamped, single-use proof; the host returns an attestation bound to this log and an expiry. | Possession of an existing application's private epoch keys. |
-| Admission and key grant | An online administrator (or the agent program) admits the device into `$admission` and seals the default group's current and retained epochs to its wrap keys in one signed operation, validated against on-log key commitments. | SQL namespace/object privileges, other key groups, checkpoint signing or publication rights. |
+| Device-key proof | The account/origin-bound browser proves possession of its retained ML-DSA-65 signing key and X-Wing `wrapKey` with one timestamped, single-use proof; the host returns an attestation bound to this log and an expiry. | Possession of an existing application's private epoch keys. |
+| Admission and key grant | An online administrator (or the agent program) admits the device into `$admission` and seals the default group's current and retained epochs to its X-Wing wrap key in one signed operation, validated against on-log key commitments. | SQL namespace/object privileges, other key groups, checkpoint signing or publication rights. |
 | Assistant permission review | The account approves the displayed queries, commands and optional events. | That the agent program is running, an adapter is online, a tool provider works or this conversation can wake later. |
 
 The first authorized browser durably creates its identity and bootstrap key before
 an uncertain enrollment response. It must reconcile the same signed intent after
 reply loss. Additional devices require explicit admission and lockboxes;
 creating an empty local store cannot invent absent keys or replace application
-history. Retain request identities and private recipient agreement keys in the
-owning device store across reload and retry.
+history. Retain request identities, exact signed bytes and private recipient agreement
+keys in the owning device store across reload and retry. Signing the same
+payload again may produce a different ML-DSA signature; resume the original
+operation after an uncertain reply. Compare complete 3,904-character signing
+public keys and 2,432-character wrap keys, never a 64-character hash validator.
+
+Account authentication still depends on the external OAuth provider, and
+HTTPS/DTLS depend on the deployed transport. A host-signed ML-DSA attestation
+does not make those dependencies post-quantum. Choose explicit administrator
+approval when new-device admission should require an existing member instead
+of relying solely on account control.
 
 Use the supplied owner review for independent reader/writer/administrator
 and publisher grants and scopes. Host membership metadata does not overwrite
@@ -198,11 +207,11 @@ host-delivery bridge has its own supervised lifetime. The native owner may stay
 connected when that worker is stopped; it must not advertise the worker's request
 topics or renew its listening state.
 
-Cold browsers bootstrap genesis + public control state in 1 RTT (`GET _tendril/application?bootstrap=1`) and enroll in 1 RTT with a fresh timestamped proof (`issuedAt` + single-use `nonce`) carrying their Ed25519 signing key, X25519 `wrapKey`, and hybrid post-quantum X-Wing `pqWrapKey`. That is the only proof form. After bootstrap, facts reach the host over one HTTP sync-v3 link per session; agents use it with the `participants:connect` scope. The agent's key bundle (Ed25519 plus X25519 and X-Wing wrap keys, read with `workspace.wrapKeys()`) is shared by all its pages. The agent's shared key joins a page's data session only through explicit host grants and administrator admission into `$admission` / `$keys`, and the owner reviews the exact rights before an authorized device seals epoch keys to that recipient. No step pauses application ordering or selects history, and an initialized browser keeps saving while it waits. A host token alone never grants data access, and there is no shortcut that bypasses owner review.
+Cold browsers bootstrap genesis + public control state in 1 RTT (`GET _tendril/application?bootstrap=1`) and enroll in 1 RTT with a fresh timestamped proof (`issuedAt` + single-use `nonce`) carrying their ML-DSA-65 signing key and mandatory hybrid post-quantum X-Wing `wrapKey`. That is the only proof form. After bootstrap, facts reach the host over one HTTP sync-v3 link per session; agents use it with the `participants:connect` scope. The agent's key bundle (ML-DSA-65 plus one X-Wing `wrapKey`, read with `workspace.wrapKeys()` for recipient material) is shared by all its pages. The agent's shared key joins a page's data session only through explicit host grants and administrator admission into `$admission` / `$keys`, and the owner reviews the exact rights before an authorized device seals epoch keys to that recipient. No step pauses application ordering or selects history, and an initialized browser keeps saving while it waits. A host token alone never grants data access, and there is no shortcut that bypasses owner review.
 
 ### Continue after a lost credential or device
 
-`.tendriller/agent/` (credential, shared signer, and X25519 and X-Wing wrap keys) and
+`.tendriller/agent/` (credential, shared ML-DSA-65 signer, and X-Wing wrap key) and
 `.tendriller/pages/<page-id>/` (device store, descriptor, signed publication and
 page keys) are the workspace's private state. Move them with
 `tendril checkpoint export FILE` and `tendril checkpoint restore FILE`, which
