@@ -1,9 +1,9 @@
 {
   "format": "contrib-packed-device-proof/v1",
-  "source": "df6302fd59260a1250c24ccdf45f56c0b420e525",
-  "sourceTree": "bd58eb98ab607d13359c2ba795c07b993a2bedf2",
-  "archiveSha256": "0045e516e7df57ffc72d4a7056b63872008739145586a613131d180e90c2943a",
-  "dependencyLockSha256": "e1924b116e1f5ce370fa49e91e332d0672e2c36d1958d24dc86b9429107542ad",
+  "source": "e769211f009279f0e16befac5eaab51c998d574e",
+  "sourceTree": "35b365611a25ea1c09677142519fd145c2193fbb",
+  "archiveSha256": "7b082e63127d08bef959981371994c16d805089b0e4c938e95316cbdef826ce9",
+  "dependencyLockSha256": "0280e96a1047ccd78538eb211d290dbe52a5ce846cbd3e1bd9cfa1b46cdcb6a0",
   "consumerSha256": "8f246ac5832335d6fdd553886de4a64b0680c242e65e224cab07ed124cb92f34",
   "fixtures": {
     "projection/receipt.bin": "193ed9187511f57a0159b95fbb60033d554bc3255d453c72c0b0b7b68e306914",

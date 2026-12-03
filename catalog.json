@@ -2396,6 +2396,7 @@
         "chronolog:tools/verify-crypto.mjs",
         "chronolog:packages/verify/src/observation-coverage.test.ts",
         "chronolog:packages/verify/src/observation-reconciliation-work.test.ts",
+        "chronolog:packages/verify/src/observation-maintenance.test.ts",
         "chronolog:packages/verify/src/observation-publication-retention.test.ts",
         "chronolog:specs/tla/PrivateProjectionCoverage.tla",
         "chronolog:packages/peer-session/src/observations.ts",

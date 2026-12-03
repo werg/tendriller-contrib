@@ -8,7 +8,7 @@ choices: ["Disclose a replay witness or use the fixed private device proof", "Di
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:packages/verify/src/observation-publication-retention.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "chronolog:proofs/device-registry/qualification.json", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "tendriller:server/src/cloud-participants.ts", "tendriller:server/test/observations.public.test.ts"]
+sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:packages/verify/src/observation-maintenance.test.ts", "chronolog:packages/verify/src/observation-publication-retention.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "chronolog:proofs/device-registry/qualification.json", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "tendriller:server/src/cloud-participants.ts", "tendriller:server/test/observations.public.test.ts"]
 ---
 
 # Share verified information between logs
@@ -46,6 +46,13 @@ has already supplied sufficient verified evidence. Check its `pending` count and
 the resulting permission: settling known evidence can restore a still-valid
 grant or remove a revoked one. Completion does not discover withheld source
 updates or grant authority while a projection remains unresolved.
+
+Background maintenance remembers newer verified evidence received during an
+active reconciliation and follows it with another pass when the inputs change.
+A settled context prevents an obsolete follow-up pass, and closing the session stops
+further scheduling. An unavailable witness or failed replay is not retried in an
+immediate loop without changed evidence. Keep showing unresolved permissions as
+pending until the accumulated coverage has been verified and materialized.
 
 Session-managed observation operations retain the required CAS graph until the
 exported/shared packet is fully copied or received evidence is durably
@@ -101,7 +108,10 @@ The maintained verification suite checks that duplicated or reordered evidence c
 restore a permission after source-wide revocation knowledge, and that contradictory
 results over equal coverage are rejected. A controlled concurrent-reconciliation
 regression checks that completion waits for the target to materialize verified
-evidence before synchronous authority reads. The bounded private-projection model learns
+evidence before synchronous authority reads. Another holds an active pass while
+genuine signed history advances, then checks automatic recovery of a still-valid
+grant while a removed device remains denied; companion cases check close
+cancellation and unchanged-input retry suppression. The bounded private-projection model learns
 coverage even when a verified predicate is false; a mutation check requires forgetting
 that knowledge to produce a counterexample. These checks cover admission logic, not
 cryptographic soundness by themselves. Run the separate proof-verifier, cross-host
