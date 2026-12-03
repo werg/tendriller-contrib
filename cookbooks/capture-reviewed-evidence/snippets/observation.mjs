@@ -2,13 +2,15 @@
 // grant permission to capture. A request only displays a local review card.
 const id = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value);
 const encoder = new TextEncoder();
+// Includes a 3,904-character ML-DSA-65 recipient plus the bounded question.
+const MAX_REQUEST_BYTES = 8 * 1024;
 export function validateObservationRequest(event, { session, requester, now = Date.now() }) {
   const value = event?.payload;
   if (event?.authorId !== requester || event.scope !== session.applicationId || !Number.isFinite(event.expiresAtMs) || event.expiresAtMs <= now
     || !value || !id(value.requestId) || value.recipient !== session.identity.publicKey
     || typeof value.question !== 'string' || !value.question.trim() || value.question.length > 1000
     || !Number.isSafeInteger(value.expiresAt) || value.expiresAt <= now || value.expiresAt > now + 60_000
-    || encoder.encode(JSON.stringify(value)).length > 2048) return null;
+    || encoder.encode(JSON.stringify(value)).length > MAX_REQUEST_BYTES) return null;
   return Object.freeze({ requestId: value.requestId, requester, recipient: value.recipient, question: value.question, expiresAt: value.expiresAt });
 }
 export async function observeRequests({ session, requester, onRequest, signal, now = Date.now }) {

@@ -13,13 +13,20 @@ npm run test:packed-peer -- \
 
 The runner checks the archive's `provenance.json` and file digests and installs with lifecycle
 scripts disabled. The report records the archive, fixture and dependency-lock
-hashes plus observed results. The scenario opens two native stores, distributes
-epoch keys in X-Wing lockboxes authenticated by ML-DSA-65 operations, checks
-full-width public keys and padded anonymous envelopes with ML-DSA mailbox tags, races
+hashes plus observed results. The scenario opens two native stores, checks the
+ML-DSA-65 signer/signature and X-Wing recipient sizes, distributes
+epoch keys in signed X-Wing lockboxes, checks ML-DSA-65 mailbox proofs and padded anonymous envelopes, races
 disconnected SQL claims, and merges the signed facts in both directions. It
 checks the revised losing claim, exact retry, a `session.simulate()` dry run
 that stores nothing, the rejected completion by the wrong signer, and the
 chronological conversation.
+
+Negative checks reject a signing seed paired with another valid identity,
+incorrect seed sizes, noncanonical/classical-sized identities, an X-Wing box
+opened by the wrong recipient, a classical-sized recipient, and mutated or
+classical-sized operation signatures. Observation-request tests separately
+reject recipients and authenticated authors that differ after the first
+32 bytes, so a shared key prefix cannot stand in for the complete identity.
 
 The scenario then schedules `member-quorum` history admission
 (`{ threshold: 1 }`, so one administrator signature closes a control range) and
@@ -38,13 +45,16 @@ not one sealed after. Both replicas report identical `public` and `default`
 partition roots. The original signer then reopens offline with the same
 projection.
 
-The scenario needs a clean post-quantum Chronolog archive with scoped key groups
-(`session.groups`, `chronolog/groups`). Devices expose one X-Wing `wrapKey`;
-ML-DSA-65 public keys are 1,952 bytes and signatures are 3,309 bytes.
-The runner never treats participant keys as 32-byte content hashes. X-Wing is
-mandatory even when `minSuite` is omitted; the scenario names it explicitly and
+The scenario needs the current Chronolog archive with ML-DSA-65 signatures,
+mandatory X-Wing `wrapKey` recipients and scoped key groups
+(`session.groups`, `chronolog/groups`). It keeps the X-Wing suite explicit and
 checks the private-group epoch's explicit suite and original log scope through
 ordinary group creation, unsealing and removal.
+
+The collection's `npm run check` does not run this archive integration scenario.
+Record a fresh exact-artifact report before claiming it passed for the new
+cryptographic format. Earlier reports and size/performance figures do not
+qualify the revised signer and recipient encodings.
 
 The [Tendriller development guide](https://github.com/werg/tendriller/blob/HEAD/docs/DEVELOPMENT.md)
 documents the maintained host, browser, native transport and first-app gates.

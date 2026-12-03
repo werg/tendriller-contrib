@@ -266,6 +266,10 @@
         "recover-outdated-work",
         "document-a-field-inspection"
       ],
+      "sources": [
+        "tendriller-contrib:cookbooks/capture-reviewed-evidence/snippets/observation.mjs",
+        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md"
+      ],
       "path": "cookbooks/capture-reviewed-evidence/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -2002,6 +2006,8 @@
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:packages/peer-session/src/fact-store.ts",
+        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
+        "chronolog:packages/peer-session/src/wrap-keys.ts",
         "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
@@ -2326,6 +2332,10 @@
         "present-live-measurements",
         "run-a-peer-application"
       ],
+      "sources": [
+        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
+        "chronolog:packages/signals/src/index.ts"
+      ],
       "path": "cookbooks/share-live-signals/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -2337,7 +2347,7 @@
     {
       "id": "share-verified-information",
       "title": "Share verified information between logs",
-      "summary": "Connect independent logs using replayable exports or a fixed proof-backed projection, with explicit disclosure, coverage and revocation semantics.",
+      "summary": "Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics.",
       "group": "Keep work dependable",
       "tags": [
         "sharing",
@@ -2347,7 +2357,7 @@
         "proofs"
       ],
       "choices": [
-        "Disclose a replay witness or use the fixed private device predicate",
+        "Disclose a replay witness or wait for a qualified private proof profile",
         "Display a result or maintain a revocable permission",
         "Deliver evidence directly or through a retrying bridge"
       ],
@@ -2362,6 +2372,7 @@
       "sources": [
         "chronolog:docs/SHARING.md",
         "chronolog:docs/VERIFICATION.md",
+        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:tools/verify-crypto.mjs",
         "chronolog:packages/verify/src/observation-coverage.test.ts",
         "chronolog:specs/tla/PrivateProjectionCoverage.tla",
@@ -2374,7 +2385,7 @@
       "path": "cookbooks/share-verified-information/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-verified-information/COOKBOOK.md. Connect independent logs using replayable exports or a fixed proof-backed projection, with explicit disclosure, coverage and revocation semantics. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-verified-information/COOKBOOK.md. Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "show-agent-progress",

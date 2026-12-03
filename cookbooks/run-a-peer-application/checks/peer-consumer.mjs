@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { createApplicationSession, createLogGenesis, decodeEncryptedEnvelope, decodeSignedOperation, verifySignedOperation, MLDSA65_PUBLIC_KEY_BYTES, MLDSA65_SIGNATURE_BYTES, XWING_PUBLIC_KEY_BYTES } from '@chronolog/peer-session';
+import { createApplicationSession, createLogGenesis, decodeEncryptedEnvelope, decodeSignedOperation, verifySignedOperation,
+  exportSigningIdentity, importSigningIdentity, importSigningPrivateKey, generateXWingKeyPair,
+  hpkeSealBase, hpkeOpenBase, hexToBytes, MLDSA65_PUBLIC_KEY_BYTES, MLDSA65_SIGNATURE_BYTES, XWING_PUBLIC_KEY_BYTES } from '@chronolog/peer-session';
 import { replayBlindHostControl } from '@chronolog/peer-session/kernel';
 import { openNativeDevice } from '@chronolog/peer-session/native';
 import { conversationImports, conversationTopics } from './peer-conversation.mjs';
@@ -16,10 +18,35 @@ const a = await openNativeDevice({ path: path('alice'), create: true });
 const b = await openNativeDevice({ path: path('bob'), create: true });
 const aliceKey = a.identity.publicKey;
 const bobKey = b.identity.publicKey;
+assert.equal(aliceKey.length, MLDSA65_PUBLIC_KEY_BYTES * 2);
+assert.equal(bobKey.length, MLDSA65_PUBLIC_KEY_BYTES * 2);
+assert.equal(a.wrapKey.publicKey.length, XWING_PUBLIC_KEY_BYTES * 2);
+assert.equal(b.wrapKey.publicKey.length, XWING_PUBLIC_KEY_BYTES * 2);
 for (const device of [a, b]) {
   assert.match(device.identity.publicKey, new RegExp(`^[a-f0-9]{${MLDSA65_PUBLIC_KEY_BYTES * 2}}$`, 'u'));
   assert.match(device.wrapKey.publicKey, new RegExp(`^[a-f0-9]{${XWING_PUBLIC_KEY_BYTES * 2}}$`, 'u'));
 }
+// Full-size but mismatched private material must fail, as must malformed seeds.
+const retainedIdentity = await exportSigningIdentity(a.identity);
+await assert.rejects(importSigningIdentity({ ...retainedIdentity, publicKey: bobKey }), /AUTHORITY_SIGNER_MISMATCH/);
+for (const length of [31, 33]) {
+  await assert.rejects(importSigningPrivateKey(new Uint8Array(length)));
+  assert.throws(() => generateXWingKeyPair(new Uint8Array(length)));
+}
+for (const publicKey of [aliceKey.slice(0, 64), aliceKey.toUpperCase(), 'zz' + aliceKey.slice(2)]) {
+  await assert.rejects(importSigningIdentity({ ...retainedIdentity, publicKey }), /AUTHORITY_HEX_INVALID/);
+  await assert.rejects(createLogGenesis({ creator: { ...seed(a, true), publicKey } }), /GENESIS_MEMBER_SIGNING_KEY_INVALID/);
+  await assert.rejects(createLogGenesis({ creator: seed(a, true), members: [{ ...seed(b), publicKey }] }), /GENESIS_MEMBER_SIGNING_KEY_INVALID/);
+}
+for (const wrapKey of [a.wrapKey.publicKey.slice(0, 64), a.wrapKey.publicKey.toUpperCase(), 'zz' + a.wrapKey.publicKey.slice(2)]) {
+  await assert.rejects(createLogGenesis({ creator: { ...seed(a, true), wrapKey } }), /GENESIS_MEMBER_WRAP_KEY_INVALID/);
+}
+const message = new TextEncoder().encode('packed recipient binding');
+const context = new TextEncoder().encode('contrib/packed-peer/v1');
+const sealed = await hpkeSealBase(hexToBytes(a.wrapKey.publicKey), message, context, context);
+assert.deepEqual(await hpkeOpenBase(a.wrapKey.privateKey, hexToBytes(a.wrapKey.publicKey), sealed.encapsulatedKey, sealed.ciphertext, context, context), message);
+await assert.rejects(hpkeOpenBase(b.wrapKey.privateKey, hexToBytes(b.wrapKey.publicKey), sealed.encapsulatedKey, sealed.ciphertext, context, context));
+await assert.rejects(hpkeSealBase(new Uint8Array(32), message, context, context));
 const created = await createLogGenesis({
   creator: seed(a, true), members: [seed(b)], privateLog: true,
   imports: conversationImports,
@@ -48,7 +75,6 @@ try {
   assert.equal(initialFacts.encryptedEnvelopes.length, 2);
   for (const raw of initialFacts.encryptedEnvelopes) {
     const envelope = decodeEncryptedEnvelope(raw);
-    assert.equal(envelope.author.length, MLDSA65_PUBLIC_KEY_BYTES);
     assert.ok(envelope.author.every(byte => byte === 0));
     assert.equal(envelope.mailboxTag.length, MLDSA65_SIGNATURE_BYTES);
     assert.equal(envelope.ciphertext.length % 1024, 16);
@@ -139,9 +165,22 @@ try {
   assert.deepEqual(rootsB.public, rootsA.public);
   assert.deepEqual(rootsB.default, rootsA.default);
   const control = await alice.exportPublicControlFacts();
+  const verifiedPublicOps = await Promise.all(control.publicOps.map(async raw => {
+    const operation = decodeSignedOperation(raw);
+    const verified = await verifySignedOperation(operation);
+    assert.equal(verified.core.author.length, MLDSA65_PUBLIC_KEY_BYTES);
+    assert.equal(operation.signature.length, MLDSA65_SIGNATURE_BYTES);
+    return verified;
+  }));
+  assert.ok(control.publicOps.length > 0);
+  const intact = decodeSignedOperation(control.publicOps[0]);
+  const mutatedSignature = intact.signature.slice();
+  mutatedSignature[Math.floor(mutatedSignature.length / 2)] ^= 1;
+  await assert.rejects(verifySignedOperation({ ...intact, signature: mutatedSignature }));
+  await assert.rejects(verifySignedOperation({ ...intact, signature: new Uint8Array(64) }));
   const blind = await replayBlindHostControl({
     genesis: created.genesis,
-    publicOps: await Promise.all(control.publicOps.map(async raw => verifySignedOperation(decodeSignedOperation(raw)))),
+    publicOps: verifiedPublicOps,
     publicCasNodes: control.casNodes,
     evidence: control.evidence,
   });
@@ -158,12 +197,11 @@ try {
   assert.deepEqual((await reopened.query('conversation', null)).value.messages, messages);
   assert.equal(reopened.revision().stateRoot, root);
   console.log(JSON.stringify({
-    signing: 'ML-DSA-65', wrapping: 'hpke-xwing-aes256gcm',
-    signingPublicKeyBytes: MLDSA65_PUBLIC_KEY_BYTES, mailboxSignatureBytes: MLDSA65_SIGNATURE_BYTES,
-    wrapPublicKeyBytes: XWING_PUBLIC_KEY_BYTES,
     logId: created.logId, stateRoot: root, messages: messages.length, claimsConverged: true,
     simulatedRejection: preview.rejectionCode, controlClosedThroughMs: '150', encryptedLateOfflineAccepted: true,
     envelopeGroup: envelope.groupId, privateGroupRemovalForwardSecret: true, reopened: true,
+    signing: 'ML-DSA-65', wrapping: 'hpke-xwing-aes256gcm',
+    signingPublicKeyBytes: MLDSA65_PUBLIC_KEY_BYTES, mailboxSignatureBytes: MLDSA65_SIGNATURE_BYTES, wrapPublicKeyBytes: XWING_PUBLIC_KEY_BYTES, rejectsMismatchedSeedAndRecipient: true, rejectsForgedSignatures: true,
   }));
 } finally {
   await Promise.allSettled(sessions.reverse().map(session => session.close()));

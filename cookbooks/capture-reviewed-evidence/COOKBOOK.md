@@ -8,6 +8,7 @@ choices: ["File or typed fallback versus a live sensor", "Inline review versus a
 capabilities: ["application content", "durable commands"]
 evidence: "exercised"
 related: ["discover-capabilities", "annotate-a-frame", "recover-outdated-work", "document-a-field-inspection"]
+sources: ["tendriller-contrib:cookbooks/capture-reviewed-evidence/snippets/observation.mjs", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md"]
 ---
 
 # Capture, review, and send evidence
@@ -44,6 +45,11 @@ files leave their original observation time unknown; fresh screen/audio routes
 record capture completion, and Send never replaces that timestamp. This is an
 editable example schema, not a required platform protocol. Signal audiences are
 application members; a recipient field is routing metadata.
+
+The request's 8 KiB encoded-byte budget includes the full 3,904-character
+ML-DSA-65 recipient identifier and the bounded question. Keep the 1,000-character
+question and expiry limits; do not shrink the byte budget to the former
+32-byte signer size or silently truncate the recipient.
 
 Screen capture uses a trusted `getDisplayMedia` gesture, bounds dimensions and
 encoded bytes, and stops tracks before encoding/review. Audio capture uses

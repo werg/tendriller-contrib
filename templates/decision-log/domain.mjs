@@ -47,7 +47,8 @@ function apply(db, input, tx) {
         String(input?.context ?? '').slice(0, 8000),
         String(input?.decision ?? '').slice(0, 8000),
         String(input?.alternatives ?? '').slice(0, 8000),
-        String(input?.owner ?? tx.author).slice(0, 120),
+        // A display label may be bounded; the fallback signer must stay exact.
+        input?.owner == null ? tx.author : String(input.owner).slice(0, 120),
         now,
       ],
     );
