@@ -69,7 +69,7 @@ from clean sources with `dirty: false`:
 | Package | Source commit | Archive SHA-256 |
 | --- | --- | --- |
 | Chronolog peer session | `e769211f009279f0e16befac5eaab51c998d574e` | `7b082e63127d08bef959981371994c16d805089b0e4c938e95316cbdef826ce9` |
-| Tendriller SDK | `38ec606d83e541d40e4169fdd46b7f993ccf5945` | `ef30c1d5a86933988dd654d7e4ab34495de89df920df52891aae38dc6599faed` |
+| Tendriller SDK | `4ddf8f56f81ef90714e01b38675cf3499b53fb4f` | `5f8c1975781667d527583f297671599d9f94fdc2ea534e8702caf97d67fb3a49` |
 
 The SDK hash and source were checked against Tendriller's clean
 `dist/provenance.json`. The report records the installed dependency lock and
@@ -84,7 +84,7 @@ APIs and cold public CAS on this same core archive. Its report records the exact
 receipt, verifier and consumer hashes. Browser/Worker proof qualification and
 actual host admission remain independently measured gates.
 
-The [Tendriller development guide](https://github.com/werg/tendriller/blob/38ec606d83e541d40e4169fdd46b7f993ccf5945/docs/DEVELOPMENT.md)
+The [Tendriller development guide](https://github.com/werg/tendriller/blob/4ddf8f56f81ef90714e01b38675cf3499b53fb4f/docs/DEVELOPMENT.md)
 documents the maintained host, browser, native transport and first-app gates.
 Run those against the same archive graph to qualify RTC, relay, actual Worker
 storage, publication and live failover. This cookbook's fact transfer is direct,

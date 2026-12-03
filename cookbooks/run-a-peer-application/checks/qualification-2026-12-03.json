@@ -3,7 +3,7 @@
   "source": "e769211f009279f0e16befac5eaab51c998d574e",
   "sourceTree": "35b365611a25ea1c09677142519fd145c2193fbb",
   "archiveSha256": "7b082e63127d08bef959981371994c16d805089b0e4c938e95316cbdef826ce9",
-  "dependencyLockSha256": "bf0e9d18907e65718b9870a377e5239c9288302bd2d7f69f917b861d587c3a7c",
+  "dependencyLockSha256": "5ed1e9bb62c948ffc99a15cde6ab01bf7c41631bea8e5f5021db4e30806d8d4e",
   "fixtures": {
     "peer-consumer.mjs": "8078953f036174e96ecca18a6e731d6996e4dbdeca02ed6b592094da3a4a3d8c",
     "peer-conversation.mjs": "270054900728aa37963ee69cb37696592ccb4209d5b85e7dc8b6eef1afe23378",
@@ -11,14 +11,14 @@
     "packed-collaboration.mjs": "25d8b462b69aa557db4e955c740e5889cc9a2b37264edd50728f538e693b0261"
   },
   "result": {
-    "logId": "e9250839c1fc84e492fb21472f80b62495d38758283eb39f9eeba963cc4cf061",
-    "stateRoot": "def1c461d115957cb128be17b15b89b683a7e94289bf38535b60d02197073189",
+    "logId": "763865e72e8b4690546b90ecbebbcd9465f6db263f292a1adb289492786bc969",
+    "stateRoot": "5ee26dfcc02417091c44ae3afc093df686b29120acf4a12bd8225574b2ce6eb1",
     "messages": 4,
     "claimsConverged": true,
     "simulatedRejection": "claim_required",
     "controlClosedThroughMs": "150",
     "encryptedLateOfflineAccepted": true,
-    "envelopeGroup": "82d1453b6ab7f5ca3d16409a522ac406d8d398e0b5ca88b73c17feed6b97ca3c",
+    "envelopeGroup": "5b463319d2ac278eedb31eb0cdbbae0f514090bd238a500827cd6986575997f4",
     "privateGroupRemovalForwardSecret": true,
     "reopened": true,
     "signing": "ML-DSA-65",
@@ -31,9 +31,9 @@
     "rejectsMismatchedSeedAndRecipient": true,
     "rejectsForgedSignatures": true
   },
-  "sdkSha256": "ef30c1d5a86933988dd654d7e4ab34495de89df920df52891aae38dc6599faed",
+  "sdkSha256": "5f8c1975781667d527583f297671599d9f94fdc2ea534e8702caf97d67fb3a49",
   "collaboration": {
     "collaborationConverged": true,
-    "stateRoot": "e3b0d367f639fcb0f733174e8017b7a0c7ccdb8f4744d1a3e19d6e8da78308d4"
+    "stateRoot": "baa28e3965ab2959d4d061900f4c8e100e8f9bbcb11ebb445023b377e601cd69"
   }
 }
