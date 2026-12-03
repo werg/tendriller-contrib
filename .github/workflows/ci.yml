@@ -41,12 +41,12 @@ jobs:
         with:
           repository: werg/tendriller
           # Check immutable checkpoints of the coordinated source changes.
-          ref: a9b4070a2bb3dbe089971440bd4c8a83c5af01cd
+          ref: 753b0d27fa012ac52ca2a9e02989a52fdb97cc23
           path: tendriller
       - uses: actions/checkout@v4
         with:
           repository: werg/chronolog
-          ref: ec0ecf7587320ebe226709f1054463babe90154c
+          ref: 0fbedcd10cac44d9478e6a9cb14502b384fc1d25
           path: chronolog
       - uses: actions/setup-node@v4
         with:

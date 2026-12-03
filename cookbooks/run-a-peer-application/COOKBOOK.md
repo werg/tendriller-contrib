@@ -8,7 +8,7 @@ choices: ["Events or permissioned SQL", "Open history or a scheduled history adm
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "recover-outdated-work", "resume-across-sessions", "observe-long-running-process", "manage-sensitive-data", "publish-coherent-updates", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:docs/SHARING.md"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/records/src/bytes-store.ts", "tendriller:docs/SERVERLESS_HOST.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Build a local-first peer application
@@ -84,6 +84,16 @@ is required. See [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
 4. Reopen the retained identity, genesis, keys and facts before starting remote discovery. An offline browser reload also needs the immutable application assets cached.
 
 Use `createApplicationSession({ device, definition, genesis, casNodes })` for initial open and the retained log ID for reopening. SQL binds the built-in `chronolog/sql` topic. Apply `initializeTaskBoard` as an ordinary signed command. Its migration installs write predicates that bind task claims to `actor()`. After a disconnected claim race the earlier eligible operation wins by authored time, and the other intent remains inspectable.
+
+Use the maintained native or browser device storage for durable peers. A custom
+byte backend must support real atomic `conditionalBatch` and enumeration for
+private CAS writes: the exact predicate, scope grant, node bytes and retention
+bookkeeping commit in one transaction across every writer sharing the store.
+The batch limit is 128 unique mutation keys, including bookkeeping; a false
+predicate changes nothing. A local queue or separate reads and puts cannot
+provide that guarantee. Tendriller's request-driven adapter forwards these real
+capabilities when supplied; scoped private writes fail closed without them.
+Disposable test peers can use the public `MemoryBytesStore`.
 
 ## Observe four independent facts
 

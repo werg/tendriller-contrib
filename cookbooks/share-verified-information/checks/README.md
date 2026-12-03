@@ -39,9 +39,9 @@ the successful report. It does not rebuild or regenerate proofs.
 ## Qualification status
 
 The committed [report](report.json) records a successful run on Node 24.22.3
-against clean Chronolog commit `ec0ecf7587320ebe226709f1054463babe90154c`
-(tree `9f033f5c04c1c4ebb5a98132f6bd4bdba0a7d352`). The archive SHA-256 is
-`0dd430987523590e5b47d40f1ac2da965bd2e9a13535c33622119927f453895c`.
+against clean Chronolog commit `0fbedcd10cac44d9478e6a9cb14502b384fc1d25`
+(tree `d99611a458e2b4bbab1168bb8d750431206a51dc`). The archive SHA-256 is
+`7c6623a30c48418669e13482ca33d3be525f24bddc1be83174c9d1e9240a2e13`.
 Both genuine 236,537-byte receipts passed public observation verification,
 static/dynamic verifier agreement, and cold public-CAS replay. Unresolved
 assumptions, receipt tampering, the wrong target, and a changed predicate were

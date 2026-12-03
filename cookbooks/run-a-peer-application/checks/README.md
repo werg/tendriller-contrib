@@ -68,8 +68,8 @@ from clean sources with `dirty: false`:
 
 | Package | Source commit | Archive SHA-256 |
 | --- | --- | --- |
-| Chronolog peer session | `ec0ecf7587320ebe226709f1054463babe90154c` | `0dd430987523590e5b47d40f1ac2da965bd2e9a13535c33622119927f453895c` |
-| Tendriller SDK | `a9b4070a2bb3dbe089971440bd4c8a83c5af01cd` | `8295152f2070b77c0ec05a7a8aa193f83fa738813987ded781c936eefb7542cd` |
+| Chronolog peer session | `0fbedcd10cac44d9478e6a9cb14502b384fc1d25` | `7c6623a30c48418669e13482ca33d3be525f24bddc1be83174c9d1e9240a2e13` |
+| Tendriller SDK | `753b0d27fa012ac52ca2a9e02989a52fdb97cc23` | `1499451ed0a1fdeeb4f8214268143822d03fb3bcf8cd0ecd05961f0d5218160c` |
 
 The SDK hash and source were checked against Tendriller's clean
 `dist/provenance.json`. The report records the installed dependency lock and
