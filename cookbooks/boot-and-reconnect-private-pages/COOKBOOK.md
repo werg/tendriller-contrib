@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/readiness.mjs", "tendriller:session/host-sync.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/sync-scheduler.mjs", "tendriller:session/readiness.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/peer-session/src/cas-ownership.ts", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts", "tendriller:session/host-sync.mjs", "chronolog:docs/SHARING.md"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -197,14 +197,101 @@ history without closing author time; it does not acquire trusted admission evide
 merely by existing. Public admission checkpoints on private logs cover public
 control operations only. Full private replay histories and outputs stay private.
 
-Local suffix folding bounds repeated reducer work in a long-lived session without
-changing the state commitment or history-admission policy: old outcomes move into
-paged CAS archives, folded private envelopes compact into immutable journal packs
-so warm opens do not list one store key per historical op, and execution-state
-buckets load lazily on demand (zero execution-state CAS reads on warm open).
-Original signed facts and replay-resource pins remain retained locally so deeper
-rewinds, audits, and full-history exports still work cleanly across reloads and
-concurrent tabs.
+Local suffix folding limits repeated reducer work in a long-lived session. Its
+stored checkpoints retain application state and complete execution-state roots;
+late operations rewind both together to an earlier checkpoint. Diagnostic
+outcomes and events move into a CAS archive, while original signed facts remain
+available for deeper replay. Folding changes neither the state commitment nor
+history-admission policy. Execution-state buckets load lazily on demand; the
+bounded replay suffix is not a bound on all startup work.
+
+On private logs, folded, settled encrypted envelopes can move into immutable
+journal fact packs. A compact index preserves their original signed log target,
+author, operation ID and order; the bodies load only when a rewind, proof export
+or checkpoint needs them. Packed bodies no longer contribute one store key each
+to the warm-open listing. Public operations and local pending writes remain
+individual facts, and explicit full-history reads still include packed inputs.
+
+The hash-checked pack bodies belong to the retained signed-fact journal, outside
+collectible CAS and the per-log warm listing. Publication writes each body
+durably, atomically merges the index through `BytesStore.compareAndSwap`, then
+removes the individual envelope keys. Concurrent tabs preserve each other's
+facts; a missing atomic-store capability or exhausted retry keeps the individual
+records. An index delivered after a sibling missed those keys still schedules
+its missing operations for materialization. A stale tab's CAS collection cannot
+delete the packed journal bodies.
+
+## Keep CAS safe across logs and tabs
+
+A device profile shares one CAS namespace across its logs and same-profile tabs.
+Use the session's collection path, including the participation controller's
+ordinary maintenance, rather than treating the current page's roots as the
+whole store.
+
+Private read access is scoped to the verified genesis `logId`.
+`ApplicationSession.open` establishes that identity before indexing or importing
+nodes; a custom log-bound store must use
+`new ContentAddressedStore({ store, scope: verifiedLogId })`. An application alias,
+provenance hash, DAG link or retention root grants no access. Importing a node's
+full verified canonical bytes grants that node to the receiving log; each linked
+private descendant needs its own grant. Public nodes remain shared. Local grants
+share one physical private body per hash and do not change hashes or exported
+wire bytes. Keep unscoped storage utilities outside reducers and peer serving.
+
+Chronolog's shared retention catalogue separately distinguishes these owners:
+
+| Owner | What it keeps available | When ownership can change |
+| --- | --- | --- |
+| Durable original and external inputs | Signed operations' required resources, code and external dependencies, even after those references leave current topic state | Independent input roots accumulate without a stale cache replacing another writer's contribution |
+| Current state and stored cache references | The topic, execution-state and resource graphs belonging to those exact references | A replacement publishes its reference and roots together under a storage revision guard |
+| Captured read views | The state and execution roots the view actually captured | The view releases its own hold; a live-kernel rewind cannot release it |
+| Pending graph publications | Every persisted chunk of an upload, key tree, derivation or other incomplete graph | Completion transfers ownership to the final reference; explicit discard retires only that publication |
+
+This does not retain every historical materialized state forever. Live and cache
+state can be superseded, and views can be released. Original or external inputs
+needed for retained signed facts remain separately owned. Restoring a cache
+validates its references without fetching all their graphs, so private source
+provenance stays lazy. Ownership records are local availability metadata: they
+grant no authority and stay out of canonical checkpoint outputs.
+
+An unchanged warm open avoids rereading every initial-input ownership bucket.
+The session keeps one 32-byte receipt for the last fully retained initial root
+set, published only after all durable ownership unions finish. Concurrent opens
+with different sets may replace that receipt, but cannot remove one another's
+retained inputs. A failed union leaves no completion receipt for that set.
+This local optimization does not bypass CAS imports, private grants or snapshot
+trust checks.
+
+For a custom multi-node CAS producer, use `cas.beginPublication()` and write
+through its scoped `publication.cas`. Finish only when the durable reference and
+its ownership can be published together. A crashed or interrupted publication
+keeps its chunks until explicit recovery or discard; an elapsed timer is not
+proof that a writer has died. Temporary views and completed publications use
+non-reusable generation tokens, so releasing them does not require accumulating
+permanent tombstones or allow a late completion to recreate the old hold.
+
+Collection reads the shared catalogue, marks all owners' graphs, then deletes
+bounded batches through `BytesStore.conditionalBatch`. The catalogue revision
+is checked in the same transaction as deletion. A new root or pending hold
+invalidates an old mark and causes a retry. This protects other logs and stale
+active tabs without assigning a single packing or collection leader. A custom
+backend without atomic conditional batches keeps the bytes and skips destructive
+collection; a separate read followed by deletion is not a substitute.
+
+Log-scoped private writes require a real `conditionalBatch` transaction and prefix
+enumeration, and fail with `CAS_SCOPE_REQUIRES_ATOMIC_STORE` when unavailable.
+The same storage revision guards both grant unions and collection, so concurrent
+writers cannot replace each other's grants. Storage wrappers must forward the
+actual backend capability; a per-owner queue cannot make separate reads and
+writes atomic across tabs. Memory, native SQLite and IndexedDB stores provide
+the required capability.
+
+Distinguish a failed comparison from an uncertain write acknowledgement. A
+failed comparison changed nothing and can be retried after reading the current
+reference. A storage error may arrive after the transaction committed: reconcile
+the stored reference or retained publication instead of assuming nothing was
+saved or allocating a second copy. Preserve exact upload, operation and fork
+identity across that recovery.
 
 For a page fork, preserve immutable branch bootstrap and its required CAS along
 with genesis. Every branch starts from a pinned state derivation and an
@@ -223,15 +310,46 @@ a different hosted genesis is a conflict, not a reason to silently replace it.
 ## Let the participation controller keep the host checkpoint current
 
 The starter uses `session/checkpoint-writer.mjs` after a completed host sync,
-scheduling its backoff tasks through the session's `sync-scheduler`. On an
-`administrators` page an administrator may write the checkpoint; under `verify`
-an eligible writer may do so; under `none` or paranoid mode no checkpoint is
-written. The writer defers export until both application and public control
-state are settled and backed by this device's own replay (neither `provisional`
-nor unaudited `trusted`). An unchanged page starts no periodic uploads, and
-storing a host checkpoint does not push another mailbox round. Keep this
-controller in the network-leading browser tab or native participant rather than
-adding a writer to every page view.
+scheduling backoff tasks through the session's `sync-scheduler`.
+On an `administrators` page an administrator may write the checkpoint; under
+`verify` an eligible writer may do so. The writer defers export while either
+`status.snapshot` or `status.controlSnapshot` is `provisional` or `trusted`;
+`none` policy and paranoid mode also stop it. Both application and public control state must pass
+the audit boundary above before a new signature can attest them. The controller
+can schedule an idle audit on suitable administrator devices and retry an
+incomplete audit after later synchronization. A `null` export does not advance
+its uploaded frontier or consume the next upload attempt.
+
+The writer compares the cost of uncovered history with export and upload cost,
+using the host's checkpoint frontier and cold-visit bucket. It starts with a
+16-operation floor and normally waits at least five minutes between attempts.
+Large uncovered histories and a host mailbox at half capacity provide backstops.
+A randomized delay lets a newer checkpoint reported by an ordinary sync cancel
+the attempt. A write due within one second of the last successful host sync can
+finish that activity; a later write becomes deferred until the next successful
+ordinary sync. The writer initiates no sync of its own, and storing a host
+checkpoint does not push another mailbox round. An unchanged page does not
+start periodic uploads.
+Keep this controller in the participant or Worker that owns the network;
+page views share its status and lifecycle.
+
+Use the controller's read-only `pendingWork` getter, the browser owner's
+`participation.pendingWork` extension, or the typed
+`tendril.transport.pendingWork()` convenience. The browser bridge reads the
+owner explicitly registered with `tendril.transport.install(session)`;
+`application.backend` intentionally does not expose owner extensions. The bridge
+rejects an unavailable owner or invalid response.
+
+The diagnostic `network` flag includes scheduled or running control, admissions,
+mailbox and directory work from the shared session scheduler, including retries
+whose backoff has not expired. It also includes checkpoint evaluation, scheduled
+checkpoint backoff, writing and control-snapshot upload. Deferred work stays visible as
+`checkpoint.deferred` but has no timer and awaits new activity, so it alone does
+not set `network`. Local audit timers and replay are reported separately.
+Reading these diagnostics never starts synchronization or changes the checkpoint
+schedule. A bounded idle check should finish pending network work before opening
+its measurement window, and report a settlement failure if that work outlives
+the bound; a quiet HTTP interval alone is insufficient.
 
 The host endpoint in `server/src/app-snapshot.ts` checks the current policy,
 sealer, epoch and exact known operation/envelope coverage before storing a

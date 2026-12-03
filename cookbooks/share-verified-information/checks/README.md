@@ -18,8 +18,8 @@ then resolves both WASM assets through their public package exports. Each
 fixture must contain `receipt.bin`, `journal.json`, `unresolved-receipt.bin` and
 `expected.json`; the admission fixture lives in the `admission` subdirectory.
 
-The consumer checks the actual final receipts through the public dynamic and
-static verifier APIs, publishes proof certificates into public CAS, and verifies
+The consumer requires both fixtures to prove an actual `valid: true` predicate.
+It checks the final receipts through the public dynamic and static verifier APIs, publishes proof certificates into public CAS, and verifies
 them again from a fresh store containing only their public closure. The static
 path forbids runtime compilation. Unresolved assumptions, altered receipts,
 the wrong target and a changed public predicate must fail. Verification retains

@@ -33,6 +33,7 @@ try {
     const receipt = await bytes('receipt.bin'), journal = await bytes('journal.json'), unresolved = await bytes('unresolved-receipt.bin');
     const expected = JSON.parse(new TextDecoder().decode(await bytes('expected.json')));
     assert.deepEqual(JSON.parse(new TextDecoder().decode(journal)), expected);
+    assert.equal(expected.valid, true, 'Both fixtures must prove actual device authorization');
     assert.equal(expected.publicKey.length, 1952 * 2);
     assert.equal(expected.wrapKey.length, 1216 * 2);
     assert.equal(receipt[0], 1, 'Only the final succinct STARK receipt is accepted');

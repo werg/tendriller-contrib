@@ -11,14 +11,14 @@
     "packed-collaboration.mjs": "25d8b462b69aa557db4e955c740e5889cc9a2b37264edd50728f538e693b0261"
   },
   "result": {
-    "logId": "57c2921de69c73ce618863808926c7494875b3d6cc4963779fbd8e5429d74231",
-    "stateRoot": "009b8c6f47c0018d818539bfbe214eece9b423ce7134bed25447e6c769ff68ab",
+    "logId": "86e6b3c215eacb4f7c07e36e7280d0690c1c82a099763f559d1f6fdf16da5c69",
+    "stateRoot": "f3f6e478dd8dc7fac8b71ecececa206154abd95f659878f02637061350bb9647",
     "messages": 4,
     "claimsConverged": true,
     "simulatedRejection": "claim_required",
     "controlClosedThroughMs": "150",
     "encryptedLateOfflineAccepted": true,
-    "envelopeGroup": "3ab31b5acf8e3c8fd635a295702fbcffe35406a3192eb11e6853bd505e839e16",
+    "envelopeGroup": "5c22350d968d48de4958e0b79c9a1577962992c26e19332e8fb4b2d08c3a3e59",
     "privateGroupRemovalForwardSecret": true,
     "reopened": true,
     "signing": "ML-DSA-65",
@@ -34,6 +34,6 @@
   "sdkSha256": "1499451ed0a1fdeeb4f8214268143822d03fb3bcf8cd0ecd05961f0d5218160c",
   "collaboration": {
     "collaborationConverged": true,
-    "stateRoot": "07546792d1cc028b983f895b6b4833a7a88185c8a458f3edbd192b81f5ad8449"
+    "stateRoot": "53c6daf46cd75e9e90c65efae8477c34fe62abe03ab4745d356bb2a23fe927ef"
   }
 }

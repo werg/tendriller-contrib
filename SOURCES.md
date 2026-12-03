@@ -14,10 +14,14 @@ repository, and for `tendriller` or `chronolog` when that repository is checked
 out next to this one. A source is a reading pointer, not an installed
 dependency.
 
-CI checks sibling source paths at the immutable Tendriller and Chronolog commits
-recorded in `.github/workflows/ci.yml`. During coordinated changes, update those
-refs with the matching packaged consumer composition. Checking unrelated default
-branches cannot qualify a guide that depends on an unmerged upstream change.
+The source-reference job in `.github/workflows/ci.yml` checks the immutable
+Tendriller and Chronolog checkpoints recorded there. Advance those references
+together with changes to the documented source contracts. Its separate packed
+peer job builds that Tendriller checkpoint, checks its clean artifact identity,
+and exercises the existing native peer and collaboration consumers with the
+same pinned Chronolog archive on Node 22 and 24. This qualifies those public
+package paths; browser, transport and deployed-service qualification remain
+separate gates.
 
 ## Terms
 

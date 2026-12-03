@@ -62,8 +62,8 @@ qualify the revised signer and recipient encodings.
 ## Qualified native composition, 3 December 2026
 
 The [recorded packed-consumer result](qualification-2026-12-03.json) passed on
-Node 24.22.3, Linux x64, from cookbook source
-`b8c8ff44bc847792d10050d1cafc1a2d1673d4ff`. Both supplied packages were built
+Node 24.22.3, Linux x64, using the unchanged consumer fixtures from
+`92ff480aeb9a96c01d670d4e941d6a22e1b31fa3`. Both supplied packages were built
 from clean sources with `dirty: false`:
 
 | Package | Source commit | Archive SHA-256 |
@@ -78,7 +78,13 @@ private SQL convergence, exact retry, group removal, native reopen and the
 public SDK collaboration scenario. It does not qualify the device-registry ZK
 proof, browser/Worker execution, network transports or deployment.
 
-The [Tendriller development guide](https://github.com/werg/tendriller/blob/HEAD/docs/DEVELOPMENT.md)
+The separate [installed proof consumer](../../share-verified-information/checks/README.md)
+qualifies both genuine fixed-v2 proof fixtures through the public dynamic/static
+APIs and cold public CAS on this same core archive. Its report records the exact
+receipt, verifier and consumer hashes. Browser/Worker proof qualification and
+actual host admission remain independently measured gates.
+
+The [Tendriller development guide](https://github.com/werg/tendriller/blob/753b0d27fa012ac52ca2a9e02989a52fdb97cc23/docs/DEVELOPMENT.md)
 documents the maintained host, browser, native transport and first-app gates.
 Run those against the same archive graph to qualify RTC, relay, actual Worker
 storage, publication and live failover. This cookbook's fact transfer is direct,

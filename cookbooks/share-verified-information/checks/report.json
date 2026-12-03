@@ -4,7 +4,7 @@
   "sourceTree": "d99611a458e2b4bbab1168bb8d750431206a51dc",
   "archiveSha256": "7c6623a30c48418669e13482ca33d3be525f24bddc1be83174c9d1e9240a2e13",
   "dependencyLockSha256": "31107a882532c577ed00a6ac4b5a1dfa00880d0ff4018aea0239f9d7e4e6cc6b",
-  "consumerSha256": "5fb16a27325d301434cc387364d8f7d5bb79d32b5aa6fd56f5d1880ee0d9b450",
+  "consumerSha256": "8f246ac5832335d6fdd553886de4a64b0680c242e65e224cab07ed124cb92f34",
   "fixtures": {
     "projection/receipt.bin": "193ed9187511f57a0159b95fbb60033d554bc3255d453c72c0b0b7b68e306914",
     "projection/journal.json": "480ff2e69ad84ee3369fa5cdb2d681c23a4c9a6238aa011f4b9418cc38b1b064",
