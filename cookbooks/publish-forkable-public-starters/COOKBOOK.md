@@ -8,7 +8,7 @@ choices: ["Instant browser-local tryout before sign-in vs real 24h private ephem
 capabilities: []
 evidence: "explained"
 related: ["develop-self-hosted-tendrils-with-git", "remix-and-snapshot-apps", "choose-page-governance", "produce-pages-from-templates"]
-sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs", "tendriller:server/src/page-branches.ts", "tendriller:server/src/owner-pages.ts", "tendriller:server/src/lifetime.ts", "tendriller:session/branches.mjs", "tendriller:server/src/router.ts"]
+sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tutorial/shared/helpers/branches-view.mjs", "tendriller:session/browser-branches.mjs", "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs", "tendriller:server/src/page-branches.ts", "tendriller:server/src/owner-pages.ts", "tendriller:server/src/lifetime.ts", "tendriller:session/branches.mjs", "tendriller:server/src/router.ts"]
 ---
 
 # Publish public starters with temporary forks
@@ -55,7 +55,19 @@ mountPublicStarterBar({
    it). A closed fork copies the starter's state (`state`) or keeps only the
    source and reducer bindings (`clean`).
    Following upstream requires an unencrypted log to accept public source
-   operations, and a peer must deliver those operations to the child.
+   application operations, and a peer must deliver those operations to the child.
+   Git source is transferred through verified export/import with unchanged Git
+   SHAs and destination content keys; further source changes use Git remotes.
+   Private UI transfers retain exact retry identities. Hidden private reducer
+   topics support closed state and clean forks; their names never enter a public
+   follow allowlist.
+
+The maintained **Forks and branches** panel exposes **Start clean (keep app and
+source)** under **Starting data**. Receiving later parent changes requires a
+state copy. Pending choices stay locked for exact retry, including after reload.
+Only a fresh, proven preparation rejection offers an explicit different-copy
+action; it leaves the allocated page in place. Uncertain transfers keep their
+original request and cannot be replaced from that panel.
 
 ## Live open-write public Tendrils
 

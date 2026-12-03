@@ -28,7 +28,7 @@ A single ES Module source in `imports` is enough for small reducers. For
 multi-file code, npm dependencies or WASM, build a `chronolog-pkg/v1` package
 with `@chronolog/pack` (`packReducers()`, `packNpmTarball()`). It bundles with
 esbuild, runs a determinism linter, detects the minimal `builtins`, and emits
-the package, a `chronolog-drv/v1` build derivation and `chronolog.lock.json`.
+the package, a `chronolog-drv/v2` build derivation and `chronolog.lock.json`.
 Pass the result to `createLogGenesis({ bundle })` or `packages`, or install it
 live with `session.installPackage(...)`. From the CLI,
 `tendril reducers publish <spec> <file> --pack` does the same; add `--verify` to
@@ -48,15 +48,18 @@ the topic directly to its content-addressed package with `closedImports: true`.
   non-`chronolog` imports. Rejected modules fail with `vm:module_rejected`.
 
 Replay checkpoints use the same derivation abstraction as builds:
-`chronolog-drv/v1` with profile `chronolog-replay-v1`, exact signed history, genesis
+`chronolog-drv/v2` with profile `chronolog-replay-v1`, exact signed history, genesis
 and declared CAS dependencies. Build and checkpoint signatures share the computation
 attestation envelope, but `$builders` and `$admission` retain different trust
 policies. A trusted builder is not automatically a trusted history signer.
 
-For large structured derivation inputs, `putSharedValue` accepts explicit
-`sharedRef` holes and computes the same root as the fully inline JSON value.
-Persistent map updates share unchanged paths. Reducers still receive their normal
-logical values; storage references are not inferred from arbitrary strings.
+Structured derivation inputs are canonical CAS nodes with explicit child hashes
+in `CasNode.links`. Replay history (`chronolog-history/v3`) shares unchanged
+256-way buckets and keeps original signed bodies in separate binary nodes.
+Execution state (`chronolog-exec/v2`) stages only dirty buckets at commit points;
+its receipt and handle lookups do not require the old signed stream. Reducers
+still receive their normal logical values. Arbitrary strings grant neither
+resource retention nor access.
 
 ## Stay inside deterministic fuel
 

@@ -8,7 +8,7 @@ choices: ["Copy application structure or authorized live state", "Independent fo
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/peer-session/src/session-branches.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tutorial/shared/helpers/branches-view.mjs", "tendriller:session/browser-branches.mjs", "tendriller:session/branches.mjs", "tendriller:session/private-publication.mjs", "tendriller:scripts/test/page-fork-private.test.mjs", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/BRANCHING.md", "chronolog:packages/materializer/src/execution-state.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:packages/peer-session/src/session-branches.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Remix application structure or fork a live page with reviewed merges
@@ -61,21 +61,54 @@ lost reply must resume the retained exact fork intent; changing it creates a
 new origin. A source revision guard makes a review stale when the source has
 changed before capture.
 
-In the browser's **Forks and branches** panel, choose **Copy state** or
-**Copy state and allow parent updates**. The browser handoff has the same retry
-rule. After an uncertain host reply, resume the
+In the browser's **Forks and branches** panel, **Starting data** offers **Copy
+current data** and **Start clean (keep app and source)**. **Parent changes**
+selects an independent copy or explicitly delivered later changes; following
+requires current data and disables the clean choice. The browser handoff has
+the same retry rule: pending choices are displayed and locked. **Retry this
+copy** preserves the request ID and original choices, including after reload.
+A fresh request rejected before transfer for unsupported encrypted attachments
+or hidden private following offers **Choose a different copy**. That explicit
+action keeps the already allocated page and unlocks a new request; it never
+deletes a page. An uncertain or restored request remains retry-only. After an
+uncertain host reply, resume the
 received package and exact saved genesis with the original target signer. A
 different hosted genesis is a conflict to resolve before replacing local state,
 even when the host already reports the destination as initialized.
 
 Private state remains encrypted outside public genesis. Each destination
-envelope group gets fresh key material. A sealed field or private-group row
+envelope group gets fresh key material. On modern private pages, selected
+application bindings and seals stay in encrypted per-group registries;
+public `$reducers` remains control-only. A clean fork retains these bindings
+while resetting application data. Hidden private topics currently refuse open
+following (`BRANCH_PRIVATE_FOLLOW_REQUIRES_TARGET_POLICY`), because their names
+cannot be exposed in a public admission allowlist.
+
+Readable current private UI releases travel inside the recipient-encrypted
+package and are re-encrypted for the destination. Retained operation identities
+and retention keys make a lost publication reply safe to retry. Explicit topic
+subsets omit UI releases unless `copyPrivatePublications: true` is requested.
+Bound source repositories transfer verified Git objects and refs, rebuild their
+SQL source index as child operations and preserve Git SHAs. Future source updates
+use the fork's Git remotes; source-index operations are excluded from the parent
+follow allowlist. After `initializeBranchKeys`, custom Tendriller transports call
+`initializePageForkSource` and `initializePageForkPublications` before exporting
+facts for host initialization. Handoffs have explicit size and object-count
+bounds; larger source repositories use a separate Git export/import.
+
+A sealed field or private-group row
 retains its original cryptographic source scope; copying it does not grant its
 key to every new reader. Inherited encrypted attachments likewise retain their
 original application scope and recipient keys. Their reference IDs are manifest
 CAS roots, so their ciphertext closure transfers without local cache metadata.
-Show unavailable sealed content honestly and use an explicit group grant when
-the original audience should expand.
+The same workspace identity retains its existing access. A fresh recipient's
+declared encrypted resource graph or private content reference nested in selected
+JSON state fails with `PAGE_FORK_RESOURCE_REKEY_REQUIRED`;
+offer a clean fork or an explicit application migration that re-encrypts selected
+objects and rewrites their references. Do not hand over source epoch keys to make
+an otherwise unreadable attachment appear to work. The bounded resource scan
+counts selected SQLite graph bytes toward its 8 MiB / 8192-object limit; references
+inside opaque cells still require `forkResources`.
 
 For a custom peer application, `session.fork()` returns genesis, CAS nodes and
 private `groupEpochKeys`; its recipient plan is committed in the genesis's
@@ -127,6 +160,14 @@ access to its original private history. An explicitly public destination publish
 the selected data and dependencies; retained attachment ciphertext still requires
 its original recipient key.
 
+This boundary also holds when parent and child share one device profile. Private
+CAS access is granted to the child's verified log identity only for the actual
+canonical bytes imported into it. A source provenance hash, application alias,
+retention root or link to an omitted node does not let the child's reducer or
+peer export read that node. Transferring a parent pointer does not implicitly
+grant its descendants. These local grants are separate from admission roles and
+the cryptographic keys required to decrypt copied ciphertext.
+
 For resources stored inside opaque data, pass explicit `resourceRoots` as canonical
 `cas:sha256-…` references. A reference serialized into an SQL text cell is not a
 link in the database page graph: query the selected current rows and declare the
@@ -134,6 +175,17 @@ attachment manifest roots they use. The fork then copies those exact CAS closure
 without searching unrelated history. Active reducer imports are transferred;
 an unused module on the origin's `unmetered` permission list stays permission
 metadata and does not by itself cause its private code to be exported.
+
+Source and destination logs may share the device's CAS namespace. Their durable
+input ownership is independent of mutable caches, and a captured read view keeps
+its exact topic and execution graphs alive across a live-kernel rewind. Release
+views you create only after the read or copy is complete. Shared ownership does
+not discover an attachment hidden in an SQL text cell: keep declaring the
+selected `resourceRoots`. It also grants no reader permission and does not turn
+local retention metadata into branch provenance. Use the
+[shared-store collection and publication rules](../boot-and-reconnect-private-pages/COOKBOOK.md#keep-cas-safe-across-logs-and-tabs)
+for custom graph producers so another page's maintenance cannot remove a graph
+while its destination reference is being committed.
 
 ## Notify, select, include or close
 
@@ -184,7 +236,7 @@ exact selection and its resources, ready to transfer before `includeHistory`.
 without committing it. Nested signed history containers also expand atomically;
 every container and leaf still needs its own source permission.
 
-`session.checkpoint()` compiles a verifiable replay derivation (`chronolog-drv/v1`)
+`session.checkpoint()` compiles a verifiable replay derivation (`chronolog-drv/v2`)
 over the exact signed history (`chronolog-history/v3`), sharing unchanged history
 buckets across checkpoints and linking payload resources such as attachment and
 nested-history roots so the closure is transferable and garbage-collectable.
