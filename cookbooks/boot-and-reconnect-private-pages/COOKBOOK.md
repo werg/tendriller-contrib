@@ -142,6 +142,11 @@ with `REPLAY_HISTORY_UNAVAILABLE`; a signed state bundle cannot repair it.
 depend on a user requesting an audit. Snapshot trust settings and administrator
 or sampled trust modes have been removed.
 
+A one-shot public read or Git clone completes only after the recipient holds the
+required signed facts. `readPublicPage()` also checks the snapshot candidate's
+declared operation IDs against actual held facts; missing archived operations
+reject with `HISTORY_INCOMPLETE` instead of returning an empty repository.
+
 Only locally verified computation can produce a reusable frontier. The in-process
 frontier is an opaque capability; serialized caches must reconstruct correctness
 from original facts. A saved local UI view may still render as stale while its
