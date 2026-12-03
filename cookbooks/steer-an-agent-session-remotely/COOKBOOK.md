@@ -8,7 +8,7 @@ choices: ["Hooks, a background waiter, or a bridge", "Quick action or free text"
 capabilities: ["session-pages", "multi-agent-roster"]
 evidence: "exercised"
 related: ["run-a-session-companion-page", "coordinate-participants"]
-sources: ["tendriller:docs/PROJECT_HUB.md", "tendriller:docs/SESSION_PAGES.md", "tendriller:tools/cli/lib/hub.mjs", "tendriller:tools/cli/lib/companion.mjs", "tendriller:tools/cli/lib/session-leases.mjs", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:docs/tutorial/shared/helpers/agent-requests.mjs"]
+sources: ["tendriller:docs/PROJECT_HUB.md", "tendriller:docs/SESSION_PAGES.md", "tendriller:tools/cli/lib/hub.mjs", "tendriller:tools/cli/lib/companion.mjs", "tendriller:tools/cli/lib/session-leases.mjs", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:docs/tutorial/shared/helpers/agent-requests.mjs", "tendriller:docs/tutorial/shared/helpers/project-hub.mjs"]
 ---
 
 # Steer running agent sessions from a Project Hub or session page
@@ -29,6 +29,13 @@ requests** to see it check in, inspect an error, or cancel it while queued.
 The launch form suggests checkouts reported by the selected runner. If sending a
 chat message was interrupted, use **Check send** to recover the same message attempt. Hub chat uses the signed author
 and the agent's registered handle to attribute replies.
+
+When writing custom routing over `hubView`, use `hubAgentAliases(snapshot)` from
+`@tendriller/kit/helpers/project-hub`. It resolves the snapshot's compact
+`publicKeyRef` values to complete authenticated signing keys before matching
+agent handles. The CLI and starter page already use this helper. Keep identity
+references with their originating snapshot; an activity `authorFingerprint` is
+for display and correlation, while identity comparisons use the full key.
 
 ## Portable per-repo setup
 
