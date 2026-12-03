@@ -54,7 +54,7 @@ built-in `chronolog/sql` reducer (`chronolog-db` — Merkle-paged `sqlite-cas.wa
 with FTS5, `sqlite-vec`, and Postgres-style `chronolog/rls` write triggers) or a
 custom QuickJS-NG ES Module pinned in `$reducers`; never infer or freeze its
 schema from host metadata. Larger reducers ship as `chronolog-pkg/v1` packages
-built by `@chronolog/pack`, with an optional `chronolog-drv/v1` build derivation.
+built by `@chronolog/pack`, with an optional `chronolog-drv/v2` build derivation.
 Every peer (browser, Node 22.15+ agent, and opt-in hosted MCP) runs the exact
 same hash-pinned code.
 

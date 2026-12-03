@@ -106,3 +106,5 @@ If an open board needs to freeze contributions, an admin can switch it to read-o
 ## Verified cross-log sharing
 
 A target can condition membership on an independently verified source observation. The target supplies local roles; the source supplies facts under its own governance. These are separate decisions: a single owner or multisig may govern the source, but neither an owner signature nor a quorum substitutes for computation verification. Removing and readmitting a source controller starts a new membership lifetime and cannot revive its retired device grants. See [share verified information](../share-verified-information/COOKBOOK.md).
+
+For accounts configured for Home observation, a new device requires verified source admission; an online administrator's automatic enrollment must not bypass that requirement. Explicit administrator approval and agent grants remain separate authority.
