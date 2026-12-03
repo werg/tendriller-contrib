@@ -175,6 +175,14 @@ peer export read that node. Transferring a parent pointer does not implicitly
 grant its descendants. These local grants are separate from admission roles and
 the cryptographic keys required to decrypt copied ciphertext.
 
+The same boundary applies when an older current-suite device store first adopts
+scoped CAS ownership. Its frozen migration receipt uses authenticated typed
+roots, not arbitrary bare hashes or public-to-private links. Opening a new fork
+first, or retaining an older input-ownership marker, cannot add the parent's
+private bytes to that fork's grants. Follow the
+[storage-upgrade recovery boundary](../boot-and-reconnect-private-pages/COOKBOOK.md#upgrade-storage-ownership-within-the-current-cryptographic-suite)
+before treating an existing profile as ready to copy.
+
 For resources stored inside opaque data, pass explicit `resourceRoots` as canonical
 `cas:sha256-…` references. A reference serialized into an SQL text cell is not a
 link in the database page graph: query the selected current rows and declare the

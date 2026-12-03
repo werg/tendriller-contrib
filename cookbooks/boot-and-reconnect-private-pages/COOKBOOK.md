@@ -240,6 +240,13 @@ including unopened logs and unattributed data. It runs before caller-supplied
 genesis or imported nodes enter the store. A newly created log receives no old
 private grants merely because it opens first.
 
+Grant evidence has a precise shape: authenticated historical cache roots and
+canonical `cas:sha256-...` references in saved genesis or a verified cache may
+name private bodies. An arbitrary bare 64-hex application value cannot. Private
+traversal stops at public nodes; their links do not authorize private descendants,
+even if the same node also has a private physical copy. A private descendant
+needs its own authenticated root or a path that stays private throughout.
+
 The built-in IndexedDB backend advances to version 5 to exclude older writers.
 Close or reload older tabs when that upgrade is blocked. Custom backends must
 provide real atomic batches and establish exclusion of every pre-migration writer
@@ -254,6 +261,12 @@ authenticated backup or authorized replica. Replacing a cache or clearing migrat
 metadata after selection cannot authorize additional bytes. Interrupted valid
 migrations resume from their frozen manifest; their conservative legacy owners
 remain afterward and may retain old garbage.
+
+Only the device/storage/log-bound migration receipt establishes completion. The
+older `retained-initial-inputs` ownership hint does not skip the upgrade. A
+competing initializer adopts the selected manifest and stops staging once it
+loses; chunks staged before selection may remain as unused maintenance metadata.
+They grant no reads, and this migration does not promise to reclaim them.
 
 Verify this path with bytes from an actual pre-ownership ML-DSA/X-Wing package
 (the retained `650ceada` fixture), including a crash after durable journal writes

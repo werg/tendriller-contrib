@@ -394,7 +394,10 @@
         "tendriller:server/src/home-account-api.ts",
         "tendriller:server/src/page-lifecycle.ts",
         "tendriller:server/src/steward.ts",
-        "tendriller:server/src/router.ts"
+        "tendriller:server/src/router.ts",
+        "tendriller:server/src/tendril.ts",
+        "tendriller:docs/tutorial/templates/home/domain.mjs",
+        "tendriller:docs/tutorial/templates/home/page.mjs"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
       "runnable": false,
