@@ -59,6 +59,25 @@ Record a fresh exact-artifact report before claiming it passed for the new
 cryptographic format. Earlier reports and size/performance figures do not
 qualify the revised signer and recipient encodings.
 
+## Qualified native composition, 3 December 2026
+
+The [recorded packed-consumer result](qualification-2026-12-03.json) passed on
+Node 24.22.3, Linux x64, from cookbook source
+`a28483b62fbb26c6878a91521b76f116dde9e794`. Both supplied packages were built
+from clean sources with `dirty: false`:
+
+| Package | Source commit | Archive SHA-256 |
+| --- | --- | --- |
+| Chronolog peer session | `61d2a953ca6bc41aeb61cff872a6a0eb7f3d22c5` | `edd9a8b35e3222ffbeb7839364934add8bddea6805f0cfa3075520ce6547910d` |
+| Tendriller SDK | `84f047c7674fc9be2f2900e83fef4dfd8ca1e922` | `c8845c6adff6638ea872b938ba585457b679f0e10104763f81bf53b570dc37d1` |
+
+The SDK hash and source were checked against Tendriller's clean
+`dist/provenance.json`. The report records the installed dependency lock and
+exact fixture hashes. It covers the PQ identity and envelope checks above,
+private SQL convergence, exact retry, group removal, native reopen and the
+public SDK collaboration scenario. It does not qualify the device-registry ZK
+proof, browser/Worker execution, network transports or deployment.
+
 The [Tendriller development guide](https://github.com/werg/tendriller/blob/HEAD/docs/DEVELOPMENT.md)
 documents the maintained host, browser, native transport and first-app gates.
 Run those against the same archive graph to qualify RTC, relay, actual Worker

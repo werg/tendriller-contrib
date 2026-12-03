@@ -41,7 +41,7 @@ jobs:
         with:
           repository: werg/tendriller
           # Check the same coordinated sources as the packaged PQ consumers.
-          ref: b3a4c2bcf148e2428e42f0ff742983b13859bf8a
+          ref: 84f047c7674fc9be2f2900e83fef4dfd8ca1e922
           path: tendriller
       - uses: actions/checkout@v4
         with:
