@@ -1,14 +1,14 @@
 ---
 id: "share-verified-information"
 title: "Share verified information between logs"
-summary: "Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics."
+summary: "Connect independent logs using ML-DSA signed replay or pinned device-authorization proofs, with explicit disclosure, coverage and revocation semantics."
 group: "Keep work dependable"
 tags: ["sharing", "privacy", "admission", "peers", "proofs"]
-choices: ["Disclose a replay witness or wait for a qualified private proof profile", "Display a result or maintain a revocable permission", "Deliver evidence directly or through a retrying bridge"]
+choices: ["Disclose a replay witness or use the fixed private device proof", "Display a result or maintain a revocable permission", "Deliver evidence directly or through a retrying bridge"]
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
+sources: ["chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "chronolog:proofs/device-registry/README.md", "chronolog:proofs/device-registry/qualification.json", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs"]
 ---
 
 # Share verified information between logs
@@ -47,11 +47,15 @@ the resulting permission: settling known evidence can restore a still-valid
 grant or remove a revoked one. Completion does not discover withheld source
 updates or grant authority while a projection remains unresolved.
 
-## Private proof qualification
+## Private device-authorization proofs
 
-Use strict replay for current observations. The optional device-registry proof backend is disabled pending post-quantum qualification. The previous `risc0-device-registry/v1` guest and receipts certify classical signing and wrapping semantics; the current runtime rejects those proofs. Relabeling an artifact cannot establish ML-DSA-65 or X-Wing predicates.
+Use `risc0-device-registry/v2` for the fixed `device-authorized` predicate when its source history must remain private. The guest verifies ML-DSA-65 signed registry operations and binds the source, exact target, complete ML-DSA and X-Wing public keys, sorted operation coverage and Boolean result. A false result still teaches the receiver its source coverage. Other JSON-path and query projections use strict replay; arbitrary SQL, QuickJS and recursive private proofs require separate qualified profiles.
 
-The experimental v2 guest source verifies ML-DSA-65 with the fixed FIPS context, full-sized keys and bounded execution. Native reference and guest replay checks are useful implementation evidence, but they do not qualify a private proof. Enabling the backend requires complete new receipts, pinned program/verifier binaries, proof-system parameter review, bounded verification fuel and memory measurements, and independent browser/Worker qualification. Unsupported proof evidence never grants permission. Until that work is complete, avoid exporting a replay witness whose public verification closure contains sensitive information.
+The receiver pins the program, verifier and proof-system roots locally. It accepts a fully resolved succinct STARK, with no Groth16 wrapper, fake receipt or publisher-selected verifier. The checked-in proof fixtures are independently verified natively and in Node, Chromium and workerd. Verification has a two-million-unit fuel ceiling, a 16 MiB WASM memory maximum, a 1 MiB receipt cap and a 32 KiB journal cap. Workers use the matching statically imported metered verifier through trusted host configuration; receiving a module or hash from a peer never establishes that trust.
+
+Proof generation is CPU-intensive and produces private execution checkpoints; transmit only the public receipt, journal and required verification material. The 128-operation parser bound is not a promise of practical generation latency. The STARK's security assumptions are independent of ML-DSA-65: the proof does not inherit the signature scheme's category-3 strength. See the pinned profile's [source and qualification record](../../SOURCES.md) for the actual parameters, artifact identities, runtime measurements and upstream qualifications.
+
+The witness is omitted, but source and target identities, both public keys, operation IDs/count and the result remain public. A proof does not hide previously disclosed history or make an openly retrievable log private. Target governance must still enforce the source's disclosure grant, local admission policy and all accumulated coverage. An older valid receipt cannot restore a permission after a newer signed revocation is learned.
 
 ## Verify the whole lifecycle
 

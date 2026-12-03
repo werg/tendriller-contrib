@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: werg/chronolog
-          ref: d8a56067340247082e3fa8eb17c5b1f4e75e20e8
+          ref: a374bbee640fa774e02e2df70bad529a28697cf9
           path: chronolog
       - uses: actions/setup-node@v4
         with:
