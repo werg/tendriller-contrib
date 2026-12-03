@@ -74,6 +74,14 @@ Home's credential alone cannot authorize a new device. The device signs its memb
 
 See [share verified information](../share-verified-information/COOKBOOK.md) for coverage, disclosure and snapshot constraints. The account/page passkey flow above is distinct from Home's maintained sharing path.
 
+Newer Home evidence can temporarily suspend a browser's own effective grant while
+the target reconciles the complete proof context. In a revocation test, wait within
+the declared deadline for both the intended device's positive rights and the
+retired custodian's lack of access before attempting the next encrypted write.
+Checking only that custody disappeared can race independent-grant recovery. The
+admission UI preserves local data and drafts in `access-unavailable`; that state
+also covers a source grant that stays revoked and does not promise recovery.
+
 When embedding Devices in a sheet, use `onAttention` to show new admission requests
 and `onAttentionEnd` to react when they finish. Track whether the page opened the
 sheet automatically, and close only that automatic presentation. A person who opens

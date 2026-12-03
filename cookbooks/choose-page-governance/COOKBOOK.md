@@ -97,6 +97,13 @@ Render the active member list from effective reader, writer or administrator
 rights. Retained inactive rows may still explain a removal notice or provide
 verification history; their existence is not current access.
 
+A previously admitted browser can report `access-unavailable` while its effective
+roles are absent without a verified direct removal. Disable new submissions and
+keep local data and drafts. New verified evidence can restore admission; a revoked
+source grant can also leave access unavailable. Do not infer either restoration or
+confirmed removal from that phase. Local forgetting follows the controller's
+separate confirmed `selfRemoved` contract, not a temporarily missing member row.
+
 Opening a page with `openAdmission` (`openRead: true`) allows anonymous browsers to load page files and sync the public Chronolog log peer-to-peer, but it must **never** expose owner management (`_tendril/manage`), Hosted MCP (`_tendril/mcp/*`), outbound OAuth connections (`_tendril/connections/*`), or organization group rules (`_tendril/groups/*`). Keep those endpoints strictly authenticated and owner-gated (`403` for anonymous `openPublic` callers).
 
 ## Pair open-write with `chronolog/rls`, quotas, and stateless passes
