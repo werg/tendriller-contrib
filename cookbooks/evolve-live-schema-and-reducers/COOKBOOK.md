@@ -28,10 +28,14 @@ A single ES Module source in `imports` is enough for small reducers. For
 multi-file code, npm dependencies or WASM, build a `chronolog-pkg/v1` package
 with `@chronolog/pack` (`packReducers()`, `packNpmTarball()`). It bundles with
 esbuild, runs a determinism linter, detects the minimal `builtins`, and emits
-the package, a `chronolog-drv/v1` build derivation and `chronolog.lock.json`.
+the package, a `chronolog-drv/v2` build derivation and `chronolog.lock.json`.
 Pass the result to `createLogGenesis({ bundle })` or `packages`, or install it
 live with `session.installPackage(...)`. From the CLI,
-`tendril reducers publish <spec> <file> --pack` does the same.
+`tendril reducers publish <spec> <file> --pack` does the same; add `--verify` to
+run Tier-0 bounded QuickJS property/fuzz checks (`packReducers({ verify: true })`)
+before publishing (failing immediately on crashes or determinism violations and
+uploading the verification derivation into CAS), and `--closed-imports` to bind
+the topic directly to its content-addressed package with `closedImports: true`.
 
 - A package resolves relative imports only inside itself and bare imports only
   through its own `dependencies`. It may import a `chronolog:*` builtin only
@@ -44,15 +48,18 @@ live with `session.installPackage(...)`. From the CLI,
   non-`chronolog` imports. Rejected modules fail with `vm:module_rejected`.
 
 Replay checkpoints use the same derivation abstraction as builds:
-`chronolog-drv/v1` with profile `chronolog-replay-v1`, exact signed history, genesis
+`chronolog-drv/v2` with profile `chronolog-replay-v1`, exact signed history, genesis
 and declared CAS dependencies. Build and checkpoint signatures share the computation
 attestation envelope, but `$builders` and `$admission` retain different trust
 policies. A trusted builder is not automatically a trusted history signer.
 
-For large structured derivation inputs, `putSharedValue` accepts explicit
-`sharedRef` holes and computes the same root as the fully inline JSON value.
-Persistent map updates share unchanged paths. Reducers still receive their normal
-logical values; storage references are not inferred from arbitrary strings.
+Structured derivation inputs are canonical CAS nodes with explicit child hashes
+in `CasNode.links`. Replay history (`chronolog-history/v3`) shares unchanged
+256-way buckets and keeps original signed bodies in separate binary nodes.
+Execution state (`chronolog-exec/v2`) stages only dirty buckets at commit points;
+its receipt and handle lookups do not require the old signed stream. Reducers
+still receive their normal logical values. Arbitrary strings grant neither
+resource retention nor access.
 
 ## Stay inside deterministic fuel
 
@@ -66,6 +73,13 @@ timeout for consensus calls; a watchdog applies only to local reads
 (`local: true`). Keep per-operation work bounded, page large queries, and test
 the largest realistic input with `session.simulate()` before shipping.
 
+Bound reads the same way. A query result crosses the VM boundary as one value of
+at most 16,384 JSON nodes, so a query that returns a whole growing table fails
+once it passes a few thousand rows. Return one page ordered by indexed columns,
+with a keyset cursor (`WHERE (ts, id) < (?, ?) ORDER BY ts DESC, id DESC
+LIMIT ?`) and a separate count, as the notes template's `notes` query does
+(`{ limit, before }`, `{ count: true }`).
+
 ## Always dry-run candidate reducers and simulate edits first
 
 - **Dry-run module upgrades:** Before publishing any custom ES Module to `$reducers`, run `dryRunReducerModule` (from `shared/helpers/live-evolution.mjs`) or `dryRunReducerUpgrade` (`@chronolog/peer-session/kernel`) in an ephemeral in-memory QuickJS-NG + SQLite-CAS sandbox to verify syntax, exports, imports, and sample execution.
@@ -73,7 +87,13 @@ the largest realistic input with `session.simulate()` before shipping.
 
 ## Lock finished rules selectively with kernel-enforced `$seals`
 
-Instead of freezing all of `$reducers` forever at genesis, you can iterate freely during early rollout and then lock individual topics or subtrees permanently via `$seals` (`session.seal({ reducers: ['ledger'], paths: [{ topic: '$admission', path: 'schedule', mode: 'append-only' }] })`). Sealing a topic's reducer freezes the whole import map it resolves through, so a sealed topic keeps its exact code. To keep upgrading other topics after that, bind them to direct `cas:sha256-…` refs in `$reducers.topics`. See [Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`](../seal-rules-and-enforce-invariants/COOKBOOK.md).
+Instead of freezing all of `$reducers` forever at genesis, you can iterate freely during early rollout and then lock individual topics or subtrees permanently via `$seals` (`session.seal({ reducers: ['ledger'], paths: [{ topic: '$admission', path: 'schedule', mode: 'append-only' }] })`). Sealing a topic's reducer freezes the whole import map it resolves through, so a sealed topic keeps its exact code. To keep upgrading other topics after that, bind them to direct `cas:sha256-…` refs in `$reducers.topics`. For authority-only upgrades where not even local administrators can install unsigned code on selected topics, configure `$builders.topicPolicies` (`allowAdminBypass: false`) and seal `$reducers` + `$builders.topicPolicies`. See [Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`](../seal-rules-and-enforce-invariants/COOKBOOK.md).
+
+## Track outer-shell SemVer vs. deterministic core & standard modules
+
+- **Outer shell vs. deterministic core:** Inspect `CHRONOLOG_RUNTIME_INFO` (`{ version, protocol, runtime }`). Outer-shell releases follow SemVer and interoperate across patch/minor versions; if a log declares a newer deterministic `$reducers.runtime` manifest than a client provides, `TopicKernel` fails fast with `UNSUPPORTED_REDUCER_RUNTIME` instead of diverging.
+- **Advisory minimum client version:** Administrators can set `$admission.minClientVersion` (`tendril page min-client-version <slug> <semver|--clear>`) to recommend an outer-shell upgrade without blocking older clients (`status.clientUpgradeRecommended`).
+- **Standard-module & seal-aware diffs:** `planReducerSync({ current, seals, includeStandardModules: true, ... })` (and `tendril page sync-template --std-modules`) reports the seals that block planned changes in `blockedBySeals`. An ordinary reducer seal pins the whole ambient import map. A `closedImports: true` binding or recognized builtin-only standard module leaves unrelated imports editable.
 
 ## Separate admin migrations from personal user tables
 

@@ -26,7 +26,7 @@ Always update `memories`, `memories_fts`, and `memories_vec` in the same `chrono
 
 ## Fuse rankings with Reciprocal Rank Fusion (RRF)
 
-Combine BM25 lexical hits (`bm25(memories_fts)`) and `sqlite-vec` nearest-neighbor distances with RRF (`1 / (60 + lexRank) + 1 / (60 + vecRank)`). Quote user search tokens safely before passing them to `MATCH` so punctuation or operators never throw SQLite syntax errors, and offer an explicit mode selector (**Hybrid**, **Keyword**, **Semantic**) so users can inspect why a result matched.
+Combine BM25 lexical hits (`bm25(memories_fts)`) and `sqlite-vec` nearest-neighbor distances with RRF (`1 / (60 + lexRank) + 1 / (60 + vecRank)`). Quote user search tokens safely before passing them to `MATCH` so punctuation or operators never throw SQLite syntax errors, and offer an explicit mode selector (**Hybrid**, **Keyword**, **Semantic**) so users can inspect why a result matched. Always `LIMIT` each ranked list (top-k) and the fused result: a query result is one VM value of at most 16,384 JSON nodes, so returning every memory fails once the collection grows past a few thousand rows.
 
 ## Protect memory integrity with `chronolog/rls`
 

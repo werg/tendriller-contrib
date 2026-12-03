@@ -8,7 +8,7 @@ choices: ["Current value versus ordered history", "Authority, privacy, and recor
 capabilities: []
 evidence: "explained"
 related: ["recover-outdated-work", "collect-private-responses", "reconcile-concurrent-edits", "export-and-restore-work", "run-a-peer-application", "guard-crdt-assumptions", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/SHARING.md"]
 ---
 
 # Choose the right home for application data
@@ -37,11 +37,13 @@ Keep display choices such as filters and expanded panels separate from shared do
 
 Event-only applications avoid an unnecessary SQL engine. SQL adds transactional guards and relational projections without adding another command API, retry queue or backend selection. Browser and native transports own different storage and networking resources; they expose the same commands, queries, events and operation inspection. The host is a participant with narrower rules, not a second hosted data implementation.
 
-A reusable structured CAS value can be stored with `putSharedValue` and explicit
-`sharedRef` subtree holes. Inline and referenced forms have one root; `readSharedValue`
-returns the whole logical JSON value. A persistent shared map gives histories and
-large immutable inputs stable key paths, while `chronolog-db` remains the choice
-for indexed relational queries. Storage sharing does not grant read or write authority.
+Structured CAS objects encode their bytes canonically and declare child hashes
+in `CasNode.links`; links are explicit dependencies, not references inferred from
+arbitrary JSON strings. Execution state (`chronolog-exec/v2`) and exact replay
+history (`chronolog-history/v3`) use deterministic 256-bucket maps and share
+unchanged buckets. Guards load the requested execution bucket lazily, while
+`chronolog-db` remains the choice for indexed relational queries. Storage sharing
+does not grant read or write authority.
 
 Keep a page fork distinct from an application blueprint. Every fork derives
 state from one exact source history and commits an unrestricted origin rewrite.
@@ -107,3 +109,7 @@ Bound records, retained bytes, pending work and diagnostic payloads. Show missin
 ## Verify through user outcomes
 
 Race independent sessions on the same guarded record. Lose a reply and reopen the original operation. Reopen an older retained checkpoint and inspect consistent SQL, events and uncertain attempts. Interrupt content transfer and verify actual retained bytes. Remove reader authority and test direct access, not only rendering. Publish signed code without changing application state. Exercise optional capabilities independently and name their actual runtime and storage evidence.
+
+## Verified cross-log sharing
+
+For a limited result from another log, use a verified JSON-path or deterministic query projection rather than copying foreign rows as authoritative local state. Replay exports disclose their complete verification history. The optional fixed device-registry ZK profile hides its witness but still exposes its journal metadata; it is not an arbitrary SQL or QuickJS prover. See [share verified information](../share-verified-information/COOKBOOK.md).

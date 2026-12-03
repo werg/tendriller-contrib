@@ -11,6 +11,7 @@
   "files": [
     "cookbooks",
     "guides",
+    "templates",
     "catalog.json",
     "index.html",
     "agent.md",

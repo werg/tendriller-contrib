@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/sync-scheduler.mjs", "tendriller:session/readiness.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/peer-session/src/cas-ownership.ts", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts"]
+sources: ["tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/design/ADMIN_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/sync-scheduler.mjs", "tendriller:session/readiness.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/peer-session/src/cas-ownership.ts", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts", "tendriller:session/host-sync.mjs", "chronolog:docs/SHARING.md"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -74,8 +74,15 @@ anonymous authors and operations following from another signed log target need
 a valid destination `mailboxTag`. The replica's admission rules still decide
 whether the original target and author may act. The reply reports
 `controlRevision`, `mailboxRevision`, `casWant`, `factsRejected`,
-`casRejected` and `refused`. The link re-sends retryable refusals and surfaces
-permanent ones. A busy host answers `429 sync_busy`; back off rather than
+`casRejected` and `refused`. The link re-sends retryable refusals (`rejected`
+once its retries are spent). A permanent refusal (a read-only member's write is
+`auth`) is `refused`: the fact stays local, later rounds neither offer it nor
+count it against convergence, and a change of this device's access offers it
+again. An id the host lists but cannot serve (a mailbox tombstone, evicted or
+covered by a checkpoint) comes back `unavailable` and counts as held. The session
+publishes both as `status.extensions.hostRefused` and `hostStorage.unavailable`.
+A catch-up merges and materializes once per reconcile, not per reply page.
+A busy host answers `429 sync_busy`; back off rather than
 opening a second path. A page or owner budget that is spent answers
 `429 page_rate_limited` or `account_rate_limited` with `Retry-After`; honour it.
 Control syncs still pass on a small per-principal control lane, so admission and
@@ -86,6 +93,24 @@ Direct RTC and encrypted relay carry the same signed facts between peers. A
 host mailbox reply records delivery progress. A retention receipt is a separate
 signed statement from a member peer that actually holds the operation. Track
 both independently of the local render and checkpoint status.
+
+## Scale public broadcasts and large active groups
+
+- **Viewers.** A device's role is one readiness fact (`readiness.role`): on an
+  unencrypted public page, a device that is neither a writer nor an
+  administrator is a `viewer`. It polls the short-lived edge cache with a
+  staggered interval and skips discovery presence, invitation listeners and
+  WebRTC dialing; no peer links it. The feed gives it immutable fact packs plus
+  the live tail. The role follows membership: a viewer made a writer becomes a
+  peer and starts dialing, and a demoted writer stops. Peers that use regular
+  sync can still retrieve packed operations by id.
+- **Bounded peer overlay.** Active peers link their neighbours in a ring of online
+  identities. At most eight ordinary neighbours carry fact replication. A call can
+  prefer direct links to its media participants, within the overall limit of
+  twelve links.
+- **Automatic admission with standby.** Eligible online members rank themselves
+  for each arrival. The first acts immediately. The scheduler wakes other
+  members after a delay to retry if the arrival is still pending.
 
 ## Start from a checked snapshot
 
@@ -134,6 +159,10 @@ audited in the background. The replayed kernel becomes the main one, restoring
 covered events as well as state (`revision().eventsFrom` becomes `0`).
 `auditSnapshot()` waits for a running application audit and audits trusted control
 snapshots on demand.
+Host sync fetches the history a bundle covers only for a provisional bundle's
+verifying replay or an audit (the network owner backfills before it calls
+`auditSnapshot()`), so under `administrators` a cold device downloads only what
+is newer than the bundle.
 It trusts administrators not to forge state, including content attributed to
 others: keep it for single-owner pages, or choose `verify` when other
 administrators should not have that authority. The host serves an administrator
@@ -168,8 +197,8 @@ stored checkpoints retain application state and complete execution-state roots;
 late operations rewind both together to an earlier checkpoint. Diagnostic
 outcomes and events move into a CAS archive, while original signed facts remain
 available for deeper replay. Folding changes neither the state commitment nor
-history-admission policy. Warm opens still load coverage and archived outcome
-metadata, so the bounded replay suffix is not a bound on all startup work.
+history-admission policy. Execution-state buckets load lazily on demand; the
+bounded replay suffix is not a bound on all startup work.
 
 On private logs, folded, settled encrypted envelopes can move into immutable
 journal fact packs. A compact index preserves their original signed log target,
@@ -275,11 +304,12 @@ a different hosted genesis is a conflict, not a reason to silently replace it.
 
 ## Let the participation controller keep the host checkpoint current
 
-The starter uses `session/checkpoint-writer.mjs` after a completed host sync.
+The starter uses `session/checkpoint-writer.mjs` after a completed host sync,
+scheduling backoff tasks through the session's `sync-scheduler`.
 On an `administrators` page an administrator may write the checkpoint; under
 `verify` an eligible writer may do so. The writer defers export while either
 `status.snapshot` or `status.controlSnapshot` is `provisional` or `trusted`;
-`none` policy also stops it. Both application and public control state must pass
+`none` policy and paranoid mode also stop it. Both application and public control state must pass
 the audit boundary above before a new signature can attest them. The controller
 can schedule an idle audit on suitable administrator devices and retry an
 incomplete audit after later synchronization. A `null` export does not advance
@@ -318,9 +348,8 @@ the bound; a quiet HTTP interval alone is insufficient.
 
 The host endpoint in `server/src/app-snapshot.ts` checks the current policy,
 sealer, epoch and exact known operation/envelope coverage before storing a
-replacement. It still receives a complete bounded bundle, not a page delta.
-An encrypted bundle alone does not authorize deletion of private mailbox facts:
-compaction needs matching verified admission evidence.
+replacement. An encrypted bundle alone does not authorize deletion of private
+mailbox facts: compaction needs matching verified admission evidence.
 
 ## Open from the device, whatever the network does
 
@@ -400,8 +429,9 @@ which phase is slow. It makes no network request.
 - Open two same-profile tabs. Keep editing in both, reload one, then close the
   network leader and confirm the other tab takes over sync and catches up.
   Each reloaded tab, follower or leader, must reach `history: current`.
-- Force a `429 sync_busy` and a refused fact; confirm the link backs off and the
-  UI shows the permanent refusal.
+- Force a `429 sync_busy` and a refused fact; confirm the link backs off, the
+  UI shows the permanent refusal (`status.extensions.hostRefused`) and the page
+  still reaches `history: current`.
 - With `snapshotTrust: 'verify'`, bootstrap a fresh device from an unattested
   snapshot and confirm it is labelled
   provisional until replay settles it. Reload before it settles and confirm
@@ -427,3 +457,7 @@ which phase is slow. It makes no network request.
 Use the [peer checks](../run-a-peer-application/checks/README.md) to qualify the
 native operation-set path. Execute the first-app browser gates from the same
 service composition for actual enrollment, offline reload and transport behavior.
+
+## Verified cross-log sharing
+
+Observation and key-exposure context is included in state/control snapshots and checked independently on import. A sharing-dependent frontier needs its signed history for later correction. If evidence reaches an older history-free frontier, the session reports OBSERVATION_REPLAY_HISTORY_UNAVAILABLE, blocks effective rights and authoring, and persists the barrier until ordinary sync restores the named history dependencies. See [share verified information](../share-verified-information/COOKBOOK.md).

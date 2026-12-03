@@ -8,7 +8,7 @@ choices: ["One account-wide passkey or one per page", "Offer the passkey or keep
 capabilities: []
 evidence: "explained"
 related: ["join-across-devices", "choose-page-governance", "setup-social-recovery"]
-sources: ["tendriller:session/keyring.mjs", "tendriller:session/admission.mjs", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/PASSKEY_UNLOCK.md"]
+sources: ["tendriller:session/keyring.mjs", "tendriller:session/admission.mjs", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/PASSKEY_UNLOCK.md", "tendriller:docs/INFORMATION_SHARING.md"]
 ---
 
 # Open a private page on a new device with a passkey
@@ -29,6 +29,7 @@ The new device evaluates the passkey, rebuilds the keyring's keys, opens the key
 | --- | --- | --- |
 | `account` (default) | Most owners: one passkey, one prompt, every page | The passkey lives on the service origin. Its broker gives each page only a secret derived for that page's origin, but the broker code itself is served by the host. |
 | `page` | The owner does not want to trust the host-served broker, or the page has a custom domain | One passkey per page in the password manager. |
+| `home` | Recovery from a personal Home, including browsers without WebAuthn PRF | Verified device evidence controls admission; an epoch-bound keyring supplies custody. Home epoch rotation expires that custody. Renew with a fresh secret from an authorized target administrator and Home device; a new target device may wait for a current key holder until renewal. |
 | `off` | New devices must wait for a person or the agent (paranoid mode, shared computers) | No instant open. |
 
 The agent decides and tells the person in plain words. Keep the browser simple: the person sees only **Set up a passkey** in Devices and access and **Open with passkey** on a waiting device.
@@ -38,6 +39,9 @@ tendril page passkey notes            # status
 tendril page passkey notes page       # a passkey for this page only (republishes the page)
 tendril page passkey notes off        # no passkey; removes existing keyrings (rotates the key)
 ```
+
+For an encrypted release, keep the agent program running while changing the offer.
+The CLI republishes using the page's declared publication settings.
 
 Removing keyrings is an administrator action. A browser-first page makes the agent a writer, so ask the person to remove **Passkey unlock** in Devices and access instead.
 
@@ -52,4 +56,18 @@ Tell the person: "With a passkey, your new devices open this page instantly. Who
 
 ## Verify it in a browser
 
+For Home recovery, link a fresh child with `tendril home link <slug>`, open it from the personal Home in a new browser profile, and confirm the child records the new device.
+
 Test with Chromium's virtual authenticator (`WebAuthn.addVirtualAuthenticator` with `hasPrf: true`): set up the passkey on the first profile, close it, keep the agent program stopped, open the page in a new profile with the same passkey, tap **Open with passkey**, and confirm the existing data renders and a new edit saves. Then check a browser without PRF: it shows no passkey button, and the agent admits it once it runs.
+
+## Home sharing and revocation
+
+Home's credential alone cannot authorize a new device. The device signs its membership from a verified scoped source grant; the target supplies the roles locally. Its Home custodian supplies authenticated epoch keys and is separately conditioned on the exact recovery-group epoch commitment. The admitted device signs its own key receipts, so retiring custody preserves otherwise valid device memberships and offline writes. After Home removal, deliver the source evidence, check that the revoked device and custodian lose effective rights, and verify that target key rotation excludes them. Redelivery of an older proof must not restore either permission. Browser enrollment and renewal require explicit approval on the target: a public source proof alone cannot authenticate an opener's supplied recovery secret. Explicit independent recovery grants remain separate authority.
+
+See [share verified information](../share-verified-information/COOKBOOK.md) for coverage, disclosure and snapshot constraints. The account/page passkey flow above is distinct from Home's maintained sharing path.
+
+When embedding Devices in a sheet, use `onAttention` to show new admission requests
+and `onAttentionEnd` to react when they finish. Track whether the page opened the
+sheet automatically, and close only that automatic presentation. A person who opens
+Devices to inspect access should keep that view when a request completes. Pending
+attention is scoped to the application and view, so another page cannot dismiss it.

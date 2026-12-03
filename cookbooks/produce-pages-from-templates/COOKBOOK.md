@@ -8,43 +8,100 @@ choices: ["Thin instance or copied source", "Variant or new template", "Sync eve
 capabilities: ["session-pages", "page-lifecycle"]
 evidence: "exercised"
 related: ["run-a-session-companion-page"]
-sources: ["tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md"]
+sources: ["tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md"]
 ---
 
 # Produce pages in volume from templates
 
 When an agent makes the same kind of page again and again (one per session, per
 customer, per incident), copying source into every page makes each one drift. Keep the
-source once in `templates/<name>/` and make pages thin instances of it.
+source once in **repo-scoped** `.tendriller/templates/<name>/` (highest precedence, committed
+alongside your repository's code) or **workspace** `templates/<name>/` (falling back to the
+**built-in** starter templates embedded in `@tendriller/kit` and the standalone SEA binary) and make pages thin
+instances of it. Every connected page also chooses its own descriptive, distinct `--handle`
+(`tendril page new <slug> --handle <name> --template <template>`).
+
+For your first starter page, the thin-instance command creates and publishes the
+page in one call. Open the returned `open_url` and use the owning workspace's agent
+for first-time device admission.
 
 ## Instance or copy
 
 | | Thin instance (`tendril page new --template`) | Copied source (`npm run page:new`) |
 | --- | --- | --- |
-| `pages/<slug>/` holds | `instance.json`: template, version, digest, params | The whole source plus `origin.json` |
+| `pages/<slug>/` holds | `instance.json`: template, version, digest, `templateRepo`, params | The whole source plus `origin.json` |
 | Follows template changes | Yes, `tendril page sync-template` | No; edit it like any app |
 | Use for | Pages produced in volume | One app you will customize |
 
 `tendril page eject <slug>` turns an instance into copied source when one page must diverge.
+
+## Template libraries (global, personal & org)
+
+Install verified templates from the official global catalog (`tendriller-contrib`, advertised in `/.well-known/tendriller.json`) or from an E2EE Personal or Org Home Tendril (`chronolog/source`):
+
+```sh
+tendril template sources [--repo .]
+tendril template search [query] [--from global|account|org:<name>]
+tendril template install <name> [--from global|account|org:<name>|tendril://<slug>] [--repo .]
+tendril template update [<name>]
+tendril home init [--org <scope>] --handle home-keeper
+tendril template publish <name> --to account   # or --to org:<name>
+```
+
+Each installed template records a `.template-source.json` lockfile so `tendril template update` never clobbers local edits unless `--force` is passed.
+
+Updates follow the original library page ID, even after an account or organization changes its Home. Run install explicitly to select a different library. Interrupted updates retain the previous template and recover on retry.
 
 ## Manifests and variants
 
 `template.json` declares typed params (`string`, `number`, `boolean`, `list` with `enum`),
 page defaults (`name` with `{{param}}` placeholders, icon, theme color) and a `choose`
 hint that tells agents when to pick it. A variant is a manifest that `extends` a base and
-changes only defaults (`tendril template new triage --extends session-review`); it builds
-from the base's source.
+changes only defaults (`tendril template new triage --extends session [--repo .]`); it
+builds from the base's source and resolves `extends` across repo, workspace, and built-in scopes. Use
+`tendril template new code-review --from session --repo .` to scaffold a full bespoke repo
+template and verify it visually at desktop and phone widths.
+
+A repo template extending a template with presets can select an inherited preset. For example, `feature-run --preset review` applies the session review preset over the repo template.
+
+## One build
+
+A template's `build.mjs` declares its build rather than coding it:
+`export const pageBuild = defineStandardBuild({ label, configuration?, modules?, copy? })`
+(kit `page-build.mjs`; `modules` lists folders of standalone hot-swappable modules such as
+`facets`). Every instance then builds with Tendriller's one pinned page build: `tendril page
+build` writes the same bytes `tendril source publish` derives, and anyone can re-derive a
+release from the published source. Standard bundled builds are required for encrypted
+publication and restricted publication groups. A custom `buildPage` publishes a public,
+trust-only release. When publishing a specific source commit, the CLI runs that commit's
+build and publish scripts.
 
 ## Rolling out changes
 
 `tendril page sync-template --dry-run` lists instances whose template digest changed;
 without `--dry-run` it rebuilds and republishes them and, through the running agent
-program, upgrades `$reducers` imports whose CAS hash changed after a dry run. Keep reducer
-changes compatible with rows earlier versions wrote: add tables, columns and actions,
-never reinterpret stored data.
+program, upgrades unsealed `$reducers` imports whose CAS hash changed after a dry run
+(skipping topics and pinned imports locked by `$seals` and reporting them in
+`blockedBySeals`; pass `--std-modules` to also diff and upgrade pinned `chronolog/*`
+standard modules). Keep reducer changes compatible with rows earlier versions wrote: add
+tables, columns and actions, never reinterpret stored data.
+
+For declared key groups, sync also compares the reducer modules and bindings of
+existing topics inside each group. When the agent lacks a group's key, a sealed
+request carries the changes for a group administrator to apply.
+
+An ordinary reducer seal blocks edits to the whole ambient import map. A sealed
+`closedImports: true` binding or recognized builtin-only standard module allows unrelated
+import edits. Template sync works within the log's pinned runtime. Moving from the legacy
+`quickjs-ng@0.32.0` identifier to `quickjs-ng@0.32.0-chronolog.1` requires migrating trusted
+state into a new log and updating hosts and peers together.
 
 ## Evidence
 
 Exercised on the local release host: instances created in about 3.3 to 5.4 seconds each
 (publishing the page files dominates), three instances synced after a template change.
 Unit tests: `tools/cli/test/templates.test.mjs`.
+
+## Verified cross-log sharing
+
+Templates that connect independent logs should configure explicit source exports and target observation relationships. Keep source disclosure separate from target roles; never present a reusable Home custody secret as sufficient proof of device authorization. Existing Home links need the sharing migration before they can use the new admission path. See [share verified information](../share-verified-information/COOKBOOK.md).

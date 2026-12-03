@@ -1,0 +1,31 @@
+{
+  "format": "tendriller-template/v1",
+  "name": "decision-log",
+  "version": "1.1.0",
+  "title": "Decision Log (ADR)",
+  "description": "Local-first team decision log with context, options considered, status lifecycle, and searchable history.",
+  "icon": "🧭",
+  "tags": ["team", "engineering", "adr", "planning"],
+  "choose": [
+    "architecture decision records (ADRs)",
+    "product or engineering decision log",
+    "recording rationale and alternatives with status transitions"
+  ],
+  "params": {
+    "title": {
+      "type": "string",
+      "default": "Decision Log",
+      "description": "Heading shown in the page header"
+    },
+    "team": {
+      "type": "string",
+      "default": "Team",
+      "description": "Team or project label"
+    }
+  },
+  "page": {
+    "name": "{{title}}",
+    "icon": "🧭",
+    "themeColor": "#1d4ed8"
+  }
+}

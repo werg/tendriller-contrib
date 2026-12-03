@@ -1,0 +1,138 @@
+import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session/browser';
+
+const REDUCER = `
+import { rowsToObjects, withDb } from 'chronolog/sqlite-helpers';
+
+const VALID_STATUS = new Set(['proposed', 'accepted', 'superseded', 'rejected']);
+
+function ensureSchema(db) {
+  db.exec(\`
+    CREATE TABLE IF NOT EXISTS decisions (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'proposed',
+      context TEXT NOT NULL DEFAULT '',
+      decision TEXT NOT NULL DEFAULT '',
+      alternatives TEXT NOT NULL DEFAULT '',
+      owner TEXT NOT NULL DEFAULT '',
+      updated_at INTEGER NOT NULL
+    );
+  \`);
+}
+
+function apply(db, input, tx) {
+  const now = Number(tx.authorTimestampMs);
+  const action = String(input?.action ?? '');
+  if (action === 'upsert') {
+    const id = String(input?.id ?? '').trim();
+    const title = String(input?.title ?? '').trim();
+    if (!id || id.length > 64) throw new Error('valid id required');
+    if (!title || title.length > 200) throw new Error('title required');
+    const status = VALID_STATUS.has(input?.status) ? input.status : 'proposed';
+    db.exec(
+      \`INSERT INTO decisions (id, title, status, context, decision, alternatives, owner, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         title = excluded.title,
+         status = excluded.status,
+         context = excluded.context,
+         decision = excluded.decision,
+         alternatives = excluded.alternatives,
+         owner = excluded.owner,
+         updated_at = excluded.updated_at\`,
+      [
+        id,
+        title,
+        status,
+        String(input?.context ?? '').slice(0, 8000),
+        String(input?.decision ?? '').slice(0, 8000),
+        String(input?.alternatives ?? '').slice(0, 8000),
+        String(input?.owner ?? tx.author).slice(0, 120),
+        now,
+      ],
+    );
+    return { ok: true, id, status };
+  }
+  if (action === 'set_status') {
+    const id = String(input?.id ?? '').trim();
+    const status = String(input?.status ?? '');
+    if (!id || !VALID_STATUS.has(status)) throw new Error('valid id and status required');
+    db.exec('UPDATE decisions SET status = ?, updated_at = ? WHERE id = ?', [status, now, id]);
+    return { ok: true, id, status };
+  }
+  if (action === 'delete') {
+    const id = String(input?.id ?? '').trim();
+    if (!id) throw new Error('id required');
+    db.exec('DELETE FROM decisions WHERE id = ?', [id]);
+    return { ok: true, id };
+  }
+  throw new Error('unknown action: ' + action);
+}
+
+function read(db, args) {
+  const q = String(args?.q ?? '').trim().toLowerCase();
+  const status = String(args?.status ?? '').trim();
+  let sql = 'SELECT id, title, status, context, decision, alternatives, owner, updated_at FROM decisions WHERE 1=1';
+  const params = [];
+  if (status && VALID_STATUS.has(status)) {
+    sql += ' AND status = ?';
+    params.push(status);
+  }
+  if (q) {
+    sql += ' AND (lower(title) LIKE ? OR lower(context) LIKE ? OR lower(decision) LIKE ?)';
+    const like = '%' + q + '%';
+    params.push(like, like, like);
+  }
+  sql += ' ORDER BY updated_at DESC, id ASC LIMIT 200';
+  return { decisions: rowsToObjects(db.query(sql, params)) };
+}
+export default {
+  reduce(state, tx, ctx) {
+    if (!ctx.can('writer')) return { ok: false, code: 'writer_required' };
+    try {
+      return withDb(state?.dbRoot, db => {
+        if (!state?.dbRoot) ensureSchema(db);
+        apply(db, tx.payload, tx);
+        return { ok: true, state: { dbRoot: db.commit() } };
+      });
+    } catch (error) {
+      return { ok: false, code: 'invalid_write', detail: String(error.message) };
+    }
+  },
+  query(state, args) {
+    if (!state?.dbRoot) return { decisions: [] };
+    return withDb(state.dbRoot, db => read(db, args));
+  },
+};
+`;
+
+export const imports = { 'app/decisions': REDUCER };
+export const topics = { decisions: { module: 'app/decisions' } };
+export const definition = defineApplication({
+  id: 'decision-log',
+  version: '1',
+  commands: {
+    upsert: defineCommand({
+      description: 'Upsert in the decision-log page.',
+      input: { type: 'object', properties: { id: { type: 'string', maxLength: 64 }, title: { type: 'string', maxLength: 200 }, status: { type: 'string', maxLength: 24 }, context: { type: 'string', maxLength: 8000 }, decision: { type: 'string', maxLength: 8000 }, alternatives: { type: 'string', maxLength: 8000 }, owner: { type: 'string', maxLength: 120 } }, required: ['id', 'title'], additionalProperties: false },
+      prepare: input => [{ topic: 'decisions', input: { ...input, action: 'upsert' } }],
+    }),
+    setStatus: defineCommand({
+      description: 'Set status in the decision-log page.',
+      input: { type: 'object', properties: { id: { type: 'string', maxLength: 64 }, status: { type: 'string', maxLength: 24 } }, required: ['id', 'status'], additionalProperties: false },
+      prepare: input => [{ topic: 'decisions', input: { ...input, action: 'set_status' } }],
+    }),
+    remove: defineCommand({
+      description: 'Remove in the decision-log page.',
+      input: { type: 'object', properties: { id: { type: 'string', maxLength: 64 } }, required: ['id'], additionalProperties: false },
+      prepare: input => [{ topic: 'decisions', input: { ...input, action: 'delete' } }],
+    }),
+  },
+  queries: {
+    list: defineQuery({
+      description: 'Read the decision-log page.',
+      input: { anyOf: [{ type: 'null' }, { type: 'object', properties: { q: { type: 'string', maxLength: 200 }, status: { type: 'string', maxLength: 24 } }, additionalProperties: false }] },
+      read: (view, input) => view.query('decisions', input),
+    }),
+  },
+});

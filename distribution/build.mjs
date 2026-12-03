@@ -3,6 +3,7 @@ import { resolve, relative, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { readCookbooks, readingCatalog, walk } from './catalog.mjs';
+import { readTemplates, templateCatalog } from './templates.mjs';
 import { gallery } from './gallery.mjs';
 import { snapshotSource, finishSnapshotSource, snapshotContentPaths } from './snapshot-source.mjs';
 import { packSnapshot } from './snapshot-archive.mjs';
@@ -10,6 +11,7 @@ import { packSnapshot } from './snapshot-archive.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const check = process.argv.includes('--check');
 const entries = readCookbooks(root);
+const templateEntries = readTemplates(root);
 const catalog = readingCatalog(entries);
 const groups = [...new Set(entries.map(e=>e.group || 'Other approaches'))].sort();
 const index = groups.map(group=>`### ${group}\n\n`+entries.filter(e=>(e.group||'Other approaches')===group).map(e=>`- [${e.title}](${e.path})${e.runnable ? ' *(runnable snippets)*' : ''} — ${e.summary}`).join('\n')).join('\n\n');
@@ -49,7 +51,7 @@ ${llmsGroups}
 `;
 const outputs = new Map([
  ['catalog.json',JSON.stringify(catalog,null,2)+'\n'],['index.html',gallery(entries)],['README.md',readme],['agent.md',agent],
- ['llms.txt',llms],
+ ['llms.txt',llms],['templates/index.json',JSON.stringify(templateCatalog(templateEntries, { includeArchiveHashes: false }),null,2)+'\n'],
 
 ]);
 for(const [path,content] of outputs){if(check){if(readFileSync(resolve(root,path),'utf8')!==content)throw Error(`Generated file is stale: ${path}; run npm run build`);}else writeFileSync(resolve(root,path),content);}
@@ -65,6 +67,11 @@ if(!check){
  // Current discovery follows main; a clean exported snapshot names its exact source.
  writeFileSync(resolve(site, 'catalog.json'), JSON.stringify(readingCatalog(entries, sourceBase), null, 2) + '\n');
  writeFileSync(resolve(site, 'index.html'), gallery(entries, sourceBase));
+ mkdirSync(resolve(site, 'templates'), { recursive: true });
+ writeFileSync(resolve(site, 'templates/index.json'), JSON.stringify(templateCatalog(templateEntries, { sourceBase }), null, 2) + '\n');
+ for (const tpl of templateEntries) {
+  writeFileSync(resolve(site, 'templates', tpl.archiveFile), tpl.archiveBytes);
+ }
  const pkg=JSON.parse(readFileSync(resolve(root,'package.json'),'utf8'));
  const file= `tendriller-cookbooks-${pkg.version}.tgz`;
  writeFileSync(resolve(dist, file), packSnapshot(site));

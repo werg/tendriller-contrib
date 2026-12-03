@@ -30,3 +30,23 @@ jobs:
             dist/manifest.json
             dist/tendriller-cookbooks-*.tgz
             dist/static/
+
+  source-references:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tendriller-contrib
+      - uses: actions/checkout@v4
+        with:
+          repository: werg/tendriller
+          path: tendriller
+      - uses: actions/checkout@v4
+        with:
+          repository: werg/chronolog
+          path: chronolog
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node distribution/check.mjs --require-siblings
+        working-directory: tendriller-contrib
