@@ -18,6 +18,8 @@ work, or a place to develop a change that can later return to the original.
 These are different operations. Name the choice before creating the destination
 and show its owner, audience and source lineage when creation completes.
 
+A copied publication keeps its authored favicon. Change that favicon in the new page's source when changing its identity: it supplies Home cards, page settings, and generated install icons. The creation/metadata `icon` is only a fallback and cannot override published artwork. For encrypted releases, expose only deliberate branding through `publication.publicBranding` and `publicAssets`.
+
 ## Choose what is inherited
 
 | Intent | Mechanism | Starting point and continued changes |
