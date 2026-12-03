@@ -275,6 +275,10 @@
         "recover-outdated-work",
         "document-a-field-inspection"
       ],
+      "sources": [
+        "tendriller-contrib:cookbooks/capture-reviewed-evidence/snippets/observation.mjs",
+        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md"
+      ],
       "path": "cookbooks/capture-reviewed-evidence/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -849,7 +853,7 @@
     {
       "id": "encrypt-rows-and-scale-group-keys",
       "title": "Encrypt topics and rows with key groups, and scale group rotation",
-      "summary": "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and keep rotations of large groups small with CAS lockbox sets.",
+      "summary": "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require X-Wing key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets.",
       "group": "Access and identity",
       "tags": [
         "encryption",
@@ -862,7 +866,7 @@
       "choices": [
         "Separate private log vs envelope key group vs private group row boxes vs sealFor()",
         "Flat lockboxes (inline or CAS lockbox sets) vs Key-Tagged TreeKEM (distribution: 'tree')",
-        "Default envelopes vs X-Wing minSuite with padded anonymous envelopes"
+        "Mandatory X-Wing with optional padded anonymous envelopes"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -880,6 +884,7 @@
         "chronolog:packages/peer-session/src/group-policy.ts",
         "chronolog:packages/peer-session/src/topic-names.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
+        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md",
         "chronolog:packages/materializer/src/std/groups.ts",
         "chronolog:packages/peer-session/src/key-groups.test.ts",
@@ -893,7 +898,7 @@
       "path": "cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md. Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, harden envelopes with hybrid PQ X-Wing and padding, and keep rotations of large groups small with CAS lockbox sets. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md. Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require X-Wing key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "evolve-live-schema-and-reducers",
@@ -2031,6 +2036,8 @@
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:packages/peer-session/src/fact-store.ts",
+        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
+        "chronolog:packages/peer-session/src/wrap-keys.ts",
         "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
@@ -2191,7 +2198,7 @@
       "choices": [
         "Mutable $reducers vs selective kernel-enforced $seals (frozen / append-only)",
         "Per-topic ctx.can() attenuation vs cross-topic $admission.verify(before, after) post-conditions",
-        "Ed25519 device signers vs WebAuthn P-256 (crypto@2) hardware/passkey proofs"
+        "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@3) proofs"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -2204,6 +2211,8 @@
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:packages/materializer/src/std/seals.ts",
+        "chronolog:packages/materializer/src/quickjs-sandbox.ts",
+        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:docs/SHARING.md"
       ],
       "path": "cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md",
@@ -2298,7 +2307,7 @@
     {
       "id": "setup-social-recovery",
       "title": "Set up trusted backup contacts for social recovery",
-      "summary": "Protect encrypted spaces against total device loss using M-of-N trusted backup contacts who hold only encrypted recovery shares and can never read private data.",
+      "summary": "Protect encrypted spaces against total device loss using M-of-N trusted backup contacts who hold encrypted recovery shares and must meet the chosen threshold.",
       "group": "Access and identity",
       "tags": [
         "recovery",
@@ -2319,12 +2328,14 @@
         "coordinate-participants"
       ],
       "sources": [
-        "tendriller:docs/tutorial/shared/helpers/social-recovery.mjs"
+        "tendriller:docs/tutorial/shared/helpers/social-recovery.mjs",
+        "chronolog:packages/peer-session/src/social-recovery.ts",
+        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md"
       ],
       "path": "cookbooks/setup-social-recovery/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/setup-social-recovery/COOKBOOK.md. Protect encrypted spaces against total device loss using M-of-N trusted backup contacts who hold only encrypted recovery shares and can never read private data. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/setup-social-recovery/COOKBOOK.md. Protect encrypted spaces against total device loss using M-of-N trusted backup contacts who hold encrypted recovery shares and must meet the chosen threshold. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "share-live-signals",
@@ -2351,6 +2362,10 @@
         "present-live-measurements",
         "run-a-peer-application"
       ],
+      "sources": [
+        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
+        "chronolog:packages/signals/src/index.ts"
+      ],
       "path": "cookbooks/share-live-signals/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -2362,7 +2377,7 @@
     {
       "id": "share-verified-information",
       "title": "Share verified information between logs",
-      "summary": "Connect independent logs using replayable exports or a fixed proof-backed projection, with explicit disclosure, coverage and revocation semantics.",
+      "summary": "Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics.",
       "group": "Keep work dependable",
       "tags": [
         "sharing",
@@ -2372,7 +2387,7 @@
         "proofs"
       ],
       "choices": [
-        "Disclose a replay witness or use the fixed private device predicate",
+        "Disclose a replay witness or wait for a qualified private proof profile",
         "Display a result or maintain a revocable permission",
         "Deliver evidence directly or through a retrying bridge"
       ],
@@ -2387,8 +2402,10 @@
       "sources": [
         "chronolog:docs/SHARING.md",
         "chronolog:docs/VERIFICATION.md",
+        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:tools/verify-crypto.mjs",
         "chronolog:packages/verify/src/observation-coverage.test.ts",
+        "chronolog:packages/verify/src/observation-reconciliation-work.test.ts",
         "chronolog:specs/tla/PrivateProjectionCoverage.tla",
         "chronolog:packages/peer-session/src/observations.ts",
         "chronolog:packages/peer-session/src/sharing.ts",
@@ -2402,7 +2419,7 @@
       "path": "cookbooks/share-verified-information/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-verified-information/COOKBOOK.md. Connect independent logs using replayable exports or a fixed proof-backed projection, with explicit disclosure, coverage and revocation semantics. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-verified-information/COOKBOOK.md. Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "show-agent-progress",
@@ -2474,7 +2491,8 @@
         "tendriller:tools/cli/lib/companion.mjs",
         "tendriller:tools/cli/lib/session-leases.mjs",
         "tendriller:docs/CONVERSATION_DELIVERY.md",
-        "tendriller:docs/tutorial/shared/helpers/agent-requests.mjs"
+        "tendriller:docs/tutorial/shared/helpers/agent-requests.mjs",
+        "tendriller:docs/tutorial/shared/helpers/project-hub.mjs"
       ],
       "path": "cookbooks/steer-an-agent-session-remotely/COOKBOOK.md",
       "runnable": false,

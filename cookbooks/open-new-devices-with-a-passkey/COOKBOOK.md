@@ -19,9 +19,20 @@ It is a speed-up, never a requirement. Browsers without the WebAuthn PRF extensi
 
 ## What happens underneath
 
-The page holds a **keyring**: an ordinary member that can only read, whose signing and wrap keys come from the passkey's PRF output. An administrator device adds it once. From then on every key rotation seals the new key to the keyring's public keys, so nobody is ever asked for the passkey again until a new device needs it.
+The page holds a **keyring**: an ordinary member that can only read, whose ML-DSA-65 signing and X-Wing wrap keys are domain-separated derivations from the passkey's PRF output. An administrator device adds it once. From then on every key rotation seals the new key to the keyring's public keys, so nobody is ever asked for the passkey again until a new device needs it.
 
 The new device evaluates the passkey, rebuilds the keyring's keys, opens the keyring's sealed keys and signs one operation as the keyring. That operation admits the device with exactly the owner rights the page's policy already grants to the owner's signed-in devices, and seals the keys to the device's own keys. The host checks the operation like any other and learns nothing secret.
+
+This shortcut admits a device, not an agent. Agent subjects are rejected before
+looking up existing roster membership; an already listed key cannot turn an
+agent request into a device request.
+
+The derived application keys use the mandatory post-quantum suite. The
+authenticator, its synchronization and recovery services, and any host-served
+broker remain separate trust dependencies. This derivation does not establish
+post-quantum security for WebAuthn/P-256 or for the account that gates admission.
+Use administrator approval when access should depend on an already admitted
+device; a passkey shortcut is an explicit choice of admission authority.
 
 ## Choose the scope
 
@@ -52,11 +63,15 @@ Tell the person: "With a passkey, your new devices open this page instantly. Who
 - **Paranoid mode turns it off.** In paranoid mode an administrator approves every device; turning it on (`tendril page paranoid <slug> on`) removes all keyrings, including page-scoped ones, and rotates the key. A page-scoped passkey still enables automatic admission, so it is not an exception.
 - **Passkeys do not cross ecosystems.** An iPhone and an Android phone hold different passkeys. Set up one on each; each becomes its own keyring.
 - **Losing the passkey loses only the shortcut.** Members still hold the keys; remove the keyring and set up a new passkey.
-- **A stolen sign-in is a separate risk.** Ordinary automatic admission may admit an owner-account device without a passkey. Accounts configured for Home observation require verified source admission; background administrator enrollment must not bypass it. Explicit administrator approval and agent grants remain separate authority. Paranoid mode requires approval even after a successful sign-in.
+- **A stolen sign-in is a separate risk.** Ordinary automatic admission lets an online member admit another owner-account device with or without a passkey. Paranoid mode requires approval even after a successful sign-in. If Home's `observationSources` governs the owner account, automatic admission instead waits for current verified Home authority; an online administrator must not silently bypass that requirement. Explicit administrator approval and agent grants remain separate authority.
 
 ## Verify it in a browser
 
 For Home recovery, link a fresh child with `tendril home link <slug>`, open it from the personal Home in a new browser profile, and confirm the child records the new device.
+Check the full condition: the device first waits, current scoped Home evidence
+admits it, and subsequent source revocation removes its effective authority.
+An online administrator must not make the waiting step disappear through
+automatic owner-account enrollment.
 
 Test with Chromium's virtual authenticator (`WebAuthn.addVirtualAuthenticator` with `hasPrf: true`): set up the passkey on the first profile, close it, keep the agent program stopped, open the page in a new profile with the same passkey, tap **Open with passkey**, and confirm the existing data renders and a new edit saves. Then check a browser without PRF: it explains the unavailable shortcut, offers a working alternative, and admits the device through that alternative's actual authority checks.
 

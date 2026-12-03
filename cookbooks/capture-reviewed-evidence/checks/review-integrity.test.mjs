@@ -4,7 +4,7 @@ import { createObservationReview } from '../snippets/observation.mjs';
 import { gesture, deferred, tick } from '../../../test/sensor-fixtures.mjs';
 
 const reference = { profile: 'authored-content-v1', applicationId: 'ab'.repeat(32), id: 'cd'.repeat(32), epoch: 0, bytes: 5, mediaType: 'image/jpeg' };
-const request = Object.freeze({ requestId: 'review-1', requester: '11'.repeat(32), recipient: '22'.repeat(32), expiresAt: 20000 });
+const request = Object.freeze({ requestId: 'review-1', requester: '11'.repeat(1952), recipient: '22'.repeat(1952), expiresAt: 20000 });
 
 test('retention and signal dispatch receive the same deeply frozen reviewed response', async () => {
   let retained, sent;

@@ -1,19 +1,19 @@
 ---
 id: "setup-social-recovery"
 title: "Set up trusted backup contacts for social recovery"
-summary: "Protect encrypted spaces against total device loss using M-of-N trusted backup contacts who hold only encrypted recovery shares and can never read private data."
+summary: "Protect encrypted spaces against total device loss using M-of-N trusted backup contacts who hold encrypted recovery shares and must meet the chosen threshold."
 group: "Access and identity"
 tags: ["recovery", "guardians", "permissions", "encryption", "ux"]
 choices: ["2-of-3 trusted contacts vs backup hardware device", "Zero-read guardian isolation", "6-digit verbal match codes without hex keys"]
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "coordinate-participants"]
-sources: ["tendriller:docs/tutorial/shared/helpers/social-recovery.mjs"]
+sources: ["tendriller:docs/tutorial/shared/helpers/social-recovery.mjs", "chronolog:packages/peer-session/src/social-recovery.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md"]
 ---
 
 # Set up trusted backup contacts for social recovery
 
-End-to-end encrypted spaces should never have a host password-reset backdoor — yet losing every phone and laptop shouldn't mean losing your data forever. Chronolog supports threshold social recovery built directly into `$admission` and `$keys` (supporting both X25519 `wrapKey` and hybrid post-quantum X-Wing `pqWrapKey`, and restoring the keys of every key group, including private groups), with zero cryptographic jargon exposed to humans.
+End-to-end encrypted spaces should never have a host password-reset backdoor — yet losing every phone and laptop shouldn't mean losing your data forever. Chronolog supports threshold social recovery built directly into `$admission` and `$keys` (requiring one hybrid post-quantum X-Wing `wrapKey` per contact, and restoring the keys of every key group, including private groups), with zero cryptographic jargon exposed to humans.
 
 ## 1. Configure trusted contacts (zero-read guarantee)
 
@@ -32,7 +32,12 @@ await setupTrustedContacts(session, {
 });
 ```
 
-Under the hood, Chronolog encrypts every held key-group epoch key inside a recovery vault, splits the 32-byte recovery key into `N` Shamir shares (`M`-of-`N`), and HPKE-seals each share to its contact's wrap key. Backup contacts **cannot decrypt any page content** unless they are also admitted readers.
+Under the hood, Chronolog encrypts every held key-group epoch key inside a recovery vault, splits the 32-byte recovery key into `N` Shamir shares (`M`-of-`N`), and X-Wing HPKE-seals each share to its contact's wrap key. The 32-byte recovery
+key remains a symmetric secret; it is not a participant identity. With a
+threshold above one, a contact's share alone cannot unlock the vault. The
+chosen threshold can reconstruct that key, so trusted contacts jointly form a
+recovery authority; encryption does not remove that trust assumption.
+Recovery approvals and the replacement device use ML-DSA-65 identities.
 
 ## 2. Recover cleanly with a 6-digit match code
 

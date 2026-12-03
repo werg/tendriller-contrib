@@ -26,8 +26,8 @@ waits. Once enrolled, the phone has the same offline path.
    returned control revision with the bundle. Keep the exact locally retained
    genesis and key material when an initialization reply is lost.
 3. A new browser sends one timestamped, nonce-bound enrollment proof
-   (`issuedAt` + single-use `nonce`) with its Ed25519 signing key and its X25519
-   and X-Wing wrap keys, bound to the page's selection id. There is no other
+   (`issuedAt` + single-use `nonce`) with its ML-DSA-65 signing key and one X-Wing
+   `wrapKey`, bound to the page's selection id. There is no other
    proof form. It needs no control state, so the starter sends it at boot,
    beside the bootstrap request, and only on a first visit. The host signs a
    `chronolog/host-attestation/v2` attestation bound to this log and an expiry.
@@ -67,6 +67,11 @@ this; use the starter's owner rather than adding a tab lock.
 
 After bootstrap, each session holds one HTTP sync-v3 link to the host
 (`connectHttpSync`, composed by Tendriller's `session/host-sync.mjs`).
+The link pages complete encoded requests within its 8 MiB default budget and
+host replies within their 16 MiB ceiling. That accounting includes the larger
+ML-DSA identities/signatures and encoded CAS bytes. A `casMore` continuation
+keeps fetching the remaining CAS pages before reporting convergence; it does
+not create another transport path or treat a partial object as complete.
 `sync/control` exchanges public control facts and the public CAS they name.
 `sync/mailbox` exchanges opaque encrypted envelopes and requires reader
 membership. Each envelope uses an epoch the destination key group has reached;
@@ -216,11 +221,20 @@ records. An index delivered after a sibling missed those keys still schedules
 its missing operations for materialization. A stale tab's CAS collection cannot
 delete the packed journal bodies.
 
-## Upgrade an existing retained store
+## Upgrade storage ownership within the current cryptographic suite
 
-Plan storage upgrades as part of returning-device boot. Before changing an older
-runtime, flush its materialized cache, close its sessions cleanly, and preserve an
-authenticated device backup. The scoped-CAS upgrade freezes per-log grants from
+The scoped-CAS migration upgrades ownership metadata for profiles already using
+ML-DSA-65 signing and X-Wing wrapping. It does not convert an older Ed25519
+identity, its signatures or encrypted history. A pre-cutover profile is rejected
+without changing its stored bytes; preserve that profile rather than expecting a
+new current-suite identity to reopen it. The
+[cryptographic cutover](../../guides/post-quantum-cryptography.md) provides no old-key
+importer or classical fallback.
+
+Plan supported storage upgrades as part of returning-device boot. Before changing
+an older runtime with the same cryptographic suite, flush its materialized cache,
+close its sessions cleanly, and preserve an authenticated device backup. The
+scoped-CAS upgrade freezes per-log grants from
 fully verified own-device caches and retains every original physical CAS body,
 including unopened logs and unattributed data. It runs before caller-supplied
 genesis or imported nodes enter the store. A newly created log receives no old
@@ -241,11 +255,13 @@ metadata after selection cannot authorize additional bytes. Interrupted valid
 migrations resume from their frozen manifest; their conservative legacy owners
 remain afterward and may retain old garbage.
 
-Verify this path with bytes produced by the actual previous package, including a
-crash after durable journal writes but before cache persistence. The current
-Chronolog fixtures cover two private logs, attachments, folded history, interrupted
-ownership writes and new-log-first isolation. They do not establish automatic
-recovery for cache-less or stale stores.
+Verify this path with bytes from an actual pre-ownership ML-DSA/X-Wing package
+(the retained `650ceada` fixture), including a crash after durable journal writes
+but before cache persistence. Keep the classical `ce8f010b` fixture as a negative
+unsupported-identity and byte-preservation check. The supported-store cases must
+cover two private logs, attachments, folded history, interrupted ownership writes
+and new-log-first isolation. These checks do not establish automatic recovery for
+cache-less or stale stores, or conversion of the older cryptographic format.
 
 ## Keep CAS safe across logs and tabs
 
@@ -439,9 +455,9 @@ at boot; the runtime asks on install or when writes cannot be delivered. See
 
 ## Harden what the host sees
 
-For sensitive private logs, set the default key group's policy to X-Wing
-(`minSuite: 'hpke-xwing-aes256gcm'`), padding (`paddingBucketBytes`) and
-`hideEnvelopeAuthor`. The signed inner operation still names its author. The
+Every private log already requires X-Wing key distribution, including when
+`minSuite` is omitted. For sensitive metadata, additionally configure padding
+(`paddingBucketBytes`) and `hideEnvelopeAuthor` on the default key group. The signed inner operation still names its author. The
 mailbox checks the epoch's `mailboxTag` and still sees the upload account or
 agent, timing, group id, epoch and padding bucket. Put confidential topics in
 their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
