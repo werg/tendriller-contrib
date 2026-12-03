@@ -1,65 +1,80 @@
 ---
 id: teams-and-cross-log-delegation
-title: First-class Teams, directory-tree URLs, and 2-hop cross-log authority delegation
-summary: Model a Team as a sovereign Team Home Tendril independent of any personal email, route pages cleanly under /@team/<path> and /templates/<name> while preserving browser origin isolation, and delegate blanket, qualified, or custom team access via 2-hop Personal Home <-> Team Home authority chains.
+title: First-class Teams, directory URLs, and native authority
+summary: Keep Team directory ownership separate from native controller governance, pin a Team Home root for direct device grants, and use maintained observations and receive bridges for revocable access. Two-hop Personal Home delegation remains planned.
 group: Coordinate participants
 tags: ["teams", "authority", "delegation", "directory-urls", "cross-log", "paranoid", "multisig"]
-choices: ["Team-owned pages (owner_team_id) or single-account personal ownership", "Blanket team access (audiences: 'any'), qualified allowlists, or team-custom reducer predicates", "1-hop direct device grants or 2-hop Personal Home <-> Team Home delegation"]
-capabilities: ["Chronolog application session", "Cross-log Team Authority delegation"]
+choices: ["Team-owned pages or single-account personal ownership", "Broad audiences or explicit target roots for direct device grants", "Host hints for discovery or direct checks without host watches"]
+capabilities: ["Chronolog application session", "Native authority and maintained observations"]
 evidence: exercised
 related: ["upstream-templates-and-cross-log-updates", "coordinate-participants", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "tendriller:server/src/teams.ts", "tendriller:session/team-authority.mjs", "chronolog:packages/peer-session/src/team-authority.ts"]
+sources: ["tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "tendriller:docs/INFORMATION_SHARING.md", "tendriller:server/src/teams.ts", "tendriller:session/home-sharing.mjs", "tendriller:scripts/test/team-native-authority.test.mjs", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/authority-sequence.test.ts"]
 ---
 
-# First-Class Teams, Directory-Tree URLs, & Cross-Log Authority Delegation
+# First-class Teams and native authority
 
 ## When to use this pattern
 
-Use this when a group of people (with or without a GitHub Organization or Google Workspace domain) wants shared governance, directory URLs, and revocable cross-Tendril access without tying ownership to a single individual's email address:
+Use a Team for shared directory ownership and governance independent of one person's email. The host manages directory, billing, and routing metadata. The owner browser creates the Team Home genesis and explicitly selects its native controller keys and threshold. Host account roles cannot manufacture controller authority.
 
-- **Team Home Tendril as root primitive:** Each Team gets a canonical encrypted Team Home (`scope: "team:<slug>"`), team-owned subsidiary pages (`owner_team_id`), last-admin protection, and an optional external org sync connector.
-- **Directory-tree URLs with strict browser origin isolation:** Interactive visits to `/@<team>`, `/@<team>/<path>`, and `/templates/<name>` 302-redirect to each Tendril's isolated origin (`<id>.tendriller.site`) so IndexedDB, Service Workers, and WebCrypto keys never share an origin across apps. Public `openRead` release descriptors (`/_tendril/upstream/release`) and immutable assets proxy cleanly with `Access-Control-Allow-Origin: *`.
-- **2-hop Personal Home ↔ Team Home delegation:** Team M-of-N controllers grant capabilities to a teammate's Personal Home `logId` (`subject: { kind: 'home-log', delegateLogId }`); the teammate authorizes their own phones and laptops on their Personal Home. Adding a phone needs zero team admin approvals, while revoking the teammate on Team Home invalidates **every** device they own across **every** subsidiary Tendril in one op.
+Interactive visits to `/@<team>`, `/@<team>/<path>`, and `/templates/<name>` redirect to each Tendril's isolated origin. This keeps IndexedDB, Service Workers, and decrypted data separate. Public release metadata and immutable assets can be proxied for `openRead` pages; private Team Homes do not expose public membership through that endpoint.
 
-## 1. Create a Team & mount subsidiary pages
+## Create a Team and directory routes
 
-```sh
-# From Home UI: Account & billing -> Teams -> + Create a team (zero GitHub/Google org required)
-# Or via authenticated API:
-POST /api/teams        { "slug": "acme-studio", "name": "Acme Studio" }
-POST /api/teams/acme-studio/members   { "email": "bob@acme.test", "role": "admin" }
-POST /api/teams/acme-studio/transfer  { "pageId": "<12-char-id>", "path": "roadmap" }
-# -> Live directory route: https://tendriller.dev/@acme-studio/roadmap
+The Home UI offers **Teams → Create a team** without requiring a GitHub Organization or Google Workspace domain. The corresponding authenticated APIs are:
+
+```text
+POST /api/teams
+  { "slug": "acme-studio", "name": "Acme Studio" }
+POST /api/teams/acme-studio/members
+  { "email": "bob@acme.test", "role": "admin" }
+POST /api/teams/acme-studio/transfer
+  { "pageId": "<12-char-id>", "path": "roadmap" }
 ```
 
-## 2. Verify 2-hop Team Authority on a subsidiary Tendril
+The Team Home is initially a reserved setup shell. Its owner browser signs the chosen genesis and page-bound initialization envelope before the host publishes its root. Directory memberships and optional `expires_at` do not independently grant cryptographic device access.
+
+## Admit a device using native authority
+
+A Team controller issues an exact native command through `team.authority.endorse({operationId, command})`. Other controllers endorse that same command until its genesis-rooted threshold is satisfied. Retain the command and operation ID across uncertain replies.
+
+A device grant includes its full signing and ML-KEM wrap keys, capabilities, audiences, and a fresh nonce. A target administrator separately approves the source and local role ceiling:
 
 ```js
-import { createTeamAuthorityBridge } from '@tendriller/core/team-authority';
+await (await target.authority.trust({
+  source: team.logId,
+  capability: 'team:member',
+  writer: true,
+})).materialized();
 
-const bridge = createTeamAuthorityBridge(session, {
-  teamLogId: pinnedTeamHomeLogId,
-  targetLogId: session.logId,
-  teamHomeUrl: 'https://tendriller.dev/@acme-studio',
-  paranoid: Boolean(admissionState?.paranoid),
-  rules: [
-    { sourceTeamLogId: pinnedTeamHomeLogId, capability: 'team:member', reader: true, writer: true },
-    { sourceTeamLogId: pinnedTeamHomeLogId, capability: 'team:admin', reader: true, writer: true, publisher: true, administrator: true },
-  ],
-  evaluatePredicate: async (predicate, ctx) => {
-    // Optional: verify team-custom SQL/JS policy disclosures against the Team Home log
-    return evaluateTeamPolicy(predicate, ctx);
-  },
+const packet = await team.authority.export({
+  kind: 'authorized',
+  generation,
+  publicKey: candidate.identity.publicKey,
+  wrapKey: candidate.device.wrapKey.publicKey,
+  target: target.logId,
+  capability: 'team:member',
 });
-
-const { verification, access } = await bridge.verifyMemberChain(chain, {
-  devicePublicKey: candidatePublicKey,
-  nowMs: Date.now(),
-});
+await (await candidate.authority.join({
+  operationId: retainedJoinId,
+  source: team.logId,
+  generation,
+  packet,
+})).materialized();
 ```
 
-## 3. Security & Paranoid Mode guarantees
+Here `candidate` is the candidate device's session on the target log. It receives the target's signed control policy before joining. The packet supplies original source evidence, not a publisher's answer; every target independently verifies the same source genesis and governance history. Routine operation needs no ZK prover.
 
-- **Zero host trust:** The host only routes directory URLs and (for non-Paranoid pages) delivers untrusted wake-up hints. All M-of-N ML-DSA-65 controller endorsements, revocations, `expiresAtMs` bounds, audience allowlists, and 2-hop chains are verified cryptographically by peers.
-- **Paranoid isolation:** Paranoid pages strictly reject host watches/pushes (`403 paranoid_mode_no_host_watches`) and run `createTeamAuthorityBridge` in direct client `poll` mode.
-- **Private pages never get wildcard CORS:** Only unauthenticated `openRead` templates emit `Access-Control-Allow-Origin: *` on `_tendril/upstream/release`, `_publications/*`, and `_tendril/cas/*`.
+Private targets also require key delivery. Use the existing Home receive bridge, with explicit target administrator approval of the source root and group. Exact-recipient capsules and authenticated exposure notices bind delivery to authorized devices and preserve rotation obligations after revocation. A controller key alone does not grant custody keys; the Home access group excludes agents by default.
+
+## Revocation and discovery
+
+A native quorum-approved `revoke` retracts dependent target rights once its evidence arrives. An old packet cannot override retained revocation evidence. Source epoch changes also require bridge renewal and key rotation where needed. Revocation cannot erase previously learned plaintext, and explicitly independent target grants remain independent.
+
+Host hints and `createCrossLogWatcher` only schedule checks; HTTP publication metadata and numeric revisions do not establish authority. Paranoid mode avoids host watch registration. Disconnected peers may temporarily lack a revocation; no transport can promise instantaneous delivery.
+
+## Planned extensions, not current guarantees
+
+Two-hop **Team Home → Personal Home → device** delegation remains a design goal. It needs a native log-delegation grant and a maintained conjunction of both independently verified histories, with exact source roots, generations, capabilities, audiences, and device keys. Missing dependencies must remain pending, and revocation at either source must retract target access. A detached chain with caller-supplied controllers or revocation arrays cannot implement this safely.
+
+Team-specific query conditions need exact replay-backed query dependencies. Native time-based expiry needs a convergent time/evidence policy; local `Date.now()` is insufficient. Neither feature is supplied by the removed detached Team authority helpers.

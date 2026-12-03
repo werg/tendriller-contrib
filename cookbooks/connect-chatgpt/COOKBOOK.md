@@ -252,9 +252,12 @@ authorization checks, keys and device signers on their owning participant.
 
 ## Verify the whole journey and its failures
 
-The Worker integration tests exercise the hosted participant's page relay and a
-materialized Chronolog snapshot through a read, a signed command, object
+The Worker integration tests exercise the hosted participant's page relay,
+independent replay of archived signed originals, a read, a signed command, object
 eviction, retry with the original operation ID and a reply observed by the page.
+They also require reads and commands to fail when original operations are missing,
+even when the host still serves a signed state snapshot; restoring the exact
+originals restores normal operation.
 Keep live assistant-turn runs recorded as separate evidence.
 
 Exercise the application with two real devices before claiming a connected

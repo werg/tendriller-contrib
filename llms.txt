@@ -50,7 +50,7 @@
 
 ## Coordinate participants
 
-- [First-class Teams, directory-tree URLs, and 2-hop cross-log authority delegation](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md): Model a Team as a sovereign Team Home Tendril independent of any personal email, route pages cleanly under /@team/<path> and /templates/<name> while preserving browser origin isolation, and delegate blanket, qualified, or custom team access via 2-hop Personal Home <-> Team Home authority chains.
+- [First-class Teams, directory URLs, and native authority](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md): Keep Team directory ownership separate from native controller governance, pin a Team Home root for direct device grants, and use maintained observations and receive bridges for revocable access. Two-hop Personal Home delegation remains planned.
 
 ## Coordinate people and tools
 
