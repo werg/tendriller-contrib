@@ -314,11 +314,12 @@ and matches every replica there. Compare `partitionRoots()`, not the combined
 4. With `hideEnvelopeAuthor` and `paddingBucketBytes`, inspect exported
    envelopes: the outer author is all zeros, a 3,309-byte ML-DSA-65 `mailboxTag` is present,
    ciphertext lengths align to the bucket, and the host rejects a tampered tag.
-5. Admit 100+ ML-KEM-768 members to a flat group and remove one: the removal op
-   stays far below 256 KiB, the epoch names `boxesRef`, and every remaining
-   member opens the new epoch through `readLockboxFromSet`. Remove a member
-   offline on two devices and confirm `keysNeedsRotation()` reports them until
-   one rotation heals the group.
+5. Admit 100 or more ML-KEM-768 members to a flat group and remove one. Check
+   that the removal op stays far below 256 KiB, the epoch names `boxesRef`,
+   and every remaining member opens the new epoch through `readLockboxFromSet`.
+   The upstream regression also exercises 500 members and verifies that a new
+   member can still join after rotation. Remove a member offline on two devices
+   and confirm `keysNeedsRotation()` reports them until one rotation heals the group.
 6. Compare `partitionRoots()` between a member and a non-member: `public` and
    `default` match, and only the member has the group partition.
 
