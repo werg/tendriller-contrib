@@ -8,7 +8,7 @@ choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
 evidence: exercised
 related: ["publish-coherent-updates", "boot-and-reconnect-private-pages", "run-a-peer-application"]
-sources: ["tendriller:scripts/publish-official-templates.mjs", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:tools/cli/lib/upstream-merge.mjs", "chronolog:packages/peer-session/src/cross-log.ts"]
+sources: ["tendriller:server/src/application.ts", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:scripts/publish-official-templates.mjs", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:tools/cli/lib/upstream-merge.mjs", "chronolog:packages/peer-session/src/cross-log.ts"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
@@ -27,7 +27,7 @@ Use this when you ship a template (official Home/Hub templates, or an internal t
 
 - **Unmodified (or dry-run-verified additive-schema) downstream pages** to prompt their owner and upgrade **in-place inside the browser** — no local agent, no bundler — by independently replaying the pinned source publication and reusing its exact content-hashed files (re-encrypting in the browser Worker for private releases), with a 45-second **boot-failure rollback watchdog** and 1-click **append-only rollback** to any prior signed release.
 - **Customized / diverged pages** to hand off cleanly to a coding agent that merges upstream into a **Published Branch View** (`P~upgrade-upstream/` or `#~upgrade-upstream/`), where a sticky **Upgrade Preview Bar** shows the offline source diff and lets the owner **Approve & land on `main`** or **Discard preview** in one click.
-- **Generalized cross-log awareness** that never trusts the host: non-Paranoid forks and Homes automatically register watches and receive real-time untrusted wake-up hints (`_tendril/upstream/hints`, `bootstrap=1`, and live discovery WebSocket `upstream_hint` push frames, surfaced as **Updates** badges in Home), while Paranoid pages reject host watches & pushes (`403 paranoid_mode_no_host_watches`) and poll directly via `createCrossLogWatcher({ mode: 'poll' })`.
+- **Generalized cross-log awareness** that never trusts the host: non-Paranoid forks and Homes automatically register watches and receive untrusted wake-up hints (`_tendril/upstream/hints` and live discovery WebSocket `upstream_hint` push frames, surfaced as **Updates** badges in Home). Genesis/control bootstrap never waits for optional upstream polling. Paranoid pages reject host watches & pushes (`403 paranoid_mode_no_host_watches`) and poll directly via `createCrossLogWatcher({ mode: 'poll' })`.
 
 ## 1. Track an upstream template in `tendril.json`
 
