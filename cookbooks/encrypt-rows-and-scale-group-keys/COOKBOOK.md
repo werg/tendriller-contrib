@@ -344,6 +344,10 @@ Concurrent valid key grants preserve the first stored recipient box; they do not
 
 For a browser-created Personal Home, partition the default bindings and the declared access-group bindings before creating genesis. The browser uses its compiled QuickJS module to inspect imports and creates the owner-only group before enrolling recovery. Opening an agent link exercises this path without another peer.
 
+For group rotation costs, use the large-key-group measurements in Chronolog’s
+performance guide. Its replay-distance CI study exercises public SQLite inserts;
+those measurements cover replay and persistence and exclude key distribution.
+
 Provisional snapshot data never releases keys or changes membership. Private UI
 previews require independently verified reader access and the current epoch key;
 see [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).

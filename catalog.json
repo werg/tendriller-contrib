@@ -149,6 +149,7 @@
         "tendriller:server/src/mailbox.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/PERFORMANCE.md",
+        "chronolog:examples/inspect-reservation.mjs",
         "chronolog:packages/peer-session/src/fact-store.ts",
         "chronolog:packages/peer-session/src/cas-ownership.ts",
         "chronolog:packages/peer-session/src/session.ts",
