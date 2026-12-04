@@ -78,7 +78,7 @@ Host hints and `createCrossLogWatcher` only schedule checks; HTTP publication me
 
 ## Verification boundary and further extensions
 
-Two-hop delegation must maintain both independently verified histories, with exact source roots, generations, capabilities, audiences, and device keys. Missing dependencies remain pending, and revocation at either source retracts target access. A detached chain with caller-supplied controllers or revocation arrays cannot implement this safely. Qualification of replay does not qualify ZK receipts for changed verifier images.
+Bounded N-hop delegation (up to 4 delegation links, e.g. `Org Home -> Team Home -> Personal Home -> Device`) must maintain every independently verified history along the chain, with exact source roots, generations, capabilities, audiences, `maxDepth` monotonic attenuation (omitted `maxDepth` means `0` = leaf delegate for devices only; each ancestor caps remaining downstream links via `minMaxDepth`, and targets can tighten `maxDelegationDepth`), distinct authority log IDs, and device keys. Missing dependencies remain pending, and revocation at any authority log in the chain retracts target access. A detached chain with caller-supplied controllers or revocation arrays cannot implement this safely. Qualification of replay does not qualify ZK receipts for changed verifier images.
 
 Team-specific query conditions need exact replay-backed query dependencies. Native time-based expiry needs a convergent time/evidence policy; local `Date.now()` is insufficient. Neither feature is supplied by the removed detached Team authority helpers.
 
@@ -94,3 +94,21 @@ requests appear in Home’s Devices & access review list; manual public-key gran
 are an advanced tool. Team-page access forms keep selections across background
 refreshes, review the intended role before writing, and retain an uncertain
 request for retry. A policy changed by another manager requires a fresh review.
+
+## Browser device grouping
+
+Home can group separate page keys under one Home browser signing key. The
+manager approval includes the association in the exact native grant (`device`);
+names and account membership never merge identities. During page approval, keep
+Group this page with this Home browser selected for the local browser; remote
+approvals can leave an entry separate. Separate profiles and storage resets are
+separate devices; this is not physical hardware attestation.
+
+Remove browser group uses quorum-approved `retireDevice`. Retirement disables
+all grouped grants, including future issues to the retired identity and grants
+carried through manager rotation. Reconnection needs a new Home browser identity.
+Pending manager approvals and disconnected targets remain visible. Independent
+page grants and already-downloaded content cannot be removed by this action.
+The Home member-list action also removes Home membership; the connected-page
+list can retire page access directly. Earlier ungrouped entries are not silently
+associated. Changed Rust proof images require new receipts before ZK qualification.
