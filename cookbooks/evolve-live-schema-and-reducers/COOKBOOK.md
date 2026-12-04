@@ -51,7 +51,7 @@ Replay checkpoints use the same derivation abstraction as builds:
 `chronolog-drv/v2` with profile `chronolog-replay-v1`, exact signed history, genesis
 and declared CAS dependencies. Build and checkpoint signatures share the computation
 attestation envelope, but `$builders` and `$admission` retain different trust
-policies. A trusted builder is not automatically a trusted history signer.
+policies. Verify the pinned computation independently before using a claimed output. A trusted builder is not automatically a trusted history signer.
 
 Structured derivation inputs are canonical CAS nodes with explicit child hashes
 in `CasNode.links`. Replay history (`chronolog-history/v3`) shares unchanged

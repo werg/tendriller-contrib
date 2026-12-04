@@ -111,4 +111,8 @@ Official publishing creates pages with `page new --template … --name … --aut
 open --open-read true --open-write false` and publishes synced existing pages.
 It reads `.tendriller/pages/<id>/page.json` using the workspace’s slug-to-ID map.
 
+## Upgrade and restore guarantees
+
+Browser fast-forward requires an unchanged complete reducer graph, including binding configuration, topic deletions, imports, packages and bundle. Registry simulation does not establish migration correctness. Publication and restore require accepted materialization and successful mirror upload; private restore uses normal encrypted publication and retention. Promotion retains the preview source ref as a recovery point and reports partial source-update failures.
+
 Encrypted template releases retain their revision when the destination rotates keys. A later source update creates a new revision only when it changes the publication.

@@ -324,7 +324,7 @@ and matches every replica there. Compare `partitionRoots()`, not the combined
 
 The [packed peer check](../run-a-peer-application/checks/README.md) exercises the
 envelope group, private group removal and partition roots on two native
-replicas.
+replicas. Transport tickets establish connectivity. The receiving Chronolog device still needs group membership and the epoch key to read the encrypted rows.
 
 ## Verified cross-log sharing
 
@@ -334,4 +334,10 @@ Sequence proof witnesses hide data from the proof recipient, not from the prover
 
 For private peerless invitations, `prepareInvitation` records the exact native source grant, recipient keys and committed group epochs, then persists exposure before returning ML-KEM capsules. `acceptInvitation` checks those bindings in the owner and self-admits before persisting normal boxes. `revokeInvitation` ends pending receipt permission; independently admitted membership remains source-governed. At most eight visible-history envelope groups are supported; from-join groups are rejected. No bearer-secret single-decryption guarantee is implied.
 
+## Revocation and concurrent key grants
+
 Device removal withdraws admission immediately. The signed removal rotates held groups and suspends the previous epoch for each remaining group. An authorized holder completes that rotation when it next opens the page. A retained release keeps the same ciphertext as its key is wrapped under the new epoch.
+
+Concurrent valid key grants preserve the first stored recipient box; they do not overwrite it or reject a completed admission merely because another authorized holder sealed the same epoch with different randomness. Explicit administrator repair remains the replacement path. Incoming suites and recipient eligibility are still checked, including for repeated grants.
+
+For a browser-created Personal Home, partition the default bindings and the declared access-group bindings before creating genesis. The browser uses its compiled QuickJS module to inspect imports and creates the owner-only group before enrolling recovery. Opening an agent link exercises this path without another peer.

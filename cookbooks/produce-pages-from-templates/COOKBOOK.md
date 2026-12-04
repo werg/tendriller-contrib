@@ -78,6 +78,8 @@ build and publish scripts.
 
 ## Rolling out changes
 
+Page genesis and publication reducer upgrades bind the host’s reserved URL roots on `$publications`. Keep the template’s custom publication module and configuration when extending those reservations. A standard-module rollout installs the routing policy and updated publication code together.
+
 `tendril page sync-template --dry-run` lists instances whose template digest changed;
 without `--dry-run` it rebuilds and republishes them and, through the running agent
 program, upgrades unsealed `$reducers` imports whose CAS hash changed after a dry run
@@ -106,8 +108,16 @@ Unit tests: `tools/cli/test/templates.test.mjs`.
 
 Templates that connect independent logs should configure explicit source exports and target observation relationships. Keep source disclosure separate from target roles. Home uses native device grants and target-approved group receive bridges; no per-page bearer secret supplies authority. Development roots from the retired Home custody format must be recreated and explicitly relinked. See [share verified information](../share-verified-information/COOKBOOK.md).
 
+
+An agent can deliver the prepared page link directly. When a new user opens it, first-run setup offers Personal Home or independent page access and returns them to the delivered page.
+
 For new Home instances, the host prepares a setup shell and the owner browser creates the authority genesis. Organization setup requires explicit controller keys and threshold. Keep the template's private `homeAccess` directory in an agents-excluded access group; use owner membership for personal Home and administrator membership for organization Home. Store target bridge descriptors, never child secrets. Connecting a new target requires its administrator's approval and a separate explicit device grant before peerless admission.
 
 For applications that need private record predicates, Chronolog supplies a fixed `createSequenceRecordsGenesis` profile with programmable queries. Its writer set, reducer semantics and empty initial state are pinned; changing that template requires a new qualified proof profile. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+
+
+## Review invariants
+
+New Home setup respects the account’s Paranoid default: it does not register upstream host watches when enabled. Reducer graph changes need a separately reviewed migration; file-only browser updates do not silently migrate application state.
 
 For a template with confidential branches, publish once for each change to its files. The group rotation wraps the retained release key, preserving the selected branch revision even when the publisher is offline.
