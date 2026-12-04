@@ -125,6 +125,7 @@ If an open board needs to freeze contributions, an admin can switch it to read-o
 A target can condition membership on an independently verified source observation. The target supplies local roles; the source supplies facts under its own governance. These are separate decisions: a single owner or multisig may govern the source, but neither an owner signature nor a quorum substitutes for computation verification. Controller rotation explicitly chooses carried generations; reintroducing a controller key does not implicitly restore dropped or revoked grants. See [share verified information](../share-verified-information/COOKBOOK.md).
 
 For accounts configured for Home observation, a new device requires verified source admission; an online administrator's automatic enrollment must not bypass that requirement. Explicit administrator approval and agent grants remain separate authority.
+Receive-bridge export retries verification after a control sync when a contributor's admission evidence is missing. A failed verification still prevents export.
 
 A proof publisher has no authority to calculate source truth. Sequence authentication proves signatures, while accepted-record and device profiles separately check pinned source governance; target permission remains a local decision. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
 

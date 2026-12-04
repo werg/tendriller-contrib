@@ -87,6 +87,9 @@ approval, and quorum proposals stay pending. The Home group holder opens the
 bridge inside its Worker and rewraps the target keys to that exact authorized
 device. The device signs its own admission and key receipt, preserving its
 otherwise valid membership and offline writes when delivery is unavailable.
+If the target has received a contributor's control operations ahead of their
+admission evidence, it synchronizes control facts once and verifies the bridge
+again before exporting it.
 
 Revoke the native device generation to retract its target permissions. Ordinary
 Home member removal is distinct; source group rotation expires an old bridge.
