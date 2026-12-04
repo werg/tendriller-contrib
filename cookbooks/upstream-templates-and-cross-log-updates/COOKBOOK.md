@@ -8,7 +8,7 @@ choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
 evidence: exercised
 related: ["publish-coherent-updates", "boot-and-reconnect-private-pages", "run-a-peer-application"]
-sources: ["tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:tools/cli/lib/upstream-merge.mjs", "chronolog:packages/peer-session/src/cross-log.ts"]
+sources: ["tendriller:scripts/publish-official-templates.mjs", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:tools/cli/lib/upstream-merge.mjs", "chronolog:packages/peer-session/src/cross-log.ts"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
@@ -95,3 +95,18 @@ page is current. Unverified publisher information keeps the current page usable.
 Manual digest entry is under developer settings and still requires an independent
 trusted source. Preview copy explains that edits use the real shared data before
 the user chooses Use this version. Developer commands remain available in details.
+
+## Upgrade and publishing contract checks
+
+Reducer inspection passes an operation with `$reducers` updates to Chronolog’s
+real `simulate()` API and checks its `outcome` and rejection details. A successful
+registry simulation does not prove that every future application operation is
+compatible; schema changes still need review and application-specific testing.
+Inspection never changes the signed live registry.
+
+The upstream CLI accepts `--set`, `--check`, `--log-id`, `--policy`, `--upstream`,
+`--preview-branch`, `--dry-run` and boolean `--publish-preview`. Propagation reads
+canonical workspace page records and needs no owner attachment for its scan.
+Official publishing creates pages with `page new --template … --name … --authority
+open --open-read true --open-write false` and publishes synced existing pages.
+It reads `.tendriller/pages/<id>/page.json` using the workspace’s slug-to-ID map.

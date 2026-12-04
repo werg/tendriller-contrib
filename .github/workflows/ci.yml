@@ -7,8 +7,8 @@ permissions:
   contents: read
 # Immutable integration checkpoints; update these together when source contracts change.
 env:
-  TENDRILLER_SOURCE: d0edc7fba98f62f8bb7182a921807771ccc16558
-  CHRONOLOG_SOURCE: 95c48009861b2f224b6c49f12ad85299832f6847
+  TENDRILLER_SOURCE: a750b27dd094d8b73a6db17ccbeeadb24d9f253a
+  CHRONOLOG_SOURCE: 3e4dae1b92bc94e5eda0ddcf9c69f65e4ce82d8e
 jobs:
   content:
     runs-on: ubuntu-latest
@@ -54,6 +54,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: node distribution/check-checkpoints.mjs
+        working-directory: tendriller-contrib
       - run: node distribution/check.mjs --require-siblings
         working-directory: tendriller-contrib
 

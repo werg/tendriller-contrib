@@ -2754,6 +2754,8 @@
         "run-a-peer-application"
       ],
       "sources": [
+        "tendriller:scripts/publish-official-templates.mjs",
+        "tendriller:tools/cli/lib/cli.mjs",
         "tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md",
         "tendriller:session/upstream.mjs",
         "tendriller:session/upstream-proof.mjs",
