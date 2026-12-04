@@ -82,6 +82,8 @@ Bounded N-hop delegation (up to 4 delegation links, e.g. `Org Home -> Team Home 
 
 Team-specific query conditions need exact replay-backed query dependencies. Native time-based expiry needs a convergent time/evidence policy; local `Date.now()` is insufficient. Neither feature is supplied by the removed detached Team authority helpers.
 
+Exercise an authority history that spans several pages. Start a verifier with an empty CAS, supply each requested page, and check that all original operations are covered. Deliver an earlier revocation after that first verification and confirm the dependent grant retracts when the verifier receives the updated evidence.
+
 ## Team invitation and access experience
 
 Accepting a directory invitation consumes the link and writes membership in one
