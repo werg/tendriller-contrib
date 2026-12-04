@@ -223,3 +223,7 @@ lost acknowledgments, aborted transactions, memory loss and eventual convergence
 after network healing. The finite model assumes eventual delivery and does not
 promise revocation during a permanent partition or retract cached plaintext.
 See [verification boundaries](https://tendriller.dev/docs/SECURITY_VERIFICATION.md).
+
+A provisional snapshot view is a UI convenience, never sharing evidence.
+Observations, outbox messages, proof inputs and derived exports continue to use
+independently verified computation. See [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).

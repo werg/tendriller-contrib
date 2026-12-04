@@ -128,3 +128,7 @@ Pinned projection semantics and strict replay ancestry protect cross-log assumpt
 Sequence verification pins the guest images, source identity and requested program. An administrator-signed state root or caller-supplied verifier cannot substitute for the complete sequence-authentication and computation proof chain. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
 
 Lost-device removal records any outstanding group rotation in signed key state. Replay enforces the minimum write epoch while the next authorized group holder is offline.
+
+Provisional snapshot presentation never replaces the authoritative kernel used to
+enforce seals and postconditions. A preview is not a successful-operation receipt;
+see [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).

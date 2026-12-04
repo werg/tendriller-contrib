@@ -247,9 +247,9 @@ stay O(state) and ship only state and execution descriptors (`derivation: null`,
 no replay, no history); pass `{ includeDerivation: true }` or call
 `session.checkpoint()` / `session.admission.createCheckpoint()` when you need
 composable provenance or finality evidence. A checkpoint is a computation claim;
-trust still comes from local replay or the relevant admission policy.
+computed-state correctness still requires independent replay. Admission policy selects eligible operations.
 
-A thin client can create its next checkpoint or fork from a verified base and the
+Within a process, a client can create its next checkpoint or fork from a verified base and the
 new signed suffix without downloading old signed operation bodies. The base
 preserves complete application and execution state as well as the raw public policy
 state needed to continue history admission, and extends the history root identically
@@ -259,18 +259,13 @@ rather than silently changing provenance. When a session verifies only a remote
 snapshot's application state, it rebuilds local provenance from signed facts before
 using the computation as a new verified base.
 
-Keep administrator trust explicit through this workflow. `session.checkpoint()`
-and `session.fork()` can use an established administrator-trusted base; their
-derived state still depends on that decision. They do not prove that this device
-replayed the ancestor. While that dependency remains, app/control snapshot
-exports and snapshot deltas return `null`, and
-`session.admission.createCheckpoint()` rejects with
-`CHECKPOINT_BASE_AUDIT_REQUIRED`. Application snapshots start a background audit
-once every covered signed fact is held, including packed journal history;
-`session.auditSnapshot()` waits for it and audits control snapshots on demand.
-A successful audit permits fresh local compilation and signing. Downloading the
-signed facts alone does not complete that audit. Reload retains the original bundle and rechecks its
-sealer and policy, so a local cache cannot hide later revocation.
+A signature from an administrator never establishes a computed base. Checkpoints
+and forks require independently verified ancestry, state and execution context.
+Snapshot candidates may supply immediate non-paranoid UI data, with
+`basis.state: 'provisional'`, while original facts verify in the background. They
+never supply permissions, code selection, outgoing effects or new verified
+checkpoints. Replay corrects the UI without deleting drafts or retained signed
+edits. Paranoid mode stays on verified reads. See the [boot guide](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).
 
 ## Keep history closure a separate choice
 
@@ -304,8 +299,9 @@ A fork has a new log identity. Connect it separately from an authorized Home bro
 7. Lose the page-creation or merge reply, retry the retained intent and operation
    ID, and confirm no duplicate page origin or duplicate imported effect.
 8. Offer a forged administrator-signed snapshot without original history.
-   Confirm no fork, checkpoint, reads or exported state can adopt its candidate
-   computation. Fetch the originals and independently verify before continuing.
+   Confirm no fork, checkpoint, verified read or exported state adopts its candidate
+   computation. Non-paranoid UI data may render provisionally; confirm correction
+   after original replay preserves drafts and signed edits.
 
 These are verification scenarios for the adaptation, not claims of a browser run.
 

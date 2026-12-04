@@ -86,11 +86,18 @@ Paranoid mode is the signed policy value `admission.mode: 'paranoid'`. Turning i
 
 ## Decide whose snapshots a new device trusts
 
-Snapshots never confer authority over computed state. A recipient independently replays the original operations before using a foreign candidate, regardless of its signer. Pending candidates supply no reads, membership, checkpoints or exports. There is no snapshot-trust setting. Paranoid mode changes host distribution and admission policy, not computation correctness.
+Snapshots never confer authority over computed state. Independent replay establishes
+verified computation regardless of signer. Non-paranoid UI reads may render candidate
+application data immediately, with `basis.state: 'provisional'`, while controls,
+code installation, keys, receipts, outgoing messages and exports remain verified.
+Paranoid mode keeps verified reads. There is no snapshot-trust setting or
+administrator computation shortcut. See [responsive snapshot bootstrap](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).
 
-Administrator trust remains conditional on current policy and the original sealer's authority, including after reload. A device cannot turn that shortcut into independent evidence by signing another bundle: snapshot exports are unavailable and admission checkpoint signing requires a successful audit first. See [checked snapshot bootstrap](../boot-and-reconnect-private-pages/COOKBOOK.md) for the status and export boundary.
-
-Refresh membership and action availability on `session.onChange`, including changes to `revision.basis.state` or `revision.basis.control`. A snapshot settling or losing trust can change the readable permissions without changing the application digest; do not cache authority by the digest alone.
+Refresh membership and action availability on `session.onChange` using verified
+access queries. Application data and permissions have different evidence: a
+provisional data view never grants a role, and membership changes can arrive
+without changing the application digest. Keep drafts and signed operation IDs
+through presentation correction.
 
 ## Keep host-level administration isolated
 

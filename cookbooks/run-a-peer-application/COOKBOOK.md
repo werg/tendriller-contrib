@@ -147,3 +147,9 @@ No page residency promise implies wake-up of an existing assistant conversation.
 Use session.observations to export, verify, receive and reconcile cross-log results. Independent observation facts travel through ordinary fact/CAS sync after import; a transport bridge must still deliver new source evidence. The followObservation helper retries failed delivery with capped backoff and exposes close() for lifecycle cleanup. See [share verified information](../share-verified-information/COOKBOOK.md).
 
 The kernel SDK exposes `createSequenceProofVerifier` and `sequenceSnapshotCommitment` for standalone private projections. Provide the locally pinned verifier WASM and every authentication receipt named by the query proof; a query receipt alone is insufficient. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+
+Non-paranoid `createLiveView` and browser reads may use provisional snapshot data
+immediately; native sessions opt in with `{ provisional: true }`. Owners can open
+saved snapshots with `backgroundReplay: true`. Keep drafts and original operation
+IDs until replay confirms or corrects the view; permissions and external effects
+still use verified reads. See [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).

@@ -85,3 +85,8 @@ create no applied-effect coverage when that state is forked.
 Maintained external conditions use the kernel-verified observation context. Require verified status, sufficient source-wide coverage and the expected value; incomparable coverage remains reconciling. Keep evidence independent of the target operation it may invalidate. Neither a producer signature nor an observed read trace proves complete source computation. See [share verified information](../share-verified-information/COOKBOOK.md).
 
 Programmable sequence proofs retain rejected operations in coverage and consume first idempotency handles even when the update is rejected. An authored-update predicate proves authorship only; use an accepted-record or authorization profile for claims about valid effects. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+
+A provisional UI snapshot does not establish that a guard passed. Signed edits can
+be saved immediately and projected locally, while the verified reducer outcome may
+change after original history arrives. Preserve drafts and exact operation IDs;
+see [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).
