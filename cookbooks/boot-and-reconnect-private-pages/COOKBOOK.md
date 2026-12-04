@@ -54,6 +54,9 @@ imports, loads device controls only while access is needed, and overlaps Service
 Worker readiness with verified release retrieval. Authentication, independent
 history replay, content hashes and key checks still precede their dependent uses.
 The real encrypted-page browser check includes offline reload and a durable write.
+Use the release gate's five runs in the same scenario order when comparing
+replay counters. Cold visits add devices to the page. Warm reloads start after
+history is current and reuse the membership history from those visits.
 
 ## Link a new device
 
