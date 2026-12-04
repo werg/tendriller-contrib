@@ -8,7 +8,7 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["tendriller:session/home-device-removal.mjs", "tendriller:session/authority-proposals.mjs", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/tutorial/shared/helpers/home-authority.mjs", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "chronolog:packages/protocol/src/native-authority.ts", "tendriller:server/src/steward.ts"]
+sources: ["tendriller:docs/tutorial/shared/helpers/device-groups.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:session/home-device-removal.mjs", "tendriller:session/authority-proposals.mjs", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/tutorial/shared/helpers/home-authority.mjs", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "chronolog:packages/protocol/src/native-authority.ts", "tendriller:server/src/steward.ts"]
 ---
 
 # Choose page governance and public access honestly
@@ -136,10 +136,22 @@ approve without copying JSON. Known manager devices can be selected by name;
 advanced key entry and exact command import remain available. Manager changes
 keep existing access by default and preview removal if that choice is cleared.
 
-Remove Home access handles direct native grants for the same key and Home
-membership in one reviewed workflow, while reporting pending quorum approvals
-honestly. Browser keys are per origin: other browser entries still need explicit
-removal; physical-device grouping is not implemented. The
-two signed changes are not atomic. A manager device must first be retired through
-an explicit policy review. The lower-level `admission.remove` API still changes
-membership alone. Retrying an uncertain endorsement retains the command ID.
+
+
+## Browser device grouping
+
+Home can group separate page keys under one Home browser signing key. The
+manager approval includes the association in the exact native grant (`device`);
+names and account membership never merge identities. During page approval, keep
+Group this page with this Home browser selected for the local browser; remote
+approvals can leave an entry separate. Separate profiles and storage resets are
+separate devices; this is not physical hardware attestation.
+
+Remove browser group uses quorum-approved `retireDevice`. Retirement disables
+all grouped grants, including future issues to the retired identity and grants
+carried through manager rotation. Reconnection needs a new Home browser identity.
+Pending manager approvals and disconnected targets remain visible. Independent
+page grants and already-downloaded content cannot be removed by this action.
+The Home member-list action also removes Home membership; the connected-page
+list can retire page access directly. Earlier ungrouped entries are not silently
+associated. Changed Rust proof images require new receipts before ZK qualification.

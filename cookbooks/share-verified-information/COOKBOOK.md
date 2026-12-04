@@ -169,3 +169,21 @@ checking evidence, and confirmed access. Closing the requesting window never
 pretends to cancel endorsements already recorded. Native grant removal can be
 requested alongside Home membership removal, but pending quorum votes and
 propagation delay remain visible; neither is an atomic cross-log removal.
+
+## Browser device grouping
+
+Home can group separate page keys under one Home browser signing key. The
+manager approval includes the association in the exact native grant (`device`);
+names and account membership never merge identities. During page approval, keep
+Group this page with this Home browser selected for the local browser; remote
+approvals can leave an entry separate. Separate profiles and storage resets are
+separate devices; this is not physical hardware attestation.
+
+Remove browser group uses quorum-approved `retireDevice`. Retirement disables
+all grouped grants, including future issues to the retired identity and grants
+carried through manager rotation. Reconnection needs a new Home browser identity.
+Pending manager approvals and disconnected targets remain visible. Independent
+page grants and already-downloaded content cannot be removed by this action.
+The Home member-list action also removes Home membership; the connected-page
+list can retire page access directly. Earlier ungrouped entries are not silently
+associated. Changed Rust proof images require new receipts before ZK qualification.

@@ -383,6 +383,8 @@
         "encrypt-rows-and-scale-group-keys"
       ],
       "sources": [
+        "tendriller:docs/tutorial/shared/helpers/device-groups.mjs",
+        "tendriller:docs/tutorial/shared/helpers/home-setup.mjs",
         "tendriller:session/home-device-removal.mjs",
         "tendriller:session/authority-proposals.mjs",
         "tendriller:docs/MEMBERSHIP.md",
