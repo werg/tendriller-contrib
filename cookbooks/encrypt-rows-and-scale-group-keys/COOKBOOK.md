@@ -328,6 +328,8 @@ replicas. Transport tickets establish connectivity. The receiving Chronolog devi
 
 ## Verified cross-log sharing
 
+An administrator of an owned private Tendril can start a Home connection in that page. Approve only the groups to share. Wait for the target installation and Home activation before showing the connection as ready.
+
 A maintained cross-log permission can disappear after keys were delivered. Sharing-enabled sessions retain independently authenticated key-exposure facts, derive rotation debt from current authorization, and repair affected groups before ordinary encrypted authoring. Rolling back a membership operation cannot erase an exposed key. Do not retain an unconditional recovery keyring as a hidden route to fresh epochs. See [share verified information](../share-verified-information/COOKBOOK.md).
 
 Sequence proof witnesses hide data from the proof recipient, not from the prover. The initial programmable profiles reject encrypted operation contexts; they do not prove that supplied plaintext opens a source ciphertext. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).

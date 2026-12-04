@@ -66,7 +66,7 @@ Tell the person: "With a passkey, your new devices open this page instantly. Who
 
 ## Verify it in a browser
 
-For Home access, connect a fresh child from an authorized Home browser, open it in a new browser profile, and confirm the child records the new device. The native `tendril home link <slug>` route requires an owner or organization-administrator attachment that holds the private Home access-group key; default Home access groups exclude ordinary workspace agents, so they must direct the person to the browser flow.
+During first-run Home setup, **Copy code** copies the recovery code. **I saved my code** confirms the user has stored it. For Home access, connect a fresh child from its own page or an authorized Home browser, open it in a new browser profile, and confirm the child records the new device. The native `tendril home link <slug>` route requires an owner or organization-administrator attachment that holds the private Home access-group key; default Home access groups exclude ordinary workspace agents, so they must direct the person to the browser flow.
 Check the full condition: the device first waits, current scoped Home evidence
 admits it, and subsequent source revocation removes its effective authority.
 An online administrator must not make the waiting step disappear through

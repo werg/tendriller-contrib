@@ -130,7 +130,7 @@ New page genesis sets the publication binding’s `reservedPathRoots` to include
 ## Home controller genesis
 
 
-New accounts can choose separate page access or create a Personal Home. The owner selects a recovery method inside Home and returns to the original Tendril or invitation. Each target administrator approves the groups that Home can unlock.
+New accounts can choose separate page access or create a Personal Home. The owner selects a recovery method inside Home and returns to the original Tendril or invitation. After arrival, an admitted administrator of an owned private Tendril can choose **Connect to Home**. Each target administrator approves the groups that Home can unlock.
 
 A new Home reserves its setup shell on the host; the owner browser creates its native `$authority` root and signs the page/application/scope/genesis binding. Personal Home starts with that device as its sole controller. Team setup defaults to this device as its first manager after an explicit Create team Home action. Optional shared-approval settings let the creator select a larger quorum. OAuth group admission and ordinary administrators do not confer native controller power. The first device's membership/outbox proposal remains pending until its exact command has enough controller endorsements. Host-founded older roots require explicit recreation and target relinking, never silent reinterpretation.
 

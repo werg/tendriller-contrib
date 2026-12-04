@@ -19,7 +19,9 @@ Tendriller and Chronolog checkpoints recorded there. Advance those references
 together with changes to the documented source contracts. Its separate packed
 peer job builds that Tendriller checkpoint, checks its clean artifact identity,
 and exercises the existing native peer and collaboration consumers with the
-same pinned Chronolog archive on Node 22 and 24. This qualifies those public
+same pinned Chronolog archive on Node 22 and 24. `CHRONOLOG_PEER_SOURCE`
+identifies the commit embedded in that archive. `CHRONOLOG_SOURCE` identifies
+the source tree used to verify cookbook references. This qualifies those public
 package paths; browser, transport and deployed-service qualification remain
 separate gates.
 

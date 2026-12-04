@@ -1665,6 +1665,8 @@
         "chronolog:docs/SHARING.md",
         "tendriller:docs/tutorial/templates/home/tendril.json",
         "tendriller:docs/tutorial/templates/home/domain.mjs",
+        "tendriller:docs/tutorial/templates/home/page.mjs",
+        "tendriller:docs/tutorial/templates/home/first-run.mjs",
         "tendriller:server/src/steward.ts"
       ],
       "path": "cookbooks/produce-pages-from-templates/COOKBOOK.md",
