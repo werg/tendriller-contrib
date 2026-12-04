@@ -73,4 +73,10 @@ original request and cannot be replaced from that panel.
 
 On public collaborative pages (`openWrite: true`), pass `openWrite: true` to `mountPublicStarterBar`: visitors collaborate directly in the shared public Chronolog while keeping a **Fork my own copy** and **Inspect source** action in the header.
 
+## Directory isolation and retained attachments
+
+Team and template directory entries route browsers to isolated page origins. Their read-only public proxies still require independently verified source history; a directory entry or host registration does not authorize an upgrade or grant native controller authority.
+
 A private fork can keep encrypted attachments available after the originating browser closes. Wait for attachment availability to report that the full ciphertext reached the mirror before closing that browser.
+
+Signing in to fork can take a new user through the account access choice. Personal Home is optional. The browser resumes the original fork request after either choice.

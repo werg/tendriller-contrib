@@ -125,7 +125,12 @@ Native authority has its own genesis-pinned controller threshold and explicit co
 
 Home's private access group and its authority controllers answer different questions. Personal Home uses owner-only access; organization Home uses administrator access, with agents excluded in both. Each access-group holder can decrypt bridged target history. Controller quorum is not threshold encryption. Retiring a source group epoch disables its receive bridges and requires target key rotation; revoking a native device generation retracts the device's conditional membership. Test these independently, including direct signed ingestion and reconnect after missed evidence.
 
+New page genesis sets the publication binding’s `reservedPathRoots` to include `_tendril`, `_publications`, and `~*`. Keep these reservations when installing a custom publication overlay so signed asset trees respect the host’s API and branch routes.
+
 ## Home controller genesis
+
+
+New accounts can choose separate page access or create a Personal Home. The owner selects a recovery method inside Home and returns to the original Tendril or invitation. Each target administrator approves the groups that Home can unlock.
 
 A new Home reserves its setup shell on the host; the owner browser creates its native `$authority` root and signs the page/application/scope/genesis binding. Personal Home starts with that device as its sole controller. Team setup defaults to this device as its first manager after an explicit Create team Home action. Optional shared-approval settings let the creator select a larger quorum. OAuth group admission and ordinary administrators do not confer native controller power. The first device's membership/outbox proposal remains pending until its exact command has enough controller endorsements. Host-founded older roots require explicit recreation and target relinking, never silent reinterpretation.
 
@@ -155,5 +160,9 @@ page grants and already-downloaded content cannot be removed by this action.
 The Home member-list action also removes Home membership; the connected-page
 list can retire page access directly. Earlier ungrouped entries are not silently
 associated. Changed Rust proof images require new receipts before ZK qualification.
+
+## Membership changes and recovery
+
+Membership mutations report success only after accepted materialization. A rejected or sealed removal must leave an actionable error. Connected-page browser-group retirement is labeled separately from removing Home membership. An uncertain endorsement reply is checked against verified votes before asking for a retry.
 
 A Personal Home can offer account recovery, a saved code, or a passkey. Account recovery gives the service custody of the recovery secret and lets the signed-in owner restore a manager. Recovery enrollment requires a single-approval Home. Team quorums retain their existing approval rules.

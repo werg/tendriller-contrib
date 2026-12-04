@@ -196,7 +196,11 @@ changed guest source. Rebuilding the device-group or delegation guest semantics
 requires new image pins and fresh receipts; never mix independently regenerated
 witness metadata with older linked receipts.
 
-When linking to a Home with recovery enrolled, verify the recovery recipient on the source admission topic. Its enrollment stays stable when an ordinary Home device is removed. Receiving target group keys also requires a live grant to the exact device and page.
+## Maintained source policies
+
+Target source policies are maintained decisions: changing a role ceiling remaps existing conditional memberships, and withdrawing a source or capability removes them. Explicit capability maps are closed and do not inherit an implicit `member` fallback. Public Home enrollment uses a connection request ID so uncertain retries reuse one operation while a later connection can enroll again.
+
+When linking to a Home with recovery enrolled, verify the recovery recipient derived from the source’s native `$authority` recovery enrollment. Its enrollment stays stable when an ordinary Home device is removed. Receiving target group keys also requires a live grant to the exact device and page.
 
 ## Same-log native authorization
 

@@ -8,7 +8,7 @@ choices: ["Team-owned pages or single-account personal ownership", "Broad audien
 capabilities: ["Chronolog application session", "Native authority and maintained observations"]
 evidence: exercised
 related: ["upstream-templates-and-cross-log-updates", "coordinate-participants", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "tendriller:docs/INFORMATION_SHARING.md", "tendriller:server/src/teams.ts", "tendriller:docs/tutorial/shared/helpers/team-access.mjs", "tendriller:session/home-sharing.mjs", "tendriller:scripts/test/team-native-authority.test.mjs", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/authority-sequence.test.ts", "chronolog:packages/verify/src/team-delegation.test.ts"]
+sources: ["tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "tendriller:docs/INFORMATION_SHARING.md", "tendriller:server/src/teams.ts", "tendriller:server/src/page-session-revocation.ts", "tendriller:server/migrations/0021_page_session_revocations.sql", "tendriller:server/test/team-session-revocation.public.test.ts", "tendriller:docs/tutorial/shared/helpers/team-access.mjs", "tendriller:session/home-sharing.mjs", "tendriller:scripts/test/team-native-authority.test.mjs", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/authority-sequence.test.ts", "chronolog:packages/verify/src/team-delegation.test.ts"]
 ---
 
 # First-class Teams and native authority
@@ -113,4 +113,10 @@ The Home member-list action also removes Home membership; the connected-page
 list can retire page access directly. Earlier ungrouped entries are not silently
 associated. Changed Rust proof images require new receipts before ZK qualification.
 
+## Role ceilings and recovery
+
+The page access chooser preserves source roles up to the chosen ceiling: team readers stay readers; team members never gain administration merely because the ceiling allows it. Changing that target policy updates already-admitted conditional members. Explicit capability maps have no default capability fallback. A member invitation cannot revive an expired administrator role.
+
 Personal Home recovery can replace a manager in a single-approval Home. It does not supply missing Team endorsements. The linked device grant still names the target log, signing key, and wrap key.
+
+Team removal commits host-session withdrawal with membership changes. Fast delivery clears page sessions immediately; if the page object is unreachable, its next authenticated request applies the durable withdrawal before serving private data. A monotonic receipt prevents delayed or duplicate delivery from revoking a later admission. Host-session withdrawal is separate from signed native device authorization.

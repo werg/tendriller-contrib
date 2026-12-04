@@ -8,7 +8,7 @@ choices: ["One account-wide passkey or one per page", "Offer the passkey or keep
 capabilities: []
 evidence: "explained"
 related: ["join-across-devices", "choose-page-governance", "setup-social-recovery"]
-sources: ["tendriller:session/keyring.mjs", "tendriller:session/home-recovery.mjs", "chronolog:packages/verify/src/home-recovery.test.ts", "tendriller:session/admission.mjs", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/PASSKEY_UNLOCK.md", "tendriller:docs/INFORMATION_SHARING.md"]
+sources: ["tendriller:session/keyring.mjs", "tendriller:session/home-recovery.mjs", "tendriller:server/src/accounts/access.ts", "tendriller:server/migrations/0020_account_access.sql", "tendriller:docs/tutorial/shared/helpers/home-recovery.mjs", "chronolog:packages/verify/src/home-recovery.test.ts", "tendriller:session/admission.mjs", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/PASSKEY_UNLOCK.md", "tendriller:docs/INFORMATION_SHARING.md"]
 ---
 
 # Open a private page on a new device with a passkey
@@ -136,6 +136,8 @@ The Home member-list action also removes Home membership; the connected-page
 list can retire page access directly. Earlier ungrouped entries are not silently
 associated. Changed Rust proof images require new receipts before ZK qualification.
 
+## Home management recovery
+
 A lost device leaves admission immediately. Private groups awaiting a holder suspend writes under the exposed epoch. An admitted browser’s durable writes and reads remain independent of agent availability.
 
 In Personal Home, **Home recovery** offers a passkey, an offline code, or explicit account storage. Account storage lets sign-in restore a manager on a replacement device. Set up recovery before linking private pages to the Home recipient.
@@ -147,3 +149,7 @@ Personal Home recovery also restores the ability to replace lost managers and ch
 The code remains active until disabled, replaced or invalidated by a controller-policy change. Disabling it stops future key distribution and rotates exposed keys while retaining the recovered manager's independent grant. Explain that possession grants full Home management. A hosted account copy explicitly allows the service to recover Home and read the private content linked to recovery; a client-encrypted passkey copy and an offline code keep the recovery key private. Do not silently enable hosted recovery.
 
 Turning on Paranoid Mode retires existing recovery methods and deletes server copies. A manager can then enroll a new user-held code for peerless Home recovery.
+
+A new account first chooses a Personal Home or separate access. In Home, choose **Keep my recovery key private** for a passkey or saved code. **Store recovery with my account** explicitly gives Tendriller recovery custody. Each path returns to the page or invitation that started sign-in.
+
+New accounts choose a Personal Home or independent page access before continuing to the page they came to open. Home setup explicitly distinguishes service-held recovery from a private passkey or saved code. The wizard retains its code across retries and does not replace a saved method when only the final setup acknowledgment needs retrying. Choosing a page list as the default does not change an explicit Home link.

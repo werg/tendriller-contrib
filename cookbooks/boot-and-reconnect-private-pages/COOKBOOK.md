@@ -420,6 +420,8 @@ Use the [peer checks](../run-a-peer-application/checks/README.md) to qualify the
 native operation-set path. Execute the first-app browser gates from the same
 service composition for actual enrollment, offline reload and transport behavior.
 
+A reconnect can change a transaction that succeeded offline. Test by inserting an earlier signed operation into a materialized history and checking the new outcome. Chronolog’s standalone SQLite reservation example exercises this over Iroh.
+
 ## Verified cross-log sharing
 
 Observation and key-exposure context is included in state/control snapshots and checked independently on import. A sharing-dependent frontier needs its signed history for later correction. If evidence reaches an older history-free frontier, the session reports OBSERVATION_REPLAY_HISTORY_UNAVAILABLE, blocks effective rights and authoring, and persists the barrier until ordinary sync restores the named history dependencies. See [share verified information](../share-verified-information/COOKBOOK.md).
@@ -431,3 +433,5 @@ Exact-recipient private invitations can prepare a native-authority receive permi
 Home browser bootstrap also retains the exact signed initialization envelope and initial authority-endorsement operation ID across uncertain replies. The host prepares assets without generating a founding controller or epoch key. After owner-created genesis, normal signed startup publication and local durable authoring use the existing browser-first flow. Organization controller thresholds are explicit; a pending proposal does not become authority merely because the application booted successfully.
 
 For offline device replacement, enroll Home recovery, then link the desired page groups. On the new browser, recover Home first and open the linked page. A single-approval Personal Home restores management authority along with the group keys.
+
+When a new account chooses a Personal Home from an agent link, allow its owner browser to finish setup before testing the target. Refresh during recovery selection and verify that completion opens the original Tendril. The private reducer seed is retained locally until installation finishes.

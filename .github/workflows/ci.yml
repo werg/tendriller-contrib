@@ -7,8 +7,8 @@ permissions:
   contents: read
 # Immutable integration checkpoints; update these together when source contracts change.
 env:
-  TENDRILLER_SOURCE: a750b27dd094d8b73a6db17ccbeeadb24d9f253a
-  CHRONOLOG_SOURCE: 3e4dae1b92bc94e5eda0ddcf9c69f65e4ce82d8e
+  TENDRILLER_SOURCE: f020ad89236cf34cba5cbba3df7bb28046a79665
+  CHRONOLOG_SOURCE: 73c8d3bb0fef32565fa89b769e4dbcdc7958b6b2
 jobs:
   content:
     runs-on: ubuntu-latest
