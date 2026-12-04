@@ -181,6 +181,8 @@ associated. Changed Rust proof images require new receipts before ZK qualificati
 
 Membership mutations report success only after accepted materialization. A rejected or sealed removal must leave an actionable error. Connected-page browser-group retirement is labeled separately from removing Home membership. An uncertain endorsement reply is checked against verified votes before asking for a retry.
 
+Home's account deletion confirmation stays in place during billing, domain and connection refreshes for the same account. Closing the confirmation clears the typed text.
+
 A Personal Home can offer account recovery, a saved code, or a passkey. Account recovery gives the service custody of the recovery secret and lets the signed-in owner restore a manager. Recovery enrollment requires a single-approval Home. Team quorums retain their existing approval rules.
 
 
