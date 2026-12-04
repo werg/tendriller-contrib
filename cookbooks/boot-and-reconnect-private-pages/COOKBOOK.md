@@ -411,6 +411,9 @@ Subscribe to admission changes before reading the initial snapshot. A newer even
 for the runtime, owner, session Worker, admission and participation steps).
 Record it for cold open, warm reload and a waiting device rather than guessing
 which phase is slow. It makes no network request.
+For a warm reload measurement, let the previous visit reach a verified current
+view first. Count the retained first paint separately from the work to reopen
+the session and verify its original operations.
 
 ## Verify the actual failure paths
 
