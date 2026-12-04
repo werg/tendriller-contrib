@@ -112,3 +112,5 @@ page grants and already-downloaded content cannot be removed by this action.
 The Home member-list action also removes Home membership; the connected-page
 list can retire page access directly. Earlier ungrouped entries are not silently
 associated. Changed Rust proof images require new receipts before ZK qualification.
+
+Personal Home recovery can replace a manager in a single-approval Home. It does not supply missing Team endorsements. The linked device grant still names the target log, signing key, and wrap key.

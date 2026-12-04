@@ -155,3 +155,5 @@ page grants and already-downloaded content cannot be removed by this action.
 The Home member-list action also removes Home membership; the connected-page
 list can retire page access directly. Earlier ungrouped entries are not silently
 associated. Changed Rust proof images require new receipts before ZK qualification.
+
+A Personal Home can offer account recovery, a saved code, or a passkey. Account recovery gives the service custody of the recovery secret and lets the signed-in owner restore a manager. Recovery enrollment requires a single-approval Home. Team quorums retain their existing approval rules.

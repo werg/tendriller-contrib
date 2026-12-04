@@ -314,3 +314,5 @@ These are verification scenarios for the adaptation, not claims of a browser run
 A foreign observation needs independently verified ancestry to genesis; an administrator-signed snapshot or branch rewrite does not prove its source state. Sharing-dependent snapshots carry verified evidence but currently require signed history before frontier adoption, so cold peers must complete ordinary history sync. Fact packing remains safe; original signed history remains recoverable for independent replay. See [share verified information](../share-verified-information/COOKBOOK.md).
 
 A sequence-proved records snapshot is derived from original operations under a pinned empty genesis. It is not a native execution checkpoint and cannot replace branch ancestry or initialize a resumed kernel without its required execution state. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+
+Private attachments stored on hosted pages have independent signed retention references. Keep the attachment ID with the content reference so that deleting a snapshot can release the correct mirror lease.

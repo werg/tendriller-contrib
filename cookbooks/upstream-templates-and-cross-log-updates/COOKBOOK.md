@@ -110,3 +110,5 @@ canonical workspace page records and needs no owner attachment for its scan.
 Official publishing creates pages with `page new --template … --name … --authority
 open --open-read true --open-write false` and publishes synced existing pages.
 It reads `.tendriller/pages/<id>/page.json` using the workspace’s slug-to-ID map.
+
+Encrypted template releases retain their revision when the destination rotates keys. A later source update creates a new revision only when it changes the publication.

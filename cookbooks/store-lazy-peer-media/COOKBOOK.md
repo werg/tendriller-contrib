@@ -1,33 +1,50 @@
 ---
 id: "store-lazy-peer-media"
-title: "Store rich media lazily over P2P without bloating host storage"
-summary: "Use Chronolog's unified session.content pipe for encrypted or public chunked blobs pulled on demand from peers, alongside peer-backed $publications history."
+title: "Keep attachments available across devices"
+summary: "Store compact references in the log, retain private ciphertext on the blind mirror, and fetch verified media only when needed."
 group: "Collect evidence"
 tags: ["media", "content", "p2p", "blobs", "publications"]
-choices: ["Private epoch-encrypted blobs vs public hash-addressed blobs", "Keyed-convergent deduplication vs randomized per-upload nonces", "Peer-backed history recovery when the host prunes older R2 versions"]
+choices: ["Mirrored private attachments or deliberate peer-only storage", "Who can decrypt the selected key group", "Deduplication or randomized encryption"]
 capabilities: []
 evidence: "explained"
 related: ["capture-reviewed-evidence", "choose-data-model", "publish-coherent-updates"]
-sources: ["tendriller:session/publication-blobs.mjs"]
+sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.mjs", "tendriller:session/attachments.mjs", "tendriller:session/ciphertext-mirror.mjs", "tendriller:server/src/retained-cas.ts", "tendriller:scripts/test/attachments.test.mjs", "tendriller:session/private-publication.mjs", "tendriller:session/publication-blobs.mjs", "chronolog:packages/peer-session/src/content.ts", "chronolog:packages/materializer/src/std/retention.ts"]
 ---
 
-# Store rich media lazily over P2P without bloating host storage
+# Keep attachments available across devices
 
-Never stuff photos, PDFs, audio recordings, or large attachments into eager CAS or JSON operation payloads. Chronolog provides a unified lazy-pull blob pipe (`session.content.put` / `session.content.get`) that chunks and encrypts private blobs under your log's epoch key (with optional keyed-convergent deduplication) or addresses public blobs by raw SHA-256 hash. Only a tiny JSON reference (`MediaRef`) enters your `chronolog-db` row or note; peers fetch the actual bytes on demand when a user views or downloads the item.
+Put the compact content reference in your row or note. Keep the actual bytes in Chronolog's chunked content store and fetch them when someone opens the attachment. Private attachments retain ciphertext on the blind mirror, so an admitted browser does not need another device or an agent online to retrieve them. Decryption still requires the selected key group's keys.
 
-## Match visibility to the log's privacy boundary
+## Save and display media
 
-- **Private logs (`privateLog: true`, default):** Use `putMedia(session, file, { visibility: 'private', deduplicate: true })` (from `shared/helpers/lazy-media.mjs`). Chunks are encrypted with your current epoch key and can only be decrypted by admitted readers.
-- **Public logs (`privateLog: false`):** Use `visibility: 'public'` so any anonymous reader can verify and fetch chunks by SHA-256 hash. Always label public attachments honestly in the UI.
-- **Streaming, local LRU cache budgets & agent auto-pinning:** For large audio/video files, stream chunk-by-chunk with `session.content.putStream(chunks, { totalBytes })` and `session.content.readStream(ref)` without buffering the whole file in RAM. Pin critical assets with `session.content.pin(ref)` and bound local IndexedDB/OPFS growth with `session.content.pruneCache({ maxBytes })` (inspectable via `session.content.stats()`). Running `tendril agent run` automatically pins recent `session.content` references (`attachAgentContentPinner`) under a bounded budget so mobile uploads stay recoverable after the phone goes offline.
-- **LRU URL cleanup:** Use `createMediaUrlCache(session, { maxEntries: 64 })` to manage `blob:` ObjectURLs and deterministically call `URL.revokeObjectURL` on eviction or teardown.
+Use `putMedia` and `mountMediaGallery` from `@tendriller/kit/helpers/lazy-media`. Private media defaults to `durability: 'mirrored'`: the owning session retains an opaque root in `$retention`, saves a durable local upload intent and uploads bounded ciphertext batches. A restart resumes unfinished work. A successful local save means the local copy is durable; **Ready for your other devices** appears only after the mirror acknowledges the complete content graph.
 
-## Peer-backed `$publications` version history, SW P2P recovery & rollbacks
+```js
+const media = await putMedia(session, file, {
+  visibility: 'private',
+  group: selectedGroup,
+  deduplicate: true,
+});
+// Save media as a normal reducer input or SQL row field.
+```
 
-The Tendriller host keeps a short rolling 3-version R2 HTTP cache for fast cold loads, while every signed release manifest stays forever in `$publications`. Connected agents and browsers seed published assets into `session.content` via `retainPublicationBlobs` (pinned by default). Call `wireServiceWorkerP2pRecovery({ runtime, session })` so the page Service Worker automatically recovers host-pruned (`404`/`410`) publication assets from connected peers: peers find each file's blob through the release's `treeRoot` (`recoverPublication(session, release, { mirror })`) and every byte is verified against the file's SHA-256, or recover manually with `tendril publication-recover <rev> [dir]` and roll back cleanly via a signed `$publications` `rollback` operation.
+Use `durability: 'peer-only'` deliberately when every durable copy should remain on participating devices. Public blobs use `visibility: 'public'` and expose their contents to anyone who can retrieve them. Match the UI description to this choice.
+
+Large private files can pass a Blob stream through `session.content.put(stream, { visibility: 'private', totalBytes })`; consumers can use `readStream`. Avoid loading an entire recording into memory. `createMediaUrlCache` bounds active Blob URLs and revokes them on eviction or teardown.
+
+## Keep failures recoverable
+
+A disconnected upload stays **Saved on this device · upload pending**. Storage exhaustion instead shows **Page storage is full · saved on this device**, with a **Retry upload** action. Write-access failures are also explicit. Retain the local content until upload is acknowledged or the attachment is deliberately released. Do not promise that another device already has the bytes.
+
+Each logical attachment has its own `attachmentId`, even when chunks deduplicate. After accepting the domain removal, release that reference with `attachments.release`; the gallery does this through the owner extension. Other references to the same chunks remain retained. A domain write failure should leave the reference available for retry or deliberate cleanup.
+
+## Private publications
+
+Private releases use the publication retention path rather than ordinary attachment leases. Their files use peer-only content writes and one publication root set. Group rotation rewraps retained release keys while preserving revision and ciphertext; it does not require the former publisher online. Keep publication rollback and historical recovery in `session/private-publication` and `session/publication-blobs`.
 
 ## Verify
 
-1. Store a private encrypted attachment on Peer A via `putMedia`, pass only the compact `MediaRef` to Peer B, and verify Peer B lazily pulls the verified bytes over `session.content` without touching host R2 storage.
-2. Upload identical bytes twice with `deduplicate: true` and verify matching content identifiers.
-3. Publish multiple `$publications` revisions, verify `publication-history` lists every release, and execute a signed `rollback` operation.
+1. Save a private file offline, restart its owner, reconnect and verify the upload resumes and a second admitted device reads identical bytes.
+2. Force a quota failure; verify the local copy remains readable, storage exhaustion is explained, and retry succeeds after space is available.
+3. Retain identical content under two attachment IDs; releasing one must leave the other available.
+4. Check that the blind mirror sees opaque references and ciphertext, and that unauthorized writers cannot upload unrelated nodes through an attachment lease.
