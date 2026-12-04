@@ -111,6 +111,16 @@
       ],
       "evidence": "explained",
       "sources": [
+        "tendriller:docs/tutorial/shared/helpers/private-app-loader.mjs",
+        "tendriller:tools/cli/lib/page-derivation.mjs",
+        "tendriller:server/src/application.ts",
+        "tendriller:scripts/bench/browser.mjs",
+        "tendriller:scripts/bench/workspace.mjs",
+        "tendriller:scripts/bench/README.md",
+        "tendriller:scripts/test/browser/private-publication.test.mjs",
+        "tendriller:scripts/test/browser/page-branches.test.mjs",
+        "tendriller:scripts/test/browser/bench-instrumentation.test.mjs",
+        "tendriller:docs/design/PRIVATE_PUBLICATIONS_AND_REDUCERS.md",
         "tendriller:docs/SECURITY_VERIFICATION.md",
         "tendriller:session/diagnostic-actions.mjs",
         "tendriller:collaboration/test/diagnostic-actions.test.mjs",
@@ -2801,6 +2811,8 @@
         "run-a-peer-application"
       ],
       "sources": [
+        "tendriller:server/src/application.ts",
+        "tendriller:server/test/upstream-hints.public.test.ts",
         "tendriller:scripts/publish-official-templates.mjs",
         "tendriller:tools/cli/lib/cli.mjs",
         "tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md",
