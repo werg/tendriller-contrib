@@ -112,6 +112,10 @@
       "evidence": "explained",
       "sources": [
         "tendriller:docs/tutorial/shared/helpers/private-app-loader.mjs",
+        "tendriller:docs/tutorial/shared/helpers/page-worker.mjs",
+        "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs",
+        "tendriller:scripts/test/first-data.test.mjs",
+        "tendriller:scripts/test/browser/provisional-snapshot.test.mjs",
         "tendriller:tools/cli/lib/page-derivation.mjs",
         "tendriller:server/src/application.ts",
         "tendriller:scripts/bench/browser.mjs",

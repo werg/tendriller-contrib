@@ -343,3 +343,7 @@ Device removal withdraws admission immediately. The signed removal rotates held 
 Concurrent valid key grants preserve the first stored recipient box; they do not overwrite it or reject a completed admission merely because another authorized holder sealed the same epoch with different randomness. Explicit administrator repair remains the replacement path. Incoming suites and recipient eligibility are still checked, including for repeated grants.
 
 For a browser-created Personal Home, partition the default bindings and the declared access-group bindings before creating genesis. The browser uses its compiled QuickJS module to inspect imports and creates the owner-only group before enrolling recovery. Opening an agent link exercises this path without another peer.
+
+Provisional snapshot data never releases keys or changes membership. Private UI
+previews require independently verified reader access and the current epoch key;
+see [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).

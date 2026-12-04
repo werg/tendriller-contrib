@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "perf
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/tutorial/shared/helpers/private-app-loader.mjs", "tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:server/src/application.ts", "tendriller:scripts/bench/browser.mjs", "tendriller:scripts/bench/workspace.mjs", "tendriller:scripts/bench/README.md", "tendriller:scripts/test/browser/private-publication.test.mjs", "tendriller:scripts/test/browser/page-branches.test.mjs", "tendriller:scripts/test/browser/bench-instrumentation.test.mjs", "tendriller:docs/design/PRIVATE_PUBLICATIONS_AND_REDUCERS.md", "tendriller:docs/SECURITY_VERIFICATION.md", "tendriller:session/diagnostic-actions.mjs", "tendriller:collaboration/test/diagnostic-actions.test.mjs", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/admission.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/sync-scheduler.mjs", "tendriller:session/readiness.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/peer-session/src/cas-ownership.ts", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts", "tendriller:session/host-sync.mjs", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/tutorial/shared/helpers/private-app-loader.mjs", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs", "tendriller:scripts/test/first-data.test.mjs", "tendriller:scripts/test/browser/provisional-snapshot.test.mjs", "tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:server/src/application.ts", "tendriller:scripts/bench/browser.mjs", "tendriller:scripts/bench/workspace.mjs", "tendriller:scripts/bench/README.md", "tendriller:scripts/test/browser/private-publication.test.mjs", "tendriller:scripts/test/browser/page-branches.test.mjs", "tendriller:scripts/test/browser/bench-instrumentation.test.mjs", "tendriller:docs/design/PRIVATE_PUBLICATIONS_AND_REDUCERS.md", "tendriller:docs/SECURITY_VERIFICATION.md", "tendriller:session/diagnostic-actions.mjs", "tendriller:collaboration/test/diagnostic-actions.test.mjs", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/admission.mjs", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/sync-scheduler.mjs", "tendriller:session/readiness.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/peer-session/src/cas-ownership.ts", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts", "tendriller:session/host-sync.mjs", "chronolog:docs/SHARING.md"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -131,17 +131,29 @@ both independently of the local render and checkpoint status.
 A foreign snapshot is a candidate computation result. Its seal authenticates the
 sender and bytes; it never grants authority over state, even when the sender is
 an administrator. The recipient checks the original signed operations, canonical
-order, admission rules and deterministic computation before using the result.
+order, admission rules and deterministic computation before using the result as verified computation.
 Admission checkpoint evidence proves its particular history policy, not arbitrary
 reducer execution. Neither a checkpoint signer nor a host supplies trusted state.
 
 While that check is incomplete, `session.status.snapshot` or
-`session.status.controlSnapshot` reports `'pending-verification'`. Candidate
-state supplies no reads, membership, authoring base, checkpoint or exported
-snapshot. The starter's `syncState(status)` shows syncing. Matching replay
-establishes local state; a mismatch discards the candidate and records a visible
-rejection. A reload must preserve this boundary. Do not display foreign state as
-a provisional first paint.
+`session.status.controlSnapshot` reports `'pending-verification'`. Non-paranoid
+browser sessions can immediately render candidate application data using verified
+code and controls. `createLiveView` and browser `query` / `readView` select this
+presentation automatically; native sessions opt in with `{ provisional: true }`.
+The starter opens saved snapshots with `backgroundReplay: true`, and
+`syncState(status)` says “Checking in background…” without disabling editing.
+Paranoid sessions keep verified reads. Public logs with retained control-changing
+operations replay those changes before choosing responsive mode.
+
+Candidate data never installs executable reducers, source or releases, grants
+membership or keys, or supplies receipts, outgoing messages, checkpoints or verified
+exports. Only eligible newer application operations are projected; backdated edits
+and controls wait for canonical replay. Save acknowledges durable local storage;
+keep drafts and exact operation IDs until their replayed outcome is known. A
+mismatch corrects presentation without deleting those drafts or signed operations.
+Provisional live views are never persisted as verified view caches. State and SQL
+queries can render from O(state) snapshots; covered historical events still need
+their originals, and absent verified application code must arrive before it executes.
 
 Host sync fetches every required original history segment, including history
 covered by a candidate snapshot. Storage may pack and archive those bytes but
@@ -356,9 +368,9 @@ available. After the back/forward cache, `attachment.resume()` re-sends status
 and one change notice, so live views re-derive without a manual refresh.
 
 Treat `revision.basis.state` and `revision.basis.control` as part of the readable
-revision. Both bases are `replayed`; foreign candidates never replace them.
-Snapshot progress is reported separately through status, and coherent revision
-notifications still govern access decisions.
+revision. UI reads may carry `state: 'provisional'`, while `control` stays
+`'replayed'`. Verified reads use `{ provisional: false }`. Snapshot progress is
+reported separately through status, and access decisions use verified controls.
 `session.onChange` reports those transitions, and `sameReadableRevision` compares
 the basis as well as the digest and event coverage. Re-read access decisions
 from the new coherent view; a digest-only cache must not keep a removed reader's
@@ -407,9 +419,10 @@ which phase is slow. It makes no network request.
   UI shows the permanent refusal (`status.extensions.hostRefused`) and the page
   still reaches `history: current`.
 - Bootstrap a fresh device with a forged administrator-signed snapshot and
-  missing original history. Confirm candidate state supplies no reads or roles,
-  including after reload. Fetch the originals and check independent replay
-  rejects the forged state and converges with an established peer.
+  missing original history. In non-paranoid mode confirm data renders immediately
+  with provisional basis, edits remain durable, and no new roles or outgoing effects
+  are granted. Confirm Paranoid mode keeps verified reads, including after reload.
+  Fetch originals and check correction converges without losing the signed edits.
 - Confirm snapshot export and checkpoint signing never launder foreign state
   through a locally sealed cache. Removing the signer does not affect a result
   already independently verified from its original operations.

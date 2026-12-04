@@ -115,3 +115,8 @@ Race independent sessions on the same guarded record. Lose a reply and reopen th
 For a limited result from another log, use a verified JSON-path or deterministic query projection rather than copying foreign rows as authoritative local state. Replay exports disclose their complete verification history. Native authority and outbox evidence cover their isolated operation semantics; the unified sequence ZK profile covers its pinned programs. Consult the current sequence implementation report for qualified receipts and verifier environments. It is not an arbitrary SQL or QuickJS prover. See [share verified information](../share-verified-information/COOKBOOK.md).
 
 The first programmable ZK snapshot profile uses bounded flat scalar records with puts/removes and exact sequence replay. It does not prove arbitrary SQLite or QuickJS execution; choose the source data model according to the proof profile you actually need. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+
+State/SQL views can render provisional snapshot data while original history
+verifies in the background. Covered historical events still need their originals.
+Keep this data presentation separate from drafts, operation receipts and verified
+permissions; [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations) describes the boundary.

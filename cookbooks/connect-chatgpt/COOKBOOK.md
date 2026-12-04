@@ -277,3 +277,8 @@ lifetime, publication receipt, selected revision, operation identity and
 delivery state. Log identifiers and status rather than private request text.
 If a live prerequisite is missing, name it and offer the route above that still
 works, keeping any test record scoped to what was actually observed.
+
+When a browser renders a provisional snapshot, forwarding still explicitly requests
+verified views and refuses a provisional revision. A message visible in a preview
+cannot wake a tool or authorize an outgoing effect until original replay supports it.
+See [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).

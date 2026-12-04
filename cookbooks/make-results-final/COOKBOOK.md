@@ -121,7 +121,7 @@ application finality rule for the confidential records it intends to settle.
 `session.checkpoint()` can produce a reproducible state derivation without closing
 any author-time range. A public control proof cannot bootstrap full private state
 (`CHECKPOINT_CONTROL_SCOPE_ONLY`); use an encrypted materialized state snapshot
-and the destination's snapshot trust policy for that state transfer.
+and independent replay for verified state transfer. Non-paranoid UI presentation may precede that check, but never supplies finality evidence.
 
 For long-lived logs with thousands of membership or key-rotation operations, rely on
 control snapshots and the host's history archive rather than deleting history: a stored
