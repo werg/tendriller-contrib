@@ -8,7 +8,7 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["tendriller:docs/tutorial/shared/helpers/device-groups.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:session/home-device-removal.mjs", "tendriller:session/authority-proposals.mjs", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/tutorial/shared/helpers/home-authority.mjs", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "chronolog:packages/protocol/src/native-authority.ts", "tendriller:server/src/steward.ts"]
+sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:scripts/test/browser/home-authority.test.mjs", "tendriller:docs/tutorial/shared/helpers/device-groups.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:session/home-device-removal.mjs", "tendriller:session/authority-proposals.mjs", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/tutorial/shared/helpers/home-authority.mjs", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "chronolog:packages/protocol/src/native-authority.ts", "tendriller:server/src/steward.ts"]
 ---
 
 # Choose page governance and public access honestly
@@ -140,6 +140,14 @@ verified original operations. Managers review the scope and permissions and
 approve without copying JSON. Known manager devices can be selected by name;
 advanced key entry and exact command import remain available. Manager changes
 keep existing access by default and preview removal if that choice is cleared.
+
+Home starts its directory and linked-page responders independently of this
+panel. The panel checks grants in batches of at most four and publishes the
+complete current result; a late batch from a superseded refresh cannot restore
+old controls. It subscribes before its first read so changes during startup are
+observed too. Pending checks are labeled and do not make directory access depend
+on finishing every grant query. Browser checks hold these responses open at
+desktop and phone widths, and exercise out-of-order grant completions.
 
 
 
