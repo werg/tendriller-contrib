@@ -116,6 +116,8 @@ Templates that connect independent logs should configure explicit source exports
 
 An agent can deliver the prepared page link directly. When a new user opens it, first-run setup offers Personal Home or independent page access and returns them to the delivered page. Home loads the first-run screen from its published files. A normal Home visit loads the dashboard module into the same page. Returning to the agent’s link skips that download. An eligible owner can connect the delivered private Tendril from its own page.
 
+When adapting the Home dashboard, keep the account deletion disclosure, typed confirmation and input focus intact during updates for the same account.
+
 For new Home instances, the host prepares a setup shell and the owner browser creates the authority genesis. Organization setup requires explicit controller keys and threshold. Keep the template's private `homeAccess` directory in an agents-excluded access group; use owner membership for personal Home and administrator membership for organization Home. Store target bridge descriptors, never child secrets. Connecting a new target requires its administrator's approval and a separate explicit device grant before peerless admission.
 
 For applications that need private record predicates, Chronolog supplies a fixed `createSequenceRecordsGenesis` profile with programmable queries. Its writer set, reducer semantics and empty initial state are pinned; changing that template requires a new qualified proof profile. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
