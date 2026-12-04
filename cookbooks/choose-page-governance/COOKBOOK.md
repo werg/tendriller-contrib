@@ -166,3 +166,9 @@ associated. Changed Rust proof images require new receipts before ZK qualificati
 Membership mutations report success only after accepted materialization. A rejected or sealed removal must leave an actionable error. Connected-page browser-group retirement is labeled separately from removing Home membership. An uncertain endorsement reply is checked against verified votes before asking for a retry.
 
 A Personal Home can offer account recovery, a saved code, or a passkey. Account recovery gives the service custody of the recovery secret and lets the signed-in owner restore a manager. Recovery enrollment requires a single-approval Home. Team quorums retain their existing approval rules.
+
+
+Home proposal parsing exposes stable error codes for source mismatch, changed
+commands and unsupported wrapper fields. Tests and callers should use those
+codes rather than match user-facing wording; native command normalization still
+rejects unknown command fields. Keep the error message actionable for people.

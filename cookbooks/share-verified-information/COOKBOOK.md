@@ -8,7 +8,7 @@ choices: ["Disclose a replay witness or wait for a qualified private proof profi
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/SEQUENCE_PROOFS.md", "chronolog:proofs/sequence/README.md", "chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/proof-authority-qualification.test.ts", "chronolog:packages/materializer/src/observations.ts", "tendriller:server/src/authority.ts", "tendriller:server/src/sync-store.ts", "tendriller:server/test/control-replay.public.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "chronolog:docs/VERIFIED_SHARING.md", "chronolog:packages/peer-session/src/key-groups.ts", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/home-recovery.test.ts", "chronolog:packages/verify/src/peerless-removal.test.ts", "chronolog:packages/protocol/src/receive-bridge.ts", "tendriller:session/home-sharing.mjs", "tendriller:docs/INFORMATION_SHARING.md"]
+sources: ["tendriller:docs/SECURITY_VERIFICATION.md", "tendriller:server/src/control-mirror.ts", "tendriller:server/migrations/0022_control_mirror_revision.sql", "tendriller:server/test/control-mirror.public.test.ts", "tendriller:server/test/control-mirror-chaos.public.test.ts", "chronolog:specs/tla/ControlMirrorDelivery.tla", "chronolog:specs/tla/SequenceProofComposition.tla", "chronolog:docs/SEQUENCE_PROOFS.md", "chronolog:proofs/sequence/README.md", "chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/proof-authority-qualification.test.ts", "chronolog:packages/materializer/src/observations.ts", "tendriller:server/src/authority.ts", "tendriller:server/src/sync-store.ts", "tendriller:server/test/control-replay.public.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "chronolog:docs/VERIFIED_SHARING.md", "chronolog:packages/peer-session/src/key-groups.ts", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/home-recovery.test.ts", "chronolog:packages/verify/src/peerless-removal.test.ts", "chronolog:packages/protocol/src/receive-bridge.ts", "tendriller:session/home-sharing.mjs", "tendriller:docs/INFORMATION_SHARING.md"]
 ---
 
 # Share verified information between logs
@@ -207,3 +207,19 @@ When linking to a Home with recovery enrolled, verify the recovery recipient der
 An authority projection naming the current log reads its independently replayed native authority lane directly. It does not import a certificate of its own history. This permits Home recovery and local source-governed admission without a circular export. Foreign logs still require independently verified evidence. Private self-admission establishes membership before retaining recipient lockboxes, with stable handles for both operations so one user intent survives a lost reply.
 
 A sync batch contains independent facts. Unverified evidence is refused individually while unrelated valid signed operations can commit. A storage failure after evaluation restores the uncommitted replica before the next push.
+
+
+## Verify delivery failures as well as replay
+
+Host control metadata uses one durable, revisioned intent for public-read,
+private-log and Paranoid flags. A remote write cannot replace a newer revision,
+and an acknowledgment can retire only its own intent. The intent commits with
+the signed facts; an actual SQL failure must roll both back. Lost replies leave
+retryable work across restart. This derived host mirror grants no native rights.
+
+Use the bounded model and its deliberately weakened variants together with the
+real D1/DO seeded schedules. Check reversed completions, duplicate requests,
+lost acknowledgments, aborted transactions, memory loss and eventual convergence
+after network healing. The finite model assumes eventual delivery and does not
+promise revocation during a permanent partition or retract cached plaintext.
+See [verification boundaries](https://tendriller.dev/docs/SECURITY_VERIFICATION.md).
