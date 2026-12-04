@@ -1515,6 +1515,7 @@
       "sources": [
         "tendriller:session/keyring.mjs",
         "tendriller:session/home-recovery.mjs",
+        "tendriller:scripts/test/home-recovery.test.mjs",
         "tendriller:server/src/accounts/access.ts",
         "tendriller:server/migrations/0020_account_access.sql",
         "tendriller:docs/tutorial/shared/helpers/home-recovery.mjs",
