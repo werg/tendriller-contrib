@@ -111,6 +111,9 @@
       ],
       "evidence": "explained",
       "sources": [
+        "tendriller:docs/SECURITY_VERIFICATION.md",
+        "tendriller:session/diagnostic-actions.mjs",
+        "tendriller:collaboration/test/diagnostic-actions.test.mjs",
         "tendriller:docs/SESSION_BOOTSTRAP.md",
         "tendriller:docs/LOCAL_FIRST.md",
         "tendriller:docs/PERFORMANCE_PLAN.md",
@@ -2403,6 +2406,13 @@
         "boot-and-reconnect-private-pages"
       ],
       "sources": [
+        "tendriller:docs/SECURITY_VERIFICATION.md",
+        "tendriller:server/src/control-mirror.ts",
+        "tendriller:server/migrations/0022_control_mirror_revision.sql",
+        "tendriller:server/test/control-mirror.public.test.ts",
+        "tendriller:server/test/control-mirror-chaos.public.test.ts",
+        "chronolog:specs/tla/ControlMirrorDelivery.tla",
+        "chronolog:specs/tla/SequenceProofComposition.tla",
         "chronolog:docs/SEQUENCE_PROOFS.md",
         "chronolog:proofs/sequence/README.md",
         "chronolog:docs/SHARING.md",
@@ -2583,6 +2593,10 @@
         "boot-and-reconnect-private-pages"
       ],
       "sources": [
+        "tendriller:server/src/db.ts",
+        "chronolog:specs/tla/OwnershipFences.tla",
+        "tendriller:docs/SECURITY_VERIFICATION.md",
+        "tendriller:server/src/access.ts",
         "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md",
         "tendriller:docs/INFORMATION_SHARING.md",
         "tendriller:server/src/teams.ts",

@@ -8,7 +8,7 @@ choices: ["Team-owned pages or single-account personal ownership", "Broad audien
 capabilities: ["Chronolog application session", "Native authority and maintained observations"]
 evidence: exercised
 related: ["upstream-templates-and-cross-log-updates", "coordinate-participants", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "tendriller:docs/INFORMATION_SHARING.md", "tendriller:server/src/teams.ts", "tendriller:server/src/page-session-revocation.ts", "tendriller:server/migrations/0021_page_session_revocations.sql", "tendriller:server/test/team-session-revocation.public.test.ts", "tendriller:docs/tutorial/shared/helpers/team-access.mjs", "tendriller:session/home-sharing.mjs", "tendriller:scripts/test/team-native-authority.test.mjs", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/authority-sequence.test.ts", "chronolog:packages/verify/src/team-delegation.test.ts"]
+sources: ["tendriller:server/src/db.ts", "chronolog:specs/tla/OwnershipFences.tla", "tendriller:docs/SECURITY_VERIFICATION.md", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "tendriller:docs/INFORMATION_SHARING.md", "tendriller:server/src/teams.ts", "tendriller:server/src/page-session-revocation.ts", "tendriller:server/migrations/0021_page_session_revocations.sql", "tendriller:server/test/team-session-revocation.public.test.ts", "tendriller:docs/tutorial/shared/helpers/team-access.mjs", "tendriller:session/home-sharing.mjs", "tendriller:scripts/test/team-native-authority.test.mjs", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/authority-sequence.test.ts", "chronolog:packages/verify/src/team-delegation.test.ts"]
 ---
 
 # First-class Teams and native authority
@@ -120,3 +120,17 @@ The page access chooser preserves source roles up to the chosen ceiling: team re
 Personal Home recovery can replace a manager in a single-approval Home. It does not supply missing Team endorsements. The linked device grant still names the target log, signing key, and wrap key.
 
 Team removal commits host-session withdrawal with membership changes. Fast delivery clears page sessions immediately; if the page object is unreachable, its next authenticated request applies the durable withdrawal before serving private data. A monotonic receipt prevents delayed or duplicate delivery from revoking a later admission. Host-session withdrawal is separate from signed native device authorization.
+
+
+Team session withdrawal commits approval deletion, session deletion, ownership
+handoff and its durable receipt in one local transaction. An acknowledgment
+failure does not undo that commit, and replaying the old withdrawal cannot erase
+a later admission. Ownership checks fence actual metadata transitions across I/O, so
+A→B→A changes still invalidate an older read. The maintained tests inject SQL
+failures inside each boundary and delay real directory reads; end-state checks
+alone do not establish these guarantees.
+
+Read-cache maintenance and eviction are authorization-neutral. A suspended read
+with unchanged ownership still succeeds, and admission notifications continue
+while control-cache persistence runs. The ownership model checks this property
+alongside rejection of A→B→A changes.
