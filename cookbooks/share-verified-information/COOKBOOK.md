@@ -8,7 +8,7 @@ choices: ["Disclose a replay witness or wait for a qualified private proof profi
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/SEQUENCE_PROOFS.md", "chronolog:proofs/sequence/README.md", "chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "chronolog:docs/VERIFIED_SHARING.md", "chronolog:packages/peer-session/src/key-groups.ts", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/home-recovery.test.ts", "chronolog:packages/verify/src/peerless-removal.test.ts", "chronolog:packages/protocol/src/receive-bridge.ts", "tendriller:session/home-sharing.mjs", "tendriller:docs/INFORMATION_SHARING.md"]
+sources: ["chronolog:docs/SEQUENCE_PROOFS.md", "chronolog:proofs/sequence/README.md", "chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/proof-authority-qualification.test.ts", "chronolog:packages/materializer/src/observations.ts", "tendriller:server/src/authority.ts", "tendriller:server/src/sync-store.ts", "tendriller:server/test/control-replay.public.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "chronolog:docs/VERIFIED_SHARING.md", "chronolog:packages/peer-session/src/key-groups.ts", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/home-recovery.test.ts", "chronolog:packages/verify/src/peerless-removal.test.ts", "chronolog:packages/protocol/src/receive-bridge.ts", "tendriller:session/home-sharing.mjs", "tendriller:docs/INFORMATION_SHARING.md"]
 ---
 
 # Share verified information between logs
@@ -49,7 +49,7 @@ updates or grant authority while a projection remains unresolved.
 
 ## Private proof qualification
 
-Choose native authority or outbox evidence for their isolated semantics, replay for general disclosed computation, and the unified `risc0-sequence/v1` proof profile for its supported private claims. The obsolete device-registry proof backend is removed. Fresh authentication, authorization and native-authority snapshot receipts for the current native-authority images have been produced and independently verified together. That result does not qualify every profile or platform: records receipts, proof-system review and the full portable verification matrix remain pending. Consult the sequence implementation report and Tendriller implementation ledger for exact image identities and measured verification costs. Unsupported evidence never grants permission. Do not disclose a sensitive replay witness merely because a desired private profile remains unavailable.
+Choose native authority or outbox evidence for their isolated semantics, replay for general disclosed computation, and the unified `risc0-sequence/v1` proof profile for its supported private claims. The obsolete device-registry proof backend is removed. Current native authority proof observations are disabled with `OBSERVATION_AUTHORITY_PROOF_UNQUALIFIED` until new images and receipts qualify recovery, retirement and delegation. This also rejects an authority program hidden in a sequence projection. Native replay remains available; closed records and signed-update proof profiles retain their existing qualification. Historical authority receipts demonstrate only their pinned older computation. Consult the sequence implementation report and Tendriller implementation ledger for exact image identities and measured verification costs. Unsupported evidence never grants permission. Do not disclose a sensitive replay witness merely because a desired private profile remains unavailable.
 
 ## Verify the whole lifecycle
 
@@ -125,8 +125,8 @@ Authentication proofs are reusable across narrow predicates, aggregates and
 records-topic snapshots. A final predicate can hide the underlying aggregate.
 
 `signed-updates` establishes authored content, not source acceptance. Accepted
-records and native authority authorization have their own pinned governance
-profiles. The snapshot profile reconstructs the complete bounded records topic
+records use a fixed governance profile. Current native authority observations
+use independent native replay; their private proof profile awaits qualification. The snapshot profile reconstructs the complete bounded records topic
 from empty genesis; it does not certify arbitrary QuickJS/SQLite or native
 execution-state checkpoints. Encrypted-operation histories and branch ancestry
 are outside this profile.
@@ -205,3 +205,5 @@ When linking to a Home with recovery enrolled, verify the recovery recipient der
 ## Same-log native authorization
 
 An authority projection naming the current log reads its independently replayed native authority lane directly. It does not import a certificate of its own history. This permits Home recovery and local source-governed admission without a circular export. Foreign logs still require independently verified evidence. Private self-admission establishes membership before retaining recipient lockboxes, with stable handles for both operations so one user intent survives a lost reply.
+
+A sync batch contains independent facts. Unverified evidence is refused individually while unrelated valid signed operations can commit. A storage failure after evaluation restores the uncommitted replica before the next push.

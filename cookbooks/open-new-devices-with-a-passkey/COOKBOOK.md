@@ -106,7 +106,7 @@ sheet automatically, and close only that automatic presentation. A person who op
 Devices to inspect access should keep that view when a request completes. Pending
 attention is scoped to the application and view, so another page cannot dismiss it.
 
-The unified sequence proof API can evaluate native-authority queries over controller endorsements, but does not automatically activate Home admission or deliver wrapping keys. Keep source proof verification, target permission, and authorized group-key delivery as distinct required steps. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+Home verifies native-authority queries by replaying controller endorsements. Authority proof observations are disabled with `OBSERVATION_AUTHORITY_PROOF_UNQUALIFIED` until new receipts qualify the current guest semantics. Keep source verification, target permission, and authorized group-key delivery as distinct required steps. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
 
 New Home roots are founded by the owner browser's native controller policy. Organization setup explicitly selects cryptographic controllers and threshold; OAuth group membership and passkey recovery remain separate adapters. Neither sign-in nor recovering an ordinary Home member automatically completes a native device-authority proposal. A legacy host-founded Home must be recreated and its targets explicitly relinked.
 
@@ -150,6 +150,4 @@ The code remains active until disabled, replaced or invalidated by a controller-
 
 Turning on Paranoid Mode retires existing recovery methods and deletes server copies. A manager can then enroll a new user-held code for peerless Home recovery.
 
-A new account first chooses a Personal Home or separate access. In Home, choose **Keep my recovery key private** for a passkey or saved code. **Store recovery with my account** explicitly gives Tendriller recovery custody. Each path returns to the page or invitation that started sign-in.
-
-New accounts choose a Personal Home or independent page access before continuing to the page they came to open. Home setup explicitly distinguishes service-held recovery from a private passkey or saved code. The wizard retains its code across retries and does not replace a saved method when only the final setup acknowledgment needs retrying. Choosing a page list as the default does not change an explicit Home link.
+A new account first chooses a Personal Home or separate page access. In Home, choose **Keep my recovery key private** for a passkey or saved code. **Store recovery with my account** explicitly gives Tendriller recovery custody. Each path returns to the page or invitation that started sign-in. The wizard retains its code across retries and does not replace a saved method when only the final setup acknowledgment needs retrying. Choosing a page list as the default does not change an explicit Home link.
