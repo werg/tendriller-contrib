@@ -8,7 +8,7 @@ choices: ["Thin instance or copied source", "Variant or new template", "Sync eve
 capabilities: ["session-pages", "page-lifecycle"]
 evidence: "exercised"
 related: ["run-a-session-companion-page"]
-sources: ["tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts"]
+sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts"]
 ---
 
 # Produce pages in volume from templates
@@ -51,6 +51,11 @@ tendril template publish <name> --to account   # or --to org:<name>
 Each installed template records a `.template-source.json` lockfile so `tendril template update` never clobbers local edits unless `--force` is passed.
 
 Updates follow the original library page ID, even after an account or organization changes its Home. Run install explicitly to select a different library. Interrupted updates retain the previous template and recover on retry.
+
+Home's Templates tab reads manifests in batches of at most four, all pinned to
+the commit selected by its tree query. Repeated tab selections share the pending
+load. The list is published only after the load completes, in tree order even
+when reads complete out of order; a failed load keeps its retry action.
 
 ## Manifests and variants
 
