@@ -380,6 +380,8 @@ their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
 
 ## Measure boot honestly
 
+Subscribe to admission changes before reading the initial snapshot. A newer event takes precedence over a delayed snapshot. Encrypted pages can wait for a readable release while keeping unlock controls available and opening automatically when keys arrive.
+
 `tendril.perf()` returns the local boot timeline (`tendril:*` marks and spans
 for the runtime, owner, session Worker, admission and participation steps).
 Record it for cold open, warm reload and a waiting device rather than guessing
