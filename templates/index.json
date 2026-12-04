@@ -150,7 +150,7 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "ed2e35e418768107962f0d07f276875a0b87c258281e37db459a4aa2b6178894",
+      "digest": "2650e144430dafbf25be8e36abf02d7c663a98f87865a4cb4aaeb65a9f5dd2e3",
       "files": {
         "README.md": "01cd8b5387cd2909030d420b0d718d9a8144902f922fef2501931b8d29068505",
         "agent.mjs": "5cd401b277bd37b0ff4e384221f2168efe94694a49ca269b9b88e149c2061a29",
@@ -158,7 +158,7 @@
         "demo.mjs": "0bc177c29dff1b8a02614b591fa2ab8535bd2a23b38e1afe2a71e2e23e258b87",
         "domain.mjs": "517b3f14668e0dbfbf129b752cfa82aa5f46e9556938170a7b22680e10712c1d",
         "engine.mjs": "ff9ea3ce9b15f9a15c2b99cb6d66f8509915a127ceab55874b5d22e08093bce8",
-        "index.html": "d04bafa744ed6f08508dda2eb972ddbed2b882dcf97d73bdeabaa25c9fd4a442",
+        "index.html": "af7e51e5206d5eac5e31ac3562c489072a445c9c48d1285d405db7b976b62fd7",
         "page.mjs": "21a446c33602d8322291b20784ca13a8017ca0b905667bb4b4a27b770700d568",
         "setup.mjs": "7043961dcbcf03aed7156f9faef571df2f79298c59e2a232786dddd6c5853932",
         "template.json": "e8e8e180550233a494888ecfe0bd94f48eac6ce90962848b808d599a226477db",
