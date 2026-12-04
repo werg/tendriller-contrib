@@ -8,7 +8,7 @@ choices: ["One account-wide passkey or one per page", "Offer the passkey or keep
 capabilities: []
 evidence: "explained"
 related: ["join-across-devices", "choose-page-governance", "setup-social-recovery"]
-sources: ["tendriller:session/keyring.mjs", "tendriller:session/home-recovery.mjs", "tendriller:server/src/accounts/access.ts", "tendriller:server/migrations/0020_account_access.sql", "tendriller:docs/tutorial/shared/helpers/home-recovery.mjs", "chronolog:packages/verify/src/home-recovery.test.ts", "tendriller:session/admission.mjs", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/PASSKEY_UNLOCK.md", "tendriller:docs/INFORMATION_SHARING.md"]
+sources: ["tendriller:session/keyring.mjs", "tendriller:session/home-recovery.mjs", "tendriller:scripts/test/home-recovery.test.mjs", "tendriller:server/src/accounts/access.ts", "tendriller:server/migrations/0020_account_access.sql", "tendriller:docs/tutorial/shared/helpers/home-recovery.mjs", "chronolog:packages/verify/src/home-recovery.test.ts", "tendriller:session/admission.mjs", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/PASSKEY_UNLOCK.md", "tendriller:docs/INFORMATION_SHARING.md"]
 ---
 
 # Open a private page on a new device with a passkey
