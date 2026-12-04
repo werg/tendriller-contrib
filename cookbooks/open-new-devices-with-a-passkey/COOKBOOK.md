@@ -8,7 +8,7 @@ choices: ["One account-wide passkey or one per page", "Offer the passkey or keep
 capabilities: []
 evidence: "explained"
 related: ["join-across-devices", "choose-page-governance", "setup-social-recovery"]
-sources: ["tendriller:session/keyring.mjs", "tendriller:session/admission.mjs", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/PASSKEY_UNLOCK.md", "tendriller:docs/INFORMATION_SHARING.md"]
+sources: ["tendriller:session/keyring.mjs", "tendriller:session/home-recovery.mjs", "chronolog:packages/verify/src/home-recovery.test.ts", "tendriller:session/admission.mjs", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/PASSKEY_UNLOCK.md", "tendriller:docs/INFORMATION_SHARING.md"]
 ---
 
 # Open a private page on a new device with a passkey
@@ -135,3 +135,15 @@ page grants and already-downloaded content cannot be removed by this action.
 The Home member-list action also removes Home membership; the connected-page
 list can retire page access directly. Earlier ungrouped entries are not silently
 associated. Changed Rust proof images require new receipts before ZK qualification.
+
+A lost device leaves admission immediately. Private groups awaiting a holder suspend writes under the exposed epoch. An admitted browser’s durable writes and reads remain independent of agent availability.
+
+In Personal Home, **Home recovery** offers a passkey, an offline code, or explicit account storage. Account storage lets sign-in restore a manager on a replacement device. Set up recovery before linking private pages to the Home recipient.
+
+## Personal Home recovery and management
+
+Personal Home recovery also restores the ability to replace lost managers and change recovery settings. An active recovery code opens the explicitly shared Home keys and endorses a native `recoverController` command. The new device self-admits against its verified, Home-only `home:owner` grant before retaining its ordinary lockboxes. Every participant derives this from signed operations. No online manager or asserted state is required.
+
+The code remains active until disabled, replaced or invalidated by a controller-policy change. Disabling it stops future key distribution and rotates exposed keys while retaining the recovered manager's independent grant. Explain that possession grants full Home management. A hosted account copy explicitly allows the service to recover Home and read the private content linked to recovery; a client-encrypted passkey copy and an offline code keep the recovery key private. Do not silently enable hosted recovery.
+
+Turning on Paranoid Mode retires existing recovery methods and deletes server copies. A manager can then enroll a new user-held code for peerless Home recovery.

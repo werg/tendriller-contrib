@@ -66,3 +66,5 @@ Hosted MCP, `tendril mcp-stdio` and `tendril source` share one tool table (`SOUR
 1. `source_refs`, `source_branches`, `source_tree` and `source_read` to inspect branches, published branch policies/routes, and files (listings are paginated with `cursor`); `source_branch_policy` and `source_route` change a branch's policy and who lands on it.
 2. `source_log` and `source_diff` to inspect history and changes; `source_publication` (with optional `branch`) to see which commit tree a branch's served release was built from (`drift`).
 3. `source_commit` with `{ patch: { 'page.mjs': '...', 'old.mjs': null }, message, expectedOldSha, dryRunReducerPath: 'domain.mjs', operationId }` to dry-run any changed reducer in QuickJS and commit; `source_delete_ref` and `source_default_branch` to manage refs and the default branch. Keep `operationId` on retry: the first outcome is returned.
+
+An encrypted branch keeps its selected release revision through a group rotation. Publish a new commit when the application changes. Rotation alone does not require another Git push.

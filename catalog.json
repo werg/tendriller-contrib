@@ -1513,6 +1513,8 @@
       ],
       "sources": [
         "tendriller:session/keyring.mjs",
+        "tendriller:session/home-recovery.mjs",
+        "chronolog:packages/verify/src/home-recovery.test.ts",
         "tendriller:session/admission.mjs",
         "tendriller:docs/tutorial/shared/helpers/passkey.mjs",
         "tendriller:docs/tutorial/shared/helpers/devices-view.mjs",
@@ -2411,6 +2413,9 @@
         "tendriller:scripts/examples/verified-sharing.mjs",
         "chronolog:docs/VERIFIED_SHARING.md",
         "chronolog:packages/peer-session/src/key-groups.ts",
+        "chronolog:packages/peer-session/src/native-authority.ts",
+        "chronolog:packages/verify/src/home-recovery.test.ts",
+        "chronolog:packages/verify/src/peerless-removal.test.ts",
         "chronolog:packages/protocol/src/receive-bridge.ts",
         "tendriller:session/home-sharing.mjs",
         "tendriller:docs/INFORMATION_SHARING.md"
@@ -2500,8 +2505,8 @@
     },
     {
       "id": "store-lazy-peer-media",
-      "title": "Store rich media lazily over P2P without bloating host storage",
-      "summary": "Use Chronolog's unified session.content pipe for encrypted or public chunked blobs pulled on demand from peers, alongside peer-backed $publications history.",
+      "title": "Keep attachments available across devices",
+      "summary": "Store compact references in the log, retain private ciphertext on the blind mirror, and fetch verified media only when needed.",
       "group": "Collect evidence",
       "tags": [
         "media",
@@ -2511,9 +2516,9 @@
         "publications"
       ],
       "choices": [
-        "Private epoch-encrypted blobs vs public hash-addressed blobs",
-        "Keyed-convergent deduplication vs randomized per-upload nonces",
-        "Peer-backed history recovery when the host prunes older R2 versions"
+        "Mirrored private attachments or deliberate peer-only storage",
+        "Who can decrypt the selected key group",
+        "Deduplication or randomized encryption"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -2523,12 +2528,20 @@
         "publish-coherent-updates"
       ],
       "sources": [
-        "tendriller:session/publication-blobs.mjs"
+        "tendriller:docs/tutorial/shared/helpers/lazy-media.mjs",
+        "tendriller:session/attachments.mjs",
+        "tendriller:session/ciphertext-mirror.mjs",
+        "tendriller:server/src/retained-cas.ts",
+        "tendriller:scripts/test/attachments.test.mjs",
+        "tendriller:session/private-publication.mjs",
+        "tendriller:session/publication-blobs.mjs",
+        "chronolog:packages/peer-session/src/content.ts",
+        "chronolog:packages/materializer/src/std/retention.ts"
       ],
       "path": "cookbooks/store-lazy-peer-media/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/store-lazy-peer-media/COOKBOOK.md. Use Chronolog's unified session.content pipe for encrypted or public chunked blobs pulled on demand from peers, alongside peer-backed $publications history. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/store-lazy-peer-media/COOKBOOK.md. Store compact references in the log, retain private ciphertext on the blind mirror, and fetch verified media only when needed. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "teams-and-cross-log-delegation",

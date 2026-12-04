@@ -72,3 +72,5 @@ original request and cannot be replaced from that panel.
 ## Live open-write public Tendrils
 
 On public collaborative pages (`openWrite: true`), pass `openWrite: true` to `mountPublicStarterBar`: visitors collaborate directly in the shared public Chronolog while keeping a **Fork my own copy** and **Inspect source** action in the header.
+
+A private fork can keep encrypted attachments available after the originating browser closes. Wait for attachment availability to report that the full ciphertext reached the mirror before closing that browser.

@@ -205,3 +205,5 @@ Cross-log observations remain provisional over authenticated finite coverage. Hi
 A sequence proof establishes a computation over explicit covered operations, not globally complete history or finality. New evidence still requires union reconciliation and can invalidate an older proved result. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
 
 An exact-recipient invitation capsule does not finalize authorization or retract secrets already disclosed. Pending key-receipt permission is separate from target membership; native source revocation and newly learned evidence can invalidate either. Treat successful offline self-admission as provisional and preserve exposure evidence until fresh key rotation removes the risk.
+
+A group with an outstanding removal rotation rejects new writes under the suspended epoch. A holder can complete the rotation independently of the history-admission schedule.
