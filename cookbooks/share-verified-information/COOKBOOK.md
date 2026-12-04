@@ -187,3 +187,11 @@ page grants and already-downloaded content cannot be removed by this action.
 The Home member-list action also removes Home membership; the connected-page
 list can retire page access directly. Earlier ungrouped entries are not silently
 associated. Changed Rust proof images require new receipts before ZK qualification.
+
+## Proof fixture qualification
+
+Actual-receipt tests pin a coherent fixture bundle and its compiled verifier by
+hash. Receipts qualified against that verifier do not qualify subsequently
+changed guest source. Rebuilding the device-group or delegation guest semantics
+requires new image pins and fresh receipts; never mix independently regenerated
+witness metadata with older linked receipts.
