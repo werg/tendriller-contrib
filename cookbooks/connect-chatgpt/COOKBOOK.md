@@ -171,6 +171,11 @@ nothing reaches the chat unless it calls a tool.
 
 ## Worked example: a kitchen assistant
 
+Identify your current harness first and use its [setup and receive route](../../guides/connected-app-setup.md#choose-your-harnesss-receive-route).
+Codex, Claude Code and Antigravity each have a native harness guide; a ChatGPT
+or MCP client may instead have scheduled or on-demand access. Verify what
+receives the kitchen request, not just what opens the page.
+
 If the creating agent is a ChatGPT Dot, do not stop at publication. After the
 owner claims the page, use the [Dot scheduled listener setup](https://github.com/werg/tendriller/blob/HEAD/docs/CHATGPT_INTEGRATION.md#scheduled-listener-for-dots)
 when the retained workspace, schedule and authorized private destination are

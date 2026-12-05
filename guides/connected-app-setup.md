@@ -272,6 +272,21 @@ to distinguish mechanisms from features deployed by that host. For a Dot
 with a supported scheduler and retained workspace, see the
 [scheduled listener fallback](https://github.com/werg/tendriller/blob/HEAD/docs/CHATGPT_INTEGRATION.md#scheduled-listener-for-dots).
 
+### Choose your harness's receive route
+
+Identify your current harness, then open its setup guide before choosing a
+listener. Use the [agent platform guides](https://tendriller.dev/agents) on the
+hosted service or the selected origin's advertised guide. Check the installed
+version and its permission model, not just the harness name.
+
+| Current harness | Where to start |
+| --- | --- |
+| Codex CLI | Follow [session-page harness setup](https://github.com/werg/tendriller/blob/HEAD/docs/SESSION_PAGES.md#harness-integration--pushing-page-messages-into-the-session) for hooks or an armed waiter. For a qualified daemon-managed thread, use the [conversation delivery guide](https://github.com/werg/tendriller/blob/HEAD/docs/CONVERSATION_DELIVERY.md) to test active steering and separate idle queue/resume. |
+| Claude Code or Antigravity | Follow [session-page harness setup](https://github.com/werg/tendriller/blob/HEAD/docs/SESSION_PAGES.md#harness-integration--pushing-page-messages-into-the-session) for the matching hooks and waiter or bridge. Test when input arrives in that harness, and when it stops. |
+| ChatGPT Dot | If native wake is unverified, use the bounded scheduled setup below when authorized and supported. |
+| Hosted MCP client | Follow the [MCP agent guide](https://github.com/werg/tendriller/blob/HEAD/docs/MCP_AGENT_GUIDE.md) for connected queries or on-demand catch-up. Only a separate, verified worker or host route can do unattended work. |
+| Persistent native worker or unlisted harness | Use the [host capability matrix](https://github.com/werg/tendriller/blob/HEAD/docs/CONVERSATION_DELIVERY.md#qualify-the-host-during-setup) and the [resuming-agent cookbook](../cookbooks/connect-resuming-agent/COOKBOOK.md). Choose an enrolled participant and a supported receiver; test delivery to the intended worker or conversation rather than assuming a running process wakes it. |
+
 ### Set up a Dot when native wake is unavailable
 
 1. Confirm the selected host and installed kit expose the supported adapter,
