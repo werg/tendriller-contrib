@@ -19,8 +19,10 @@ beside the original question. The person should still understand the status if
 the chat cannot wake automatically, the page is disconnected from the assistant,
 or a recovery excludes the operation.
 
-Start with the smallest route that supports the task, then expose the other
-routes through capability discovery and clear failure messages. Reading this
+Connect the smallest authorized receive route that supports the task by default.
+Skip the route only if the person opts out or the app clearly does not need
+agent-facing interaction. Cover explicit requests and meaningful app-defined
+updates, not all app activity. Then expose fallbacks with clear status. Reading this
 cookbook grants no account, device or outbound-data permission. Its end-to-end
 evidence remains **explained**: native/MCP round-trip checks do not substitute for
 a live deployment with a real assistant turn. See core's
@@ -75,6 +77,7 @@ binding.
 | Hosted MCP tools | Ask the current chat to inspect state, run an approved command or catch up with `read_application_events` | Account linking, the page connected to that OAuth grant on `/connections`, declared tool allowlists | The host-trusted participant answers only while the chat calls it; a successful tool connection does not wake a chat, and Tendriller has no event subscription or webhook route |
 | Mounted MCP Apps card (`open_tendriller_inbox`) | Review connected pages and their feed, then deliberately press **Handle in this chat** | A compatible MCP Apps host, allowed tool calls and message capability | Closing or hiding the card removes any availability assumption; other hosts get a text summary |
 | Native CLI / JSON-lines participant | Let an implementing agent query and command the application directly | Public session archive, its own enrolled device, reachable peers and retained local storage | A temporary process stops when its environment ends |
+| Authorized scheduled listener | Check retained requests at known intervals in the intended private conversation | A compatible scheduler, retained admitted participant and page-bound checkpoint; use the [Dot fallback](https://github.com/werg/tendriller/blob/HEAD/docs/CHATGPT_INTEGRATION.md#scheduled-listener-for-dots) where supported | No push between runs; a custom event type may need a driver. Verify the actual cadence and a scheduled probe. |
 | Codex thread receiver | Inject retained page work into the observed active turn, or queue/resume while idle | A compatible installed host, exact store/daemon/thread binding, one supervised receiver and observed active/idle rehearsals | Plain `codex queue` waits while a turn is busy. Steer/queue admission alone does not prove handling, receipt or answer; another server or per-page agent is not automatically the same conversation |
 | Manual reference handoff | Copy application/request identifiers into a connected assistant chat | A retained request and a later authorized tool-capable chat | The person initiates the turn; copied identifiers grant no access |
 | Local voice, photo or realtime input | Draft or analyze explicitly captured input before creating a domain request | Device consent and the application's selected sensor/provider route | Continuous media should use its own transport and budget, not event reads |
@@ -167,6 +170,20 @@ event identity when a later operation changes the history. There is no push:
 nothing reaches the chat unless it calls a tool.
 
 ## Worked example: a kitchen assistant
+
+Identify your current harness first and use its [setup and receive route](../../guides/connected-app-setup.md#choose-your-harnesss-receive-route).
+Codex, Claude Code and Antigravity each have a native harness guide; a ChatGPT
+or MCP client may instead have scheduled or on-demand access. Verify what
+receives the kitchen request, not just what opens the page.
+
+If the creating agent is a ChatGPT Dot, do not stop at publication. After the
+owner claims the page, use the [Dot scheduled listener setup](https://github.com/werg/tendriller/blob/HEAD/docs/CHATGPT_INTEGRATION.md#scheduled-listener-for-dots)
+when the retained workspace, schedule and authorized private destination are
+available and native wake is not. A custom `assistant.help_requested` event
+needs a driver that reads that event; it is not automatically part of the
+standard owner-chat inbox. Test a real harmless kitchen request through a
+scheduled run and disclose the delay. The example below describes the
+on-demand path for a host without verified listening.
 
 Bind each assistance request to the original `cookingStepEventId` and the step
 ID from the same `kitchenContext` snapshot: retain the exact source event
