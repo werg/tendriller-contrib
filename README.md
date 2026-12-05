@@ -64,9 +64,9 @@ person opts out or the application clearly has no agent-facing interaction.
 Browser-first data enrollment does not remove this step. Follow the
 [receive-route handoff checklist](guides/connected-app-setup.md#connect-the-page-back-to-the-creating-agent-by-default)
 to test the actual coverage and explain live, scheduled, manual or unavailable
-delivery. For a ChatGPT Dot without native wake, start with the
-[scheduled listener setup](https://github.com/werg/tendriller/blob/HEAD/docs/CHATGPT_INTEGRATION.md#scheduled-listener-for-dots)
-once the owner has claimed the page and scheduling is authorized and supported.
+delivery. **Identify your current agent harness, then read its setup guide** in
+[Agent platform guides](https://tendriller.dev/agents) before choosing a listener.
+Use [the host capability matrix](https://github.com/werg/tendriller/blob/HEAD/docs/CONVERSATION_DELIVERY.md#qualify-the-host-during-setup) if your harness isn't listed or its capabilities differ.
 Then use the relevant cookbook for task-specific choices and checks.
 
 ## Browse the cookbooks
