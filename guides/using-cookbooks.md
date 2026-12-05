@@ -21,9 +21,13 @@ specific missing host/release capability instead of rebuilding unrelated sources
 
 Reuse the starter's workspace commands and browser bootstrap/provisioning helpers
 when that exact host/release supplies them. Keep the agent credential and
-`.tendriller/` private. Run `npm run agent` only when native participation, control
-notices or an agent tool is wanted: the one optional agent program serves every
-page's control traffic, and browser Save never depends on it. Preserve exact
+`.tendriller/` private. Connect an
+authorized page-to-agent receive route by default unless the person opts out or
+the application clearly has no agent-facing interaction. The
+[handoff checklist](connected-app-setup.md#connect-the-page-back-to-the-creating-agent-by-default)
+shows how to test the route and disclose its limits. If it needs
+`npm run agent`, the one workspace program serves the pages' control traffic;
+browser Save never depends on it. Preserve exact
 operation identities while a result is uncertain. The program promises no future
 wake and no restoration of lost private storage.
 

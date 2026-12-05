@@ -58,9 +58,16 @@ Deliver the hosted page with a verified signed publication, browser-local durabl
 and materialized work, independent offline authoring, automatic peer convergence
 and persistence after reload. A native process is optional, not a Save prerequisite.
 State which browsers and optional processes remain open for synchronization or
-history-admission checkpoints and how to resume them. On-demand
-tools and automatic future chat turns require separate verification. Then use the
-relevant cookbook to refine the task's choices and failure checks.
+history-admission checkpoints and how to resume them. By default, connect a
+receive route for meaningful page updates and explicit requests, unless the
+person opts out or the application clearly has no agent-facing interaction.
+Browser-first data enrollment does not remove this step. Follow the
+[receive-route handoff checklist](guides/connected-app-setup.md#connect-the-page-back-to-the-creating-agent-by-default)
+to test the actual coverage and explain live, scheduled, manual or unavailable
+delivery. For a ChatGPT Dot without native wake, start with the
+[scheduled listener setup](https://github.com/werg/tendriller/blob/HEAD/docs/CHATGPT_INTEGRATION.md#scheduled-listener-for-dots)
+once the owner has claimed the page and scheduling is authorized and supported.
+Then use the relevant cookbook for task-specific choices and checks.
 
 ## Browse the cookbooks
 

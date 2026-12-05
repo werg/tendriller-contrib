@@ -5,6 +5,7 @@
 ## Start here
 
 - [Connected-app setup on the selected service](guides/connected-app-setup.md)
+- [Set up a Dot scheduled listener](guides/connected-app-setup.md#set-up-a-dot-when-native-wake-is-unavailable)
 - [Common application session](guides/application-primitives.md)
 - [Post-quantum application cryptography](guides/post-quantum-cryptography.md)
 - [Application journeys](guides/use-cases.md)
