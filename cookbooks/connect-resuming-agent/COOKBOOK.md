@@ -14,11 +14,15 @@ related: ["recover-outdated-work", "resume-across-sessions", "choose-interruptio
 
 Use this when a page expects requests to reach an agent during its current turn or to resume that same conversation after the turn ends. A running process, HTTP success, or an open WebSocket proves only one transport stage. The person needs the intended conversation to resume, handle their request, and leave a useful outcome. If the host has no dependable wake mechanism, use an explicitly supported schedule with its disclosed delay, or let the person invoke the connected chat. A dashboard that needs no conversation can avoid this dependency.
 
-An ordinary request to connect a page can use on-demand tools without this
-background requirement. Start with [connected-app setup](../../guides/connected-app-setup.md)
-and [assistant route choices](../connect-chatgpt/COOKBOOK.md). This cookbook's
-automatic-delivery checks apply only when that capability is promised; opening
-a native participant does not add a wake API to the surrounding chat host.
+By default, connect a real receive route for meaningful page-to-agent work,
+unless the person opts out or the application clearly has none. This includes
+explicit Assistant requests and actionable app-defined events, not every edit.
+Browser-first data creation does not connect a receiver or make one unnecessary.
+Start with [connected-app setup](../../guides/connected-app-setup.md#connect-the-page-back-to-the-creating-agent-by-default)
+and [assistant route choices](../connect-chatgpt/COOKBOOK.md). Use this cookbook's
+automatic-delivery checks for a live or scheduled promise. If only on-demand
+reads are possible, verify that route and say the agent is not listening in the
+background. Opening a native participant does not add a wake API to the host.
 
 ## Design the person's delivery experience first
 

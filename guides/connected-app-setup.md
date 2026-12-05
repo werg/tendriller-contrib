@@ -84,8 +84,9 @@ page. The agent is not a per-page identity. Check that the execution environment
 can run Node 24 and retain the private `.tendriller/` folder, then register the
 agent once, choosing the route the selected host supports. The intended route is:
 
-**register the agent once → create the page → choose policy → publish signed UI →
-owner sign-in → initialize browser locally → author and replicate → verify**.
+**register the agent once → create the page → choose policy and a receive route →
+publish signed UI → owner sign-in and device admission → verify browser work and
+the page-to-agent path**.
 
 | Route | Use when | Result |
 | --- | --- | --- |
@@ -192,7 +193,7 @@ selected host's matching guide and complete release. A missing endpoint,
 incompatible storage or absent release remains an explicit upgrade boundary; this
 guide does not establish deployment.
 
-### Run one optional agent program for every page
+### Run the workspace agent when the chosen route needs it
 
 `npm run agent` (`tendril agent run`) is the workspace's one optional long-running
 native session owner. It keeps one control-only hub connection for setup notices,
@@ -200,9 +201,9 @@ discovery, invitations and WebRTC rendezvous (and the optional assistant adapter
 stream) of every granted page, and opens one Chronolog session per page it has
 been provisioned for, each with its own device store signed by the shared key.
 Application sync data keeps direct per-page connections. Other commands are short
-invocations that attach to it: `tendril --page <slug> <command>`. Start it only
-when native participation, control notices or an agent tool is wanted; browser
-Save, reload and offline work never need it. A separate assistant worker or
+invocations that attach to it: `tendril --page <slug> <command>`. Start it for a native receive
+route when the installed release requires it. Other receive routes may not
+need it. Browser Save, reload and offline work never need it. A separate assistant worker or
 host-delivery bridge has its own supervised lifetime. The native owner may stay
 connected when that worker is stopped; it must not advertise the worker's request
 topics or renew its listening state.
@@ -232,13 +233,79 @@ troubleshooting guide. A host credential or grant is not new data membership or
 assistant consent. Never retry an uncertain registration by automatically issuing
 another secret, and never create another page to work around a credential problem.
 
-## Qualify conversation delivery during setup
+## Connect the page back to the creating agent by default
 
-When the requested result includes unattended replies in an existing conversation,
-read the selected service's `/docs/CONVERSATION_DELIVERY.md` (or
-`tendril_guide` topic `conversation` when advertised) before promising wake.
-Use the [maintained source guide](https://github.com/werg/tendriller/blob/HEAD/docs/CONVERSATION_DELIVERY.md)
-to distinguish available mechanisms from features deployed by that host.
+For a page an agent creates, set up and connect a route back to that agent as
+part of delivery. Skip it only when the person opts out or the application is
+clearly static, passive or self-contained and has no agent-facing interaction.
+A recipe viewer can stand alone; a kitchen companion that takes questions or
+asks for help with a timed step needs a receive route. Ask a focused question
+only if scope, permissions or delivery expectations are unclear.
+
+Browser-first initialization decides who creates the data root, not whether an
+agent should receive work. Plan or prepare the route before handing over the
+signed URL; if claim, enrollment or permission review blocks setup, tell the
+owner what is pending and resume connection and verification once that step is
+done. Do not silently drop listening because browser Save works without a
+native process. Conversely, sign-in, a page grant, an open socket or an
+enrolled native participant alone do not prove an agent is receiving.
+
+Choose only authorized, meaningful events the app expects the agent to handle:
+addressed Assistant requests and app-defined signals such as a relevant threshold,
+review request or stalled step. Use a retained operation or event for any work
+that must survive a disconnect; a transient signal is only live. Do not forward
+every edit, presence ping, raw sensor stream or unrelated private data. Keep
+contents in the page and use a safe reference for a recipient to reread with
+its actual grant. Unattended schedules, hosted MCP access and external delivery
+still require the appropriate authorization.
+
+| Selected host supports | Set up and verify | Report |
+| --- | --- | --- |
+| A live receiver bound to the intended agent or conversation | Connect it, check retained pending work, and send a harmless page-originated probe through the actual handler. Where idle wake is required, rehearse it separately. | Which events reach it and how long the receiver is available. |
+| A supported, authorized schedule but no verified idle wake | Configure a bounded check using the exact page and private destination. Verify the saved cadence and a scheduled run handling a real probe. | Expected delay and coverage windows, not push between turns. |
+| On-demand reads or explicit handoff only | Connect and verify the authorized read or handoff with a retained probe. Keep pending work visible with a clear recovery action. | Manual or on-demand only; the agent is not listening in the background. |
+| No authorized working route | Preserve requests if supported; identify the missing grant, host capability or deployment. | Not listening. Do not present publication alone as a connected handoff. |
+
+Use the selected service's `/docs/CONVERSATION_DELIVERY.md` (or
+`tendril_guide` topic `conversation` when advertised) and the [maintained source guide](https://github.com/werg/tendriller/blob/HEAD/docs/CONVERSATION_DELIVERY.md)
+to distinguish mechanisms from features deployed by that host. For a Dot
+with a supported scheduler and retained workspace, see the
+[scheduled listener fallback](https://github.com/werg/tendriller/blob/HEAD/docs/CHATGPT_INTEGRATION.md#scheduled-listener-for-dots).
+
+### Choose your harness's receive route
+
+Identify your current harness, then open its setup guide before choosing a
+listener. Use the [agent platform guides](https://tendriller.dev/agents) on the
+hosted service or the selected origin's advertised guide. Check the installed
+version and its permission model, not just the harness name.
+
+| Current harness | Where to start |
+| --- | --- |
+| Codex CLI | Follow [session-page harness setup](https://github.com/werg/tendriller/blob/HEAD/docs/SESSION_PAGES.md#harness-integration--pushing-page-messages-into-the-session) for hooks or an armed waiter. For a qualified daemon-managed thread, use the [conversation delivery guide](https://github.com/werg/tendriller/blob/HEAD/docs/CONVERSATION_DELIVERY.md) to test active steering and separate idle queue/resume. |
+| Claude Code or Antigravity | Follow [session-page harness setup](https://github.com/werg/tendriller/blob/HEAD/docs/SESSION_PAGES.md#harness-integration--pushing-page-messages-into-the-session) for the matching hooks and waiter or bridge. Test when input arrives in that harness, and when it stops. |
+| ChatGPT Dot | If native wake is unverified, use the bounded scheduled setup below when authorized and supported. |
+| Hosted MCP client | Follow the [MCP agent guide](https://github.com/werg/tendriller/blob/HEAD/docs/MCP_AGENT_GUIDE.md) for connected queries or on-demand catch-up. Only a separate, verified worker or host route can do unattended work. |
+| Persistent native worker or unlisted harness | Use the [host capability matrix](https://github.com/werg/tendriller/blob/HEAD/docs/CONVERSATION_DELIVERY.md#qualify-the-host-during-setup) and the [resuming-agent cookbook](../cookbooks/connect-resuming-agent/COOKBOOK.md). Choose an enrolled participant and a supported receiver; test delivery to the intended worker or conversation rather than assuming a running process wakes it. |
+
+### Set up a Dot when native wake is unavailable
+
+1. Confirm the selected host and installed kit expose the supported adapter,
+   and establish the authorized page, exact private conversation, permitted
+   events and expected delay. After the owner opens and claims the page,
+   provision the retained participant. Do not equate signed publication with
+   this admission.
+2. Follow the [core Dot setup commands](https://github.com/werg/tendriller/blob/HEAD/docs/CHATGPT_INTEGRATION.md#scheduled-listener-for-dots)
+   to use the page-bound inbox checkpoint and bounded scheduled listener.
+   Use the bundled owner-chat adapter only for its documented inbox shape;
+   meaningful application events outside it need a scope-limited driver. Do
+   not reinitialize over pending requests or launch a detached daemon.
+3. Save and verify the schedule. Submit a harmless request from the page and
+   verify that a scheduled run delivers it in the chosen private conversation.
+   Keep the handled checkpoint separate from the read result; acknowledge only
+   after the destination accepts delivery. Keep empty checks silent. Tell the
+   person the actual cadence and that nothing wakes between scheduled runs.
+   If a required grant, adapter or scheduler is missing, verify an on-demand
+   fallback and label it as such.
 
 For Codex, inspect the installed CLI and the intended thread's store/daemon.
 Plain `codex queue --thread UUID --message TEXT --resume` submits to an existing
@@ -279,8 +346,12 @@ Demonstrate all of the following with real participants:
 - Persistence after reload of identity, keys, local state and exact uncertain
   operations; no silently retimestamped retry.
 - Honest independent stored, materialized, retained and finalized facts.
-- If requested, an authorized assistant round trip and an actual browser-signed
-  history checkpoint, not just a configured role or a connected socket.
+- Unless explicitly opted out or clearly out of scope, a harmless app-originated
+  event received and handled through the intended route, with the receipt or
+  result visible where appropriate. Test the actual coverage mode; if blocked,
+  name the open prerequisite and do not claim listening.
+- If history checkpoints are part of the task, an actual browser-signed
+  checkpoint, not just a configured role or a connected socket.
 
 Use reactively derived domain views, not a JSON editor or appended arrival log.
 Keep unsent drafts, stable selection, keyboard focus and deep links while incoming
@@ -293,8 +364,9 @@ frontier can be excluded. Retain the original intent visibly; do not silently
 retimestamp it. A missing checkpoint signer cannot block ordinary local
 provisional work.
 
-If an assistant round trip was requested, verify an authorized query or command
-through its adapter and keep the original operation identity through an uncertain
+For an agent-facing round trip, send a harmless probe from the page itself,
+verify its authorized read and any correlated receipt, and keep the original
+operation identity through an uncertain
 response (`npx tendril --page <slug> operation ID`). Name an uncompleted browser,
 account or permission step precisely; file generation alone is not that
 observation.
