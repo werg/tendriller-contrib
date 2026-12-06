@@ -817,7 +817,7 @@
       ],
       "sources": [
         "tendriller:docs/SELF_HOSTED_SOURCE.md",
-        "tendriller:session/source.mjs",
+        "tendriller:contract/source.mjs",
         "tendriller:tools/cli/lib/source-git.mjs",
         "tendriller:tools/cli/bin/git-remote-tendril.mjs",
         "tendriller:server/src/mcp-participant.ts",
@@ -1576,7 +1576,7 @@
         "setup-social-recovery"
       ],
       "sources": [
-        "tendriller:session/keyring.mjs",
+        "tendriller:contract/keyring.mjs",
         "tendriller:session/home-recovery.mjs",
         "tendriller:scripts/test/home-recovery.test.mjs",
         "tendriller:server/src/accounts/access.ts",
@@ -2487,7 +2487,7 @@
         "chronolog:packages/verify/src/live-session-witness.test.ts",
         "chronolog:packages/peer-session/src/proofs.ts",
         "tendriller:docs/SECURITY_VERIFICATION.md",
-        "tendriller:server/src/control-mirror.ts",
+        "tendriller:server/src/control/mirror.ts",
         "tendriller:server/migrations/0022_control_mirror_revision.sql",
         "tendriller:server/test/control-mirror.public.test.ts",
         "tendriller:server/test/control-mirror-chaos.public.test.ts",
@@ -2507,7 +2507,7 @@
         "chronolog:packages/verify/src/outbox-observation.test.ts",
         "chronolog:packages/verify/src/observation-interpretation.test.ts",
         "chronolog:packages/peer-session/src/observation-errors.ts",
-        "tendriller:server/src/authority.ts",
+        "tendriller:server/src/control/engine.ts",
         "tendriller:server/src/sync-store.ts",
         "tendriller:server/test/control-replay.public.test.ts",
         "chronolog:packages/verify/src/observation-reconciliation-work.test.ts",
