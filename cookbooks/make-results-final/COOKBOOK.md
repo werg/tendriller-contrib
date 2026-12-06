@@ -42,35 +42,52 @@ when a later interpretation changes present applicability.
 
 Choose **`$admission.schedule`** when periodic author-time checkpoints are enough.
 Choose **`consensus` + `executionEnvironment: 'on-log'`** when you need continuous
-input settlement, fresh `session.settledReadView()` captures, optional Raft/BFT
+input settlement, fresh `session.settledReadView({ scope })` captures, optional Raft/BFT
 drivers, or prefix-stable irreversible external effects.
 
-Configure the consensus verifier in the application's authenticated genesis contract
+Consensus can cover `'public'`, whole `'log'`, a **disjoint public topic partition**
+(`{ kind: 'topics', topics: ['orders', 'effects'] }` — keeping other topics like `notes`
+open and eventually consistent while `TopicKernel` enforces read/write isolation), or an
+**encrypted key group** on a private log (`{ kind: 'group', group }`). Multiple disjoint
+committees can coexist in one log. Configure them in genesis
 (`createLogGenesis` / `createPageGenesis({ consensus, executionEnvironment: 'on-log' })`),
-or activate it monotonically after genesis via `$admission` (write-once; cannot be
-downgraded or removed once active):
+or activate them monotonically after genesis via `$admission` (write-once per scope; cannot
+overlap, downgrade, or be removed once active):
 
 ```js
-// Post-genesis monotonic activation (admin or multisig):
+// Post-genesis monotonic activation for one topic partition (admin or multisig):
 await (await session.admission.activateConsensus({
-  scope: 'log',
+  scope: { kind: 'topics', topics: ['orders', 'effects'] },
   members: [validatorA, validatorB, validatorC],
   threshold: 2,
 })).materialized();
 
-// Capture a coherent settled read view (always close() when done):
-const settled = await session.settledReadView();
+// Capture a coherent settled read view for that scope (always close() when done):
+const settled = await session.settledReadView({
+  scope: { kind: 'topics', topics: ['orders', 'effects'] },
+});
 if (settled.kind === 'settled') {
   try {
     const { stability, frontier } = settled.capture;
     const balance = await settled.capture.query('orders', { query: 'summary' });
-    // stability === 'prefix' only when executionEnvironment === 'on-log',
-    // standard chronological interpretation, and complete certified inputs.
+    // stability === 'prefix' when executionEnvironment === 'on-log', complete certified
+    // inputs, and a prefix-stable interpreter:
+    // - chronological (default),
+    // - mode: 'order-key' with primary: 'authorTimestampMs', or
+    // - mode: 'append-only' (built-in settlementOrder or custom orderBatch SMR).
   } finally {
     await settled.capture.close();
   }
 }
 ```
+
+### Choose the interpreter mode to match your ordering semantics
+
+Three algebraic interpreter modes share the same `TopicKernel`:
+
+- **`mode: 'order-key'`** (default for `chronological`): pure per-fact `orderKey(fact, ctx)` returns a canonical sort-key tuple or `null` (omit), cached O(1) per `opId` with incremental insertion, suffix-only rewinds, and checkpoint folding. Set `primary: 'authorTimestampMs'` to qualify for `stability: 'prefix'` and sealed external effects; omit `primary` (e.g., Lamport or priority ordering) for incremental execution with honest `stability: 'membership'`.
+- **`mode: 'append-only'`** (built-in `chronolog/interpretation:settlementOrder` or custom per-height `orderBatch(facts, ctx)`): height-monotonic SMR batch execution where each accepted settlement height strictly appends after previous heights with zero settled rewinds, O(1) incremental batching, checkpoint folding, and `stability: 'prefix'`.
+- **`mode: 'derive'`**: general full-cut retrospective interpreter (`stability: 'membership'`).
 
 Its code and configuration determine which evidence closes which input
 domain, how epochs change, and what claims a certificate actually establishes.
