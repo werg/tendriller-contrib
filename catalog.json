@@ -322,12 +322,16 @@
       "tags": [
         "data-model",
         "authority",
-        "retention"
+        "retention",
+        "space",
+        "multi-owner",
+        "defineApplicationSpace"
       ],
       "choices": [
         "Current value versus ordered history",
         "Authority, privacy, and record lifetime",
-        "View checkpoints versus handled-agent-work checkpoints"
+        "View checkpoints versus handled-agent-work checkpoints",
+        "One log with reducer topics versus a multi-owner ApplicationSpace"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -346,7 +350,9 @@
         "tendriller:docs/PROTOCOL.md",
         "chronolog:docs/SHARING.md",
         "chronolog:docs/ARCHITECTURE.md",
-        "chronolog:examples/seat-log.mjs"
+        "chronolog:examples/seat-log.mjs",
+        "chronolog:packages/peer-session/src/space-definition.ts",
+        "chronolog:packages/peer-session/src/space.ts"
       ],
       "path": "cookbooks/choose-data-model/COOKBOOK.md",
       "runnable": false,
@@ -1379,12 +1385,20 @@
         "crdt",
         "ledger",
         "allowances",
-        "agents"
+        "agents",
+        "consensus",
+        "settlement",
+        "settledReadView",
+        "effects",
+        "on-log",
+        "raft",
+        "bft"
       ],
       "choices": [
-        "Open history vs a scheduled history admission policy",
+        "Open history vs scheduled checkpoints vs on-log source settlement consensus",
         "Which checkpoint evidence closes author time (signed-frontier, threshold-quorum, member-quorum, optimistic-challenge, merkle-anchor, pinned-checkpoint)",
-        "Offline Escrow CRDT allowances via chronolog/ledger instead of consensus per spend"
+        "Offline Escrow CRDT allowances via chronolog/ledger instead of consensus per spend",
+        "Genesis consensus vs monotonic post-genesis activateConsensus()"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -1402,9 +1416,13 @@
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/SHARING.md",
         "chronolog:protocols/README.md",
-        "chronolog:packages/materializer/src/protocol-interpretation-host.ts",
-        "chronolog:packages/materializer/src/native-raft.ts",
-        "chronolog:packages/materializer/src/native-bft.ts"
+        "chronolog:packages/peer-session/src/session.ts",
+        "chronolog:packages/peer-session/src/consensus-driver.ts",
+        "chronolog:packages/peer-session/src/consensus-config.ts",
+        "chronolog:packages/authority/src/settlement.ts",
+        "chronolog:packages/peer-session/src/settled-view.ts",
+        "chronolog:packages/peer-session/src/effect-release.ts",
+        "chronolog:packages/peer-session/src/effect-delivery.ts"
       ],
       "path": "cookbooks/make-results-final/COOKBOOK.md",
       "runnable": false,
@@ -2105,6 +2123,7 @@
       "runnable": true,
       "snippets": [
         "cookbooks/run-a-peer-application/snippets/peer-conversation.mjs",
+        "cookbooks/run-a-peer-application/snippets/peer-query-witness.mjs",
         "cookbooks/run-a-peer-application/snippets/peer-task-board.mjs"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed requests, interpret exact input cuts, and build topic-owned event or SQL applications with pinned commands and queries. Reading this cookbook does not install software or activate a trusted capability."
@@ -2445,7 +2464,10 @@
         "privacy",
         "admission",
         "peers",
-        "proofs"
+        "proofs",
+        "witness",
+        "createWitness",
+        "verifyExecutionWitness"
       ],
       "choices": [
         "Disclose a replay witness or wait for a qualified private proof profile",
@@ -2461,6 +2483,9 @@
         "boot-and-reconnect-private-pages"
       ],
       "sources": [
+        "chronolog:docs/WITNESSES.md",
+        "chronolog:packages/verify/src/live-session-witness.test.ts",
+        "chronolog:packages/peer-session/src/proofs.ts",
         "tendriller:docs/SECURITY_VERIFICATION.md",
         "tendriller:server/src/control-mirror.ts",
         "tendriller:server/migrations/0022_control_mirror_revision.sql",

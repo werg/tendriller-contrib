@@ -3,12 +3,12 @@ id: "make-results-final"
 title: "Make bookings, checkouts and payouts final while editing stays offline"
 summary: "Keep editing instant and offline, but let a booking, checkout or payout become final so a late offline edit can't undo it: close history for that state with signed checkpoints, show each change as pending, final or too late, and give agents hard spending limits that work offline."
 group: "Coordinate state"
-tags: ["admission", "history", "checkpoints", "crdt", "ledger", "allowances", "agents"]
-choices: ["Open history vs a scheduled history admission policy", "Which checkpoint evidence closes author time (signed-frontier, threshold-quorum, member-quorum, optimistic-challenge, merkle-anchor, pinned-checkpoint)", "Offline Escrow CRDT allowances via chronolog/ledger instead of consensus per spend"]
+tags: ["admission", "history", "checkpoints", "crdt", "ledger", "allowances", "agents", "consensus", "settlement", "settledReadView", "effects", "on-log", "raft", "bft"]
+choices: ["Open history vs scheduled checkpoints vs on-log source settlement consensus", "Which checkpoint evidence closes author time (signed-frontier, threshold-quorum, member-quorum, optimistic-challenge, merkle-anchor, pinned-checkpoint)", "Offline Escrow CRDT allowances via chronolog/ledger instead of consensus per spend", "Genesis consensus vs monotonic post-genesis activateConsensus()"]
 capabilities: []
 evidence: "explained"
 related: ["guard-crdt-assumptions", "choose-page-governance", "work-offline-and-reconnect", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
-sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/materializer/src/protocol-interpretation-host.ts", "chronolog:packages/materializer/src/native-raft.ts", "chronolog:packages/materializer/src/native-bft.ts"]
+sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/peer-session/src/consensus-driver.ts", "chronolog:packages/peer-session/src/consensus-config.ts", "chronolog:packages/authority/src/settlement.ts", "chronolog:packages/peer-session/src/settled-view.ts", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline
@@ -38,30 +38,110 @@ unsupported; it must not be presented as a business rejection or a confirmed
 result. Historical receipts remain valid for the revisions they identify even
 when a later interpretation changes present applicability.
 
-## Use an agreement profile when a revision needs collective acceptance
+## Use the application's pinned settlement contract
 
-The native `NativeRaftReplica` and `NativeBftReplica` adapters share the same
-`ProtocolInterpretationHost` and production interpreter. Their accepted revision
-certificates separately cover agreement, interpretation and execution. Raft uses
-the fixed-epoch TiKV engine; BFT uses the full Malachite driver and validates a
-published candidate through the common executor before voting. Missing source
-bytes or an unsupported profile keep the candidate pending rather than turning
-it into an accepted result.
+Choose **`$admission.schedule`** when periodic author-time checkpoints are enough.
+Choose **`consensus` + `executionEnvironment: 'on-log'`** when you need continuous
+input settlement, fresh `session.settledReadView()` captures, optional Raft/BFT
+drivers, or prefix-stable irreversible external effects.
 
-A deployment must provide the pinned native engine, fixed committee, authenticated
-transport, private resource replication, and strictly durable fenced storage.
-Application sessions do not automatically provision a validator fleet. Use the
-native integration gate and its recorded runtime configuration when selecting
-this profile; a history-admission signature alone does not satisfy its certificate
-contract. Certified checkpoints can bring an offline replica forward only after
-independent replay and the shared frontier's explicit checkpoint checks. They
-preserve the signing fence and outstanding delivery obligations through restart.
+Configure the consensus verifier in the application's authenticated genesis contract
+(`createLogGenesis` / `createPageGenesis({ consensus, executionEnvironment: 'on-log' })`),
+or activate it monotonically after genesis via `$admission` (write-once; cannot be
+downgraded or removed once active):
 
-The maintained tests cover real native processes, ML-DSA signatures, SQLite
-persistence, catch-up and lost acknowledgments. These finite checks do not claim
-unbounded liveness. An unresolved BFT height has explicit resource bounds, and
-missing private continuation data can suspend progress. Surface those states as
-waiting for evidence or capacity, with the original operation still inspectable.
+```js
+// Post-genesis monotonic activation (admin or multisig):
+await (await session.admission.activateConsensus({
+  scope: 'log',
+  members: [validatorA, validatorB, validatorC],
+  threshold: 2,
+})).materialized();
+
+// Capture a coherent settled read view (always close() when done):
+const settled = await session.settledReadView();
+if (settled.kind === 'settled') {
+  try {
+    const { stability, frontier } = settled.capture;
+    const balance = await settled.capture.query('orders', { query: 'summary' });
+    // stability === 'prefix' only when executionEnvironment === 'on-log',
+    // standard chronological interpretation, and complete certified inputs.
+  } finally {
+    await settled.capture.close();
+  }
+}
+```
+
+Its code and configuration determine which evidence closes which input
+domain, how epochs change, and what claims a certificate actually establishes.
+The session's common admission path verifies that evidence before constructing
+the final view. Driver messages and host-maintained status do not bypass the
+on-log verifier.
+
+Use `session.settledReadView()` when a workflow needs the verified frontier and
+its computed view together. A successful capture retains one coherent final
+revision, frontier, membership coverage and bound program description. Release
+the capture when the workflow finishes. Its `prefix` stability qualification is
+conservative: the immutable on-log execution environment, exact chronological
+interpretation, complete certified inputs, and closure of the applicable domain.
+A `membership` capture proves included inputs; it is insufficient to release an
+external effect whose outcome can still change retrospectively.
+
+For prefix-stable application meaning, choose `executionEnvironment: 'on-log'` when creating the log. This immutable genesis contract forbids external observation, key-exposure and mount-query reads throughout execution and excludes host-provided interpretation views. Evidence that happens to be absent today cannot qualify an open dependency environment. Exact chronological interpretation, complete certified inputs and whole-log scope for private state are also required; a capture reports `membership` when only input inclusion is settled.
+
+Attach the protocol driver to the existing owner with `attachConsensusDriver(session, ...)`.
+It uses `session.admission.consensus`, `prepareSettlement`, `validateSettlement`
+and `submitEvidence`; it does not open a second application executor. The native
+and WASI engine factories adapt the same Rust step ABI. They order opaque input
+settlement deltas, while the session executes them and serves its retained final
+read view. Transport, persistence, catch-up, retry and fencing belong to that
+service, while the application's pinned contract remains the acceptance rule.
+A deployment still supplies an engine artifact, committee, authenticated
+transport, private resource replication and strictly durable storage. An
+application session does not automatically provision a validator fleet.
+
+Select qualification evidence for the exact engine and package composition.
+Missing private continuation data, an unsupported runtime or a bounded unresolved
+height must remain visible as waiting for evidence or capacity. Restart and
+checkpoint acceptance must preserve signing fences and delivery obligations.
+Finite native, portable-engine and fault tests establish their recorded cases;
+they do not prove unbounded liveness under arbitrary network or Byzantine behavior.
+
+For an irreversible delivery, record the release decision in the owning
+application using `effectReleaseProgram()` and read it through the qualified
+settled capture via `createSessionEffects()` + `createEffectDispatcher()`
+(`@tendriller/core/collaboration/effects` or `@chronolog/peer-session/effects`).
+On Tendriller private pages (`privateLog: true, privateReducers: true`),
+`createPageGenesis` keeps the sealed effect release binding and its reducer seal
+in public genesis automatically while keeping your domain reducers private:
+
+```js
+import {
+  effectReleaseProgram,
+  createSessionEffects,
+  createEffectDispatcher,
+  effectPayloadDigest,
+} from '@tendriller/core/collaboration/effects';
+
+const fx = effectReleaseProgram({
+  format: 'chronolog-effect-program/v1',
+  source: { topic: 'orders', query: 'intention' },
+  capability: 'administrator',
+  destinations: ['provider'],
+});
+// Spread ...fx.imports / ...fx.topics / seals: fx.seals with executionEnvironment: 'on-log' and consensus.
+const effects = createSessionEffects(session);
+const checked = await effects.release(effectId);
+if (checked.kind === 'released') {
+  await dispatcher.execute({ release: checked.release });
+}
+```
+
+The receiving system still needs stable effect identity and atomic deduplication
+or an explicit reconciliation mechanism (`createTransactionalEffectSink` when the
+destination shares a transactional store). A correct query witness can supply
+independently checked execution evidence, but it does not replace settlement or
+authorize an external action by itself.
 
 ## Leave ordinary history open
 

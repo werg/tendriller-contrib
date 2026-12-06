@@ -57,6 +57,7 @@ const files = [
   ['./peer-consumer.mjs', 'peer-consumer.mjs'],
   ['../snippets/peer-conversation.mjs', 'peer-conversation.mjs'],
   ['../snippets/peer-task-board.mjs', 'peer-task-board.mjs'],
+  ['../snippets/peer-query-witness.mjs', 'peer-query-witness.mjs'],
 ];
 if (sdk !== null) files.push(['../../coordinate-participants/checks/packed-collaboration.mjs', 'packed-collaboration.mjs']);
 if (kit !== null) {
