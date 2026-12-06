@@ -8,7 +8,7 @@ choices: ["Open history vs scheduled checkpoints vs on-log source settlement con
 capabilities: []
 evidence: "explained"
 related: ["guard-crdt-assumptions", "choose-page-governance", "work-offline-and-reconnect", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
-sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/peer-session/src/consensus-driver.ts", "chronolog:packages/peer-session/src/consensus-config.ts", "chronolog:packages/authority/src/settlement.ts", "chronolog:packages/peer-session/src/settled-view.ts", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts"]
+sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/peer-session/src/consensus-driver.ts", "chronolog:packages/peer-session/src/consensus-config.ts", "chronolog:packages/authority/src/settlement.ts", "chronolog:packages/peer-session/src/settled-view.ts", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline

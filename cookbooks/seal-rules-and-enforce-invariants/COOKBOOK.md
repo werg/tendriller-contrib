@@ -8,7 +8,7 @@ choices: ["Mutable $reducers vs selective kernel-enforced $seals (frozen / appen
 capabilities: []
 evidence: "explained"
 related: ["evolve-live-schema-and-reducers", "choose-page-governance", "make-results-final", "guard-crdt-assumptions"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/materializer/src/std/seals.ts", "chronolog:packages/materializer/src/quickjs-sandbox.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SHARING.md"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/materializer/src/std/programs/seals.mjs", "chronolog:packages/materializer/src/quickjs-sandbox.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SHARING.md"]
 ---
 
 # Seal immutable rules, enforce topic invariants, and preview edits with `simulate()`
