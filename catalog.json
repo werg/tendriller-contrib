@@ -138,6 +138,9 @@
         "tendriller:docs/VERIFIED_CHECKPOINTS.md",
         "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs",
         "tendriller:session/admission.mjs",
+        "tendriller:session/home-governance.mjs",
+        "tendriller:docs/tutorial/shared/helpers/page-data.mjs",
+        "tendriller:docs/STATE_MODELS.md",
         "tendriller:session/checkpoint-writer.mjs",
         "tendriller:session/participation.mjs",
         "tendriller:session/participation.d.mts",
@@ -162,7 +165,11 @@
         "chronolog:packages/peer-session/src/browser-tab-owner.ts",
         "chronolog:packages/peer-session/src/session-types.ts",
         "tendriller:session/host-sync.mjs",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/SHARING.md",
+        "chronolog:packages/peer-session/src/worker-application.ts",
+        "chronolog:packages/peer-session/src/live-view.ts",
+        "chronolog:bench/ordered-replay.mjs",
+        "chronolog:bench/replay-workload.mjs"
       ],
       "related": [
         "join-across-devices",
@@ -337,7 +344,9 @@
         "chronolog:docs/CRDT_CONTRACT.md",
         "tendriller:docs/BROWSER_API.md",
         "tendriller:docs/PROTOCOL.md",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/SHARING.md",
+        "chronolog:docs/ARCHITECTURE.md",
+        "chronolog:examples/seat-log.mjs"
       ],
       "path": "cookbooks/choose-data-model/COOKBOOK.md",
       "runnable": false,
@@ -415,10 +424,14 @@
         "tendriller:docs/MEMBERSHIP.md",
         "tendriller:docs/tutorial/shared/helpers/home-authority.mjs",
         "tendriller:session/admission.mjs",
+        "tendriller:session/home-governance.mjs",
+        "tendriller:docs/tutorial/templates/home/domain.mjs",
+        "tendriller:scripts/test/home-governance.test.mjs",
+        "tendriller:docs/STATE_MODELS.md",
         "chronolog:packages/materializer/src/std/admission.ts",
         "chronolog:packages/peer-session/src/session-types.ts",
         "chronolog:docs/SHARING.md",
-        "chronolog:packages/protocol/src/native-authority.ts",
+        "chronolog:packages/protocol/src/authority.ts",
         "tendriller:server/src/steward.ts"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
@@ -959,7 +972,11 @@
       "sources": [
         "tendriller:docs/STATE_MODELS.md",
         "chronolog:docs/PACKAGES_AND_DERIVATIONS.md",
-        "chronolog:packages/materializer/src/wasm-sandbox.ts"
+        "chronolog:packages/materializer/src/wasm-sandbox.ts",
+        "chronolog:AGENTS.md",
+        "chronolog:docs/TEMPLATES.md",
+        "chronolog:docs/VERIFICATION.md",
+        "chronolog:packages/peer-session/src/definition.ts"
       ],
       "path": "cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md",
       "runnable": false,
@@ -1060,7 +1077,7 @@
     {
       "id": "guard-crdt-assumptions",
       "title": "Guard CRDT edits with causal and row assumptions",
-      "summary": "Attach signed causal dependencies (afterOps, requiresRejected) and ergonomic SQL row guards (based_on_row, row_matches) so offline edits self-heal or surface cleanly in a conflict inbox.",
+      "summary": "Attach signed outcome dependencies (op_accepted, op_rejected) and ergonomic SQL row guards (based_on_row, row_matches) so offline edits self-heal or surface cleanly in a conflict inbox.",
       "group": "Coordinate state",
       "tags": [
         "crdt",
@@ -1070,8 +1087,8 @@
         "conflicts"
       ],
       "choices": [
-        "Causal afterOps dependencies vs row-level based_on_row guards",
-        "Automatic fallback actions with requiresRejected",
+        "Signed operation-outcome dependencies vs row-level based_on_row guards",
+        "Explicit conditional alternatives with op_rejected",
         "Silent reject vs first-class _chronolog_conflicts inbox"
       ],
       "capabilities": [],
@@ -1091,7 +1108,7 @@
       "path": "cookbooks/guard-crdt-assumptions/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/guard-crdt-assumptions/COOKBOOK.md. Attach signed causal dependencies (afterOps, requiresRejected) and ergonomic SQL row guards (based_on_row, row_matches) so offline edits self-heal or surface cleanly in a conflict inbox. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/guard-crdt-assumptions/COOKBOOK.md. Attach signed outcome dependencies (op_accepted, op_rejected) and ergonomic SQL row guards (based_on_row, row_matches) so offline edits self-heal or surface cleanly in a conflict inbox. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "guide-explicit-checkpoints",
@@ -1383,7 +1400,11 @@
         "tendriller:docs/tutorial/shared/helpers/allowances.mjs",
         "chronolog:packages/materializer/src/std/admission.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/SHARING.md",
+        "chronolog:protocols/README.md",
+        "chronolog:packages/materializer/src/protocol-interpretation-host.ts",
+        "chronolog:packages/materializer/src/native-raft.ts",
+        "chronolog:packages/materializer/src/native-bft.ts"
       ],
       "path": "cookbooks/make-results-final/COOKBOOK.md",
       "runnable": false,
@@ -1647,7 +1668,10 @@
         "evolve-live-schema-and-reducers"
       ],
       "sources": [
-        "tendriller:docs/tutorial/shared/helpers/proposals.mjs"
+        "tendriller:docs/tutorial/shared/helpers/proposals.mjs",
+        "tendriller:docs/tutorial/shared/helpers/programs/sql-proposals.mjs",
+        "tendriller:docs/tutorial/shared/ui/proposal-card.mjs",
+        "tendriller-contrib:templates/inventory/domain.mjs"
       ],
       "path": "cookbooks/preview-agent-sql-branches/COOKBOOK.md",
       "runnable": false,
@@ -1690,7 +1714,8 @@
         "tendriller:docs/tutorial/templates/home/domain.mjs",
         "tendriller:docs/tutorial/templates/home/page.mjs",
         "tendriller:docs/tutorial/templates/home/first-run.mjs",
-        "tendriller:server/src/steward.ts"
+        "tendriller:server/src/steward.ts",
+        "tendriller:docs/BUILD_AN_APP.md"
       ],
       "path": "cookbooks/produce-pages-from-templates/COOKBOOK.md",
       "runnable": false,
@@ -2036,7 +2061,7 @@
     {
       "id": "run-a-peer-application",
       "title": "Build a local-first peer application",
-      "summary": "Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional history admission.",
+      "summary": "Author durable signed requests, interpret exact input cuts, and build topic-owned event or SQL applications with pinned commands and queries.",
       "group": "Keep work dependable",
       "tags": [
         "peers",
@@ -2069,7 +2094,12 @@
         "chronolog:packages/peer-session/src/fact-store.ts",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:packages/peer-session/src/wrap-keys.ts",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/SHARING.md",
+        "chronolog:examples/playground/peer.mjs",
+        "chronolog:examples/playground/policies.mjs",
+        "chronolog:packages/peer-session/src/request-scope.test.ts",
+        "chronolog:packages/peer-session/src/runtime.ts",
+        "chronolog:packages/peer-session/src/blind-host.ts"
       ],
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
       "runnable": true,
@@ -2077,7 +2107,7 @@
         "cookbooks/run-a-peer-application/snippets/peer-conversation.mjs",
         "cookbooks/run-a-peer-application/snippets/peer-task-board.mjs"
       ],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional history admission. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed requests, interpret exact input cuts, and build topic-owned event or SQL applications with pinned commands and queries. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "run-a-session-companion-page",
@@ -2214,8 +2244,8 @@
     },
     {
       "id": "seal-rules-and-enforce-invariants",
-      "title": "Seal immutable rules, verify cross-topic invariants, and preview edits with simulate()",
-      "summary": "Write self-describing reducers with defineReducer, enforce global cross-topic invariants via $admission.verify(), lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate().",
+      "title": "Seal immutable rules, enforce topic invariants, and preview edits with simulate()",
+      "summary": "Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate().",
       "group": "Keep work dependable",
       "tags": [
         "seals",
@@ -2228,7 +2258,7 @@
       ],
       "choices": [
         "Mutable $reducers vs selective kernel-enforced $seals (frozen / append-only)",
-        "Per-topic ctx.can() attenuation vs cross-topic $admission.verify(before, after) post-conditions",
+        "Topic authorization and candidate postconditions vs explicit workflows between independent owners",
         "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@4) proofs"
       ],
       "capabilities": [],
@@ -2249,7 +2279,7 @@
       "path": "cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md. Write self-describing reducers with defineReducer, enforce global cross-topic invariants via $admission.verify(), lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate(). Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md. Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate(). Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "search-and-filter-collections",
@@ -2447,6 +2477,11 @@
         "chronolog:packages/verify/src/observation-coverage.test.ts",
         "chronolog:packages/verify/src/proof-authority-qualification.test.ts",
         "chronolog:packages/materializer/src/observations.ts",
+        "chronolog:packages/materializer/src/std/outbox-program.mjs",
+        "chronolog:packages/materializer/src/observation-outbox-verifier.ts",
+        "chronolog:packages/verify/src/outbox-observation.test.ts",
+        "chronolog:packages/verify/src/observation-interpretation.test.ts",
+        "chronolog:packages/peer-session/src/observation-errors.ts",
         "tendriller:server/src/authority.ts",
         "tendriller:server/src/sync-store.ts",
         "tendriller:server/test/control-replay.public.test.ts",
@@ -2458,7 +2493,7 @@
         "tendriller:scripts/examples/verified-sharing.mjs",
         "chronolog:docs/VERIFIED_SHARING.md",
         "chronolog:packages/peer-session/src/key-groups.ts",
-        "chronolog:packages/peer-session/src/native-authority.ts",
+        "chronolog:packages/peer-session/src/authority.ts",
         "chronolog:packages/verify/src/home-recovery.test.ts",
         "chronolog:packages/verify/src/peerless-removal.test.ts",
         "chronolog:packages/protocol/src/receive-bridge.ts",
@@ -2590,7 +2625,7 @@
     },
     {
       "id": "teams-and-cross-log-delegation",
-      "title": "First-class Teams, directory URLs, and native authority",
+      "title": "First-class Teams, directory URLs, and pinned authority",
       "summary": "Keep Team directory ownership separate from native controller governance, invite teammates via consent-based links, pin a Team Home root for 1-hop device grants or 2-hop Personal Home delegation with multi-capability role mapping, and use maintained observations and receive bridges for revocable access.",
       "group": "Coordinate participants",
       "tags": [
@@ -2609,7 +2644,7 @@
       ],
       "capabilities": [
         "Chronolog application session",
-        "Native authority and maintained observations"
+        "Pinned authority and maintained observations"
       ],
       "evidence": "exercised",
       "related": [
@@ -2631,7 +2666,7 @@
         "tendriller:docs/tutorial/shared/helpers/team-access.mjs",
         "tendriller:session/home-sharing.mjs",
         "tendriller:scripts/test/team-native-authority.test.mjs",
-        "chronolog:packages/peer-session/src/native-authority.ts",
+        "chronolog:packages/peer-session/src/authority.ts",
         "chronolog:packages/verify/src/authority-sequence.test.ts",
         "chronolog:packages/verify/src/team-delegation.test.ts"
       ],

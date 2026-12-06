@@ -5,7 +5,7 @@ import { browserProfileId } from '@tendriller/kit/helpers/browser-profile';
 import { mountDevices } from '@tendriller/kit/helpers/devices-view';
 import { mountGovernanceBanner } from '@tendriller/kit/helpers/governance';
 import { enableHostedMcp } from '@tendriller/kit/helpers/hosted-mcp';
-import { deriveKnowledge } from './domain.mjs';
+import { deriveKnowledge, knowledgeCommandName } from './domain.mjs';
 import { liveViewKey, liveViewStorage, persistedSnapshot, syncState, zeroRecordState } from '@tendriller/kit/helpers/persisted-view';
 import { openPageStorage } from '@tendriller/kit/helpers/page-storage';
 import { addPrivateGroupMember, createPrivateGroup, isSealedCell, listPrivateGroups, sealForGroup, sealedGroupOf, unsealRows, PRIVATE_GROUPS_TOPIC } from '@tendriller/kit/helpers/private-rows';
@@ -440,7 +440,8 @@ function showViewError(error) {
 async function run(name, input, { quiet = false } = {}) {
   if (!session) return false;
   try {
-    const op = await session.command(name, input, { operationId: crypto.randomUUID() });
+    const { topic = 'memory', ...args } = input ?? {};
+    const op = await session.command(knowledgeCommandName(name, topic), input === null ? null : args, { operationId: crypto.randomUUID() });
     const inspected = await op.inspect();
     if (inspected.materialized?.outcome === 'rejected' && !quiet) {
       toast(inspected.materialized.rejectionCode === 'RLS_DENIED' || /RLS/.test(inspected.materialized.rejectionCode ?? '') ? 'Only the person who wrote it (or someone they allowed) can change that.' : 'That change didn’t go through. Nothing was lost.', { tone: 'danger' });

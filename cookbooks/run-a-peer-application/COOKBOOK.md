@@ -1,14 +1,14 @@
 ---
 id: "run-a-peer-application"
 title: "Build a local-first peer application"
-summary: "Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional history admission."
+summary: "Author durable signed requests, interpret exact input cuts, and build topic-owned event or SQL applications with pinned commands and queries."
 group: "Keep work dependable"
 tags: ["peers", "events", "sql", "offline", "history-admission", "key-groups"]
 choices: ["Events or permissioned SQL", "Open history or a scheduled history admission policy", "Local durability and independent peer retention"]
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "recover-outdated-work", "resume-across-sessions", "observe-long-running-process", "manage-sensitive-data", "publish-coherent-updates", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:docs/SHARING.md"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:docs/SHARING.md", "chronolog:examples/playground/peer.mjs", "chronolog:examples/playground/policies.mjs", "chronolog:packages/peer-session/src/request-scope.test.ts", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:packages/peer-session/src/blind-host.ts"]
 ---
 
 # Build a local-first peer application
@@ -23,8 +23,9 @@ through the public device/session APIs, and preserve the original signed bytes
 on retry. See [Post-quantum application cryptography](../../guides/post-quantum-cryptography.md)
 for the key sizes and external transport/account boundaries.
 
-The only application order is signed author timestamp, signing public-key bytes,
-and stable `opId` bytes. Delivery order is not application order. Earlier
+This example chooses the standard chronological interpretation: signed author
+timestamp, signing public-key bytes and stable fact identity. Another pinned
+interpretation can choose a different order or authority view. Delivery order is not application order. Earlier
 operations arriving later can revise a previously displayed SQL outcome, remove
 its effective events, change schema, or reorder a list. A provisional successful
 claim is not globally exclusive authority for irreversible external work.
@@ -43,7 +44,7 @@ Retain the original command, input and operation ID on the device before sending
 | --- | --- | --- |
 | Typing, cursors, disposable progress | [Live signals](../share-live-signals/COOKBOOK.md) | No durable history or finality. |
 | Durable conversation or observations | [Conversation definition](snippets/peer-conversation.mjs) | Lazy event materialization; no SQL engine required. |
-| Guarded tasks or schema/data programs | [Task-board definition](snippets/peer-task-board.mjs) | The built-in SQLite-CAS topic handles atomic writes and emits. |
+| Guarded tasks or schema/data programs | [Task-board definition](snippets/peer-task-board.mjs) | The pinned task program owns schema, SQL guards, writes and its board projection. |
 
 Ordinary offline-first applications choose `{ kind: 'open' }` in `$admission.schedule`. Local authoring and
 provisional reads do not depend on a provider. `operation.finalized()` explicitly
@@ -72,7 +73,7 @@ never reconstruct its origin. `followOperations` transfers original signatures
 explicitly; it does not start a subscription.
 Source-target admission remains independent of actor roles. `includeHistory`
 and `mergeBranch` bring approved changes into one destination partition atomically,
-with importer permissions fixed before the inclusion. Keep normal transport
+with importer permissions established from the explicit source and destination cut. Keep normal transport
 retries byte-identical and use a new reviewed import when a new destination intent
 is required. See [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
 
@@ -83,7 +84,29 @@ is required. See [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
 3. On a private log, an administrator creates the initial epoch with `rotateEpoch()` or by admitting a reader (`admitMember`). An enrolled device opens its lockbox in `$keys.groups.default` locally (the session does this; code that reads a box itself uses `resolveGrantedBox` / `readLockboxFromSet`, because a large group keeps its boxes in public CAS). Topics that need a narrower audience get their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md). Use the selected service’s admission helper for hosted pages.
 4. Reopen the retained identity, genesis, keys and facts before starting remote discovery. An offline browser reload also needs the immutable application assets cached.
 
-Use `createApplicationSession({ device, definition, genesis, casNodes })` for initial open and the retained log ID for reopening. SQL binds the built-in `chronolog/sql` topic. Apply `initializeTaskBoard` as an ordinary signed command. Its migration installs write predicates that bind task claims to `actor()`. After a disconnected claim race the earlier eligible operation wins by authored time, and the other intent remains inspectable.
+Use `createApplicationSession({ device, definition, genesis, casNodes })` for initial open and the retained log ID for reopening. The task program is pinned as `app/tasks` and invokes `chronolog/sql` inside its owner. Apply `initializeTaskBoard` as an ordinary signed command. Its migration installs write predicates that bind task claims to `actor()`. After a disconnected claim race the earlier eligible operation wins by authored time, and the other intent remains inspectable.
+
+In a Worker, provide the precompiled QuickJS `wasmModule` and SQLite
+`sqliteWasmModule` (or its lazy `sqliteWasmLoader`) when opening a session that
+verifies observations or builds checkpoints. The destination may need SQLite to
+replay a source even when its own application has no SQL. Native Node sessions
+can load the bundled runtime. Direct blind-control replay accepts the same
+prepared driver through `sqliteDriver`. A missing or mismatched runtime is an
+unsupported local capability; it must never become an application rejection or
+certify a different result.
+
+## Keep meaning in the pinned program
+
+`defineCommand({ topic, command, input })` names one owner and a pinned entry
+point. `defineQuery({ topic, query, input })` names the corresponding read
+program. Client descriptors have no handwritten SQL or projection callbacks.
+The conversation, task-board and their public-package checks use these exact
+routes. Low-level participants are checked by the same pinned reducer as the UI.
+
+A receipt identifies a historical outcome; a current query identifies the
+present interpretation. A late fact or a changed authority cut can change current
+applicability without invalidating the old receipt. Explain both when the task
+requires a durable audit and a revisable current view.
 
 ## Observe four independent facts
 
@@ -106,7 +129,11 @@ the operation ID, so a new decision needs a new ID. Preview a risky command with
 `session.simulate()`, which signs and stores nothing. The session owns its durable journal; an application must not build a
 second retry queue or regenerate signed time on retry.
 
-The retry namespace is the signed log target, visibility, author and `operationId` together.
+Keep the signed log, target topic, request scope (`public` or
+`encrypted/<group>`), author and logical request ID together. Different private
+groups have independent request ledgers. Repeating an ID within one scope must
+preserve the original intent; a new nonce or encryption wrapper does not create
+a new command.
 A followed parent operation keeps its original target through local folding and
 reopening; it does not consume a child's own operation ID. Use its exact `opId`
 when inspecting that source fact. A reviewed cherry-pick or history inclusion

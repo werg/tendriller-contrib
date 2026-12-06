@@ -167,7 +167,7 @@ await (await session.command('putDealDoc', { id: 'd1', groupId, payload: JSON.st
 
 // Cells this device can open become plaintext; others become null; plain columns are untouched.
 const rows = await session.groups.unsealRows(
-  await session.query('db', { sql: 'SELECT id, group_id, payload FROM deal_docs', format: 'objects' }),
+  await session.query('db:sql', { sql: 'SELECT id, group_id, payload FROM deal_docs', format: 'objects' }),
 );
 
 await (await session.groups.addMember(groupId, bobPublicKey, { registry: 'groups' })).materialized();

@@ -2,18 +2,47 @@
 
 Install the exact clean Chronolog session archive into a fresh consumer directory
 and run the cookbook. Supply the SDK archive from the same Tendriller composition
-to check the public collaboration module in that directory too.
+to check the public collaboration module in that directory too. Add the matching
+kit archive to execute all five official template domains with the installed
+packages. Release qualification also requires their matching build composition
+file; the runner binds each supplied archive hash and package source to it. Run
+release qualification from a clean Contrib Git checkout, with `--output` outside
+that checkout. The report records its actual implementation commit and tree, and
+checks every tested fixture and qualification-policy file against that commit's
+tracked bytes. A source label or clean upstream archive cannot substitute for
+this evidence.
 
 ```sh
 npm run test:packed-peer -- \
   --artifact /exact/chronolog-peer-session.tgz \
   --sdk /exact/tendriller-sdk.tgz \
+  --kit /exact/tendriller-kit.tgz \
+  --composition /exact/dist/provenance.json \
   --output /new/peer-check
 ```
 
+For local implementation work, add `--development`. This accepts a dirty
+Chronolog archive while still checking every file digest and records
+`qualified: false`, the source state, archive hashes and exact fixture hashes.
+Development reports never qualify a release. Development can also run from a
+dirty Contrib checkout; its observed source state remains explicit. The default
+gate requires a clean Contrib checkout, a clean Chronolog archive and, when Tendriller packages are supplied, a clean matching
+Tendriller composition. `--composition` is optional only for development runs.
+
+The template scenario checks reviewed inventory transfers and side-effect-free
+simulation, decision status transitions, valid habit check-ins, fixed shared and
+personal knowledge routes, and retained call transcripts. It submits malformed
+commands directly to the pinned programs to confirm that host validation cannot
+be bypassed. All template commands and queries use declarative fixed routes.
+
 The runner checks the archive's `provenance.json` and file digests and installs with lifecycle
-scripts disabled. The report records the archive, fixture and dependency-lock
-hashes plus observed results. The scenario opens two native stores, checks the
+scripts disabled. The report records the actual Node/OpenSSL versions and platform,
+archive, fixture, qualification-policy, composition and dependency-lock hashes,
+plus observed results. The `contrib` record binds the tested implementation
+commit, tree and repository-relative payload hashes. The runner verifies that
+its checkout and copied inputs stay unchanged throughout the run. Composition metadata is checked
+against the observed build record; it is not an independent reproducible-build
+proof. The scenario opens two native stores, checks the
 ML-DSA-65 signer/signature and ML-KEM-768 recipient sizes, distributes
 epoch keys in signed ML-KEM-768 lockboxes, checks ML-DSA-65 mailbox proofs and padded anonymous envelopes, races
 disconnected SQL claims, and merges the signed facts in both directions. It
@@ -53,6 +82,15 @@ The runner never treats participant keys as 32-byte content hashes. ML-KEM-768 i
 mandatory even when `minSuite` is omitted; the scenario exercises that default and
 checks the private-group epoch's explicit suite and original log scope through
 ordinary group creation, unsealing and removal.
+
+When retaining reports in this repository, first commit the implementation and
+final upstream pins, then qualify that clean commit. Keep every runtime's report
+outside the checkout until all runs finish. Add the reports and their explanation
+in a separate follow-up commit. Build the final distribution from that clean
+follow-up commit and compare its fixture and policy payload hashes with
+`report.contrib.files`. Record both the tested implementation commit and final
+reports-only distribution commit; the report must not relabel an uncommitted
+implementation as the previous clean source.
 
 The collection's `npm run check` does not run this archive integration scenario.
 Record a fresh exact-artifact report before claiming it passed for the new

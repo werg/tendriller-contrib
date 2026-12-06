@@ -1,10 +1,10 @@
 ---
 id: "guard-crdt-assumptions"
 title: "Guard CRDT edits with causal and row assumptions"
-summary: "Attach signed causal dependencies (afterOps, requiresRejected) and ergonomic SQL row guards (based_on_row, row_matches) so offline edits self-heal or surface cleanly in a conflict inbox."
+summary: "Attach signed outcome dependencies (op_accepted, op_rejected) and ergonomic SQL row guards (based_on_row, row_matches) so offline edits self-heal or surface cleanly in a conflict inbox."
 group: "Coordinate state"
 tags: ["crdt", "assumptions", "preconditions", "sql", "conflicts"]
-choices: ["Causal afterOps dependencies vs row-level based_on_row guards", "Automatic fallback actions with requiresRejected", "Silent reject vs first-class _chronolog_conflicts inbox"]
+choices: ["Signed operation-outcome dependencies vs row-level based_on_row guards", "Explicit conditional alternatives with op_rejected", "Silent reject vs first-class _chronolog_conflicts inbox"]
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "preview-agent-sql-branches"]
@@ -39,12 +39,32 @@ that view. With `createGuardedTx`, await `requireTopicUnchanged` and `requireOwn
 adding more predicates or submitting. The corresponding reducer `ctx` helpers
 remain synchronous; the host loads a missing state page and resumes execution.
 
-## 1. Causal operation dependencies (`afterOps` and `requiresRejected`)
+## 1. Signed operation-outcome dependencies
 
-- **`afterOps: [opId]`**: The operation only applies if every listed preceding operation was accepted in canonical timestamp order. `session.command` automatically clamps `authorTimestampMs` past referenced operations so clock skew never orders a child before its parent.
-  - If the parent has not arrived yet, the child evaluates deterministically to `assumption:missing_op` without stalling unrelated work — and automatically heals to `accepted` the instant the parent arrives.
-  - If a late earlier edit invalidates the parent, every dependent child cascades cleanly to `assumption:dependency_rejected`.
-- **`requiresRejected: [opId]`**: Pair an optimistic claim with a deterministic fallback (for example, automatically booking a 2:30 PM slot if your offline 2:00 PM claim loses a race).
+Use `assumptions.checks` on the signed command. Under the standard chronological
+interpretation, an `op_accepted` check requires the referenced operation to have
+been accepted earlier in that plan. When author time is omitted, `session.command`
+chooses a fresh time after the retained dependencies and known authority. An
+explicit time remains the caller's authored intent.
+
+```js
+await session.command('db:exec', {
+  sql: 'INSERT INTO notes (id, body) VALUES (?, ?)',
+  params: ['confirmation', 'The booking was accepted'],
+}, {
+  assumptions: { checks: [{ kind: 'op_accepted', opId: booking.id }] },
+});
+```
+
+A missing predecessor produces `assumption:missing_op` without stalling unrelated
+work. Its arrival can change the dependent operation's outcome on replay. If an
+earlier edit invalidates that predecessor, the dependency instead reports
+`assumption:dependency_rejected`.
+
+An explicitly authored alternative can use `{ kind: 'op_rejected', opId }` in the
+same checks array. For example, a second booking may apply only when the first
+claim loses. Both signed intents remain inspectable; the runtime does not invent
+a replacement operation or retimestamp the first one.
 
 ## 2. Ergonomic SQL row guards (`stampTables`, `based_on_row`, `row_matches`)
 
@@ -72,13 +92,14 @@ await session.command('db:exec', {
 
 ## 3. Capture unmet offline intent in `_chronolog_conflicts`
 
-Pass `onAssumptionFailed: 'record_conflict'` (or `onPreconditionFailed: 'record_conflict'` in `chronolog/sql`) so lost races are preserved in `_chronolog_conflicts` instead of vanishing. Query unresolved items with `session.query('db', { kind: 'conflicts' })` (or `listUnresolvedConflicts` from `shared/helpers/finality-ux.mjs`) so the UI or an AI agent can offer a 1-click alternative.
+Set `assumptions.onFailed` to `'record_conflict'` (or `onPreconditionFailed: 'record_conflict'` in `chronolog/sql`) so lost races are preserved in `_chronolog_conflicts` instead of vanishing. Query unresolved items with `session.query('db:conflicts', { unresolvedOnly: true })` (or `listUnresolvedConflicts` from `shared/helpers/finality-ux.mjs`) so the UI or an AI agent can offer a 1-click alternative.
 
-When a failed signed assumption invokes `onConflict`, the operation remains
-rejected, but the committed conflict record advances that topic's revision. A
-later `requireTopicUnchanged` guard must therefore capture the new revision.
-Only the primary update runs through `onConflict`; unexecuted secondary updates
-create no applied-effect coverage when that state is forked.
+A pinned conflict handler can select an explicit alternative transition that
+records the unmet intent. Committing that conflict record is an accepted
+alternative with `conflictRecorded: true`, and advances the component revision. Read the
+selected transition and its reason before presenting the save as successful.
+Later guards capture the new revision, and unexecuted changes contribute no
+effect coverage.
 
 ## Verified cross-log sharing
 

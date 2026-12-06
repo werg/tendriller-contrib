@@ -8,7 +8,7 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:scripts/test/browser/home-authority.test.mjs", "tendriller:docs/tutorial/shared/helpers/device-groups.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:session/home-device-removal.mjs", "tendriller:session/authority-proposals.mjs", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/tutorial/shared/helpers/home-authority.mjs", "tendriller:session/admission.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "chronolog:packages/protocol/src/native-authority.ts", "tendriller:server/src/steward.ts"]
+sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:scripts/test/browser/home-authority.test.mjs", "tendriller:docs/tutorial/shared/helpers/device-groups.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:session/home-device-removal.mjs", "tendriller:session/authority-proposals.mjs", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/tutorial/shared/helpers/home-authority.mjs", "tendriller:session/admission.mjs", "tendriller:session/home-governance.mjs", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:scripts/test/home-governance.test.mjs", "tendriller:docs/STATE_MODELS.md", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "chronolog:packages/protocol/src/authority.ts", "tendriller:server/src/steward.ts"]
 ---
 
 # Choose page governance and public access honestly
@@ -84,7 +84,7 @@ On attested private pages, a passkey keyring (a reader-only `$admission` member 
 
 Paranoid mode is the signed policy value `admission.mode: 'paranoid'`. Turning it on (`tendril page paranoid <slug> on`) requires administrator authority and removes automatic admissions, all passkey keyrings (including page-scoped ones) and host snapshot distribution. It clears the page's unmetered reducer list where seals allow, refuses hosted MCP, and makes the host check published-file access without its grant cache. When enabled, the account's paranoid default also requires newly created pages to use it. Turning it off additionally requires a verified owner-account device; an agent cannot grant itself that authority by changing its label. An owner device that created genesis without enrolling obtains a verified self-attestation during the explicit `admission.paranoid(false)` action. The self-member proof and policy change are one atomic operation and preserve its existing roles. Disabling paranoid mode permits host snapshot distribution again, but does not restore the unmetered list. Independent computation verification remains mandatory.
 
-## Decide whose snapshots a new device trusts
+## Choose when a new device may display candidate state
 
 Snapshots never confer authority over computed state. Independent replay establishes
 verified computation regardless of signer. Non-paranoid UI reads may render candidate
@@ -125,22 +125,36 @@ If an open board needs to freeze contributions, an admin can switch it to read-o
 A target can condition membership on an independently verified source observation. The target supplies local roles; the source supplies facts under its own governance. These are separate decisions: a single owner or multisig may govern the source, but neither an owner signature nor a quorum substitutes for computation verification. Controller rotation explicitly chooses carried generations; reintroducing a controller key does not implicitly restore dropped or revoked grants. See [share verified information](../share-verified-information/COOKBOOK.md).
 
 For accounts configured for Home observation, a new device requires verified source admission; an online administrator's automatic enrollment must not bypass that requirement. Explicit administrator approval and agent grants remain separate authority.
-Receive-bridge export retries verification after a control sync when a contributor's admission evidence is missing. A failed verification still prevents export.
+Receive-bridge export requires the original source facts and runtime dependencies needed by its pinned query. Missing content can be hydrated; an incomplete input cut requires expanded evidence. Failed or incomplete verification prevents export.
 
-A proof publisher has no authority to calculate source truth. Sequence authentication proves signatures, while accepted-record and device profiles separately check pinned source governance; target permission remains a local decision. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+A proof publisher has no authority to calculate source truth. Sequence authentication proves signatures, and the bounded accepted-record profile checks its pinned governance. Device authority uses complete ordinary pinned replay; target permission remains a local decision. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
 
-Native authority has its own genesis-pinned controller threshold and explicit controller epochs; ordinary Home membership never supplies controller power. Targets use `session.authority.trust` to map native source capabilities to local roles. Exact-recipient receive permits authorize only specified key epochs before self-admission, and must not silently pre-admit a device or grant administrator power.
+The pinned authority program has a genesis-pinned controller threshold and explicit controller epochs; ordinary Home membership never supplies controller power. Its commands share the ordinary request ledger and declared history admission. Targets use `session.authority.trust` to map verified source capabilities to local roles. Exact-recipient receive permits authorize only specified key epochs before self-admission, and must not silently pre-admit a device or grant administrator power.
 
-Home's private access group and its authority controllers answer different questions. Personal Home uses owner-only access; organization Home uses administrator access, with agents excluded in both. Each access-group holder can decrypt bridged target history. Controller quorum is not threshold encryption. Retiring a source group epoch disables its receive bridges and requires target key rotation; revoking a native device generation retracts the device's conditional membership. Test these independently, including direct signed ingestion and reconnect after missed evidence.
+Home's private access group and its authority controllers answer different questions. Personal Home uses owner-only access; organization Home uses administrator access, with agents excluded in both. Each access-group holder can decrypt bridged target history. Controller quorum is not threshold encryption. Retiring a source group epoch disables its receive bridges and requires target key rotation; revoking an authority grant generation retracts the device's conditional membership. Test these independently, including direct signed ingestion and reconnect after missed evidence.
 
 New page genesis sets the publication binding’s `reservedPathRoots` to include `_tendril`, `_publications`, and `~*`. Keep these reservations when installing a custom publication overlay so signed asset trees respect the host’s API and branch routes.
 
 ## Home controller genesis
 
+Home declares its custom admission composition explicitly with `homeGovernance`.
+The owner resolves that declaration to exact content-addressed source, pins the
+controller and outbox policies once, and seals the admission, authority and sender
+bindings. The same declaration travels through browser bootstrap and CLI creation.
+Combining an undeclared custom admission policy with authority helpers fails;
+construction must not silently replace application guards.
+
+The Home composition admits an isolated, valid controller endorsement under its
+authority program. Other work, including grant-authorized outbox sends, still
+passes Home's steward restrictions. The existing member-change guards preserve
+the steward privilege ceiling and prevent direct removal or demotion of the last
+human device administrator. Verify these paths alongside controller/steward
+identity overlap, private delivery and cold reopening.
+
 
 New accounts can choose separate page access or create a Personal Home. The owner selects a recovery method inside Home and returns to the original Tendril or invitation. After arrival, an admitted administrator of an owned private Tendril can choose **Connect to Home**. Each target administrator approves the groups that Home can unlock.
 
-A new Home reserves its setup shell on the host; the owner browser creates its native `$authority` root and signs the page/application/scope/genesis binding. Personal Home starts with that device as its sole controller. Team setup defaults to this device as its first manager after an explicit Create team Home action. Optional shared-approval settings let the creator select a larger quorum. OAuth group admission and ordinary administrators do not confer native controller power. The first device's membership/outbox proposal remains pending until its exact command has enough controller endorsements. Host-founded older roots require explicit recreation and target relinking, never silent reinterpretation.
+A new Home reserves its setup shell on the host; the owner browser creates its pinned authority program and signs the page/application/scope/genesis binding. Personal Home starts with that device as its sole controller. Team setup defaults to this device as its first manager after an explicit Create team Home action. Optional shared-approval settings let the creator select a larger quorum. OAuth group admission and ordinary administrators do not confer controller power. The first device's membership/outbox proposal remains pending until its exact command has enough controller endorsements.
 
 
 Home’s Devices & access screen includes pending approval requests recovered from

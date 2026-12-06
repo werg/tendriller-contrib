@@ -8,7 +8,7 @@ choices: ["Disclose a replay witness or wait for a qualified private proof profi
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:docs/SECURITY_VERIFICATION.md", "tendriller:server/src/control-mirror.ts", "tendriller:server/migrations/0022_control_mirror_revision.sql", "tendriller:server/test/control-mirror.public.test.ts", "tendriller:server/test/control-mirror-chaos.public.test.ts", "chronolog:specs/tla/ControlMirrorDelivery.tla", "chronolog:specs/tla/SequenceProofComposition.tla", "chronolog:docs/SEQUENCE_PROOFS.md", "chronolog:proofs/sequence/README.md", "chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/proof-authority-qualification.test.ts", "chronolog:packages/materializer/src/observations.ts", "tendriller:server/src/authority.ts", "tendriller:server/src/sync-store.ts", "tendriller:server/test/control-replay.public.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "chronolog:docs/VERIFIED_SHARING.md", "chronolog:packages/peer-session/src/key-groups.ts", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/home-recovery.test.ts", "chronolog:packages/verify/src/peerless-removal.test.ts", "chronolog:packages/protocol/src/receive-bridge.ts", "tendriller:session/home-sharing.mjs", "tendriller:docs/INFORMATION_SHARING.md"]
+sources: ["tendriller:docs/SECURITY_VERIFICATION.md", "tendriller:server/src/control-mirror.ts", "tendriller:server/migrations/0022_control_mirror_revision.sql", "tendriller:server/test/control-mirror.public.test.ts", "tendriller:server/test/control-mirror-chaos.public.test.ts", "chronolog:specs/tla/ControlMirrorDelivery.tla", "chronolog:specs/tla/SequenceProofComposition.tla", "chronolog:docs/SEQUENCE_PROOFS.md", "chronolog:proofs/sequence/README.md", "chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/proof-authority-qualification.test.ts", "chronolog:packages/materializer/src/observations.ts", "chronolog:packages/materializer/src/std/outbox-program.mjs", "chronolog:packages/materializer/src/observation-outbox-verifier.ts", "chronolog:packages/verify/src/outbox-observation.test.ts", "chronolog:packages/verify/src/observation-interpretation.test.ts", "chronolog:packages/peer-session/src/observation-errors.ts", "tendriller:server/src/authority.ts", "tendriller:server/src/sync-store.ts", "tendriller:server/test/control-replay.public.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "chronolog:docs/VERIFIED_SHARING.md", "chronolog:packages/peer-session/src/key-groups.ts", "chronolog:packages/peer-session/src/authority.ts", "chronolog:packages/verify/src/home-recovery.test.ts", "chronolog:packages/verify/src/peerless-removal.test.ts", "chronolog:packages/protocol/src/receive-bridge.ts", "tendriller:session/home-sharing.mjs", "tendriller:docs/INFORMATION_SHARING.md"]
 ---
 
 # Share verified information between logs
@@ -18,7 +18,7 @@ Use observations when one Chronolog needs a limited result from another and ever
 ## Connect a replay export
 
 ```js
-const projection = { kind: 'query', topic: '$directory', input: { kind: 'summary' } };
+const projection = { kind: 'query', topic: '$directory', input: { query: 'summary', arguments: {} } };
 await source.observations.defineExport({
   name: 'summary', projection, recipients: [target.logId], disclosure: 'full-replay',
 });
@@ -39,8 +39,10 @@ A reducer may query the configured `$observations` relationship or call `ctx.obs
 
 Coverage joins across all observed projections of a source. Incomparable input sets require union replay or a new proof over their union. An older valid proof cannot overwrite knowledge of newer history. Identical authenticated evidence and held target history produce identical results, independent of delivery order; permanently withheld evidence cannot be discovered by this protocol.
 
-After receiving newer evidence, await `target.observations.reconcile()` before
-reading synchronous membership or making an authority-sensitive decision. The
+The session automatically reconciles retained projections when newer evidence
+changes their source coverage. For an explicit completion barrier, await
+`target.observations.reconcile()` before reading synchronous membership or making
+an authority-sensitive decision. The
 call waits for pending target materialization even when another reconciliation
 has already supplied sufficient verified evidence. Check its `pending` count and
 the resulting permission: settling known evidence can restore a still-valid
@@ -49,11 +51,13 @@ updates or grant authority while a projection remains unresolved.
 
 ## Private proof qualification
 
-Choose native authority or outbox evidence for their isolated semantics, replay for general disclosed computation, and the unified `risc0-sequence/v1` proof profile for its supported private claims. The obsolete device-registry proof backend is removed. Current native authority proof observations are disabled with `OBSERVATION_AUTHORITY_PROOF_UNQUALIFIED` until new images and receipts qualify recovery, retirement and delegation. This also rejects an authority program hidden in a sequence projection. Native replay remains available; closed records and signed-update proof profiles retain their existing qualification. Historical authority receipts demonstrate only their pinned older computation. Consult the sequence implementation report and Tendriller implementation ledger for exact image identities and measured verification costs. Unsupported evidence never grants permission. Do not disclose a sensitive replay witness merely because a desired private profile remains unavailable.
+Authority, outbox and application queries use the same pinned execution and complete disclosed replay. An authority witness includes every public fact that can bind a logical request, including rejected ordinary commands; endorsement-only history cannot establish current authorization. An outbox opening binds an ordinary verified sender query and the selected ciphertext's inclusion path. It adds no independent acceptance rule or private-proof claim. The witness can include other ciphertexts and public resources required by that replay.
+
+Use the unified `risc0-sequence/v1` proof profile only for its qualified `signed-updates` and bounded `records` claims. The former authority-only Rust proof profile is removed. Historical authority receipts are negative-test fixtures, not current authorization evidence. General QuickJS/SQLite execution needs a separately qualified private proof profile. Consult the sequence implementation report and Tendriller implementation ledger for exact image identities and measured verification costs. Unsupported evidence never grants permission, and an unavailable private profile does not justify disclosing a sensitive replay witness.
 
 ## Verify the whole lifecycle
 
-Tendriller's `node scripts/examples/verified-sharing.mjs` runs a three-log public-package example: a native controller-endorsed device grant and a general project replay export feed a Home view. Producers stop before verification, a cold peer reconstructs the result, and later native revocation evidence retracts a dependent note without disturbing the independent project observation.
+Tendriller's `node scripts/examples/verified-sharing.mjs` runs a three-log public-package example: a controller-endorsed device grant and a project replay export feed a Home view. Producers stop before verification, a cold peer reconstructs the result, and later verified revocation evidence retracts a dependent note without disturbing the independent project observation.
 
 - Deliver the same valid packets in different orders, including incomparable frontiers; reconcile and compare target revisions.
 - Remove or revoke a source grant, deliver the evidence after a target write, and check that effective permissions and dependent state retract.
@@ -62,7 +66,7 @@ Tendriller's `node scripts/examples/verified-sharing.mjs` runs a three-log publi
 - Verify rotation debt after key exposure. A retired group receive bridge cannot supply new target epochs; renewal requires the target administrator's explicit permission for the current source epoch.
 - Stop the bridge, work offline, then reconnect and deliver every retained update. Label availability limits honestly.
 
-Native authority and replay share canonical CAS pages, bounded per-operation verification and a one-million-operation profile capacity. Cold verification remains linear; warm execution reuse requires the identical complete authority and observation context. Composed observations share a verification graph and budgets; exact verified dependency contexts determine whether a result remains usable after upstream knowledge changes. Sharing-dependent snapshots retain evidence but require signed history before adoption. Arbitrary private QuickJS/SQLite programs require additional qualified proof profiles.
+All replay observations share canonical CAS pages, bounded authentication and execution work, and the same complete-cut interpretation. The transport container permits one million operations; one interpretation cut currently permits 262,144 facts. Execution follows the pinned program's selected order, which can differ from transport order or omit facts while retaining them as authenticated input coverage. Cold verification remains linear; warm reuse requires the identical complete cut and observation context. Composed observations share a verification graph and budgets, and actual verified dependencies determine whether a result remains usable after upstream knowledge changes. Sharing-dependent snapshots retain evidence but require signed history before adoption.
 
 Home uses the general `prepareReceiveBridge` / `exportReceiveBridge` /
 `openReceiveBridge` / `acceptReceiveBridge` flow. Its private directory stores
@@ -72,9 +76,9 @@ authorized device signs its own admission and durable key receipts. An unknown
 device requires explicit Home controller approval, and replacing an existing
 standalone administrator grant retires that grant before conditional admission.
 Revocation must not restore the retired independent grant. Routine authorization
-and encrypted outboxes work without a ZK prover. The native peerless and
-desktop/phone Home lifecycle checks pass against the clean integration package;
-complete repository and release qualification are separate gates.
+and encrypted outboxes work without a ZK prover. Peerless and desktop/phone Home
+lifecycle checks exercise these paths; qualification applies only to the exact
+source and artifact composition named by a fresh report.
 
 A receive bridge grants key access without adding a shared signing principal to
 target membership. Personal Home's access group excludes agents and belongs to
@@ -91,7 +95,7 @@ ancestor notices must fail. A chain break grants no earlier keys. These bridges
 currently require visible-history target groups and reject from-join history.
 Source epoch retirement leaves the target's bridge descriptor for audit but
 disables delivery and creates rotation debt for exposed keys. It does not erase
-previously disclosed plaintext or independently revoke native device membership.
+previously disclosed plaintext or independently revoke device membership.
 
 Replay exports may omit independent key-exposure facts only when neither replay
 nor the projected query reads them. The verifier rejects exposure-dependent
@@ -125,11 +129,11 @@ Authentication proofs are reusable across narrow predicates, aggregates and
 records-topic snapshots. A final predicate can hide the underlying aggregate.
 
 `signed-updates` establishes authored content, not source acceptance. Accepted
-records use a fixed governance profile. Current native authority observations
-use independent native replay; their private proof profile awaits qualification. The snapshot profile reconstructs the complete bounded records topic
-from empty genesis; it does not certify arbitrary QuickJS/SQLite or native
-execution-state checkpoints. Encrypted-operation histories and branch ancestry
-are outside this profile.
+records use a fixed governance profile. Authority observations execute the
+production pinned programs through complete ordinary replay. The records snapshot
+profile reconstructs the complete bounded records topic from empty genesis; it
+does not certify arbitrary QuickJS/SQLite or full execution-state checkpoints.
+Encrypted-operation histories and branch ancestry are outside this profile.
 
 The standalone verifier grants no membership. The observation dispatcher checks
 the pinned sequence profile and joins its independently verified coverage; the
@@ -138,7 +142,7 @@ Consult Chronolog's sequence proof implementation report for actual receipt,
 browser and performance qualification. No coverage root proves that a peer has
 seen every operation, and no ZK receipt erases already disclosed information.
 
-Native authority owns device enrollment: `session.authority.endorse`, `trust`, `export` and `join` use isolated controller operations and 64-hex generation commitments. Native outboxes name an authority origin (or `self`) and channels. Exact-recipient private invitation capsules add pending receive permission without member powers, record key exposure before ciphertext publication and permit owner-side self-admission with other participants offline. The sharing specification listed in this cookbook's sources documents current limits.
+The pinned authority program governs device enrollment. `session.authority.endorse`, `trust`, `export` and `join` preserve friendly workflows while endorsement commands share the ordinary request ledger and history admission. Authority policies and their interpretation are sealed by content identity; 64-hex generation commitments identify exact issuance commands. Pinned outboxes name an authority origin (or `self`) and channels. Each delivered message uses the canonical application effect identity derived from its scoped request and message slot, so a fresh transport nonce cannot duplicate it. Exact-recipient private invitation capsules add pending receive permission without member powers, record key exposure before ciphertext publication and permit owner-side self-admission with other participants offline. The sharing specification listed in this cookbook's sources documents current limits.
 
 For histories exceeding one packet, use `authority.prepare(query)`,
 `observations.prepare(projection)`, or `outbox.prepare(operation, index)` and
@@ -148,17 +152,22 @@ dependent consumption, then `cancelVerification` in `finally`. `receiveStep`
 additionally persists completed evidence and releases its temporary hold. Verify
 reciprocal bridge evidence without importing it as a maintained observation, so
 transport does not accidentally create a dependency cycle. An empty missing list
-means bounded local verification work remains: yield and continue. Source packets
+means bounded local verification work remains: yield and continue. A
+`requires-inputs` result instead identifies the source and missing original fact
+IDs. Ask the producer for a replacement certificate with an expanded input cut;
+do not fetch those IDs as CAS hashes or keep retrying the same immutable evidence.
+`ObservationInputsRequiredError` carries this information through the convenience
+APIs in both browser and native packages. Source packets
 carry independent `transfer` leases; release each exact lease after acknowledgment
 or cancellation. `preparedTransfers()` discovers crash-surviving acquisitions for
 explicit cleanup. `export` remains a complete-packet convenience limited to 64 MiB.
 
-Canonical pages remove the former small native and generic history-certificate
-ceilings, including Home group and receive-bridge queries. Locally verified prefix
-folds bind the source, program, predecessor and complete authority/context; late
-earlier operations and newly learned revocations invalidate affected reuse. The
-profile still limits coverage to one million IDs and enforces memory and work
-budgets. Do not promise unlimited storage or constant cold verification cost.
+Canonical pages support bounded transfer for Home group, receive-bridge and
+application queries. Locally verified prefix folds bind the source, program,
+complete input cut, observation context and executed prefix; changed inputs or
+newly learned revocations invalidate affected reuse. Profile capacity, memory and
+work budgets remain explicit. Do not promise unlimited storage or constant cold
+verification cost.
 
 ## Presenting access requests
 
@@ -166,14 +175,14 @@ Keep ordinary access decisions independent of proof-profile terminology. Home
 shows exact signed-history requests as scope-and-permission reviews, with raw
 commands in technical details. Progress distinguishes waiting for a manager,
 checking evidence, and confirmed access. Closing the requesting window never
-pretends to cancel endorsements already recorded. Native grant removal can be
+pretends to cancel endorsements already recorded. Grant removal can be
 requested alongside Home membership removal, but pending quorum votes and
 propagation delay remain visible; neither is an atomic cross-log removal.
 
 ## Browser device grouping
 
 Home can group separate page keys under one Home browser signing key. The
-manager approval includes the association in the exact native grant (`device`);
+manager approval includes the association in the exact authority grant (`device`);
 names and account membership never merge identities. During page approval, keep
 Group this page with this Home browser selected for the local browser; remote
 approvals can leave an entry separate. Separate profiles and storage resets are
@@ -186,25 +195,27 @@ Pending manager approvals and disconnected targets remain visible. Independent
 page grants and already-downloaded content cannot be removed by this action.
 The Home member-list action also removes Home membership; the connected-page
 list can retire page access directly. Earlier ungrouped entries are not silently
-associated. Changed Rust proof images require new receipts before ZK qualification.
+associated. Any future private execution proof must qualify the exact current
+program and verifier with fresh receipts.
 
 ## Proof fixture qualification
 
 Actual-receipt tests pin a coherent fixture bundle and its compiled verifier by
 hash. Receipts qualified against that verifier do not qualify subsequently
-changed guest source. Rebuilding the device-group or delegation guest semantics
-requires new image pins and fresh receipts; never mix independently regenerated
-witness metadata with older linked receipts.
+changed guest source. Rebuilding supported proof programs requires new image pins
+and fresh receipts; never mix independently regenerated witness metadata with
+older linked receipts. Historical authority receipts remain rejection fixtures
+after retirement of that proof profile.
 
 ## Maintained source policies
 
 Target source policies are maintained decisions: changing a role ceiling remaps existing conditional memberships, and withdrawing a source or capability removes them. Explicit capability maps are closed and do not inherit an implicit `member` fallback. Public Home enrollment uses a connection request ID so uncertain retries reuse one operation while a later connection can enroll again.
 
-When linking to a Home with recovery enrolled, verify the recovery recipient derived from the source’s native `$authority` recovery enrollment. Its enrollment stays stable when an ordinary Home device is removed. Receiving target group keys also requires a live grant to the exact device and page.
+When linking to a Home with recovery enrolled, verify the recovery recipient derived from the source's pinned `$authority` recovery enrollment. Its enrollment stays stable when an ordinary Home device is removed. Receiving target group keys also requires a live grant to the exact device and page.
 
-## Same-log native authorization
+## Same-log authorization
 
-An authority projection naming the current log reads its independently replayed native authority lane directly. It does not import a certificate of its own history. This permits Home recovery and local source-governed admission without a circular export. Foreign logs still require independently verified evidence. Private self-admission establishes membership before retaining recipient lockboxes, with stable handles for both operations so one user intent survives a lost reply.
+Local authority consumers query the pinned `$authority` component under the captured interpretation context. Local inbox delivery likewise queries its sender program directly. Neither imports a certificate of its own history, so Home recovery, local admission and self-delivery avoid circular exports. Foreign logs require independently verified full replay evidence. Private self-admission establishes membership before retaining recipient lockboxes, with stable handles for both operations so one user intent survives a lost reply.
 
 A sync batch contains independent facts. Unverified evidence is refused individually while unrelated valid signed operations can commit. A storage failure after evaluation restores the uncommitted replica before the next push.
 
@@ -215,7 +226,7 @@ Host control metadata uses one durable, revisioned intent for public-read,
 private-log and Paranoid flags. A remote write cannot replace a newer revision,
 and an acknowledgment can retire only its own intent. The intent commits with
 the signed facts; an actual SQL failure must roll both back. Lost replies leave
-retryable work across restart. This derived host mirror grants no native rights.
+retryable work across restart. This derived host mirror grants no application rights.
 
 Use the bounded model and its deliberately weakened variants together with the
 real D1/DO seeded schedules. Check reversed completions, duplicate requests,

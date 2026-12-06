@@ -102,8 +102,10 @@ Keep retained history usable as it grows. The maintained
 `captureCollaborationReader(session)` holds one coherent public read view. Read
 task cards, conversation messages and result evidence through its bounded pages;
 close the reader when refreshing, suspending or detaching. A continuation belongs
-to that exact projection revision and query scope. Reusing it with different filters
-or a newer capture raises `CURSOR_RESET_REQUIRED`, so offer an explicit refresh.
+to the committed collaboration state, pinned query program and query scope. A
+change to that state, program or filter raises `CURSOR_RESET_REQUIRED`, so offer
+an explicit refresh. An unrelated topic write leaves the cursor valid. The outer
+query result still records the complete captured application revision.
 
 The reference shows eight task cards and sixteen messages or results per page.
 The first page follows shared updates. While someone browses a continuation,

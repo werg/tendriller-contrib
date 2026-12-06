@@ -8,7 +8,7 @@ choices: ["Open history vs a scheduled history admission policy", "Which checkpo
 capabilities: []
 evidence: "explained"
 related: ["guard-crdt-assumptions", "choose-page-governance", "work-offline-and-reconnect", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
-sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/admission.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/materializer/src/protocol-interpretation-host.ts", "chronolog:packages/materializer/src/native-raft.ts", "chronolog:packages/materializer/src/native-bft.ts"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline
@@ -16,15 +16,52 @@ sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller
 Shared state normally stays revisable: a device that comes back online with an
 older offline edit can still change the outcome. That is right for notes and
 lists, and wrong for a room booking, an equipment checkout or a payout, where at
-some point the result must be settled. This cookbook keeps editing instant and
-offline everywhere, and makes only the contested state final once members sign
-a checkpoint.
+some point the result must be settled. This cookbook keeps local authoring usable and selects explicit evidence for
+the property that must be settled. Member signatures are useful only under the
+contract they actually verify.
 
-Chronolog orders every operation by `(authorTimestampMs, author, opId)` and
-nothing else. History admission never changes that order. It decides only
-whether an operation authored before some time is still eligible once that
-time is closed. So you can keep offline authoring instant and still settle a
-room booking, an equipment checkout or a payout.
+This cookbook uses the standard chronological interpretation and its supplied
+history-admission policies. The order `(authorTimestampMs, author, opId)` is that
+program's choice. Its checkpoint policy controls eligibility in a closed region;
+it does not turn a signature over ordering into proof of application execution.
+
+First name the property that must remain stable: selected inputs, their order,
+a command outcome, or permission to release an external effect. Closing selection
+alone is insufficient when the outcome still reads a changing retrospective
+authority view. A confirmed booking needs closure covering every dependency that
+can change its interpretation. A payout additionally needs an accepted release
+obligation and an idempotent destination or a reconciliation procedure.
+
+Use a supported profile with verified coverage for the requested property. A
+missing verifier, key, state page or freshness condition stays pending or
+unsupported; it must not be presented as a business rejection or a confirmed
+result. Historical receipts remain valid for the revisions they identify even
+when a later interpretation changes present applicability.
+
+## Use an agreement profile when a revision needs collective acceptance
+
+The native `NativeRaftReplica` and `NativeBftReplica` adapters share the same
+`ProtocolInterpretationHost` and production interpreter. Their accepted revision
+certificates separately cover agreement, interpretation and execution. Raft uses
+the fixed-epoch TiKV engine; BFT uses the full Malachite driver and validates a
+published candidate through the common executor before voting. Missing source
+bytes or an unsupported profile keep the candidate pending rather than turning
+it into an accepted result.
+
+A deployment must provide the pinned native engine, fixed committee, authenticated
+transport, private resource replication, and strictly durable fenced storage.
+Application sessions do not automatically provision a validator fleet. Use the
+native integration gate and its recorded runtime configuration when selecting
+this profile; a history-admission signature alone does not satisfy its certificate
+contract. Certified checkpoints can bring an offline replica forward only after
+independent replay and the shared frontier's explicit checkpoint checks. They
+preserve the signing fence and outstanding delivery obligations through restart.
+
+The maintained tests cover real native processes, ML-DSA signatures, SQLite
+persistence, catch-up and lost acknowledgments. These finite checks do not claim
+unbounded liveness. An unresolved BFT height has explicit resource bounds, and
+missing private continuation data can suspend progress. Surface those states as
+waiting for evidence or capacity, with the original operation still inspectable.
 
 ## Leave ordinary history open
 
