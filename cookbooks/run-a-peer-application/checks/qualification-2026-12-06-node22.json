@@ -1,0 +1,128 @@
+{
+  "format": "contrib-packed-peer/v4",
+  "runtime": {
+    "node": "22.22.1",
+    "openssl": "3.5.5",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "qualified": true,
+  "mode": "release",
+  "contrib": {
+    "repository": "werg/tendriller-contrib",
+    "source": "6574ab69d09556669e679bb03bdfb5b3c93509f8",
+    "sourceTree": "7a47b419c5245b5ce39f65ec45ceb556ad84de5d",
+    "dirty": false,
+    "files": {
+      "cookbooks/run-a-peer-application/checks/peer-consumer.mjs": "13209017fccaa7462f782d5d619c0dc55f1e6e8389703575e69a1afbf8fca04e",
+      "cookbooks/run-a-peer-application/snippets/peer-conversation.mjs": "f0588855bc15edfb86e19150d0c3b51499833e98f542aa9a39601e5c8ab1c108",
+      "cookbooks/run-a-peer-application/snippets/peer-task-board.mjs": "1fdd82bd4f7da335a3d802569c6d0e3f736e5144d5770ea73eb2faa1fbba9410",
+      "cookbooks/coordinate-participants/checks/packed-collaboration.mjs": "25d8b462b69aa557db4e955c740e5889cc9a2b37264edd50728f538e693b0261",
+      "cookbooks/run-a-peer-application/checks/template-consumer.mjs": "185ea0768a80480b3501ea0e75b25e29739e06357155316c3a2db91fb2171ebe",
+      "templates/inventory/domain.mjs": "98d3fda66e622c7d5d88aa4fe045ecd6101f7ea7506bf7540d3233886ddb6509",
+      "templates/inventory/program.mjs": "7ce901a119f3433daf580806a7950e9db433cb549a765a25c23a5ec317540259",
+      "templates/decision-log/domain.mjs": "9741a6bf41ce5bd51f9a18ffc0ee3a05afc3e6213efc1d5891d1cc8fc84ed4c9",
+      "templates/habit-tracker/domain.mjs": "1be487c2c81ac03f0f23ed54dae7ad5806a88fe1e1457397d0ac4f5e4fd30a66",
+      "templates/knowledge/domain.mjs": "be6f6fc2b90595102728807a7c22dc85b218d156c8991a4c546dfdf7c50d9276",
+      "templates/call/domain.mjs": "27ef504136262966f4bcbbde73cc7c9b25f31b11a7af18074808f4d2be6b7305",
+      "cookbooks/run-a-peer-application/checks/run-packed.mjs": "8e7a541abecb1bb31b160c1ae853003c6965a0bc32d67921efffe97acf393f2a",
+      "cookbooks/run-a-peer-application/checks/packed-composition.mjs": "169b9faa2f8011e6b29c09ba32659970460fa47d227b4a6fd53037cc2096e3f7"
+    }
+  },
+  "sourceDirty": false,
+  "source": "a0ae4aa873f79eec056a15a6044b02d91f9a6250",
+  "sourceTree": "68fdd5e34996edf9d0e266f0f8e5bd0a7549bf7f",
+  "archiveSha256": "2b4e8ace801a408ecf7932521011ce2b43fa7430b64614d81e0c8fce286100dc",
+  "composition": {
+    "repository": "werg/tendriller",
+    "source": "33bfc5fafd473038f007a1720a3c47ba162c6e15",
+    "sourceTree": "d0d640f39a4cbce72370fd60855c40c9c53d10c3",
+    "dirty": false,
+    "sha256": "adae4e4f19687c500adad322480ebc45e41bf3e780b0d5764796df6191e26138"
+  },
+  "dependencyLockSha256": "050afa38bdc0d9adbe11bf415462a9969c1efe88d7209495b61a3531b076f4a6",
+  "qualificationPolicy": {
+    "run-packed.mjs": "8e7a541abecb1bb31b160c1ae853003c6965a0bc32d67921efffe97acf393f2a",
+    "packed-composition.mjs": "169b9faa2f8011e6b29c09ba32659970460fa47d227b4a6fd53037cc2096e3f7"
+  },
+  "fixtures": {
+    "peer-consumer.mjs": "13209017fccaa7462f782d5d619c0dc55f1e6e8389703575e69a1afbf8fca04e",
+    "peer-conversation.mjs": "f0588855bc15edfb86e19150d0c3b51499833e98f542aa9a39601e5c8ab1c108",
+    "peer-task-board.mjs": "1fdd82bd4f7da335a3d802569c6d0e3f736e5144d5770ea73eb2faa1fbba9410",
+    "packed-collaboration.mjs": "25d8b462b69aa557db4e955c740e5889cc9a2b37264edd50728f538e693b0261",
+    "template-consumer.mjs": "185ea0768a80480b3501ea0e75b25e29739e06357155316c3a2db91fb2171ebe",
+    "templates/inventory/domain.mjs": "98d3fda66e622c7d5d88aa4fe045ecd6101f7ea7506bf7540d3233886ddb6509",
+    "templates/inventory/program.mjs": "7ce901a119f3433daf580806a7950e9db433cb549a765a25c23a5ec317540259",
+    "templates/decision-log/domain.mjs": "9741a6bf41ce5bd51f9a18ffc0ee3a05afc3e6213efc1d5891d1cc8fc84ed4c9",
+    "templates/habit-tracker/domain.mjs": "1be487c2c81ac03f0f23ed54dae7ad5806a88fe1e1457397d0ac4f5e4fd30a66",
+    "templates/knowledge/domain.mjs": "be6f6fc2b90595102728807a7c22dc85b218d156c8991a4c546dfdf7c50d9276",
+    "templates/call/domain.mjs": "27ef504136262966f4bcbbde73cc7c9b25f31b11a7af18074808f4d2be6b7305"
+  },
+  "result": {
+    "logId": "ebe8f9fb30ca4d1da3b8df2c8432bf1a68a6f3f876b4cae71ac5618b20ffb680",
+    "stateRoot": "021344042f7c780400d10ab2ab3181fdad5cd082d75476a382af067c0ad8a27a",
+    "messages": 4,
+    "claimsConverged": true,
+    "simulatedRejection": "claim_required",
+    "controlClosedThroughMs": "150",
+    "encryptedLateOfflineAccepted": true,
+    "envelopeGroup": "c890aa6b0879f2b337bd532ae75c58a6f7c10925ce743c5baf915e5e35d112f0",
+    "privateGroupRemovalForwardSecret": true,
+    "reopened": true,
+    "signing": "ML-DSA-65",
+    "wrapping": "hpke-mlkem768-aes256gcm",
+    "defaultSuiteRequired": true,
+    "exactSignedRetry": true,
+    "signingPublicKeyBytes": 1952,
+    "mailboxSignatureBytes": 3309,
+    "wrapPublicKeyBytes": 1184,
+    "rejectsMismatchedSeedAndRecipient": true,
+    "rejectsForgedSignatures": true
+  },
+  "sdkSha256": "b23dc15a4d0ff4164fed115a478a620b48006bd0a2e13da27bd43e5f40ce2607",
+  "collaboration": {
+    "collaborationConverged": true,
+    "stateRoot": "d6c2e228e5845db0629c2084eeb34f28faf52a437aa5f6a8d82bc2f6fe0c3233"
+  },
+  "kitSha256": "c88c65d7ea92af4ac8ff0fe13e3b63ed4aa9914919c9aeb3b418ad1e39056f3b",
+  "templates": {
+    "templates": {
+      "inventory": {
+        "pinnedCommands": 11,
+        "pinnedQueries": 5,
+        "definitionFree": true,
+        "stateRoot": "58cf3919cb5cd9a83c476ef8daa367d15fe4ebadd5825935432842cb881489a6",
+        "passed": true
+      },
+      "decision-log": {
+        "pinnedCommands": 3,
+        "pinnedQueries": 1,
+        "definitionFree": true,
+        "stateRoot": "ec328e887d1d7e108ecb624707d9854663e501c69abfd1d90be23e86757320c8",
+        "passed": true
+      },
+      "habit-tracker": {
+        "pinnedCommands": 3,
+        "pinnedQueries": 1,
+        "definitionFree": true,
+        "stateRoot": "d3f2b259ed6e1cabc9bf4977e7bec2f76719a187c17913293be19cd14bb21d4a",
+        "passed": true
+      },
+      "knowledge": {
+        "pinnedCommands": 10,
+        "pinnedQueries": 8,
+        "definitionFree": true,
+        "stateRoot": "c391cf72dc4770c15a2435e479427e2ff84762aa6c5c8739514b8f57fea3a119",
+        "passed": true
+      },
+      "call": {
+        "pinnedCommands": 5,
+        "pinnedQueries": 4,
+        "definitionFree": true,
+        "stateRoot": "3e53217433a42caa2053b11ad726833f017c8857c6fc8e7e9b8d852c223b4a00",
+        "passed": true
+      }
+    },
+    "count": 5
+  }
+}
