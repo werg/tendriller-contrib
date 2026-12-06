@@ -8,7 +8,7 @@ choices: ["Mirrored private attachments or deliberate peer-only storage", "Who c
 capabilities: []
 evidence: "explained"
 related: ["capture-reviewed-evidence", "choose-data-model", "publish-coherent-updates"]
-sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.mjs", "tendriller:session/attachments.mjs", "tendriller:session/ciphertext-mirror.mjs", "tendriller:server/src/retained-cas.ts", "tendriller:scripts/test/attachments.test.mjs", "tendriller:session/private-publication.mjs", "tendriller:session/publication-blobs.mjs", "chronolog:packages/peer-session/src/content.ts", "chronolog:packages/materializer/src/std/retention.ts"]
+sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.mjs", "tendriller:session/attachments.mjs", "tendriller:session/ciphertext-mirror.mjs", "tendriller:server/src/retained-cas.ts", "tendriller:scripts/test/attachments.test.mjs", "tendriller:session/private-publication.mjs", "tendriller:session/publication-blobs.mjs", "chronolog:packages/peer-session/src/content.ts", "chronolog:packages/materializer/src/std/programs/retention.mjs"]
 ---
 
 # Keep attachments available across devices

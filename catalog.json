@@ -434,7 +434,7 @@
         "tendriller:docs/tutorial/templates/home/domain.mjs",
         "tendriller:scripts/test/home-governance.test.mjs",
         "tendriller:docs/STATE_MODELS.md",
-        "chronolog:packages/materializer/src/std/admission.ts",
+        "chronolog:packages/materializer/src/std/programs/admission.mjs",
         "chronolog:packages/peer-session/src/session-types.ts",
         "chronolog:docs/SHARING.md",
         "chronolog:packages/protocol/src/authority.ts",
@@ -822,7 +822,7 @@
         "tendriller:tools/cli/bin/git-remote-tendril.mjs",
         "tendriller:server/src/mcp-participant.ts",
         "tendriller:contract/source-tools.mjs",
-        "chronolog:packages/materializer/src/std/source.ts",
+        "chronolog:packages/materializer/src/std/programs/source.mjs",
         "chronolog:packages/records/src/git-source.ts"
       ],
       "path": "cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md",
@@ -932,7 +932,7 @@
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md",
-        "chronolog:packages/materializer/src/std/groups.ts",
+        "chronolog:packages/materializer/src/std/programs/groups.mjs",
         "chronolog:packages/peer-session/src/key-groups.test.ts",
         "chronolog:packages/peer-session/src/lockbox-set.ts",
         "chronolog:packages/peer-session/src/large-groups.test.ts",
@@ -1412,7 +1412,7 @@
       "sources": [
         "tendriller:docs/tutorial/shared/helpers/finality-ux.mjs",
         "tendriller:docs/tutorial/shared/helpers/allowances.mjs",
-        "chronolog:packages/materializer/src/std/admission.ts",
+        "chronolog:packages/materializer/src/std/programs/admission.mjs",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/SHARING.md",
         "chronolog:protocols/README.md",
@@ -2290,7 +2290,7 @@
       ],
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
-        "chronolog:packages/materializer/src/std/seals.ts",
+        "chronolog:packages/materializer/src/std/programs/seals.mjs",
         "chronolog:packages/materializer/src/quickjs-sandbox.ts",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:docs/SHARING.md"
@@ -2502,7 +2502,7 @@
         "chronolog:packages/verify/src/observation-coverage.test.ts",
         "chronolog:packages/verify/src/proof-authority-qualification.test.ts",
         "chronolog:packages/materializer/src/observations.ts",
-        "chronolog:packages/materializer/src/std/outbox-program.mjs",
+        "chronolog:packages/materializer/src/std/programs/outbox.mjs",
         "chronolog:packages/materializer/src/observation-outbox-verifier.ts",
         "chronolog:packages/verify/src/outbox-observation.test.ts",
         "chronolog:packages/verify/src/observation-interpretation.test.ts",
@@ -2641,7 +2641,7 @@
         "tendriller:session/private-publication.mjs",
         "tendriller:session/publication-blobs.mjs",
         "chronolog:packages/peer-session/src/content.ts",
-        "chronolog:packages/materializer/src/std/retention.ts"
+        "chronolog:packages/materializer/src/std/programs/retention.mjs"
       ],
       "path": "cookbooks/store-lazy-peer-media/COOKBOOK.md",
       "runnable": false,
