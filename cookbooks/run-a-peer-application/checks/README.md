@@ -97,7 +97,48 @@ Record a fresh exact-artifact report before claiming it passed for the new
 cryptographic format. Earlier reports and size/performance figures do not
 qualify the revised signer and recipient encodings.
 
-## Qualified native composition, 3 December 2026
+## Qualified native composition, 6 December 2026
+
+Both fresh archive consumers passed from clean Contrib implementation commit
+`6574ab69d09556669e679bb03bdfb5b3c93509f8` (tree
+`7a47b419c5245b5ce39f65ec45ceb556ad84de5d`). The reports use the
+`contrib-packed-peer/v4` format and record `qualified: true`:
+
+| Node report | OpenSSL | Platform | Result |
+| --- | --- | --- | --- |
+| [22.22.1](qualification-2026-12-06-node22.json) | 3.5.5 | linux x64 | Passed |
+| [24.15.0](qualification-2026-12-06-node24.json) | 3.5.5 | linux x64 | Passed |
+
+| Package | Clean source commit | Archive SHA-256 |
+| --- | --- | --- |
+| Chronolog peer session | `a0ae4aa873f79eec056a15a6044b02d91f9a6250` | `2b4e8ace801a408ecf7932521011ce2b43fa7430b64614d81e0c8fce286100dc` |
+| Tendriller SDK | `33bfc5fafd473038f007a1720a3c47ba162c6e15` | `b23dc15a4d0ff4164fed115a478a620b48006bd0a2e13da27bd43e5f40ce2607` |
+| Tendriller kit | `33bfc5fafd473038f007a1720a3c47ba162c6e15` | `c88c65d7ea92af4ac8ff0fe13e3b63ed4aa9914919c9aeb3b418ad1e39056f3b` |
+
+The clean Tendriller composition has SHA-256
+`adae4e4f19687c500adad322480ebc45e41bf3e780b0d5764796df6191e26138`. Each runtime checked the same
+13 committed fixture and qualification-policy payloads. The fresh consumers
+passed native replica convergence, exact signed retries, private group removal,
+offline reopen, public collaboration, and all five official templates. The
+templates discover and execute their pinned command/query contracts without a
+client application definition; malformed commands are rejected by those pinned
+programs.
+
+A recursive installed-copy audit found one copy each of the peer session, SDK
+and kit. All 694 package files matched their supplied archives, and package
+resolution stayed inside each fresh consumer. The archive composition checks
+also matched Tendriller's committed core archives to the supplied clean trio.
+
+The reports intentionally identify the tested implementation commit. They were
+added only after both clean runs completed, in a separate reports-only follow-up.
+The final distribution names that later source tip, with an external archive
+proof checking that every reported fixture and policy payload is unchanged.
+The reports do not relabel the follow-up commit as the source originally run.
+This qualification covers the native scenarios above; browser/Worker behavior,
+network transports, protocol proofs and deployment require their own matching
+composition evidence.
+
+## Historical qualification, 3 December 2026
 
 The [recorded packed-consumer result](qualification-2026-12-03.json) passed on
 Node 24.22.3, Linux x64, from cookbook source
