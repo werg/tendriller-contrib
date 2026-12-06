@@ -8,7 +8,7 @@ choices: ["Signed operation-outcome dependencies vs row-level based_on_row guard
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "preview-agent-sql-branches"]
-sources: ["chronolog:packages/peer-session/src/assumptions.test.ts", "chronolog:packages/peer-session/src/read-view-gc.test.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/BRANCHING.md", "chronolog:docs/SHARING.md"]
+sources: ["chronolog:packages/peer-session/src/assumptions.test.ts", "chronolog:packages/peer-session/src/read-view-gc.test.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/FORKS.md", "chronolog:docs/SHARING.md"]
 ---
 
 # Guard CRDT edits with causal and row assumptions
