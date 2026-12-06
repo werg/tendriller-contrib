@@ -1,17 +1,17 @@
 ---
 id: teams-and-cross-log-delegation
-title: First-class Teams, directory URLs, and native authority
+title: First-class Teams, directory URLs, and pinned authority
 summary: Keep Team directory ownership separate from native controller governance, invite teammates via consent-based links, pin a Team Home root for 1-hop device grants or 2-hop Personal Home delegation with multi-capability role mapping, and use maintained observations and receive bridges for revocable access.
 group: Coordinate participants
 tags: ["teams", "authority", "delegation", "directory-urls", "cross-log", "paranoid", "multisig"]
 choices: ["Team-owned pages or single-account personal ownership", "Broad audiences or explicit target roots for direct device grants", "Host hints for discovery or direct checks without host watches"]
-capabilities: ["Chronolog application session", "Native authority and maintained observations"]
+capabilities: ["Chronolog application session", "Pinned authority and maintained observations"]
 evidence: exercised
 related: ["upstream-templates-and-cross-log-updates", "coordinate-participants", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:server/src/db.ts", "chronolog:specs/tla/OwnershipFences.tla", "tendriller:docs/SECURITY_VERIFICATION.md", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "tendriller:docs/INFORMATION_SHARING.md", "tendriller:server/src/teams.ts", "tendriller:server/src/page-session-revocation.ts", "tendriller:server/migrations/0021_page_session_revocations.sql", "tendriller:server/test/team-session-revocation.public.test.ts", "tendriller:docs/tutorial/shared/helpers/team-access.mjs", "tendriller:session/home-sharing.mjs", "tendriller:scripts/test/team-native-authority.test.mjs", "chronolog:packages/peer-session/src/native-authority.ts", "chronolog:packages/verify/src/authority-sequence.test.ts", "chronolog:packages/verify/src/team-delegation.test.ts"]
+sources: ["tendriller:server/src/db.ts", "chronolog:specs/tla/OwnershipFences.tla", "tendriller:docs/SECURITY_VERIFICATION.md", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "tendriller:docs/INFORMATION_SHARING.md", "tendriller:server/src/teams.ts", "tendriller:server/src/page-session-revocation.ts", "tendriller:server/migrations/0021_page_session_revocations.sql", "tendriller:server/test/team-session-revocation.public.test.ts", "tendriller:docs/tutorial/shared/helpers/team-access.mjs", "tendriller:session/home-sharing.mjs", "tendriller:scripts/test/team-native-authority.test.mjs", "chronolog:packages/peer-session/src/authority.ts", "chronolog:packages/verify/src/authority-sequence.test.ts", "chronolog:packages/verify/src/team-delegation.test.ts"]
 ---
 
-# First-class Teams and native authority
+# First-class Teams and pinned authority
 
 ## When to use this pattern
 
@@ -35,7 +35,7 @@ POST /api/teams/acme-studio/transfer
 
 The Team Home is initially a reserved setup shell. Its owner browser signs the chosen genesis and page-bound initialization envelope before the host publishes its root. Directory memberships and optional `expires_at` do not independently grant cryptographic device access.
 
-## Admit a device using native authority
+## Admit a device using pinned authority
 
 A Team controller issues an exact native command through `team.authority.endorse({operationId, command})`. Other controllers endorse that same command until its genesis-rooted threshold is satisfied. Retain the command and operation ID across uncertain replies.
 
@@ -78,7 +78,7 @@ Host hints and `createCrossLogWatcher` only schedule checks; HTTP publication me
 
 ## Verification boundary and further extensions
 
-Bounded N-hop delegation (up to 4 delegation links, e.g. `Org Home -> Team Home -> Personal Home -> Device`) must maintain every independently verified history along the chain, with exact source roots, generations, capabilities, audiences, `maxDepth` monotonic attenuation (omitted `maxDepth` means `0` = leaf delegate for devices only; each ancestor caps remaining downstream links via `minMaxDepth`, and targets can tighten `maxDelegationDepth`), distinct authority log IDs, and device keys. Missing dependencies remain pending, and revocation at any authority log in the chain retracts target access. A detached chain with caller-supplied controllers or revocation arrays cannot implement this safely. Qualification of replay does not qualify ZK receipts for changed guest images. Current authority proof observations fail with `OBSERVATION_AUTHORITY_PROOF_UNQUALIFIED` until fresh receipts qualify the updated semantics; native replay remains available.
+Bounded N-hop delegation (up to 4 delegation links, e.g. `Org Home -> Team Home -> Personal Home -> Device`) must maintain every independently verified history along the chain, with exact source roots, generations, capabilities, audiences, `maxDepth` monotonic attenuation (omitted `maxDepth` means `0` = leaf delegate for devices only; each ancestor caps remaining downstream links via `minMaxDepth`, and targets can tighten `maxDelegationDepth`), distinct authority log IDs, and device keys. Missing dependencies remain pending, and revocation at any authority log in the chain retracts target access. A detached chain with caller-supplied controllers or revocation arrays cannot implement this safely. Each source is verified through the same complete pinned replay as other application queries. The former authority-only proof profile is removed. A future private execution proof needs its own qualified program, verifier and fresh receipts; replay qualification does not supply that evidence.
 
 Team-specific query conditions need exact replay-backed query dependencies. Native time-based expiry needs a convergent time/evidence policy; local `Date.now()` is insufficient. Neither feature is supplied by the removed detached Team authority helpers.
 

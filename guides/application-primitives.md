@@ -1,241 +1,257 @@
 # Choose application primitives by their guarantees
 
-Chronolog is an authenticated **operation-set CRDT**. Authorized devices author
-immutable signed transactions independently, retain them durably, exchange facts,
-and derive application state locally. There is no operation-ordering server.
+Chronolog derives deterministic revisions from a pinned definition and an exact
+input cut. Devices contribute immutable authenticated facts; an interpretation
+program chooses their eligibility, order, authority context and application
+meaning. A revision identifies that computation and its complete output.
 
-Every replica uses exactly one canonical application comparator:
+The reproducibility rule is **same definition plus the same complete cut gives
+the same revision**. Network arrival, cache warmth, process clocks and whichever
+view a device happened to open previously are not hidden semantic inputs.
 
-`(signed author timestamp, signing public key, stable opId)`.
+The standard chronological interpretation orders commands by signed author time,
+signing key and fact identity. An earlier command arriving later can revise the
+result. That comparator is a program choice. A protocol may agree on an exact
+cut or a revision while the application continues to interpret its commands
+chronologically. Use only profiles supported and qualified by the selected
+runtime; a profile name or a signature alone does not establish its guarantees.
+The current custom interpretation path supports public logs. Private partitioned
+logs use the pinned standard chronological interpretation; custom private programs
+report an unsupported capability until scoped ownership can preserve isolation.
 
-Network arrival, receipt position, host clocks and transport counters are not
-application-order inputs. Given the same eligible operations and execution profile,
-replicas derive the same state. SQL convergence is chronological replay of the
-operation set, not a merge of independently modified SQL database files.
+## Give every invariant one owner
 
-## Local work does not require an agent
+The current runtime gives each log one atomic application owner, identified as
+`application`. Reducer topic names organize components inside that owner: tables,
+collections, indexes, request bindings, outcomes and effect intentions. One signed
+operation can update multiple components atomically within its allowed visibility
+partition. Put a business invariant under one application owner.
 
-An initialized browser can save and materialize ordinary work without an agent,
-native process, peer connection or checkpoint signer. An unavailable agent affects only
-features that actually invoke it. Retained local identity, permissions, keys and
-state reopen before remote discovery or authority refresh.
+The inventory template keeps balances, transfers and write policies in its
+`inventory` component. The call template keeps participant profiles, transcript
+entries and notes in `call`. The agent pipe keeps messages and receipts together;
+its `agent/message` and `agent/receipt` channels identify different emitted events.
+A hub or session can compose that pipe inside its own domain component so its
+decision and durable notification commit together.
 
-A new browser still needs initial enrollment and the real encryption keys. State
-that was never received is not available offline. Explain missing provisioning,
-missing content and incomplete synchronization honestly rather than inventing an
-empty replacement application or instructing the person to start a mandatory
-agent server.
+Separate logs provide independent mutable owners. They cooperate through explicit
+workflows: a source records an intention and a destination independently verifies
+and applies it with its own request identity. Expose pending delivery, acceptance
+and compensation across that boundary. Key groups separately restrict plaintext
+visibility; they do not supply a cross-group transaction coordinator.
 
-Use the target service's current [build guide](https://tendriller.dev/docs/BUILD_AN_APP.md)
-and [capability map](https://tendriller.dev/docs/CAPABILITIES.md). On staging or another
-service origin, use that same origin for discovery, readiness, enrollment and its
-guides. Do not install a moving registry version in place of the service's verified
-immutable composition.
+## Pin executable meaning and keep clients declarative
 
-## Choose the smallest sufficient mechanism
+An application definition gives each named command and query a fixed topic and
+an entry point. Schemas describe the public inputs. Reducer code in the pinned
+program validates those inputs and performs the work.
 
-| Need | Mechanism | Actual guarantee |
-| --- | --- | --- |
-| An unsent draft, focus or selected tab | Per-view local state | Separate from replicated domain state; persistence is explicit. |
-| Presence, typing, readings or disposable progress | Session signals | Live delivery only; no durable journal or finality. |
-| Shared observations or conversation | Authored event transactions | Local durable identity and deterministic derived events; outcomes can be provisional. |
-| Relational state and business guards | Ordinary SQLite transaction programs (`chronolog/sql` + `chronolog/rls`) | DDL, DML, write RLS (including `groupBoxPolicy`/`sealRecipientsPolicy`), guarded preconditions and effective emits are atomic at their authored-time position. |
-| Topic or row confidentiality | Key groups: envelope groups bound to topics (`session.groups.create({ topics })`), private groups for row boxes (`chronolog/groups` `privateGroups`), or `session.sealFor()` | The kernel scopes each group's topics to its key holders (`group:mismatch`); private groups keep membership inside the encrypted partition with O(1) adds and forward-secret removals. |
-| Irreversible rule locks & cross-topic invariants | Kernel-enforced `$seals` & `$admission.verify()` | Monotonic reducer hash + transitive import locks, `frozen`/`append-only` JSON paths, and atomic multi-topic post-conditions enforced by `TopicKernel`. |
-| Pre-flight preview without signing | `session.simulate()` | Runs the exact `$admission.authorize()`, reducer, RLS, `$seals` and `$admission.verify()` pipeline against current state without signing or storing anything. |
-| Membership checks inside reducers | `ctx.can('writer')`, `ctx.can('scope', actor, { scope })`; SQL `chronolog_can('scope:<name>')` | Answered by `$admission` at the operation's signed time, identically on every replica. |
-| Independent offline editing | Operation-set replication | Each device authors locally; reconnect merges facts and replays affected suffixes. |
-| Retention on another device | Authenticated retention evidence | A named peer retained the specified operation; this is not finality. |
-| Closed history against late first inclusion | Explicit optional `$admission.schedule` policy | Verified admission and author-time closure (`signed-frontier`, `threshold-quorum`, `member-quorum`, `optimistic-challenge`, `merkle-anchor`, `pinned-checkpoint`), with declared authority and clock assumptions. |
-| An irreversible external effect | Verified final prerequisites plus an idempotent effect protocol | Neither local materialization nor peer retention alone authorizes the effect. |
+```js
+import { defineApplication, defineCommand, defineQuery, applicationCommand }
+  from '@chronolog/peer-session/browser';
 
-An events-only application needs no SQL engine. A SQL application binds the
-built-in `chronolog/sql` reducer (`chronolog-db` — Merkle-paged `sqlite-cas.wasm`
-with FTS5, `sqlite-vec`, and Postgres-style `chronolog/rls` write triggers) or a
-custom QuickJS-NG ES Module pinned in `$reducers`; never infer or freeze its
-schema from host metadata. Larger reducers ship as `chronolog-pkg/v1` packages
-built by `@chronolog/pack`, with an optional `chronolog-drv/v2` build derivation.
-Every peer (browser, Node 22.15+ agent, and opt-in hosted MCP) runs the exact
-same hash-pinned code.
+const definition = defineApplication({
+  id: 'inventory', version: '1',
+  commands: {
+    transfer: defineCommand({
+      description: 'Move a reviewed quantity between inventory bins.',
+      input: transferSchema,
+      topic: 'inventory', command: 'transfer',
+    }),
+  },
+  queries: {
+    balances: defineQuery({
+      description: 'Read balances at one captured revision.',
+      input: { type: 'null' },
+      topic: 'inventory', query: 'balances',
+    }),
+  },
+});
 
-Execution is deterministic by construction. Each consensus call runs in a fresh
-runtime under one fuel meter covering QuickJS, nested queries, host bridges and
-SQLite work, bounded by `GenesisLimits.maxFuel`. Exhaustion is the same
-rejection everywhere (`vm:fuel_exhausted`), as is deep recursion
-(`vm:stack_exhausted`). WASM modules are metered and restricted to deterministic
-features. No consensus call has a wall-clock timeout.
+const preview = await session.simulate({
+  updates: [applicationCommand(definition.commands.transfer, reviewedInput)],
+});
+if (preview.ok) {
+  await session.command('transfer', reviewedInput, { operationId: requestId });
+}
+```
 
-Hosted MCP is host-trusted. The server generates each grant's wrap key and
-seals it under its own OAuth signing key, so the host operator could unwrap the
-page keys of a page connected to hosted MCP. Browsers, the agent program, sync
-and the mailbox stay blind. Tell people that before they connect a private page.
+The command envelope is `{ command, arguments }`; the query envelope is
+`{ query, arguments }`. The target reducer dispatches those envelopes. SQL
+statements, postconditions, authorization and read projections live in the pinned
+program, not in client `prepare` or `read` callbacks. The same program therefore
+handles ordinary materialization, simulation, replay and candidate evaluation.
 
-## Ordinary schema and permission transactions
+A tool's schema validation helps its user. It is not a substitute for validation
+inside the deterministic program: a participant can submit signed bytes without
+using that tool. An interface description digest identifies a public interface;
+an executable definition identity also binds runtime and program references.
+Changing behavior requires a new executable identity even if the UI is unchanged.
 
-Application schema is database state. Authorized `CREATE`, `ALTER`, `DROP`,
-index, view, trigger and supported virtual-table changes use the same signed
-transaction flow as data changes. They do not require code publication, a special
-schema transition or an online native participant.
+## Keep local work usable
 
-DDL authority is explicit. Namespace creation rights differ from rights over an
-existing object; ownership of a row or permission to update it does not authorize
-dropping another party's table. Grants, revocations and collective membership
-changes are normal authorized platform operations. Schema, permission state,
-mutations and effective emits roll back together when a program fails.
+An initialized browser can durably author ordinary work without an agent, native
+process, peer connection or checkpoint signer. Enable Save from local signing,
+authorization and storage prerequisites. A disconnected agreement service may
+leave the result provisional; show that separately from whether the draft was
+saved. Retain the identity, permissions, keys, assets and state required for an
+offline reopen before depending on discovery or remote refresh.
 
-The deterministic engine manifest pins SQL semantics, trusted platform code and
-limits—not the application's tables or columns. Chronolog's protected internal
-catalogs and unsafe SQL restrictions remain in force. Ordinary application SQL
-cannot attach host files, load extensions or edit security metadata directly.
+A new browser still needs enrollment and decryption rights. Content never
+received is unavailable offline. Missing code, state pages, evidence or keys
+produce an identified requirement. Do not invent an empty application or consume
+a request as a business rejection merely because a dependency is missing.
 
-Do not dependency-sort schema changes ahead of author time. A late earlier schema
-transaction can change a later transaction's outcome; an actually later schema
-transaction cannot retroactively move before it. Query/schema introspection and
-frontends must observe the resulting materialized revision.
+Use the selected service's immutable first-app release and its current
+[build guide](https://tendriller.dev/docs/BUILD_AN_APP.md). On staging or another
+origin, use that same origin for discovery, readiness and enrollment. Verify its
+composition rather than replacing it with a moving registry version.
 
-## Keep connectivity, worker availability and host wake distinct
+## Keep outcomes, applicability and evidence distinct
 
-A native owner can retain a healthy protocol session while its assistant worker
-is stopped. A worker's ephemeral presence names its consumer/run and handled
-topics and ends with that worker; a shared signer or connected peer does not
-identify which worker is available. Durable receipts and answers establish
-handling separately. A one-shot event waiter or successful forwarder dispatch
-does not resume a model conversation.
-
-For unattended multi-page requests, configure and test one receiver against the
-intended existing host conversation. Preserve each page/history/request identity,
-one writer per durable consumer checkpoint, and exact retry identities. A host
-queue can acknowledge a notice before a turn begins, so its delivery cursor is
-separate from handled progress. Follow
-[resuming agents](../cookbooks/connect-resuming-agent/COOKBOOK.md) and the selected
-service's conversation-delivery guide, when it advertises one, for supported
-mechanisms and two-probe qualification. A concrete adapter such as Codex thread
-steering explains one delivery route; it does not imply wake of an arbitrary
-existing ChatGPT conversation. When host admission is missing or blocked, retain
-the requests and show the required next action.
-
-## Four independent observations
-
-These are facts, not a required ladder:
-
-| Observation | Meaning |
+| Question | What the answer establishes |
 | --- | --- |
-| Stored locally | The exact signed proposal, timestamp and identity are durable on this device. |
-| Materialized locally | This replica has a coherent current result at a projection revision. Success/rejection can change after earlier facts arrive. |
-| Retained by peers | Authenticated availability evidence identifies independent holders. Two tabs sharing one device store are not two copies. |
-| Finalized | A scheduled history admission policy has verified checkpoint evidence covering it, and the final materialization has its bodies, keys and replay complete. `session.admission.opStatus()` also reports `excluded` and `equivocated`. |
+| Was my request saved? | The original signed intent is durable on this device. |
+| Was it selected? | The interpretation includes that request in the named cut. |
+| What happened there? | A historical outcome at an identified revision. |
+| Does it still contribute? | Present applicability under the selected current interpretation. |
+| Who accepted this revision? | Verified agreement evidence under its governing profile. |
+| How was execution checked? | Replay or another qualified method with explicit coverage and assumptions. |
+| Can I read or continue? | The required data, code and keys are available. |
+| Is it current enough? | The requested freshness or ancestry condition is satisfied. |
+| Can the external action run? | Its precise release obligation is established. |
 
-Submission acknowledges local durable storage without waiting for a remote peer
-or SQL warm-up. Inspect current operation facts or subscribe to changes. An
-aborted waiter says nothing about the operation's existence; retry the exact
-original proposal (`session.operations.retry`) instead of generating another ID
-or timestamp. Every rejection except `operation_conflict` consumes the
-idempotency key.
+These are independent facts. A receipt can remain valid after retrospective
+authority makes its contribution ineffective in a later revision. Replaying a
+suffix from a certified base preserves the base's assumptions. An authentic
+checkpoint can be unavailable, stale for local installation, or unsupported by
+this reader without being a forged checkpoint.
 
-A different body under the same author/operation handle is a conflict. Encryption
-wrappers and forwarding peers do not become new authors or new logical proposals.
-Do not maintain a second command outbox in a UI, cookbook or hosted adapter.
+The session's existing `materialized()`, `retained()`, `finalized()` and admission
+status APIs describe their particular observations. Interpret them under the
+selected profile. Do not translate every successful status into “globally final,”
+“currently effective,” or “safe to pay.” A concise UI can say “Saved here,”
+“Waiting for agreement,” “Confirmed at revision …,” or “Needs review,” while
+keeping the underlying reason inspectable.
 
-## Optional history admission is not an operation sorter
+## Preserve request identity and atomic rejection
 
-Ordinary offline-first applications default to `open` history admission in `$admission.schedule`. Valid eligible
-operations can merge arbitrarily late, so local outcomes remain revisable.
+Keep the original command, arguments, logical request ID and signed context when
+retrying an uncertain submission. Rewrapping encrypted transport does not create
+a new request. An identical retry resolves to the recorded outcome; a different
+payload under the consumed identity is a conflict. After a deliberate correction,
+create a new request and link the original intent for review.
 
-An application can explicitly schedule a supported history admission policy
-with `session.admission.schedulePolicy()`: `signed-frontier` (one named signer),
-`threshold-quorum` (weighted validators), `member-quorum` (a threshold of
-administrators, or of members holding a scope such as `admission:attest`),
-`optimistic-challenge`, `merkle-anchor` or `pinned-checkpoint`. A replica can
-also pin a non-rewinding frontier locally (`pinFrontier`). The schedule names
-the signers, parameters and clock assumptions. An eligible browser can sign
-checkpoints (`session.admission.createCheckpoint()`); a native agent or the host
-notary is a deployment choice, not a privileged operation sequencer.
+The request identity includes the log, application owner, author and confidentiality
+scope: public or one exact encrypted group. Reusing the same logical ID in two
+groups creates two independent requests and distinct stable effect IDs. Within a
+scope, an exact retry preserves its original signed time and epoch, even after key
+rotation. `simulate()` uses that same retained intent. A changed explicit time or
+payload is a conflict, and missing original bytes keep equivalence unproven.
 
-A checkpoint signer can prove inclusion and close an author-time range. It
-cannot choose which transaction executes next, rewrite a timestamp or provide a
-comparator. A missing signer pauses closing only: local authoring and
-provisional reads keep working. A browser being closed or suspended can pause
-its signer; do not promise background execution that the platform cannot
-provide. Conflicting checkpoints from one signer become self-evidencing proofs
-in `session.admission.equivocations()`.
+Retain the returned fact ID for operation inspection and transport retry. An
+unqualified logical ID that names requests in several groups reports
+`OPERATION_ID_AMBIGUOUS`; the UI can select the recorded fact instead of silently
+choosing a group. Multiple signed attempts for one scoped request resolve through
+its consumed request handle.
 
-Sealing has a real consequence: an unseen operation first delivered behind the
-closed frontier can be excluded even if it was genuinely authored offline. Keep
-that intent inspectable, show the reason and require an explicit new authored
-intent if the person chooses to resubmit. Never silently retimestamp it.
+A failed application command discards its attempted application writes and new
+effect intentions. Its declared receipt and request accounting remain atomic.
+Missing dependencies and unsupported semantics are separate from application
+rejection. A business alternative such as “conflict recorded” is an explicit
+successful outcome when recording it is the intended mutation.
 
-Retention, inclusion certification and final materialized state are different.
-Missing bodies, keys, predecessor evidence or execution support must not be
-turned into fabricated final results. Do not claim threshold safety or automatic
-provider replacement beyond the implemented and qualified policy.
+Use the session's durable operation journal and `session.operations.retry()`;
+do not build another signed-command outbox inside a page. An aborted waiter does
+not imply that the original request disappeared. Never silently change its time
+or allocate a replacement ID to make an excluded command eligible.
 
-## Derive frontends reactively
+## Read one explicit cut
 
-Prefer FRP/state-derived rendering without mandating a particular framework:
+A read names a revision, its program and arguments, dependency cut and visibility.
+Capture an immutable view for related reads. Foreign state comes from explicitly
+named immutable dependencies; deterministic code must not follow an ambient
+“latest” authority, database or session state.
 
-`render = current materialized snapshot + local view/draft state`.
+A key inclusion proof establishes inclusion. Complete ranges, absence, aggregates
+and general SQL need evidence for their complete query semantics. Missing pages
+are not empty results. A larger numeric height is not proof of ancestry, and a
+historically valid signature does not establish present freshness.
 
-Use `createLiveView` and `createViewStore`, or a framework's equivalent subscription
-and derived-state facilities. Subscribe before the first read. Treat notifications
-as invalidation and re-query the snapshot; do not accumulate network arrivals into
-another mutable UI database or increment a counter as truth.
+Use generated named queries for application results. Host diagnostics can inspect
+raw tables when authorized, but they must not implement an alternative command
+or query meaning. The inventory, task-board, call and agent examples perform
+their domain projections in the same pinned runtime as writes.
 
-Late earlier operations can move, update or remove rows, revise guard results and
-change schema. Recompute lists, counts, details, inspector outcomes and available
-fields from the new revision. Key DOM/components by stable entity identity rather
-than array index. Preserve local unsent text, selection, focus, scroll and deep
-links. A stale async read must not overwrite a newer snapshot or draft.
+## Close the property that matters
 
-Captured reads bind schema, data, events and outcomes to one immutable local
-revision. New reads use the replacement revision. Missing-table/column errors are
-explicit view errors; retained old data must not masquerade as current, and an
-outdated view must not disable unrelated local authoring.
+An open interpretation can accept additional facts and remain revisable. A
+supported closure policy can establish a stable region under a specific successor
+contract. Closing input selection or author time does not close an outcome that
+still depends on a changing retrospective authority view.
 
-Show network health separately from storage/materialization and optional history admission.
-Same-profile tabs each run their own Worker over one shared device store; one tab
-leads host sync and relay while every tab keeps local reads and Save. Facts reach
-the host over one HTTP sync-v3 link per session; a `429 sync_busy` or a refused
-fact is a delivery status, never a reason to open another path.
-Sync budgets count complete encoded pages, including ML-DSA keys/signatures and
-CAS payloads. The default request budget is 8 MiB and the response ceiling is
-16 MiB; `casMore` keeps the same link following bounded CAS continuation pages.
-Keep locally available content visible offline. Enable ordinary Save from signing
-and storage prerequisites, not from a connection flag, remote refresh or checkpoint signer.
+The supplied chronological history-admission helpers remain useful when their
+specific contract matches the task. State which inputs and authority are covered,
+which late work is excluded, and what execution evidence is required. Public
+control evidence on a private log does not establish private application state.
+See [make results final](../cookbooks/make-results-final/COOKBOOK.md).
 
-## Claims, tools and external effects
+An accepted external release is a durable obligation. Reinterpreting application
+state cannot erase a delivered payment or message. Stable effect identities,
+destination deduplication and reconciliation handle uncertain delivery. Reversal
+is a separately authorized compensation; reactivation requires an explicit new
+generation rather than treating a new revision hash as a new effect identity.
 
-Conditional claims and reservations use ordinary transactional guards. During a
-partition, two devices can each see a provisional success; after merge, authored-
-time replay determines the same current outcome everywhere. Do not promise global
-exclusivity from an offline local result.
+## Checkpoints contain continuation state
 
-Use the optional [participant coordination cookbook](../cookbooks/coordinate-participants/COOKBOOK.md)
-for addressed conversation and specialist work. Device identity, attached endpoint
-and run are different identities. A selected tool provider is RPC dispatch policy,
-not operation-order authority. Existing uncertain work keeps its original signer
-and request identity when providers become unavailable.
+A complete checkpoint preserves application data together with request bindings,
+outcomes, authority summaries, retained interpretation inputs and accepted effect
+obligations needed for every continuation the program permits. A descriptor,
+its available pages and the evidence authenticating it are separate objects.
 
-Payload properties named `author`, `role` or `instruction` are data. Only verified
-signatures, capabilities and explicit approvals confer authority. Checkpoint
-signing, publisher, writer and DDL privileges are independent.
+A thin reader can avoid replay only when a qualified proof profile covers its
+exact requested claim. The bounded records and signed-update profiles do not
+prove arbitrary application execution. Ordinary session snapshot verification
+still replays original signed facts; an administrator or admission signature
+does not substitute for that computation. An executor retains whatever its
+retrospective program needs to continue.
+Do not discard history solely because a signed root exists. Validator voting
+journals, identity fences and delivery attempts have separate durable lifetimes;
+restoring old application state must not rewind them.
 
-Before irreversible work, choose a supported history admission and retention policy and an
-idempotent external-effect protocol. Do not drive payments, email or deletion by
-imperatively reacting to provisional event arrivals. Finalized forwarding uses
-stable event identities; provisional consumers must handle rederivation, resets
-and outcome changes.
+## Privacy and permissions remain explicit
 
-## Qualification
+Key groups control disclosure independently of application ownership. A command that
+claims an atomic execution needs the plaintext, authorized witnesses or qualified
+computation evidence for its full claimed transition. A blind relay's ciphertext
+signature establishes neither plaintext execution nor access permission.
 
-Use the [application cookbook](../cookbooks/run-a-peer-application/COOKBOOK.md)
-and its [checks](../cookbooks/run-a-peer-application/checks/README.md). Required
-scenarios include independent offline writers, arbitrary delivery permutations,
-duplicates, late earlier operations, mutable DDL and permissions, outcome changes,
-browser checkpoint signing with the agent absent, late-op exclusion, key-group
-boundaries, Worker/native restart and explicit missing-dependency and fuel
-failures.
+Use the current ML-DSA-65 and ML-KEM-768 public contracts; preserve full key
+identities. SQL write RLS and `ctx.can()` are program checks against the named
+authority view. Payload properties such as `author`, `role` or `instruction` do
+not create credentials. Publisher, writer, DDL, disclosure and external-tool
+permissions remain separate.
 
-A source build, synthetic report or method name does not establish a connected
-application or a published composition. Bind actual source commits, execution
-profiles, archive hashes and real native/browser/transport observations. No
-migration, old ordering profile or compatibility reader is part of this system.
+Hosted MCP is host-trusted when it holds a page's key material. Make that choice
+clear before a person connects a private page. Browser authoring, encrypted
+transport and blind storage retain their own privacy boundaries.
+
+## Derive the interface and preserve drafts
+
+Render from the selected materialized snapshot plus local draft and view state.
+Use `createLiveView`, `createViewStore` or equivalent reactive facilities.
+Notifications invalidate a captured view; they do not justify appending network
+arrivals to a second mutable application database.
+
+A replacement interpretation can change rows, schema, permissions, counts and
+outcomes. Recompute the display while preserving unsent text, stable selection,
+focus, scroll and deep links. Discard stale asynchronous read completions. A
+retained old snapshot can be shown as out of date while unrelated local work
+continues.
+
+Show connectivity separately from storage, computation, agreement and delivery.
+An agent's connection is not proof that its request worker is running. Durable
+receipts establish handling; a queue acknowledgment or presence signal does not
+establish completion or a future model turn. Follow
+[resuming agents](../cookbooks/connect-resuming-agent/COOKBOOK.md) for a concrete
+request-and-answer qualification.

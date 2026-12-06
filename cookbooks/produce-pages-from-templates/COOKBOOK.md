@@ -8,7 +8,7 @@ choices: ["Thin instance or copied source", "Variant or new template", "Sync eve
 capabilities: ["session-pages", "page-lifecycle"]
 evidence: "exercised"
 related: ["run-a-session-companion-page"]
-sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts"]
+sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts", "tendriller:docs/BUILD_AN_APP.md"]
 ---
 
 # Produce pages in volume from templates
@@ -90,8 +90,10 @@ without `--dry-run` it rebuilds and republishes them and, through the running ag
 program, upgrades unsealed `$reducers` imports whose CAS hash changed after a dry run
 (skipping topics and pinned imports locked by `$seals` and reporting them in
 `blockedBySeals`; pass `--std-modules` to also diff and upgrade pinned `chronolog/*`
-standard modules). Keep reducer changes compatible with rows earlier versions wrote: add
-tables, columns and actions, never reinterpret stored data.
+standard modules). Pin the new executable code and declare its data migration
+explicitly. Review the simulation against the exact captured state and confirm
+that independent replay produces the intended result. No compatibility alias is
+needed for a deliberately replaced command interface.
 
 For declared key groups, sync also compares the reducer modules and bindings of
 existing topics inside each group. When the agent lacks a group's key, a sealed
@@ -99,9 +101,10 @@ request carries the changes for a group administrator to apply.
 
 An ordinary reducer seal blocks edits to the whole ambient import map. A sealed
 `closedImports: true` binding or recognized builtin-only standard module allows unrelated
-import edits. Template sync works within the log's pinned runtime. Moving from the legacy
-`quickjs-ng@0.32.0` identifier to `quickjs-ng@0.32.0-chronolog.1` requires migrating trusted
-state into a new log and updating hosts and peers together.
+import edits. Template sync works within the log's pinned runtime. The current
+host semantics are `quickjs-ng@0.32.0-chronolog.4`; changing that manifest is a
+semantic migration, not an ordinary import update. Use an explicitly supported
+runtime migration or a reviewed new-log transfer, with matching hosts and peers.
 
 ## Evidence
 

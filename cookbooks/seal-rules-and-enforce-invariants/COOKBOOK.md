@@ -1,17 +1,17 @@
 ---
 id: "seal-rules-and-enforce-invariants"
-title: "Seal immutable rules, verify cross-topic invariants, and preview edits with simulate()"
-summary: "Write self-describing reducers with defineReducer, enforce global cross-topic invariants via $admission.verify(), lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate()."
+title: "Seal immutable rules, enforce topic invariants, and preview edits with simulate()"
+summary: "Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate()."
 group: "Keep work dependable"
 tags: ["seals", "immutability", "invariants", "admission", "reducers", "simulate", "webauthn"]
-choices: ["Mutable $reducers vs selective kernel-enforced $seals (frozen / append-only)", "Per-topic ctx.can() attenuation vs cross-topic $admission.verify(before, after) post-conditions", "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@4) proofs"]
+choices: ["Mutable $reducers vs selective kernel-enforced $seals (frozen / append-only)", "Topic authorization and candidate postconditions vs explicit workflows between independent owners", "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@4) proofs"]
 capabilities: []
 evidence: "explained"
 related: ["evolve-live-schema-and-reducers", "choose-page-governance", "make-results-final", "guard-crdt-assumptions"]
 sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/materializer/src/std/seals.ts", "chronolog:packages/materializer/src/quickjs-sandbox.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SHARING.md"]
 ---
 
-# Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`
+# Seal immutable rules, enforce topic invariants, and preview edits with `simulate()`
 
 In an evolving local-first app, you want freedom to iterate early—and ironclad guarantees once rules, payout curves, or audit trails are finalized. Chronolog pairs five deterministic VM primitives so you never have to choose between an all-or-nothing frozen log and fragile ad-hoc checks.
 
@@ -34,7 +34,7 @@ export default defineReducer({
         additionalProperties: false,
       },
       run(state, input, tx, ctx) {
-        if (!ctx.can('scope', tx.author, { scope: 'journal:write' }) && !ctx.can('administrator')) {
+        if (!ctx.can('scope:journal:write', tx.author) && !ctx.can('administrator')) {
           ctx.reject('scope_required', 'journal:write scope is required');
         }
         return {
@@ -45,21 +45,32 @@ export default defineReducer({
     },
   },
   queries: {
-    default: (state) => state.entries,
+    entries: { input: { type: 'null' }, run: state => state.entries },
   },
 });
 ```
 
-## 2. Enforce cross-topic semantic post-conditions with `$admission.verify()`
+## 2. Give semantic invariants one application owner
 
-When an invariant spans multiple topics (for example, every treasury disbursement in `ledger` must produce a matching entry in `audit`, or total allocated budgets across `teams` must never exceed `treasury.cap`), export `verify(before, after, tx, ctx)` from your `$admission` reducer (`createAdmission({ authorize, verify, admit })`). `TopicKernel` evaluates `verify()` over the read-only `before` and candidate `after` topic snapshots before committing; returning `false` or `{ ok: false, code }` rolls back the entire atomic multi-topic operation.
+The current runtime gives one log an atomic application owner; reducer topics
+are components inside it. When every treasury disbursement must produce an audit
+entry, keep both under that owner. A signed operation can update their visible
+components atomically, and pinned postconditions check the complete candidate
+state. Rejection discards all attempted writes and new effect intentions while
+retaining the request's declared outcome.
+
+Independent logs use explicit reservations and receipted workflows, with visible
+intermediate states and compensation. Shared keys do not create distributed
+atomicity. Private operations remain confined to their authorized key group.
+Foreign reads name immutable dependency views; deterministic execution must not
+consult an ambient latest database or authority value.
 
 ## 3. Lock finalized rules irreversibly with kernel-enforced `$seals`
 
 Instead of freezing all of `$reducers` at genesis, lock only what must never change using `$seals` (`chronolog/seals` `monotonicSeals`). `TopicKernel` enforces monotonicity and seal checks directly before every commit (even on conflict handlers):
 - **Pin individual topic reducers (+ transitive imports):** `reducers[topic] = true` locks that topic's resolved module CAS hash, export name, config, and builtins forever while leaving other topics evolvable. Bind a topic with `closedImports: true` on a direct `cas:sha256-…` package ref (or `tendril reducers publish ... --pack --closed-imports`) so sealing it does not freeze unrelated ambient `$reducers.imports` entries.
 - **Lock JSON subtrees as `frozen` or `append-only`:** `paths[topic][dotPath] = 'frozen' | 'append-only'` prevents mutation or truncation of critical state—for example locking `$admission.schedule` as `append-only` while keeping `$admission.members` mutable, or freezing a tournament's rules table before play begins.
-- **Gate reducer upgrades on verifiable specs (`$seals.specs`):** Install or monotonically tighten a spec seal (`action: 'sealSpec'`, via `tendril seals spec <json> --operation ID` or MCP `seals_spec_set`) requiring every activation or upgrade of a topic's reducer to carry attested verification evidence (`prop-suite`, `lean-cert`, `tla-model`, or `external-audit`) matching the exact binding identity, engine, and obligations. Use `governance: 'sealed'` with pinned `verifierKeys` and `onRefuted: 'freeze'` for constitutional guarantees (automatically locking `$builders` and `$seals` reducers), and audit active topic verifications off the fast path with `tendril seals audit`, `verifications_audit` (stdio MCP), `audit_verifications` (hosted MCP), or `session.auditTopicVerifications()`.
+- **Gate reducer upgrades on verifiable specs (`$seals.specs`):** Install or monotonically tighten a spec seal (`command: 'sealSpec'` with explicit arguments, via `tendril seals spec <json> --operation ID` or MCP `seals_spec_set`) requiring every activation or upgrade of a topic's reducer to carry attested verification evidence (`prop-suite`, `lean-cert`, `tla-model`, or `external-audit`) matching the exact binding identity, engine, and obligations. Use `governance: 'sealed'` with pinned `verifierKeys` and `onRefuted: 'freeze'` for constitutional guarantees (automatically locking `$builders` and `$seals` reducers), and audit active topic verifications off the fast path with `tendril seals audit`, `verifications_audit` (stdio MCP), `audit_verifications` (hosted MCP), or `session.auditTopicVerifications()`.
 
 ```js
 // Irreversibly pin the 'ledger' reducer and lock $admission.schedule to append-only
@@ -104,11 +115,13 @@ Changing the signature helper does not establish those checks.
 
 ## 5. Preview mutations safely with `session.simulate()`
 
-Before signing a risky migration, complex multi-topic update, or user form submission, run `session.simulate({ updates })` (or `tendril simulate`). It runs the exact `$admission.authorize()`, reducer, SQL RLS, `$seals`, and `$admission.verify()` pipeline against live state without signing or writing anything to the log:
+Before signing a risky migration, complex topic command, or user form submission, run `session.simulate({ updates })` (or `tendril simulate`). It runs the exact `$admission.authorize()`, reducer, SQL RLS, `$seals`, and `$admission.verify()` pipeline against live state without signing or writing anything to the log:
 
 ```js
+import { applicationCommand } from '@chronolog/peer-session/browser';
+
 const preview = await session.simulate({
-  updates: [{ topic: 'ledger', input: { action: 'transfer', from: 'ops', to: 'vendor', amount: 500 } }],
+  updates: [applicationCommand(definition.commands.transfer, { from: 'ops', to: 'vendor', amount: 500 })],
 });
 if (!preview.ok) {
   showValidationError(preview.rejectionCode, preview.rejectionDetail);
@@ -119,7 +132,7 @@ if (!preview.ok) {
 
 1. Call `session.simulate()` with an invalid payload and confirm it returns `{ ok: false, rejectionCode }` with zero new operations stored.
 2. Seal a topic reducer and an `append-only` JSON path with `session.seal()`, then verify attempts to swap the reducer (or any transitive `$reducers.imports` helper), weaken the seal, or truncate the path are rejected by `TopicKernel` with `seal:reducer_locked` / `seal:path_frozen`.
-3. Add a `$admission.verify()` invariant and confirm a multi-topic transaction violating it rolls back all topics atomically.
+3. Attempt a command that violates an invariant between two components in one log; confirm every attempted application write and new intention is rolled back.
 
 ## Verified cross-log sharing
 

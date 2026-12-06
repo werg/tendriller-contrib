@@ -16,14 +16,19 @@ dependency.
 
 The source-reference job in `.github/workflows/ci.yml` checks the immutable
 Tendriller and Chronolog checkpoints recorded there. Advance those references
-together with changes to the documented source contracts. Its separate packed
-peer job builds that Tendriller checkpoint, checks its clean artifact identity,
-and exercises the existing native peer and collaboration consumers with the
-same pinned Chronolog archive on Node 22 and 24. `CHRONOLOG_PEER_SOURCE`
-identifies the commit embedded in that archive. `CHRONOLOG_SOURCE` identifies
-the source tree used to verify cookbook references. This qualifies those public
-package paths; browser, transport and deployed-service qualification remain
-separate gates.
+together with changes to the documented source contracts. `CHRONOLOG_SOURCE`
+binds both the referenced source tree and the source recorded inside the peer
+session archive; there is one Chronolog checkpoint for the composition.
+
+The packed-consumer job builds the pinned Tendriller checkpoint, checks its clean
+artifact identity, and exercises native peers, collaboration and all five official
+template domains against that same Chronolog archive on Node 22 and 24. It checks
+pinned command and query descriptions without a client-supplied definition, as
+well as named execution and malformed-input rejection. A source pointer alone
+does not qualify an executable artifact. Development runs may use dirty archives
+only with `--development`; their reports explicitly record `qualified: false`.
+Fresh clean-artifact reports are required when the composition changes. Browser,
+transport and deployed-service qualification remain separate gates.
 
 ## Terms
 

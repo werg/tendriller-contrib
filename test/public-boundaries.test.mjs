@@ -36,3 +36,46 @@ test('removed Chronolog finality, vault and provisioning APIs fail in active exa
   const current = "session.groups.seal(id, v, { registry: 'groups' }); groupBoxPolicy('body', 'group_id', 'groups'); session.admission.opStatus(opId); ctx.can('scope', actor, { scope: 'x' });";
   assert.deepEqual(publicSourceViolations(current), []);
 });
+
+
+test('templates, consumers and fenced examples share the complete public contract', () => {
+  const retired = [
+    'createGenerationRegistry({})', 'signTransitionRequest({})',
+    'session.reapply(id)', 'operation.applied()', 'operation.shared()',
+    'session.reauthorRejected()', 'afterOps: [id]', 'requiresRejected: [id]', "onAssumptionFailed: 'record_conflict'",
+    'session.recoveryPoint()', 'openNativeApplication({})',
+    'prepareSqlApplication({})', 'schemaDigest: fixed', 'schemaAdministrator: signer',
+    "policy: { kind: 'fixed-validator' }", 'a.finality.voteAuthorTime(t)',
+    'await session.finality.submitProofs(p)', 'FINALITY_QUORUM_REQUIRED',
+    'session.finalityStatus(id)', 'session.equivocationProofs()',
+    'finalityPolicy: policy', '$finality', 'finalizer: true',
+    'session.vaults.seal(id, value)', 'vaultBoxPolicy("payload")', '$keys.topicRings',
+  ];
+  for (const source of retired) {
+    const violations = publicSourceViolations(source);
+    assert.ok(violations.length, source);
+    assert.deepEqual(publicSourceViolations('```ts\n' + source + '\n```', markdown), violations, source);
+    assert.deepEqual(publicSourceViolations('```text\n' + source + '\n```', markdown), [], source);
+  }
+});
+
+test('pinned topic routes and independent progress facts are valid', () => {
+  const source = `
+    defineCommand({ topic: 'inventory', command: 'transfer', input: schema });
+    defineQuery({ topic: 'inventory', query: 'balances', input: schema });
+    bindApplicationSession(session, definition);
+    session.command('transfer', input, { operationId, assumptions: { checks: [{ kind: 'op_accepted', opId }], onFailed: 'record_conflict' } });
+    operation.materialized(); operation.retained(); operation.finalized();
+    session.admission.opStatus(id); session.groups.create({ members });
+    const display = observation.finality;
+    const pending = { kind: 'none' };
+  `;
+  assert.deepEqual(publicSourceViolations(source), []);
+});
+
+test('long fences and unterminated examples cannot hide executable calls', () => {
+  const source = '````javascript\nconst text = `\n```\n`;\nconnectHostedSignals(options)\n````';
+  assert.deepEqual(publicSourceViolations(source, markdown), ['retains a retired API']);
+  assert.deepEqual(publicSourceViolations('~~~ts\nconnectHostedSignals(options)', markdown), ['retains a retired API']);
+  assert.deepEqual(publicSourceViolations('Discuss connectHostedSignals(options) in historical prose.', markdown), []);
+});

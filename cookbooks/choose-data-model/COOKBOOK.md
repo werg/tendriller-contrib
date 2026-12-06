@@ -8,7 +8,7 @@ choices: ["Current value versus ordered history", "Authority, privacy, and recor
 capabilities: []
 evidence: "explained"
 related: ["recover-outdated-work", "collect-private-responses", "reconcile-concurrent-edits", "export-and-restore-work", "run-a-peer-application", "guard-crdt-assumptions", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/SHARING.md"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/SHARING.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:examples/seat-log.mjs"]
 ---
 
 # Choose the right home for application data
@@ -39,7 +39,7 @@ Event-only applications avoid an unnecessary SQL engine. SQL adds transactional 
 
 Structured CAS objects encode their bytes canonically and declare child hashes
 in `CasNode.links`; links are explicit dependencies, not references inferred from
-arbitrary JSON strings. Execution state (`chronolog-exec/v2`) and exact replay
+arbitrary JSON strings. Execution state (`chronolog-exec/v3`) and exact replay
 history (`chronolog-history/v3`) use deterministic 256-bucket maps and share
 unchanged buckets. Guards load the requested execution bucket lazily, while
 `chronolog-db` remains the choice for indexed relational queries. Storage sharing
@@ -55,17 +55,17 @@ source topics. See
 
 ## Declare the transaction in the definition
 
-Use a coherent `session.query` or captured read view for review. Retain its application revision and any domain versions or values that influenced the decision. Submit a stable operation ID with signed `assumptions` (`afterOps`, `requiresRejected`, `topic_revision`, `query_match`) or SQL `preconditions` (`based_on_row`, `row_matches`) for the application ordering prerequisite. The definition must still check the authenticated author, domain predicates and allowed transition inside actual execution.
+Use a coherent `session.query` or captured read view for review. Retain its application revision and any domain versions or values that influenced the decision. Submit a stable operation ID with signed `assumptions` (`op_accepted`, `op_rejected`, `topic_revision`, `query_match`) or SQL `preconditions` (`based_on_row`, `row_matches`) for the application ordering prerequisite. The definition must still check the authenticated author, domain predicates and allowed transition inside actual execution.
 
-This is guarded optimistic concurrency. A write names the row state it was based on. If a late earlier operation changed that row, replay rejects the write, or self-heals it when the precondition still holds, at its signed position. Nothing is locked while the person reviews. Record unresolved outcomes in the `chronolog/sql` conflicts table so a view or agent can offer an explicit follow-up.
+Under the standard chronological interpretation, this is guarded optimistic concurrency. A write names the row state it was based on. If a late earlier operation changed that row, replay rejects the write, or self-heals it when the precondition still holds, at its signed position. Nothing is locked while the person reviews. A successful conflict handler commits an accepted alternative with `conflictRecorded: true` and a row in the `chronolog/sql` conflicts table; present that alternative for explicit review.
 
 SQL write predicates and preconditions can read the operation context deterministically on every replica:
 
 | Function or table | Returns |
 | --- | --- |
 | `actor()`, `op_id()`, `op_time()` | The signing key, stable `opId` and signed author time of the executing operation |
-| `chronolog_can('writer')`, `chronolog_can('scope:review')` | Whether the actor holds that `$admission` capability at `op_time()` |
-| `chronolog_topic(name)`, `chronolog_topic_last_op(name)`, `chronolog_topic_query(name, input)` | Another visible topic's state, committed revision or pure query result |
+| `chronolog_can('writer')`, `chronolog_can('scope:review')` | Whether the actor holds that `$admission` capability in the interpreted authorization context |
+| `chronolog_topic(name)`, `chronolog_topic_last_op(name)`, `chronolog_topic_query(name, input)` | Another visible component's state, last committed operation ID or pure query result |
 | `chronolog_op(opId)`, `chronolog_author_last_op(author)` | A committed outcome receipt or author-head register from explicit execution state |
 | `chronolog_tx`, `chronolog_topics` (read-only), `chronolog_history` (local top-level queries only) | The executing operation, the topic list, and separate history diagnostics |
 
@@ -112,7 +112,7 @@ Race independent sessions on the same guarded record. Lose a reply and reopen th
 
 ## Verified cross-log sharing
 
-For a limited result from another log, use a verified JSON-path or deterministic query projection rather than copying foreign rows as authoritative local state. Replay exports disclose their complete verification history. Native authority and outbox evidence cover their isolated operation semantics; the unified sequence ZK profile covers its pinned programs. Consult the current sequence implementation report for qualified receipts and verifier environments. It is not an arbitrary SQL or QuickJS prover. See [share verified information](../share-verified-information/COOKBOOK.md).
+For a limited result from another log, use a verified JSON-path or deterministic query projection rather than copying foreign rows as authoritative local state. Replay exports disclose their complete verification history. Authority and outbox queries execute through the same pinned programs and full replay as other application queries; message openings add a ciphertext inclusion check. The unified sequence ZK profile covers only its qualified authored-update and bounded-record programs. Consult the current sequence implementation report for qualified receipts and verifier environments. It is not an arbitrary SQL or QuickJS prover. See [share verified information](../share-verified-information/COOKBOOK.md).
 
 The first programmable ZK snapshot profile uses bounded flat scalar records with puts/removes and exact sequence replay. It does not prove arbitrary SQLite or QuickJS execution; choose the source data model according to the proof profile you actually need. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
 

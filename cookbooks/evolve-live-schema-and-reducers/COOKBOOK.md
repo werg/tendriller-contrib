@@ -8,12 +8,12 @@ choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "run-a-peer-application", "publish-coherent-updates", "seal-rules-and-enforce-invariants"]
-sources: ["tendriller:docs/STATE_MODELS.md", "chronolog:docs/PACKAGES_AND_DERIVATIONS.md", "chronolog:packages/materializer/src/wasm-sandbox.ts"]
+sources: ["tendriller:docs/STATE_MODELS.md", "chronolog:docs/PACKAGES_AND_DERIVATIONS.md", "chronolog:packages/materializer/src/wasm-sandbox.ts", "chronolog:AGENTS.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/VERIFICATION.md", "chronolog:packages/peer-session/src/definition.ts"]
 ---
 
 # Evolve live schemas, RLS rules, and ES Module reducers without redeploys
 
-In Chronolog, application logic and database schema live directly inside the log. Administrators and authorized agents can add columns, create tables, update Postgres-style write RLS predicates, or bind brand-new hash-pinned ES Module reducers in `$reducers` via ordinary signed operations. Every connected browser, local agent, and opt-in Hosted MCP Worker picks up the evolution deterministically at the exact canonical author timestamp.
+In Chronolog, application logic and database schema live directly inside the log. Administrators and authorized agents can add columns, create tables, update Postgres-style write RLS predicates, or bind brand-new hash-pinned ES Module reducers in `$reducers` via ordinary signed operations. Every connected browser, local agent, and opt-in Hosted MCP Worker picks up the evolution deterministically at the command position selected by the pinned interpretation. The standard program uses signed chronological order.
 
 ## Author clean reducers with `defineReducer`, `ctx.can()`, and `ctx.reject()`
 
@@ -56,7 +56,7 @@ policies. Verify the pinned computation independently before using a claimed out
 Structured derivation inputs are canonical CAS nodes with explicit child hashes
 in `CasNode.links`. Replay history (`chronolog-history/v3`) shares unchanged
 256-way buckets and keeps original signed bodies in separate binary nodes.
-Execution state (`chronolog-exec/v2`) stages only dirty buckets at commit points;
+Execution state (`chronolog-exec/v3`) stages only dirty buckets at commit points;
 its receipt and handle lookups do not require the old signed stream. Reducers
 still receive their normal logical values. Arbitrary strings grant neither
 resource retention nor access.
@@ -91,18 +91,18 @@ Instead of freezing all of `$reducers` forever at genesis, you can iterate freel
 
 ## Track outer-shell SemVer vs. deterministic core & standard modules
 
-- **Outer shell vs. deterministic core:** Inspect `CHRONOLOG_RUNTIME_INFO` (`{ version, protocol, runtime }`). Outer-shell releases follow SemVer and interoperate across patch/minor versions; if a log declares a newer deterministic `$reducers.runtime` manifest than a client provides, `TopicKernel` fails fast with `UNSUPPORTED_REDUCER_RUNTIME` instead of diverging.
+- **Outer shell vs. deterministic core:** Inspect `CHRONOLOG_RUNTIME_INFO` (`{ version, protocol, runtime }`). An outer-shell version does not establish semantic compatibility. Executable programs and their deterministic runtime are explicitly pinned; if a log declares an unsupported `$reducers.runtime` manifest, `TopicKernel` fails fast with `UNSUPPORTED_REDUCER_RUNTIME` instead of diverging.
 - **Advisory minimum client version:** Administrators can set `$admission.minClientVersion` (`tendril page min-client-version <slug> <semver|--clear>`) to recommend an outer-shell upgrade without blocking older clients (`status.clientUpgradeRecommended`).
 - **Standard-module & seal-aware diffs:** `planReducerSync({ current, seals, includeStandardModules: true, ... })` (and `tendril page sync-template --std-modules`) reports the seals that block planned changes in `blockedBySeals`. An ordinary reducer seal pins the whole ambient import map. A `closedImports: true` binding or recognized builtin-only standard module leaves unrelated imports editable.
 
 ## Separate admin migrations from personal user tables
 
-- **Admin migrations (`evolveSqlSchema` / `tendril sql migrate-file`):** Use `action: 'migrate'` with optimistic `expectedSchemaVersion` checks and atomic `policies` updates so tables and their write-RLS triggers change together.
+- **Admin migrations (`evolveSqlSchema` / `tendril sql migrate-file`):** Use `session.command('db:migrate', arguments)` with optimistic `expectedSchemaVersion` checks and atomic `policies` updates so tables and their write-RLS triggers change together.
 - **User-owned dynamic tables (`runPersonalDdl`):** When `allowUserDdl` is enabled on a `chronolog/sql` topic, any authorized writer can create, index, alter, and drop their own scratch or tracking tables—automatically tracked in `_rls_table_owners` so they can never alter or drop another party's table.
 
 ## Surface live schema changes reactively
 
-Never hard-code assumptions that a table's columns are immutable forever. Subscribe to session changes and re-query `{ kind: 'schema' }` (or mount `shared/ui/schema-explorer.mjs`) so newly added columns, tables, and `$reducers` bindings appear immediately without losing local unsent drafts.
+Never hard-code assumptions that a table's columns are immutable forever. Subscribe to session changes and re-query `session.query('db:schema', null)` (or mount `shared/ui/schema-explorer.mjs`) so newly added columns, tables, and `$reducers` bindings appear immediately without losing local unsent drafts.
 
 ## Verify
 

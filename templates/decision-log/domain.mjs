@@ -1,4 +1,11 @@
+import { pinApplicationInterface } from '@tendriller/kit/helpers/pinned-interface';
 import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session/browser';
+
+const commandInputs = {
+  upsert: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 }, title: { type: 'string', maxLength: 200 }, status: { type: 'string', enum: ['proposed', 'accepted', 'superseded', 'rejected'] }, context: { type: 'string', maxLength: 8000 }, decision: { type: 'string', maxLength: 8000 }, alternatives: { type: 'string', maxLength: 8000 }, owner: { type: 'string', maxLength: 120 } }, required: ['id', 'title'], additionalProperties: false },
+  set_status: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 }, status: { type: 'string', enum: ['proposed', 'accepted', 'superseded', 'rejected'] } }, required: ['id', 'status'], additionalProperties: false },
+  delete: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 } }, required: ['id'], additionalProperties: false },
+};
 
 const REDUCER = `
 import { rowsToObjects, withDb } from 'chronolog/sqlite-helpers';
@@ -87,53 +94,58 @@ function read(db, args) {
   sql += ' ORDER BY updated_at DESC, id ASC LIMIT 200';
   return { decisions: rowsToObjects(db.query(sql, params)) };
 }
-export default {
+const applicationProgram = {
   reduce(state, tx, ctx) {
     if (!ctx.can('writer')) return { ok: false, code: 'writer_required' };
     try {
       return withDb(state?.dbRoot, db => {
         if (!state?.dbRoot) ensureSchema(db);
-        apply(db, tx.payload, tx);
+        apply(db, { ...tx.payload.arguments, action: tx.payload.command }, tx);
         return { ok: true, state: { dbRoot: db.commit() } };
       });
     } catch (error) {
       return { ok: false, code: 'invalid_write', detail: String(error.message) };
     }
   },
-  query(state, args) {
+  query(state, request) {
+    if (request?.query !== 'list') throw new Error('unknown_query');
+    const args = request.arguments;
     if (!state?.dbRoot) return { decisions: [] };
     return withDb(state.dbRoot, db => read(db, args));
   },
 };
 `;
 
-export const imports = { 'app/decisions': REDUCER };
 export const topics = { decisions: { module: 'app/decisions' } };
 export const definition = defineApplication({
   id: 'decision-log',
-  version: '1',
+  version: '2',
   commands: {
     upsert: defineCommand({
       description: 'Upsert in the decision-log page.',
-      input: { type: 'object', properties: { id: { type: 'string', maxLength: 64 }, title: { type: 'string', maxLength: 200 }, status: { type: 'string', maxLength: 24 }, context: { type: 'string', maxLength: 8000 }, decision: { type: 'string', maxLength: 8000 }, alternatives: { type: 'string', maxLength: 8000 }, owner: { type: 'string', maxLength: 120 } }, required: ['id', 'title'], additionalProperties: false },
-      prepare: input => [{ topic: 'decisions', input: { ...input, action: 'upsert' } }],
+      input: commandInputs.upsert,
+      topic: 'decisions', command: 'upsert',
     }),
     setStatus: defineCommand({
       description: 'Set status in the decision-log page.',
-      input: { type: 'object', properties: { id: { type: 'string', maxLength: 64 }, status: { type: 'string', maxLength: 24 } }, required: ['id', 'status'], additionalProperties: false },
-      prepare: input => [{ topic: 'decisions', input: { ...input, action: 'set_status' } }],
+      input: commandInputs.set_status,
+      topic: 'decisions', command: 'set_status',
     }),
     remove: defineCommand({
       description: 'Remove in the decision-log page.',
-      input: { type: 'object', properties: { id: { type: 'string', maxLength: 64 } }, required: ['id'], additionalProperties: false },
-      prepare: input => [{ topic: 'decisions', input: { ...input, action: 'delete' } }],
+      input: commandInputs.delete,
+      topic: 'decisions', command: 'delete',
     }),
   },
   queries: {
     list: defineQuery({
       description: 'Read the decision-log page.',
       input: { anyOf: [{ type: 'null' }, { type: 'object', properties: { q: { type: 'string', maxLength: 200 }, status: { type: 'string', maxLength: 24 } }, additionalProperties: false }] },
-      read: (view, input) => view.query('decisions', input),
+      topic: 'decisions', query: 'list',
     }),
   },
 });
+
+export const imports = { 'app/decisions': pinApplicationInterface(REDUCER, {
+  topic: 'decisions', commands: definition.commands, queries: definition.queries,
+}) };

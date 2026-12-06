@@ -1,4 +1,11 @@
+import { pinApplicationInterface } from '@tendriller/kit/helpers/pinned-interface';
 import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session/browser';
+
+const commandInputs = {
+  add_habit: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 }, name: { type: 'string', maxLength: 120 } }, required: ['id', 'name'], additionalProperties: false },
+  toggle: { type: 'object', properties: { habitId: { type: 'string', minLength: 1, maxLength: 64 }, day: { type: 'string', maxLength: 10 }, done: { type: 'boolean' } }, required: ['habitId', 'day'], additionalProperties: false },
+  archive: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 } }, required: ['id'], additionalProperties: false },
+};
 
 const REDUCER = `
 import { rowsToObjects, withDb } from 'chronolog/sqlite-helpers';
@@ -28,13 +35,17 @@ function apply(db, input, tx) {
     const id = String(input?.id ?? '').trim();
     const name = String(input?.name ?? '').trim();
     if (!id || id.length > 64 || !name || name.length > 120) throw new Error('valid id and name required');
-    db.exec('INSERT OR REPLACE INTO habits (id, name, archived, created_at) VALUES (?, ?, 0, ?)', [id, name, now]);
+    db.exec('INSERT INTO habits (id, name, archived, created_at) VALUES (?, ?, 0, ?)', [id, name, now]);
     return { ok: true, id };
   }
   if (action === 'toggle') {
     const habitId = String(input?.habitId ?? '').trim();
     const day = String(input?.day ?? '').trim();
     if (!habitId || !/^\\d{4}-\\d{2}-\\d{2}$/.test(day)) throw new Error('valid habitId and YYYY-MM-DD day required');
+    const [year, month, date] = day.split('-').map(Number);
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    if (month < 1 || month > 12 || date < 1 || date > [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]) throw new Error('valid calendar day required');
+    if (!db.query('SELECT 1 FROM habits WHERE id = ? AND archived = 0', [habitId]).rows.length) throw new Error('active habit required');
     const done = input?.done === false ? 0 : 1;
     db.exec(
       'INSERT INTO checkins (habit_id, day, done, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(habit_id, day) DO UPDATE SET done = excluded.done, updated_at = excluded.updated_at',
@@ -56,53 +67,58 @@ function read(db) {
   const checkins = rowsToObjects(db.query('SELECT habit_id, day, done FROM checkins WHERE done = 1 ORDER BY day DESC LIMIT 1000'));
   return { habits, checkins };
 }
-export default {
+const applicationProgram = {
   reduce(state, tx, ctx) {
     if (!ctx.can('writer')) return { ok: false, code: 'writer_required' };
     try {
       return withDb(state?.dbRoot, db => {
         if (!state?.dbRoot) ensureSchema(db);
-        apply(db, tx.payload, tx);
+        apply(db, { ...tx.payload.arguments, action: tx.payload.command }, tx);
         return { ok: true, state: { dbRoot: db.commit() } };
       });
     } catch (error) {
       return { ok: false, code: 'invalid_write', detail: String(error.message) };
     }
   },
-  query(state, args) {
+  query(state, request) {
+    if (request?.query !== 'board') throw new Error('unknown_query');
+    const args = request.arguments;
     if (!state?.dbRoot) return { habits: [], checkins: [] };
     return withDb(state.dbRoot, db => read(db, args));
   },
 };
 `;
 
-export const imports = { 'app/habits': REDUCER };
 export const topics = { habits: { module: 'app/habits' } };
 export const definition = defineApplication({
   id: 'habit-tracker',
-  version: '1',
+  version: '2',
   commands: {
     addHabit: defineCommand({
       description: 'Add habit in the habit-tracker page.',
-      input: { type: 'object', properties: { id: { type: 'string', maxLength: 64 }, name: { type: 'string', maxLength: 120 } }, required: ['id', 'name'], additionalProperties: false },
-      prepare: input => [{ topic: 'habits', input: { ...input, action: 'add_habit' } }],
+      input: commandInputs.add_habit,
+      topic: 'habits', command: 'add_habit',
     }),
     toggle: defineCommand({
       description: 'Toggle in the habit-tracker page.',
-      input: { type: 'object', properties: { habitId: { type: 'string', maxLength: 64 }, day: { type: 'string', maxLength: 10 }, done: { type: 'boolean' } }, required: ['habitId', 'day'], additionalProperties: false },
-      prepare: input => [{ topic: 'habits', input: { ...input, action: 'toggle' } }],
+      input: commandInputs.toggle,
+      topic: 'habits', command: 'toggle',
     }),
     archive: defineCommand({
       description: 'Archive in the habit-tracker page.',
-      input: { type: 'object', properties: { id: { type: 'string', maxLength: 64 } }, required: ['id'], additionalProperties: false },
-      prepare: input => [{ topic: 'habits', input: { ...input, action: 'archive' } }],
+      input: commandInputs.archive,
+      topic: 'habits', command: 'archive',
     }),
   },
   queries: {
     board: defineQuery({
       description: 'Read the habit-tracker page.',
       input: { anyOf: [{ type: 'null' }, { type: 'object', properties: {  }, additionalProperties: false }] },
-      read: (view, input) => view.query('habits', input),
+      topic: 'habits', query: 'board',
     }),
   },
 });
+
+export const imports = { 'app/habits': pinApplicationInterface(REDUCER, {
+  topic: 'habits', commands: definition.commands, queries: definition.queries,
+}) };

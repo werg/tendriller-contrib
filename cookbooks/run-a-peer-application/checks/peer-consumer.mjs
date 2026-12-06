@@ -6,7 +6,7 @@ import { createApplicationSession, createLogGenesis, decodeEncryptedEnvelope, de
 import { replayBlindHostControl } from '@chronolog/peer-session/kernel';
 import { openNativeDevice } from '@chronolog/peer-session/native';
 import { conversationImports, conversationTopics } from './peer-conversation.mjs';
-import { taskBoard, taskTopics } from './peer-task-board.mjs';
+import { taskBoard, taskTopics, taskImports } from './peer-task-board.mjs';
 
 const output = process.argv[2];
 const path = name => join(output, name + '.sqlite');
@@ -50,7 +50,7 @@ await assert.rejects(hpkeOpenBase(b.wrapKey.privateKey, hexToBytes(b.wrapKey.pub
 await assert.rejects(hpkeSealBase(new Uint8Array(32), message, context, context));
 const created = await createLogGenesis({
   creator: seed(a, true), members: [seed(b)], privateLog: true,
-  imports: conversationImports,
+  imports: { ...conversationImports, ...taskImports },
   topics: { ...conversationTopics, ...taskTopics, groups: { module: 'chronolog/groups', export: 'privateGroups' } },
   // Omitting minSuite still requires ML-KEM-768; metadata protections are independent.
   keysPolicy: { hideEnvelopeAuthor: true, paddingBucketBytes: 1024 },
@@ -110,10 +110,7 @@ try {
   ]);
   // A dry run evaluates the same pipeline without signing or storing anything.
   const storedBefore = (await alice.exportFacts()).encryptedEnvelopes.length;
-  const preview = await alice.simulate({ updates: [{ topic: 'tasks', input: {
-    preconditions: [{ sql: "SELECT claimant=actor() AND status='open' FROM tasks WHERE id=?", params: ['shared'], expect: { firstValue: 1 }, code: 'claim_required' }],
-    statements: [{ sql: "UPDATE tasks SET status='done' WHERE id=?", params: ['shared'] }],
-  } }] });
+  const preview = await alice.simulate({ updates: [{ topic: 'tasks', input: { command: 'finishTask', arguments: { taskId: 'shared' } } }] });
   assert.equal(preview.ok, false);
   assert.equal((await alice.exportFacts()).encryptedEnvelopes.length, storedBefore);
   const wrongSigner = await submit(alice, 'finishTask', { taskId: 'shared' }, 'wrong-signer', 60);
@@ -156,7 +153,7 @@ try {
     members: [], topics: { privateNotes: { module: 'app/conversation' } }, authorTimestampMs: 200n,
   });
   await accepted(envelope.operation);
-  await accepted(await alice.submit({ updates: [{ topic: 'privateNotes', input: { text: 'Only Alice' } }], authorTimestampMs: 210n }));
+  await accepted(await alice.submit({ updates: [{ topic: 'privateNotes', input: { command: 'postMessage', arguments: { text: 'Only Alice' } } }], authorTimestampMs: 210n }));
   const rows = await alice.groups.create({ registry: 'groups', members: [bobKey], authorTimestampMs: 220n });
   await accepted(rows.operation);
   const firstBox = await alice.groups.seal(rows.groupId, { note: 'shared row' }, { registry: 'groups' });

@@ -1,8 +1,18 @@
 const executableLanguages = new Set(['js', 'javascript', 'mjs', 'cjs', 'ts', 'typescript', 'mts', 'tsx', 'jsx', 'html']);
 
-// Check every executable Markdown example (js/ts/html fences) for removed APIs;
-// prose and non-executable fences are not code.
-function activeExamples(source) {
+// One public contract for templates, snippets, qualification consumers and every
+// executable Markdown fence. Historical prose and non-executable examples are data.
+const rules = [
+  ['retains a retired API', /\btendrilSnippets\b|\bTendrilWorkflows\b|\bsessions\s*\.\s*activate\b|\btendril\s*\.\s*control\b|\bconnectHostedSignals\b|\bconnectSignals\b/u],
+  ['retains a removed Chronolog API', /\bsession\.(?:finality|vaults)\b|\.finality\.[A-Za-z]+\s*\(|\.vaults\.|\b(?:finalityStatus|finalityPolicy|equivocationProofs|closeAuthorTime|voteAuthorTime|submitProofs|FINALITY_QUORUM_REQUIRED|vaultBoxPolicy|createCompartment|topicRings|createProvisioningRequest|importProvisioning|exportProvisioning|openWrapKey)\b|['"]chronolog\/(?:vaults|keys)['"]|\bkind\s*:\s*['"](?:fixed-validator|blockchain-anchor)['"]|\$(?:finality|permissions|signal_policy)\b|\bfinalizer\s*:/u],
+  ['retains a removed session entry point', /\b(?:openNativeApplication|openBrowserApplication|openSqlApplication|prepareSqlApplication|connectApplications|connectApplicationWorker|createSqlMaterializationRuntime)\s*\(|@chronolog\/peer-session\/(?:sql-browser|sql-native|sql-wasm|tendriller)\b/u],
+  ['retains a removed authority API', /\b(?:createGenerationRegistry|signTransitionRequest|signControlRevision|signApplicationDescriptor|AbandonedOperationError|createAuthorityProvider|signAppDescriptor|signMembership|mergeAuthority)\b|peer-generation-v1|eligible-members-v1/u],
+  ['retains a removed operation API', /\.(?:reapply|reauthorRejected|recoveryPoint|connectControlParticipant|applied|shared)\s*\(|\b(?:afterOps|requiresRejected|onAssumptionFailed)\s*:/u],
+  ['fixes application schema outside its program', /\b(?:schemaAdministrator|schemaDigest)\s*:/u],
+  ['imports private sibling source', /(?:\.\.\/)+(?:tendriller|chronolog|chronolog-db)\/(?:server|runtime|contract|packages)\//u],
+];
+
+function executableSource(source) {
   const code = [];
   let fence;
   for (const line of source.split(/\r?\n/u)) {
@@ -21,16 +31,6 @@ function activeExamples(source) {
 }
 
 export function publicSourceViolations(source, { markdown = false } = {}) {
-  const code = markdown ? activeExamples(source) : source;
-  const errors = [];
-  if (/\btendrilSnippets\b|\bTendrilWorkflows\b|\bsessions\s*\.\s*activate\b|\btendril\s*\.\s*control\b|\bconnectHostedSignals\b|\bconnectSignals\b/u.test(code)) {
-    errors.push('retains a retired API');
-  }
-  if (/\bsession\.(?:finality|vaults)\b|\b(?:finalityStatus|equivocationProofs|closeAuthorTime|voteAuthorTime|vaultBoxPolicy|createCompartment|topicRings|createProvisioningRequest|importProvisioning|exportProvisioning|openWrapKey)\b|['"]chronolog\/(?:vaults|keys)['"]|\bkind\s*:\s*['"](?:fixed-validator|blockchain-anchor)['"]|ctx\.query\(\s*['"]\$permissions/u.test(code)) {
-    errors.push('retains a removed Chronolog API');
-  }
-  if (/(?:\.\.\/)+(?:tendriller|chronolog|chronolog-db)\/(?:server|runtime|contract|packages)\//u.test(code)) {
-    errors.push('imports private sibling source');
-  }
-  return errors;
+  const code = markdown ? executableSource(source) : source;
+  return rules.filter(([, pattern]) => pattern.test(code)).map(([message]) => message);
 }

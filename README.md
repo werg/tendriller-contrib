@@ -11,7 +11,7 @@ component library, complete starter catalog, or application schema.
 - **[Build local-first encrypted AI memory with FTS5 and sqlite-vec](cookbooks/build-local-hybrid-memory/COOKBOOK.md)** — combined keyword + semantic vector search with Postgres-style write RLS and zero cloud vector DB.
 - **[Open a private page quickly and reconnect without losing work](cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md)** — one-request bootstrap and enrollment, per-tab Workers over one profile, one sync-v3 fact path, checked snapshot bootstrap and `tendril.perf()` timing.
 - **[Choose page governance and public access honestly](cookbooks/choose-page-governance/COOKBOOK.md)** — unified `$admission` (private E2EE `attestedAdmission` + on-log org-group rules, zero-OAuth `openAdmission` with moderation, M-of-N `multisigAdmission`, and custom `createAdmission`) with honest security badges.
-- **[Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`](cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md)** — `defineReducer`, `ctx.can()`/`ctx.reject()`, `$admission.verify()`, kernel-enforced monotonic `$seals`, `session.simulate()`, and WebAuthn P-256 (`crypto@4`).
+- **[Seal immutable rules, enforce topic invariants, and preview edits with `simulate()`](cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md)** — `defineReducer`, `ctx.can()`/`ctx.reject()`, `$admission.verify()`, kernel-enforced monotonic `$seals`, `session.simulate()`, and WebAuthn P-256 (`crypto@4`).
 - **[Encrypt topics and rows with key groups](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md)** — envelope key groups bound to topics, private-group row boxes enforced by `groupBoxPolicy`, `session.sealFor()`, pure PQ ML-KEM-768, anonymous padded envelopes, O(log N) Key-Tagged TreeKEM and per-partition roots.
 - **[Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md)** — settle contested state with signed checkpoints (e.g. `member-quorum`) so late offline edits can't undo it, show each change as pending, final or too late via `session.admission.opStatus()`, and give agents offline spending limits.
 - **[Store rich media lazily over P2P without bloating host storage](cookbooks/store-lazy-peer-media/COOKBOOK.md)** — streaming encrypted/public blobs, LRU cache pinning, agent auto-pinning, and Service Worker P2P recovery of pruned releases.
@@ -96,10 +96,13 @@ application uses one public Chronolog session, command/query/event API and
 operation journal. Native and browser peers supply storage, transport and engine
 capabilities. The host provides account authorization, signed metadata, code publication and
 introductions; ordinary application work is authored and materialized locally.
-There is no ordering coordinator. Canonical order is signed author time, signing
-public key and stable `opId` only.
+A log has one atomic application owner; reducer topics organize its components
+within the permitted visibility partition. Its pinned interpretation chooses
+selection, order and authority from an exact input cut. The standard chronological program orders
+by signed author time, signing key and fact identity. Supported agreement profiles
+add evidence about revisions without creating a second application executor.
 
-Stored, materialized, peer-retained and finalized are independent facts. Late
+Durability, computation, agreement, current applicability and availability are independent facts. Late
 earlier operations can revise current outcomes, rows and schema. DDL and permission
 changes are ordinary authored transactions, not fixed setup metadata. Prefer
 reactively derived snapshots plus separate local draft/view state, and use
@@ -108,7 +111,8 @@ reactively derived snapshots plus separate local draft/view state, and use
 Ordinary applications default to `open` history admission in `$admission.schedule`. A
 configured browser/native/host provider (or `signed-frontier`, `threshold-quorum`,
 `member-quorum`, `optimistic-challenge`, `merkle-anchor`, `pinned-checkpoint`) may prove
-admission and close author time; it never sorts operations. Irreversible rule locks live
+admission and close an explicitly scoped author-time region. They do not by
+themselves prove execution or close an outcome with evolving authority inputs. Irreversible rule locks live
 in kernel-enforced `$seals`. Explain that unseen offline work first delivered behind a
 sealed frontier can be excluded, and retain its original intent visibly. Irreversible
 external work needs verified final prerequisites and an idempotent effect protocol.
@@ -184,7 +188,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 ### Coordinate participants
 
-- [First-class Teams, directory URLs, and native authority](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md) — Keep Team directory ownership separate from native controller governance, invite teammates via consent-based links, pin a Team Home root for 1-hop device grants or 2-hop Personal Home delegation with multi-capability role mapping, and use maintained observations and receive bridges for revocable access.
+- [First-class Teams, directory URLs, and pinned authority](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md) — Keep Team directory ownership separate from native controller governance, invite teammates via consent-based links, pin a Team Home root for 1-hop device grants or 2-hop Personal Home delegation with multi-capability role mapping, and use maintained observations and receive bridges for revocable access.
 
 ### Coordinate people and tools
 
@@ -195,7 +199,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 ### Coordinate state
 
-- [Guard CRDT edits with causal and row assumptions](cookbooks/guard-crdt-assumptions/COOKBOOK.md) — Attach signed causal dependencies (afterOps, requiresRejected) and ergonomic SQL row guards (based_on_row, row_matches) so offline edits self-heal or surface cleanly in a conflict inbox.
+- [Guard CRDT edits with causal and row assumptions](cookbooks/guard-crdt-assumptions/COOKBOOK.md) — Attach signed outcome dependencies (op_accepted, op_rejected) and ergonomic SQL row guards (based_on_row, row_matches) so offline edits self-heal or surface cleanly in a conflict inbox.
 - [Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md) — Keep editing instant and offline, but let a booking, checkout or payout become final so a late offline edit can't undo it: close history for that state with signed checkpoints, show each change as pending, final or too late, and give agents hard spending limits that work offline.
 - [Preview AI agent edits with zero-copy SQL branches](cookbooks/preview-agent-sql-branches/COOKBOOK.md) — Let agents fork a Merkle-paged chronolog-db in O(1), compute exact row diffs, and submit guarded proposals humans can approve with one click.
 
@@ -255,8 +259,8 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 - [Remix application structure or fork a live page with reviewed merges](cookbooks/remix-and-snapshot-apps/COOKBOOK.md) — Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and permission for parent updates, then review exact changes before merging.
 - [Report live page errors and diagnostics to your agent](cookbooks/report-page-diagnostics/COOKBOOK.md) *(runnable snippets)* — Capture boot-to-runtime browser errors in a redacted ring buffer and stream live diagnostics over ephemeral signals.
 - [Resume across devices and agent sessions](cookbooks/resume-across-sessions/COOKBOOK.md) — Keep task context, consumer progress, view checkpoints, and device focus separate so a handoff does not skip work.
-- [Build a local-first peer application](cookbooks/run-a-peer-application/COOKBOOK.md) *(runnable snippets)* — Author durable signed operations independently, merge operation sets, and derive coherent revisable event or SQL views with explicitly optional history admission.
-- [Seal immutable rules, verify cross-topic invariants, and preview edits with simulate()](cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md) — Write self-describing reducers with defineReducer, enforce global cross-topic invariants via $admission.verify(), lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate().
+- [Build a local-first peer application](cookbooks/run-a-peer-application/COOKBOOK.md) *(runnable snippets)* — Author durable signed requests, interpret exact input cuts, and build topic-owned event or SQL applications with pinned commands and queries.
+- [Seal immutable rules, enforce topic invariants, and preview edits with simulate()](cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md) — Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate().
 - [Share verified information between logs](cookbooks/share-verified-information/COOKBOOK.md) — Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics.
 - [Test an adaptive page honestly](cookbooks/test-adaptive-page/COOKBOOK.md) — Use exact authored files and explicit fixtures, then verify authority and transactions at the real service boundary.
 - [Upstream templates, agent-free upgrades, and cross-log awareness](cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md) — Publish canonical templates as public Tendrils, propagate multi-hop team templates, apply agent-free in-browser fast-forward upgrades reusing attested builds, and combine untrusted host hints with Paranoid direct polling.

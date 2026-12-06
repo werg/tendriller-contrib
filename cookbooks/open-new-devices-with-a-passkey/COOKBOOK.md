@@ -109,7 +109,7 @@ sheet automatically, and close only that automatic presentation. A person who op
 Devices to inspect access should keep that view when a request completes. Pending
 attention is scoped to the application and view, so another page cannot dismiss it.
 
-Home verifies native-authority queries by replaying controller endorsements. Authority proof observations are disabled with `OBSERVATION_AUTHORITY_PROOF_UNQUALIFIED` until new receipts qualify the current guest semantics. Keep source verification, target permission, and authorized group-key delivery as distinct required steps. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+Home verifies authority queries by replaying the complete public cut through its pinned interpretation and authority program. That cut includes ordinary facts that can bind logical requests, not only endorsements. The former authority-only proof profile is removed; current authorization uses ordinary replay. Keep source verification, target permission, and authorized group-key delivery as distinct required steps. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
 
 New Home roots are founded by the owner browser's native controller policy. Organization setup explicitly selects cryptographic controllers and threshold; OAuth group membership and passkey recovery remain separate adapters. Neither sign-in nor recovering an ordinary Home member automatically completes a native device-authority proposal. A legacy host-founded Home must be recreated and its targets explicitly relinked.
 

@@ -12,3 +12,6 @@ test-results/
 
 qualification-matrix.json
 QUALIFICATION_MATRIX.md
+
+# Local exact-artifact qualification logs and archive copies.
+artifacts/qualification/

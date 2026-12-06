@@ -10,9 +10,9 @@ const saveView = () => { try { localStorage.setItem(storageKey, JSON.stringify({
 const error = failure => { $('#error').hidden = !failure; $('#error').textContent = failure?.message ?? ''; };
 const element = (tag, value) => { const node = document.createElement(tag); node.textContent = value; return node; };
 async function derive(view) {
-  const messages = await view.query('conversation', null);
+  const { messages } = await view.query('conversation', { query: 'conversation', arguments: null });
   let tasks = null;
-  if (session.describe().queries.some(value => value.name === 'board')) tasks = (await view.query('tasks', { sql: 'SELECT id,title,claimant,status FROM tasks ORDER BY id LIMIT 200' })).rows;
+  if (session.describe().queries.some(value => value.name === 'board')) tasks = await view.query('tasks', { query: 'board', arguments: null });
   return { messages, tasks };
 }
 function detail() {
@@ -45,7 +45,7 @@ function paint(value) {
   $('#message-count').textContent = String(value.value.messages.length); $('#empty').hidden = value.value.messages.length > 0;
   $('#revision').textContent = `Coherent local revision ${value.revision.digest.slice(0, 16)}`;
   $('#tasks-section').hidden = value.value.tasks === null;
-  if (value.value.tasks) $('#tasks').replaceChildren(...value.value.tasks.map(([id,title,claimed,status]) => {
+  if (value.value.tasks) $('#tasks').replaceChildren(...value.value.tasks.map(({ id, title, claimant: claimed, status }) => {
     const row = element('li', `${title} · ${status}${claimed ? ' · provisionally claimed' : ''}`);
     const claim = element('button', claimed ? 'Complete task' : 'Claim task'); claim.type = 'button';
     claim.onclick = () => submit(claimed ? 'finishTask' : 'claimTask', { taskId: id }); row.append(claim); return row;

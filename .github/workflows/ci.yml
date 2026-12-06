@@ -7,9 +7,8 @@ permissions:
   contents: read
 # Immutable integration checkpoints; update these together when source contracts change.
 env:
-  TENDRILLER_SOURCE: 220c98f7c13f583de6bea67d0e4e3ae4a977ca75
-  CHRONOLOG_SOURCE: 7f9422ee10968e1da7afc5774f9c9aea453583a3
-  CHRONOLOG_PEER_SOURCE: 293561e91e730c044b8eeab7ab2ca91aee17780f
+  TENDRILLER_SOURCE: 33bfc5fafd473038f007a1720a3c47ba162c6e15
+  CHRONOLOG_SOURCE: a0ae4aa873f79eec056a15a6044b02d91f9a6250
 jobs:
   content:
     runs-on: ubuntu-latest
@@ -61,7 +60,7 @@ jobs:
         working-directory: tendriller-contrib
 
   packed-peer:
-    name: Packed peer and collaboration / Node ${{ matrix.node }}
+    name: Packed peer, collaboration and templates / Node ${{ matrix.node }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -101,15 +100,20 @@ jobs:
           assert.equal(proof.source, process.env.TENDRILLER_SOURCE);
           assert.equal(proof.dirty, false);
           const sdk = proof.artifacts.find(artifact => artifact.name === '@tendriller/core');
+          const kit = proof.artifacts.find(artifact => artifact.name === '@tendriller/kit');
           assert.ok(sdk);
+          assert.ok(kit);
           const sdkPath = resolve(root, 'dist', sdk.file);
+          const kitPath = resolve(root, 'dist', kit.file);
+          assert.equal(createHash('sha256').update(readFileSync(kitPath)).digest('hex'), kit.sha256);
           assert.equal(createHash('sha256').update(readFileSync(sdkPath)).digest('hex'), sdk.sha256);
           const pin = json(resolve(root, 'package.json')).devDependencies['@chronolog/peer-session'];
           assert.ok(pin.startsWith('file:test/artifacts/'));
-          assert.equal(json(resolve(root, 'node_modules/@chronolog/peer-session/provenance.json')).source, process.env.CHRONOLOG_PEER_SOURCE);
+          assert.equal(json(resolve(root, 'node_modules/@chronolog/peer-session/provenance.json')).source, process.env.CHRONOLOG_SOURCE);
           execFileSync(process.execPath, [
             'tendriller-contrib/cookbooks/run-a-peer-application/checks/run-packed.mjs',
-            '--artifact', resolve(root, pin.slice(5)), '--sdk', sdkPath,
+            '--artifact', resolve(root, pin.slice(5)), '--sdk', sdkPath, '--kit', kitPath,
+            '--composition', resolve(root, 'dist/provenance.json'),
             '--output', resolve(process.env.RUNNER_TEMP, 'packed-peer'),
           ], { stdio: 'inherit' });
           JS
