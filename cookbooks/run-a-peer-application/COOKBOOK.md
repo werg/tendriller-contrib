@@ -72,7 +72,7 @@ adds parent-source permission; transferred parent facts use branch rules and
 never reconstruct its origin. `followOperations` transfers original signatures
 explicitly; it does not start a subscription.
 Source-target admission remains independent of actor roles. `includeHistory`
-and `mergeBranch` bring approved changes into one destination partition atomically,
+and `mergeFork` bring approved changes into one destination partition atomically,
 with importer permissions established from the explicit source and destination cut. Keep normal transport
 retries byte-identical and use a new reviewed import when a new destination intent
 is required. See [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).

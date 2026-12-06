@@ -8,7 +8,7 @@ choices: ["Copy application structure or authorized live state", "Independent fo
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_BRANCHES.md", "tendriller:docs/tutorial/shared/helpers/branches-view.mjs", "tendriller:session/browser-branches.mjs", "tendriller:session/branches.mjs", "tendriller:session/private-publication.mjs", "tendriller:scripts/test/page-fork-private.test.mjs", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/FORKS.md", "chronolog:packages/materializer/src/execution-state.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:packages/peer-session/src/session-forks.ts", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:session/forks.mjs", "tendriller:session/private-publication.mjs", "tendriller:scripts/test/page-fork-private.test.mjs", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/FORKS.md", "chronolog:packages/materializer/src/execution-state.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:packages/peer-session/src/session-forks.ts", "chronolog:docs/SHARING.md"]
 ---
 
 # Remix application structure or fork a live page with reviewed merges
@@ -83,7 +83,7 @@ envelope group gets fresh key material. On modern private pages, selected
 application bindings and seals stay in encrypted per-group registries;
 public `$reducers` remains control-only. A clean fork retains these bindings
 while resetting application data. Hidden private topics currently refuse open
-following (`BRANCH_PRIVATE_FOLLOW_REQUIRES_TARGET_POLICY`), because their names
+following (`FORK_PRIVATE_FOLLOW_REQUIRES_TARGET_POLICY`), because their names
 cannot be exposed in a public admission allowlist.
 
 Readable current private UI releases travel inside the recipient-encrypted
@@ -93,7 +93,7 @@ subsets omit UI releases unless `copyPrivatePublications: true` is requested.
 Bound source repositories transfer verified Git objects and refs, rebuild their
 SQL source index as child operations and preserve Git SHAs. Future source updates
 use the fork's Git remotes; source-index operations are excluded from the parent
-follow allowlist. After `initializeBranchKeys`, custom Tendriller transports call
+follow allowlist. After `initializeForkKeys`, custom Tendriller transports call
 `initializePageForkSource` and `initializePageForkPublications` before exporting
 facts for host initialization. Handoffs have explicit size and object-count
 bounds; larger source repositories use a separate Git export/import.
@@ -115,7 +115,7 @@ inside opaque cells still require `forkResources`.
 For a custom peer application, `session.fork()` returns genesis, CAS nodes and
 private `groupEpochKeys`; its recipient plan is committed in the genesis's
 ordinary `$keys.groups[group].members` policy. Open the child session and call
-`initializeBranchKeys`; the checkpoint is already its starting state. The default
+`initializeForkKeys`; the checkpoint is already its starting state. The default
 group serves child readers, while other groups retain their source recipients
 who remain child readers, plus a creator admitted by the child's origin. A
 different-owner origin adds no implicit grant to the source signer. Use explicit
@@ -197,8 +197,8 @@ review the child's genesis and choose selected operation hashes or whole-branch
 application inclusion. Control topics need explicitly named source permissions.
 
 ```sh
-tendril --page TARGET branches enable --operation enable-branches
-tendril --page TARGET branches select CHILD-LOG-HASH --operations HASH,HASH --operation approve-proposal
+tendril --page TARGET forks enable --operation enable-branches
+tendril --page TARGET forks select CHILD-LOG-HASH --operations HASH,HASH --operation approve-proposal
 tendril page merge SOURCE TARGET --dry-run
 tendril page merge SOURCE TARGET --operations HASH,HASH --operation merge-proposal
 ```
@@ -209,15 +209,15 @@ assumptions too; original signatures prove authorship, not that the source and
 destination reducers mean the same thing. Keep selected hashes and the reviewed
 destination revision with the person's decision.
 
-`branches include` allows application operations from that branch;
-`branches close` stops subsequent registry grants. Status is evaluated at the
+`forks include` allows application operations from that branch;
+`forks close` stops subsequent registry grants. Status is evaluated at the
 operation's canonical position. A raw source operation authored before approval
 still sees the earlier policy. A reviewed destination import has a new destination
 author/time while retaining the original signed bytes as provenance.
 
 ## Merge one exact history atomically
 
-`cherryPick` imports one original operation. `mergeBranch` and
+`cherryPick` imports one original operation. `mergeFork` and
 `includeHistory({ historyRef, opIds })` import a selected history as one destination
 operation in one partition. Every selected source passes target and importer
 permission checks against the pre-inclusion state. Reducers, seals and semantic
@@ -232,9 +232,9 @@ change does not retroactively revoke its enclosing operation. The resulting
 policy governs later operations. Split independent groups explicitly when a
 proposal spans different private partitions.
 
-`exportBranchHistory({ opIds })` produces `{ historyRef, opIds, casNodes }` for an
+`exportForkHistory({ opIds })` produces `{ historyRef, opIds, casNodes }` for an
 exact selection and its resources, ready to transfer before `includeHistory`.
-`previewBranchMerge({ operations, opIds })` simulates the same atomic transaction
+`previewForkMerge({ operations, opIds })` simulates the same atomic transaction
 without committing it. Nested signed history containers also expand atomically;
 every container and leaf still needs its own source permission.
 
