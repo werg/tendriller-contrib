@@ -3,10 +3,11 @@ import { join } from 'node:path';
 import { createApplicationSession, createLogGenesis, decodeEncryptedEnvelope, decodeSignedOperation, verifySignedOperation,
   exportSigningIdentity, importSigningIdentity, importSigningPrivateKey, generateMlKemKeyPair,
   hpkeSealBase, hpkeOpenBase, hexToBytes, MLDSA65_PUBLIC_KEY_BYTES, MLDSA65_SIGNATURE_BYTES, MLKEM_PUBLIC_KEY_BYTES } from '@chronolog/peer-session';
-import { replayBlindHostControl } from '@chronolog/peer-session/kernel';
+import { replayBlindHostControl, createReplaySqliteDriver } from '@chronolog/peer-session/kernel';
 import { openNativeDevice } from '@chronolog/peer-session/native';
 import { conversationImports, conversationTopics } from './peer-conversation.mjs';
 import { taskBoard, taskTopics, taskImports } from './peer-task-board.mjs';
+import { captureReviewedQueries, verifyReviewedQueries } from './peer-query-witness.mjs';
 
 const output = process.argv[2];
 const path = name => join(output, name + '.sqlite');
@@ -119,6 +120,20 @@ try {
   await alice.mergeFacts(await bob.exportFacts());
   await bob.mergeFacts(await alice.exportFacts());
   assert.equal(alice.revision().stateRoot, bob.revision().stateRoot);
+
+  // Produce from the live owner; verify the exact question and independently captured peer cut.
+  const questions = [{ topic: 'tasks', input: { query: 'board', arguments: null } }];
+  const reviewed = (await bob.query('board', null)).value;
+  const expectedCut = await captureReviewedQueries(bob, []);
+  const packet = await captureReviewedQueries(alice, questions);
+  const expected = { revision: expectedCut.witness.proposal.revision, queries: questions };
+  const verifier = { genesis: created.genesis, cas: bob.cas, sqliteDriver: await createReplaySqliteDriver() };
+  const checked = await verifyReviewedQueries(verifier, expected, packet.witness);
+  assert.equal(checked.revision, bob.revision().digest);
+  assert.deepEqual(checked.queries[0].outcome, { kind: 'value', value: reviewed });
+  const omitted = structuredClone(packet.witness);
+  omitted.queries[0].outcome = { kind: 'value', value: [] };
+  await assert.rejects(verifyReviewedQueries(verifier, expected, omitted), /WITNESS_VERIFICATION_INVALID/);
 
   // A private log's public checkpoint closes control history, not encrypted application history.
   await accepted(await alice.admission.schedulePolicy({

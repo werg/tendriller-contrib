@@ -3,12 +3,12 @@ id: "choose-data-model"
 title: "Choose the right home for application data"
 summary: "Match authority, ordering, lifetime, and privacy to each kind of information instead of putting everything in shared state."
 group: "Keep work dependable"
-tags: ["data-model", "authority", "retention"]
-choices: ["Current value versus ordered history", "Authority, privacy, and record lifetime", "View checkpoints versus handled-agent-work checkpoints"]
+tags: ["data-model", "authority", "retention", "space", "multi-owner", "defineApplicationSpace"]
+choices: ["Current value versus ordered history", "Authority, privacy, and record lifetime", "View checkpoints versus handled-agent-work checkpoints", "One log with reducer topics versus a multi-owner ApplicationSpace"]
 capabilities: []
 evidence: "explained"
 related: ["recover-outdated-work", "collect-private-responses", "reconcile-concurrent-edits", "export-and-restore-work", "run-a-peer-application", "guard-crdt-assumptions", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/SHARING.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:examples/seat-log.mjs"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/SHARING.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:examples/seat-log.mjs", "chronolog:packages/peer-session/src/space-definition.ts", "chronolog:packages/peer-session/src/space.ts"]
 ---
 
 # Choose the right home for application data
@@ -34,6 +34,7 @@ Keep display choices such as filters and expanded panels separate from shared do
 | Confidential topics, rows or subgroups | Key groups: an envelope group bound to topics (`session.groups.create({ topics })`), private group row boxes (`chronolog/groups` `privateGroups`), or `session.sealFor()`. | The kernel scopes each group's topics to its key holders; private groups stay inside the encrypted partition. Enforce row boxes at write time with `chronolog/rls` (`groupBoxPolicy`, `sealRecipientsPolicy`). |
 | Authored page code | Signed `$publications` control-topic release with exact SHA-256 file hashes. | Independent from application data; pruned host R2 cache versions remain P2P-recoverable by hash. |
 | Irreversible external action | An explicit protected checkpoint or durable action capability. | Ordinary applied/shared outcomes cannot authorize irreversible replay. |
+| Multiple independent owners over shared storage | `defineApplicationSpace` / `ApplicationSpace` (`@chronolog/peer-session/space`) with a sovereign on-log directory (`SPACE_DIRECTORY_SOURCE`). | Each owner keeps its own log, authority, keys, private CAS grants, requests and execution; joint settlement publication covers 2-32 owners under one explicit single-signer domain (independent committees need a separate commit protocol). |
 
 Event-only applications avoid an unnecessary SQL engine. SQL adds transactional guards and relational projections without adding another command API, retry queue or backend selection. Browser and native transports own different storage and networking resources; they expose the same commands, queries, events and operation inspection. The host is a participant with narrower rules, not a second hosted data implementation.
 
