@@ -83,7 +83,7 @@ LIMIT ?`) and a separate count, as the notes template's `notes` query does
 ## Always dry-run candidate reducers and simulate edits first
 
 - **Dry-run module upgrades:** Before publishing any custom ES Module to `$reducers`, run `dryRunReducerModule` (from `shared/helpers/live-evolution.mjs`) or `dryRunReducerUpgrade` (`@chronolog/peer-session/kernel`) in an ephemeral in-memory QuickJS-NG + SQLite-CAS sandbox to verify syntax, exports, imports, and sample execution.
-- **Simulate live transactions:** Use `session.simulate({ updates })` (or `tendril simulate`) to preview any command, migration, or RLS policy change against live state—including `$seals` and `$admission.verify()`—without signing or mutating the log.
+- **Simulate live transactions:** Use `session.simulate({ updates })` (`tendril simulate` answers `session_command_unported` on a page log until log forks return) to preview any command, migration, or RLS policy change against live state—including `$seals` and `$admission.verify()`—without signing or mutating the log.
 
 ## Lock finished rules selectively with kernel-enforced `$seals`
 
