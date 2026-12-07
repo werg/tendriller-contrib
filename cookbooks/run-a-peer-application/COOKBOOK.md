@@ -1,14 +1,14 @@
 ---
 id: "run-a-peer-application"
 title: "Build a local-first peer application"
-summary: "Author durable signed requests, interpret exact input cuts, and build topic-owned event or SQL applications with pinned commands and queries."
+summary: "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (rich-doc.wasm, authority-jet.wasm), and identical LogService hosting across Workers and self-hosted Node."
 group: "Keep work dependable"
 tags: ["peers", "events", "sql", "offline", "history-admission", "key-groups"]
 choices: ["Events or permissioned SQL", "Open history or a scheduled history admission policy", "Local durability and independent peer retention"]
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "reconcile-concurrent-edits", "recover-outdated-work", "resume-across-sessions", "observe-long-running-process", "manage-sensitive-data", "publish-coherent-updates", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:docs/SHARING.md", "chronolog:examples/playground/peer.mjs", "chronolog:examples/playground/policies.mjs", "chronolog:packages/peer-session/src/request-scope.test.ts", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:packages/peer-session/src/blind-host.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:docs/SHARING.md", "chronolog:examples/playground/peer.mjs", "chronolog:examples/playground/policies.mjs", "chronolog:packages/peer-session/src/request-scope.test.ts", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:packages/peer-session/src/blind-host.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/datalog/src/wasm-jet.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts"]
 ---
 
 # Build a local-first peer application
@@ -95,7 +95,18 @@ prepared driver through `sqliteDriver`. A missing or mismatched runtime is an
 unsupported local capability; it must never become an application rejection or
 certify a different result.
 
-## Keep meaning in the pinned program
+## Keep meaning in the pinned program and core engine packages
+
+Four cleanly factored engine packages sit beneath `@chronolog/peer-session`:
+
+- **`@chronolog/prolly`:** Content-defined, history-independent prolly trees for canonical sets, authority roots (`authorityRoot`), settlement deltas, exported lookup views, $O(\Delta)$ diffs, and pure-JS selective-disclosure inclusion/absence proofs.
+- **`@chronolog/datalog`:** One stratifiable Biscuit-style Datalog authority engine with three parity-tested evaluators—the Reference Interpreter, the incremental SQL/DBSP + DRed evaluator (for custom rulesets and recursive revocations), and the ahead-of-time Rust pure-WASM jet (**`authority-jet.wasm`**) for standard admission, settlement, publishing, and builder presets.
+- **`@chronolog/kernel`:** Fact/content codecs, flow-rule enforcement, height-stratified settlement verification, domain fold execution, sovereign 3-layer `SovereignFuelMeter` (`UsageVector` + `CostSchedule` + optional `fee_policy`), PQ-MLS + TreeKEM crypto suites, intrinsic-keyed Negentropy reconciliation, multi-log joint facts/sagas, and deterministic pure-WASM standard reducers such as **`rich-doc.wasm`** (LWW maps, RGA rich text with inline marks, and PN counters using `BTreeMap`-only storage).
+- **`@chronolog/derivations`:** Unified ML-DSA-65 signed derivation records, claims, challenges, sanctions, checkpoint ladders, rewraps, and disclosure-scoped clean-fork SQLite-CAS reconstruction.
+
+**Atomic in-app reducer upgrades:** To upgrade a topic's pinned program and migrate its state in one all-or-nothing step—without creating any cycle between fold execution and authority—submit the domain fold's built-in **`upgrade(topic, newProgramHash, migrationInput)`** command (authorized by `can(author, bind, topic)` and `NOT seal(bind, topic)`). The fold loads `newProgramHash`, runs its migration, and evaluates domain-local **`verify(before, after, ctx)`** postconditions inside a single fold transaction: binding activation and state migration commit or roll back together so no intervening command ever observes incompatible code and state.
+
+**Deterministic pure-WASM jets and identical `LogService` hosting across Workers & Node:** Pinned WASM modules (`authority-jet.wasm`, `rich-doc.wasm`, PQ-MLS, custom reducers) pass a build-time determinism gate (no SIMD, no threads, no unlisted imports, no randomly seeded hashers, automatic fuel metering and NaN canonicalization) and differential parity tests against native jets and the reference interpreter—including identical `vm:fuel_exhausted` boundaries. On Cloudflare Workers, each page's Durable Object hosts Chronolog's `LogService` over native DO SQLite (plus static `quickjs-ng` and `sqlite-cas.wasm` for public JS/SQL checkpoints and opt-in hosted MCP even when user peers are offline), and `server/node-service.mjs` hosts the identical `LogService` over `node:sqlite` for self-hosted deployments. Application reducers, custom Datalog rulesets, predicate programs, and dynamic WASM crypto suites run on the participants so both service tiers enforce identical rules.
 
 `defineCommand({ topic, command, input })` names one owner and a pinned entry
 point. `defineQuery({ topic, query, input })` names the corresponding read

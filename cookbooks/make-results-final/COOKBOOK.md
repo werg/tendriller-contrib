@@ -1,14 +1,14 @@
 ---
 id: "make-results-final"
 title: "Make bookings, checkouts and payouts final while editing stays offline"
-summary: "Keep editing instant and offline, but let a booking, checkout or payout become final so a late offline edit can't undo it: close history for that state with signed checkpoints, show each change as pending, final or too late, and give agents hard spending limits that work offline."
+summary: "Settle contested bookings, checkouts and payouts with height-stratified settlement contracts, governed/timed takeover with monotonic recovery fences, committee finality protection, exact committed dependency links, multi-log joint facts and sagas, and offline allowances."
 group: "Coordinate state"
 tags: ["admission", "history", "checkpoints", "crdt", "ledger", "allowances", "agents", "consensus", "settlement", "settledReadView", "effects", "on-log", "raft", "bft"]
 choices: ["Open history vs scheduled checkpoints vs on-log source settlement consensus", "Which checkpoint evidence closes author time (signed-frontier, threshold-quorum, member-quorum, optimistic-challenge, merkle-anchor, pinned-checkpoint)", "Offline Escrow CRDT allowances via chronolog/ledger instead of consensus per spend", "Genesis consensus vs monotonic post-genesis activateConsensus()"]
 capabilities: []
 evidence: "explained"
 related: ["guard-crdt-assumptions", "choose-page-governance", "work-offline-and-reconnect", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
-sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/peer-session/src/consensus-driver.ts", "chronolog:packages/peer-session/src/consensus-config.ts", "chronolog:packages/authority/src/settlement.ts", "chronolog:packages/peer-session/src/settled-view.ts", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts"]
+sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/peer-session/src/consensus-driver.ts", "chronolog:packages/peer-session/src/consensus-config.ts", "chronolog:packages/authority/src/settlement.ts", "chronolog:packages/peer-session/src/settled-view.ts", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:packages/kernel/src/consensus-state.ts", "chronolog:packages/kernel/src/joint-and-saga.ts"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline
@@ -37,6 +37,30 @@ missing verifier, key, state page or freshness condition stays pending or
 unsupported; it must not be presented as a business rejection or a confirmed
 result. Historical receipts remain valid for the revisions they identify even
 when a later interpretation changes present applicability.
+
+## Height-stratified settlement contracts, exact `links`, and takeover safety
+
+Every clock—whether the default single sequencer, a Raft/Tendermint committee, or an external notary—is an on-log **settlement contract** verified by ordinary Datalog authority rules (`@chronolog/kernel` `consensus-state.ts`):
+
+- **Height-stratified verification:** Because contracts, committees, thresholds, and rule-set bindings live in the authority domain, statement `h + 1` is always verified against the authority state settled strictly at height `h` (under the rule set pinned at `h`) before ingesting its prolly-tree `delta` into state `h + 1`. There is no circular fixpoint, and prolly-tree deltas remove fixed input-count/payload ceilings while keeping statements compact.
+- **Exact committed dependency `links`:** Every settlement statement commits `links` naming the exact dependency cut for its batch—the authority statement plus any activated local-domain view cuts and imported cross-log positions—subject to deterministic `maxLinkLagMs` freshness checks over signed clock times. Within a batch, facts apply in deterministic delta order; on replay, historical settled commands always run against the exact dependency cut committed at their height (staying pending if evidence is missing rather than substituting a different cut). Domains choose either **linked** authority (default for sequenced domains) or **co-settled** authority (default for committee domains, where the committee settles authority statements in its own deltas and refuses an equivocating authority clock, plus an opt-in censorship-resistant co-settled mode).
+- **Governed and timed takeover with monotonic recovery fences:** Every contract carries a `takeover` clause so a dead sequencer cannot permanently wedge a log:
+  - *Governed takeover:* M-of-N named administrators sign a successor epoch at their verified height.
+  - *Timed takeover (opt-in):* After a locally observed quiet period `T` (a signer policy, hours by default), a named standby may sign a successor epoch.
+  - *Monotonic recovery fences:* Revoking a recovery principal (standby or administrator) advances a monotonic **recovery fence** in the authority domain. Any verifier that has observed a statement advancing the fence or revoking signer `S` rejects takeovers signed by `S` anchored at earlier heights, preventing revoked recovery keys from self-resurrecting.
+  - *Competing-takeover halt:* Two valid conflicting takeover statements anchored from the same pre-takeover epoch halt advancement as an explicit **takeover conflict** (never silently resolved by arrival order), requiring a higher-threshold governed recovery or out-of-band pin.
+- **Committee finality protection:** Committee contracts (Raft or Tendermint) that release irreversible effects prohibit any weaker recovery path from superseding a certified prefix (`protectCertifiedPrefix`); governed recovery is allowed only if the committee is permanently dead and strictly at or above the highest certified height.
+- **Supersession vs. same-epoch equivocation:** Two conflicting statements signed by the **same epoch's committee** at the same height stop advancement as cryptographic **equivocation evidence** (which rules can auto-revoke). By contrast, when a valid takeover bumps the epoch, old-epoch statements above the takeover height are marked **superseded** and a returning partitioned primary must join the new epoch rather than being falsely framed and slashed for equivocation. Every `prefix` capture explicitly names its contract's fault model (BFT/Raft committee finality vs. single-sequencer finality conditional on sequencer honesty and non-takeover).
+
+## Coordinate multi-log joint facts and sagas
+
+Within one log, a fact's command parts write one domain only (`cross_domain_write`). When an invariant spans two logs, choose the coordination primitive that matches their clocks and key sharing (`@chronolog/kernel` `joint-and-saga.ts`):
+
+- **Shared clock — multi-log joint facts:** When domains in two logs share one settlement contract (same sequencer or committee, governed jointly by both logs' rules), a joint fact settles at one position in both under three explicit modes:
+  1. **Admission-atomic:** Acceptance depends only on each log's authority at that position; both logs accept or both reject together at settlement.
+  2. **Coupled fold execution:** Participants holding both domains' keys and state (hosted together via `ApplicationSpace` sessions sharing a clock) run a coupled multi-domain transaction coordinator for single-step atomic fold execution.
+  3. **Deterministic two-phase commit (mutually blind folds):** When acceptance depends on fold outcomes across logs that do not share keys or state (for example, balance checks in two private ledgers), a unique transaction ID triggers a **prepare** step in each log where emitting `ready` acquires a durable **reservation/lock** preventing concurrent local spends. An authority rule commits irrevocably once both logs' `ready` lookup views are settled and verified before shared-clock deadline `K`; otherwise it aborts irrevocably at `K` and releases reservations. Progress holds whenever the shared clock advances.
+- **Different clocks — on-log sagas:** When logs run on independent clocks, use the standard on-log **saga** library (prepare, commit, and compensate effects imported across logs under each log's own rules). Sagas guarantee eventual completion or explicit compensation without falsely claiming cross-clock atomicity.
 
 ## Use the application's pinned settlement contract
 
