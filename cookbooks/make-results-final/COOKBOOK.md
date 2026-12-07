@@ -212,7 +212,8 @@ await (await session.admission.schedulePolicy({
 | `merkle-anchor` | A Merkle inclusion proof under a root signed by `anchorSigners` or listed in `trustedRoots`. |
 | `pinned-checkpoint` | A fixed `{ closedThroughMs, stateRoot, historyDigest, includedOpIds }` written into the schedule. |
 
-The CLI covers the common cases: `tendril admission schedule --kind member-quorum --threshold 2`.
+On a page log the sequencer settles every write, and `tendril admission schedule` answers
+`session_command_replaced`: read an operation's `finalized` state with `tendril operation <id>`.
 Seal `$admission.schedule` as `append-only` with `$seals` when nobody should be
 able to rewrite past policy (see [Seal rules](../seal-rules-and-enforce-invariants/COOKBOOK.md)).
 
@@ -255,9 +256,9 @@ receipt, revision, deduplication and epoch-counter maps. The derivation is
 `kind: 'checkpoint'` and binds that exact context; a build-purpose signature does
 not authorize a checkpoint. The exact signed history is a shared map keyed by
 operation hash, so successive manifests reuse unchanged subtrees. Every replica, and the blind host, evaluates
-it with the same `$admission.admit()`. `tendril admission close --through MS`,
-`admission notarize` (a host-signed frontier when the schedule names the host)
-and `admission submit <record>` do the same from the CLI. A new device can start
+it with the same `$admission.admit()`. On a page log, `tendril admission close|notarize|submit`
+answer `session_command_replaced`: the log's sequencer settles each write, and
+`tendril operation <id>` shows when it is final. A new device can start
 from a matching derivation-backed checkpoint with
 `session.admission.bootstrapFromCheckpoint(evidence, snapshot)` and replay only
 the suffix. This restores the actual committed output cache, including its
