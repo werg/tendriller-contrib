@@ -59,9 +59,9 @@ tendril source publish notes --ref supervisor --branch supervisor --publication 
 
 ## Git-less / remote agent workflow (MCP `source_*` tools)
 
-Remote or sandboxed agents without local `git` use the exact same commit graph via `tendril source export|push|publish` (also bundled in the standalone SEA binary), Hosted MCP, or local `tendril mcp-stdio`:
+Remote or sandboxed agents without local `git` use the exact same commit graph via `tendril source export|push|publish` (also bundled in the standalone SEA binary) or local `tendril mcp-stdio`:
 
-Hosted MCP, `tendril mcp-stdio` and `tendril source` share one tool table (`SOURCE_TOOLS`), so the tools behave the same everywhere:
+`tendril mcp-stdio` and `tendril source` share one tool table (`SOURCE_TOOLS`), so the tools behave the same everywhere. Hosted MCP does not offer them while pages move onto the page log (`source_unported`):
 
 1. `source_refs`, `source_branches`, `source_tree` and `source_read` to inspect branches, published branch policies/routes, and files (listings are paginated with `cursor`); `source_branch_policy` and `source_route` change a branch's policy and who lands on it.
 2. `source_log` and `source_diff` to inspect history and changes; `source_publication` (with optional `branch`) to see which commit tree a branch's served release was built from (`drift`).
