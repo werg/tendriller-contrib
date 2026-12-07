@@ -106,7 +106,8 @@ Hosted MCP routes commands and queries through the definition the owner's device
 states. Reuse the public native bootstrap and the existing direct/relay
 introductions; do not add another ordering or coordinator policy.
 
-On the page log, hosted MCP does not offer `read_application_events`,
+On the page log, `read_application_events` returns the page's settled commands
+(author, times, topic, command, input, outcome). Hosted MCP does not offer
 `query_as_of`, `propose_sql_branch`, `audit_verifications` or the `source_*`
 tools yet (`mcp_tool_unported`); use `tendril mcp-stdio` on a local peer for them.
 
