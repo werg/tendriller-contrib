@@ -1,13 +1,13 @@
 ---
 id: boot-and-reconnect-private-pages
 title: "Open a private page quickly and reconnect without losing work"
-summary: "Use one-request genesis bootstrap, timestamped enrollment, per-tab Workers, one sync-v3 fact path and checked snapshots while preserving offline authoring."
+summary: "Use 1-RTT boot with prolly-tree authority proofs and new-device self-admission, derivations/claims, sequenced cursor catch-up plus intrinsic-keyed Negentropy, offline rewrap retry on minWriteEpoch, and Layer-1 epoch-rotation wakeups while preserving offline authoring."
 group: Keep work dependable
 tags: ["offline", "admission", "encryption", "peers", "sync", "snapshots", "performance"]
 choices: ["Retained profile or fresh enrollment", "Direct peer sync or the host sync-v3 path", "Full replay or a checked snapshot bootstrap", "Padded envelopes or exact payload lengths"]
 capabilities: ["Chronolog application session", "Tendriller participation controller"]
 evidence: explained
-sources: ["tendriller:docs/tutorial/shared/helpers/private-app-loader.mjs", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs", "tendriller:scripts/test/first-data.test.mjs", "tendriller:scripts/test/browser/provisional-snapshot.test.mjs", "tendriller:docs/tutorial/shared/helpers/hub-tools.mjs", "tendriller:docs/tutorial/templates/project-hub/page.mjs", "tendriller:scripts/test/tool-module-verification.test.mjs", "tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:server/src/application.ts", "tendriller:scripts/bench/browser.mjs", "tendriller:scripts/bench/workspace.mjs", "tendriller:scripts/bench/README.md", "tendriller:scripts/test/browser/private-publication.test.mjs", "tendriller:scripts/test/browser/page-forks.test.mjs", "tendriller:scripts/test/browser/bench-instrumentation.test.mjs", "tendriller:docs/design/PRIVATE_PUBLICATIONS_AND_REDUCERS.md", "tendriller:docs/SECURITY_VERIFICATION.md", "tendriller:session/diagnostic-actions.mjs", "tendriller:collaboration/test/diagnostic-actions.test.mjs", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/admission.mjs", "tendriller:session/home-governance.mjs", "tendriller:docs/tutorial/shared/helpers/page-data.mjs", "tendriller:docs/STATE_MODELS.md", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/sync-scheduler.mjs", "tendriller:session/readiness.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/app-snapshot.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:examples/inspect-reservation.mjs", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/peer-session/src/cas-ownership.ts", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts", "tendriller:session/host-sync.mjs", "chronolog:docs/SHARING.md", "chronolog:packages/peer-session/src/worker-application.ts", "chronolog:packages/peer-session/src/live-view.ts", "chronolog:bench/ordered-replay.mjs", "chronolog:bench/replay-workload.mjs"]
+sources: ["tendriller:docs/tutorial/shared/helpers/private-app-loader.mjs", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs", "tendriller:scripts/test/first-data.test.mjs", "tendriller:scripts/test/browser/provisional-snapshot.test.mjs", "tendriller:docs/tutorial/shared/helpers/hub-tools.mjs", "tendriller:docs/tutorial/templates/project-hub/page.mjs", "tendriller:scripts/test/tool-module-verification.test.mjs", "tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:server/src/application.ts", "tendriller:scripts/bench/browser.mjs", "tendriller:scripts/bench/workspace.mjs", "tendriller:scripts/bench/README.md", "tendriller:scripts/test/browser/private-publication.test.mjs", "tendriller:scripts/test/browser/page-forks.test.mjs", "tendriller:scripts/test/browser/bench-instrumentation.test.mjs", "tendriller:docs/design/PRIVATE_PUBLICATIONS_AND_REDUCERS.md", "tendriller:docs/SECURITY_VERIFICATION.md", "tendriller:session/diagnostic-actions.mjs", "tendriller:collaboration/test/diagnostic-actions.test.mjs", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/LOCAL_FIRST.md", "tendriller:docs/PERFORMANCE_PLAN.md", "tendriller:docs/PROTOCOL.md", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/tutorial/shared/helpers/browser-bootstrap.mjs", "tendriller:session/admission.mjs", "tendriller:session/home-governance.mjs", "tendriller:docs/tutorial/shared/helpers/page-data.mjs", "tendriller:docs/STATE_MODELS.md", "tendriller:session/checkpoint-writer.mjs", "tendriller:session/participation.mjs", "tendriller:session/participation.d.mts", "tendriller:session/sync-scheduler.mjs", "tendriller:session/readiness.mjs", "tendriller:contract/transport-diagnostics.d.mts", "tendriller:runtime/src/transport.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/mailbox.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/PERFORMANCE.md", "chronolog:examples/inspect-reservation.mjs", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:packages/peer-session/src/cas-ownership.ts", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/records/src/bytes-store.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/records/README.md", "chronolog:packages/materializer/src/materialized-cache.ts", "chronolog:packages/peer-session/src/http-sync.ts", "chronolog:packages/peer-session/src/browser-tab-owner.ts", "chronolog:packages/peer-session/src/session-types.ts", "tendriller:session/host-sync.mjs", "chronolog:docs/SHARING.md", "chronolog:packages/peer-session/src/worker-application.ts", "chronolog:packages/peer-session/src/live-view.ts", "chronolog:bench/ordered-replay.mjs", "chronolog:bench/replay-workload.mjs", "tendriller:docs/design/REDESIGN.md", "chronolog:packages/prolly/src/proof.ts", "chronolog:packages/kernel/src/negentropy.ts", "chronolog:packages/derivations/src/derivations.ts"]
 related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -21,24 +21,10 @@ waits. Once enrolled, the phone has the same offline path.
 ## Use the starter's bootstrap and admission controller
 
 1. Keep the page selection, Chronolog log ID and device signing key distinct.
-2. On a cold open, use `application?bootstrap=1` to fetch genesis, public CAS,
-   control operations and checkpoint evidence in one request. Preserve the
-   returned control revision with the bundle. Keep the exact locally retained
-   genesis and key material when an initialization reply is lost.
-3. A new browser sends one timestamped, nonce-bound enrollment proof
-   (`issuedAt` + single-use `nonce`) with its ML-DSA-65 signing key and one ML-KEM-768
-   `wrapKey`, bound to the page's selection id. There is no other
-   proof form. It needs no control state, so the starter sends it at boot,
-   beside the bootstrap request, and only on a first visit. The host signs a
-   `chronolog/host-attestation/v2` attestation bound to this log and an expiry.
-   Any online member (or the agent program) admits the device with exactly the
-   grant the page's signed policy names for it, and seals the default group's
-   current and retained epochs to it in one signed operation. The host pushes
-   that operation over the waiting device's discovery socket (an `admitted`
-   frame), so the device needs no control round trip. Outside paranoid mode, the
-   device can prefetch the sealed snapshot and, on the owner's account, the newer
-   mailbox envelopes, all still ciphertext. Paranoid mode, an unknown account or a
-   used-up invite waits for an administrator instead.
+2. **1-RTT boot (live `application?bootstrap=1` and `LogService` `/_tendril/log/boot`):**
+   - **Live Tendriller pages (`application?bootstrap=1`):** A cold open fetches the page selection, genesis, control state/snapshot, and admission metadata in one request; waiting devices can prefetch sealed app/control snapshot candidates outside Paranoid mode while original history verifies independently in the background.
+   - **Chronolog `LogService` (`/_tendril/log/boot`):** A returning authenticated principal receives the latest settlement statement of each readable domain, a compact **prolly-tree authority proof** (`authorityRoot` inclusion + hash-keyed non-revocation absence proofs, verified in pure JS without SQLite WASM), checkpoint claims, and deltas in one round trip; an unauthenticated new device self-admits in RTT #2 with a fresh host attestation (`chronolog/host-attestation/v2`).
+3. **Prolly-tree `authorityRoot` and derivations/claims (`@chronolog/derivations`):** Under `LogService`, both the SQL/DBSP evaluator and the hand-written Rust pure-WASM `authority-jet.wasm` commit proof-relevant authority relations into the same canonical prolly tree (`authorityRoot`), while checkpoints, index roots, view results, builds, and rewraps share one **derivation + claim** model. Outside Paranoid mode, a waiting device can prefetch sealed snapshots or checkpoint claims while awaiting keys; Paranoid mode, an unknown account, or a used-up invite waits for explicit administrator approval instead.
 4. Open admitted browsers from their retained stores before starting remote
    discovery. Keep drafts scoped to the individual view.
 
@@ -75,9 +61,16 @@ so a follower tab never reads as offline while its leader syncs. Each tab owns i
 handles. Chronolog's `connectTabWorkerOwner` and `serveTabWorkerOwner` provide
 this; use the starter's owner rather than adding a tab lock.
 
-## Keep one fact path to the host
+## Keep one fact path: sequenced catch-up, intrinsic-keyed Negentropy, and offline rewrap retry
 
-After bootstrap, each session holds one HTTP sync-v3 link to the host
+Facts and content are hashes, so one sync protocol spans HTTP, WebSocket, and WebRTC:
+
+- **Sequenced cursor catch-up:** Against a sequencer or settled domain, clients ask for "facts after position `N`" with settlement statements and their prolly-tree `delta` roots as integrity checks—$O(\text{new facts})$ with no fingerprinting. Assertions sync first, then commands for labels the principal `can` read, then CAS content lazily by reference.
+- **Intrinsic-keyed Negentropy reconciliation (`@chronolog/kernel`):** For peer-to-peer links, a device's own unsequenced local edits, and author-clock (no-contract / Paranoid) logs, range-based **Negentropy** reconciles unsequenced fact sets. Ranges are always keyed by a **content-intrinsic key**—`(authorTime, factId)`, or `(0, factId)` when Hardened Metadata hides outer `authorTime`—never by local or sequencer-assigned positions, guaranteeing identical range boundaries on both peers. When both sides already hold the prolly tree of a set, they can diff the trees directly in $O(\Delta)$.
+- **Honest offline-writer rewrap retry on `minWriteEpoch`:** After a member removal triggers group key rotation, the sequencer rejects writes encrypted under the superseded epoch (`minWriteEpoch` check on outer epoch metadata). When an honest offline device reconnects with queued local edits encrypted under an older epoch, the session automatically fetches the newly sealed epoch key, **rewraps (re-encrypts) the same original signed intent** under the active epoch (re-binding any outer notice header), and re-submits it—so honest offline work is never lost or duplicated, while the removed member stays locked out.
+- **Layer-1 epoch-rotation notification wakeup fallback:** Because rotating a group epoch rotates the epoch-derived HMAC notify key and invalidates every Layer-2 opaque notification tag, every epoch rotation emits a content-free **Layer-1 position wakeup** to subscribed devices and agents. Sleeping Web Push browsers and idle agents wake once, sync the new epoch key, and re-register their derived Layer-2 tags rather than deadlocking silently. (Under Hardened Metadata / Paranoid mode, Layer-2 opaque tags are disabled altogether and only Layer-1 position wakeups run.)
+
+After bootstrap, each session holds one HTTP sync link to the host
 (`connectHttpSync`, composed by Tendriller's `session/host-sync.mjs`).
 The link pages complete encoded requests within its 8 MiB default budget and
 host replies within their 16 MiB ceiling. That accounting includes the larger
@@ -287,13 +280,13 @@ the stored reference or retained publication instead of assuming nothing was
 saved or allocating a second copy. Preserve exact upload, operation and fork
 identity across that recovery.
 
-For a page fork, preserve immutable branch bootstrap and its required CAS along
-with genesis. Every branch starts from a pinned state derivation and an
+For a page fork, preserve immutable fork bootstrap and its required CAS along
+with genesis. Every fork starts from a pinned state derivation and an
 unrestricted origin rewrite. Permission for parent updates is separate; every
-incoming operation uses branch rules. Fresh destination envelope
+incoming operation uses fork rules. Fresh destination envelope
 keys and preserved source scopes for sealed rows serve different purposes. Follow
 [the fork workflow](../remix-and-snapshot-apps/COOKBOOK.md) rather than treating a
-branch as a renamed local snapshot.
+fork as a renamed local snapshot.
 
 When a browser fork handoff already has a received package or a pending exact
 genesis, a reload must resume that intent with the same target signer, private
@@ -342,10 +335,7 @@ schedule. A bounded idle check should finish pending network work before opening
 its measurement window, and report a settlement failure if that work outlives
 the bound; a quiet HTTP interval alone is insufficient.
 
-The host endpoint in `server/src/app-snapshot.ts` checks the current policy,
-sealer, epoch and exact known operation/envelope coverage before storing a
-replacement. An encrypted bundle alone does not authorize deletion of private
-mailbox facts: original signed history stays recoverable in the archive.
+The unified Log Service in `server/src/log-service.ts` (`/_tendril/log/*`) serves 1-RTT boot, Prolly-tree authority proofs, sequenced pull, Negentropy reconciliation, and per-log CAS retention; original signed history stays recoverable in the archive.
 
 ## Open from the device, whatever the network does
 

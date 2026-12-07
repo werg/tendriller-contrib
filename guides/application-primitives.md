@@ -19,6 +19,17 @@ The current custom interpretation path supports public logs. Private partitioned
 logs use the pinned standard chronological interpretation; custom private programs
 report an unsupported capability until scoped ownership can preserve isolation.
 
+## Classify on-log meaning and pick the right substrate
+
+Chronolog's architecture separates on-log meaning by what coordination it actually requires—**sets** (monotone: grants, lockboxes, claims, seals, retention refs), **registers** (keyed non-monotone: revocations, releases, routes, bindings, policy settings, fixed once by an on-log settlement clock), and **folds** (stateful domain reducers and SQLite-CAS transactions)—implemented across four core engine packages:
+
+- **`@chronolog/prolly`:** Content-defined, history-independent prolly trees for canonical sets, authority roots (`authorityRoot`), settlement deltas, exported lookup views, $O(\Delta)$ diffs, and pure-JS selective-disclosure inclusion/absence proofs.
+- **`@chronolog/datalog`:** Unified Biscuit-style Datalog authority (membership, delegation, settlement verification, publishing, builder trust, `fuel_budget`, ingress tumbling rate windows, and trust axes) with bit-identical parity across its Reference Interpreter, incremental SQL/DBSP + DRed evaluator, and ahead-of-time Rust pure-WASM **`authority-jet.wasm`**.
+- **`@chronolog/kernel`:** Fact/content codecs, the encryption flow rule (a service with no keys is simply a zero-key participant—no separate blind-host mode), height-stratified settlement verification, domain folds, sovereign 3-layer `SovereignFuelMeter` (`UsageVector` + `CostSchedule` + optional `fee_policy`), Key-Tagged TreeKEM and 2027-ready PQ-MLS, intrinsic-keyed Negentropy, multi-log joint facts/sagas, and deterministic pure-WASM reducers such as **`rich-doc.wasm`**.
+- **`@chronolog/derivations`:** Unified ML-DSA-65 derivation records, claims, challenges, sanctions, checkpoints, rewraps, and disclosure-scoped clean-fork SQLite-CAS reconstruction.
+
+**Execution tiers (one Chronolog `LogService` across Workers and self-hosted Node):** Browsers and Node participants execute any pinned pure-WASM module dynamically under `chronolog:wasm` with deterministic fuel metering, NaN canonicalization, and stack caps. On Cloudflare Workers, each page's Durable Object hosts Chronolog's `LogService` (`@chronolog/peer-session/log-service`) over native DO SQLite (loading only head records on wake, plus static `quickjs-ng` and `sqlite-cas.wasm` for public-domain checkpoints and opt-in hosted MCP). `server/node-service.mjs` hosts the identical `LogService` and wire protocol on Node 22+ (`node:sqlite`) for self-hosted deployments. Application reducers, custom Datalog rulesets, predicate programs, and dynamic WASM crypto suites (such as PQ-MLS) run on the participants, so both service tiers enforce identical rules.
+
 ## Give every invariant one owner
 
 The current runtime gives each log one atomic application owner, identified as
@@ -87,6 +98,17 @@ inside the deterministic program: a participant can submit signed bytes without
 using that tool. An interface description digest identifies a public interface;
 an executable definition identity also binds runtime and program references.
 Changing behavior requires a new executable identity even if the UI is unchanged.
+
+For **atomic in-app reducer upgrades and schema migrations**, use the domain
+fold's built-in **`upgrade(topic, newProgramHash, migrationInput)`** command
+(authorized by `can(author, bind, topic)` and `NOT seal(bind, topic)`). It loads
+the new program, runs its migration, and checks domain-local
+**`verify(before, after, ctx)`** postconditions inside one all-or-nothing
+fold transaction so binding activation and state migration commit or roll back
+together without any cycle with authority. Every domain also exports a built-in
+**`outcome(FactId, PartIdx, Status, Usage)`** lookup view recording acceptance,
+rejection, and deterministic `UsageVector` (even on `vm:fuel_exhausted`
+rollback) for outcome-gated rules at verified cuts.
 
 ## Keep local work usable
 

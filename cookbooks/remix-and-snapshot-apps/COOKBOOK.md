@@ -1,14 +1,14 @@
 ---
 id: "remix-and-snapshot-apps"
 title: "Remix application structure or fork a live page with reviewed merges"
-summary: "Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and permission for parent updates, then review exact changes before merging."
+summary: "Use one unified fork primitive (local provisional cut for offline simulate/forkSql vs. settled cut), choose O(1) inherited-epoch forks or disclosure-scoped clean-fork SQLite-CAS reconstruction with per-log quota retention, and merge with provenance, union, or Dolt-style 3-way SQL state merge."
 group: "Keep work dependable"
 tags: ["blueprint", "remix", "fork", "branches", "history-admission", "snapshots"]
 choices: ["Copy application structure or authorized live state", "Independent fork or allow parent updates", "One reviewed operation or an atomic selected history"]
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:session/forks.mjs", "tendriller:session/private-publication.mjs", "tendriller:scripts/test/page-fork-private.test.mjs", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/FORKS.md", "chronolog:packages/materializer/src/execution-state.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:packages/peer-session/src/session-forks.ts", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md", "tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:session/forks.mjs", "tendriller:session/private-publication.mjs", "tendriller:scripts/test/page-fork-private.test.mjs", "tendriller:docs/tools/CLI.md", "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs", "tendriller:docs/tutorial/templates/notes/domain.mjs", "chronolog:docs/FORKS.md", "chronolog:packages/materializer/src/execution-state.ts", "chronolog:packages/records/src/cas-retention.ts", "chronolog:packages/records/src/cas.ts", "chronolog:packages/peer-session/src/snapshot.ts", "chronolog:packages/peer-session/src/admission.ts", "chronolog:packages/peer-session/src/session-forks.ts", "chronolog:docs/SHARING.md", "tendriller:docs/design/REDESIGN.md", "chronolog:packages/derivations/src/derivations.ts", "chronolog:packages/prolly/src/tree.ts"]
 ---
 
 # Remix application structure or fork a live page with reviewed merges
@@ -19,6 +19,28 @@ These are different operations. Name the choice before creating the destination
 and show its owner, audience and source lineage when creation completes.
 
 A copied publication keeps its authored favicon. Change that favicon in the new page's source when changing its identity: it supplies Home cards, page settings, and generated install icons. The creation/metadata `icon` is only a fallback and cannot override published artwork. For encrypted releases, expose only deliberate branding through `publication.publicBranding` and `publicAssets`.
+
+## One unified fork primitive: base-cut mode, scope, lifetime, and following
+
+Every fork-like capability (`session.simulate`, `session.forkSql`, ephemeral tryouts, persistent page forks, domain forks, and template instances) sits on one unified fork primitive parameterized by its **base-cut mode** plus three axes:
+
+| Dimension | Choices |
+| --- | --- |
+| **Base-cut mode** | **`local` (possibly provisional):** captures current locally materialized state including unsynced offline writes without contacting a clock (`session.simulate`, `session.forkSql`, and no-contract logs), sharing Merkle state with explicit provisional stability. **`settled` (settled and verified cut):** required for persistent, ephemeral, or shared forks; genesis names the parent's settled cut and bootstrap derivation. |
+| **Scope** | Whole log, one isolated domain (e.g., fork `ledger` to test a migration or fork `source` to stage an upgrade), or one topic. |
+| **Lifetime** | In-memory (`simulate`), local (`forkSql`), ephemeral (a tryout that expires unless kept), or persistent. |
+| **Following** | None (`closed`), all (`open`), or an import rule (e.g., following only an upstream template's code domain). |
+
+Publication branches (`P~<branch>/` or `#~<branch>`) stay register views over one log's state, not separate logs.
+
+## Choose privacy mode and per-log quota retention
+
+Private forks distinguish two explicit privacy modes so a fork never silently leaks deleted secrets:
+
+- **O(1) full-history fork (inherited epochs):** When the child is meant to carry prior history (such as cloning a private Git repository), creation is $O(1)$ because the child references the parent's Merkle state root and checkpoint claim directly instead of copying pages. The child's group keys wrap the parent epoch keys it starts from, letting child readers decrypt the shared historical ciphertext without re-encryption, while later parent rotations never reach the child.
+- **Disclosure-scoped clean-fork SQLite-CAS reconstruction (`@chronolog/derivations`):** Simply re-encrypting raw SQLite-CAS pages does **not** erase deleted parent secrets, which can linger in SQLite freeblocks, unallocated page space, or FTS shadow tables. When a fork must share only permitted live state at the cut—excluding deleted rows, omitted topics, audit tables, or sibling topics that shared the parent's key—the clean-fork derivation (`reconstructCleanForkDb`) rebuilds the permitted live schema, rows, indexes, triggers, and FTS tables into a brand-new empty SQLite-CAS database, traverses only the child-permitted content closure, and encrypts that fresh closure under a new child epoch key (zero residual deleted bytes, scaling with live state rather than $O(1)$).
+
+**Per-log quota retention:** Retention follows signed references per owning log, not parent lifetimes. A persistent fork's genesis carries its own retention facts for the parent root it starts from, charged to the **child's** owning account and storage quota. Stores reference-count per content root per owning log across all logs: deleting or expiring the parent removes only the parent's references without letting a child block parent deletion or pin storage on the parent's quota. A persistent fork becomes **durable** once one of its `store` principals confirms it holds the parent root's closure (ephemeral and in-memory forks skip this wait).
 
 ## Choose what is inherited
 
@@ -214,6 +236,14 @@ destination revision with the person's decision.
 operation's canonical position. A raw source operation authored before approval
 still sees the earlier policy. A reviewed destination import has a new destination
 author/time while retaining the original signed bytes as provenance.
+
+## Choose among three merge modes (including Dolt-style 3-way SQL state merge)
+
+Destination rules pick how approved fork work returns to the parent:
+
+1. **Provenance import (`cherryPick` / `mergeFork` / `includeHistory`):** The destination re-signs selected operations under a new destination author/time while retaining the original signed bytes as verifiable provenance. Authors are never impersonated.
+2. **Union merge (`lineage` or `family` command targets):** Opt-in command facts may sign a wider target (`lineage` or `family`) instead of a single `log` (authority assertions remain strictly `log`-targeted to prevent cross-fork replay of grants, revocations, seals, or contracts). Merging admits the original signed command facts directly, preserving authors and author times under deterministic fold order whenever destination import rules and capabilities accept them.
+3. **Dolt-style 3-way SQL state merge over prolly-indexed views:** For state-centric merges between fork and parent against their common ancestor cut, rows are diffed in $O(\Delta)$ over exported **prolly-indexed lookup tables/views** (`@chronolog/prolly`), applying non-conflicting row changes and surfacing primary-key or column conflicts explicitly to the application for review.
 
 ## Merge one exact history atomically
 

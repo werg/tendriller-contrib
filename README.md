@@ -9,14 +9,15 @@ component library, complete starter catalog, or application schema.
 ## Featured patterns
 
 - **[Build local-first encrypted AI memory with FTS5 and sqlite-vec](cookbooks/build-local-hybrid-memory/COOKBOOK.md)** — combined keyword + semantic vector search with Postgres-style write RLS and zero cloud vector DB.
-- **[Open a private page quickly and reconnect without losing work](cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md)** — one-request bootstrap and enrollment, per-tab Workers over one profile, one sync-v3 fact path, checked snapshot bootstrap and `tendril.perf()` timing.
-- **[Choose page governance and public access honestly](cookbooks/choose-page-governance/COOKBOOK.md)** — unified `$admission` (private E2EE `attestedAdmission` + on-log org-group rules, zero-OAuth `openAdmission` with moderation, M-of-N `multisigAdmission`, and custom `createAdmission`) with honest security badges.
-- **[Seal immutable rules, enforce topic invariants, and preview edits with `simulate()`](cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md)** — `defineReducer`, `ctx.can()`/`ctx.reject()`, `$admission.verify()`, kernel-enforced monotonic `$seals`, `session.simulate()`, and WebAuthn P-256 (`crypto@4`).
+- **[Open a private page quickly and reconnect without losing work](cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md)** — 1-RTT boot with prolly-tree `authorityRoot` proofs and new-device self-admission, derivations/claims, sequenced cursor catch-up plus intrinsic-keyed Negentropy, offline `minWriteEpoch` rewrap retry, and Layer-1 epoch-rotation wakeups.
+- **[Choose page governance and public access honestly](cookbooks/choose-page-governance/COOKBOOK.md)** — 3-axis trust hardening + Paranoid preset (`subject: 'device'` downgrade guard), Biscuit-style Datalog authority with ingress tumbling rate windows (`@chronolog/datalog`), sovereign 3-layer fuel/gas (`CostSchedule`, `fuel_budget`, `fee_policy`), and TreeKEM + 2027-ready PQ-MLS (`ML-KEM-768` + `ML-DSA-65`).
+- **[Seal immutable rules, enforce topic invariants, and preview edits with `simulate()`](cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md)** — `defineReducer`, `ctx.can()`/`ctx.reject()`, `$admission.verify()`, kernel-enforced monotonic `$seals`, `session.simulate()`, and WebAuthn P-256 (`crypto@5`).
 - **[Encrypt topics and rows with key groups](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md)** — envelope key groups bound to topics, private-group row boxes enforced by `groupBoxPolicy`, `session.sealFor()`, pure PQ ML-KEM-768, anonymous padded envelopes, O(log N) Key-Tagged TreeKEM and per-partition roots.
-- **[Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md)** — settle contested state with signed checkpoints (e.g. `member-quorum`) so late offline edits can't undo it, show each change as pending, final or too late via `session.admission.opStatus()`, and give agents offline spending limits.
+- **[Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md)** — height-stratified settlement contracts, governed/timed takeover with monotonic recovery fences and committee finality protection, exact committed dependency `links`, multi-log joint facts (admission-atomic, coupled fold, deterministic 2PC) and sagas, plus offline allowances.
 - **[Store rich media lazily over P2P without bloating host storage](cookbooks/store-lazy-peer-media/COOKBOOK.md)** — streaming encrypted/public blobs, LRU cache pinning, agent auto-pinning, and Service Worker P2P recovery of pruned releases.
-- **[Evolve SQL schemas and ES Module reducers live](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md)** — dry-run and hot-publish reducers, `@chronolog/pack` packages and DDL migrations without redeploying, stay inside deterministic fuel, then seal finished rules with `$seals`.
-- **[Remix application structure or fork a live page with reviewed merges](cookbooks/remix-and-snapshot-apps/COOKBOOK.md)** — reuse a secret-free PageBlueprint or fork authorized current state from a checkpoint, choose destination rules, and merge reviewed changes atomically.
+- **[Evolve SQL schemas and ES Module reducers live](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md)** — dry-run and hot-publish reducers, atomic in-app `upgrade(topic, newProgramHash, migrationInput)` + `verify(before, after)`, `@chronolog/pack` packages and DDL migrations without redeploying, stay inside deterministic fuel, then seal finished rules with `$seals`.
+- **[Remix application structure or fork a live page with reviewed merges](cookbooks/remix-and-snapshot-apps/COOKBOOK.md)** — unified fork primitive (`local` provisional cut vs. `settled` cut), O(1) inherited-epoch forks vs. disclosure-scoped clean-fork SQLite-CAS reconstruction with per-log quota retention, and provenance, union, or Dolt-style 3-way SQL state merges over prolly-indexed views.
+- **[Upstream templates, agent-free upgrades, and cross-log awareness](cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md)** — push-delivered export/import rules with hash-keyed prolly-tree selective-disclosure lookup proofs, ordered dependency cut activations, and upstream code-domain following.
 - **[Query across multiple pages](cookbooks/query-across-pages/COOKBOOK.md)** — fan out read-only SQL queries across independent sessions or up to 8 hosted MCP pages (host-trusted while connected).
 
 ## Build a workspace with people and independent agents
@@ -92,15 +93,21 @@ references live beside the cookbook that explains their policy.
 
 For application architecture, start with
 [application primitives and roles](guides/application-primitives.md). Every
-application uses one public Chronolog session, command/query/event API and
-operation journal. Native and browser peers supply storage, transport and engine
-capabilities. The host provides account authorization, signed metadata, code publication and
-introductions; ordinary application work is authored and materialized locally.
-A log has one atomic application owner; reducer topics organize its components
-within the permitted visibility partition. Its pinned interpretation chooses
-selection, order and authority from an exact input cut. The standard chronological program orders
-by signed author time, signing key and fact identity. Supported agreement profiles
-add evidence about revisions without creating a second application executor.
+application uses one public Chronolog session built over `@chronolog/prolly`,
+`@chronolog/datalog`, `@chronolog/kernel`, and `@chronolog/derivations`—with one
+command/query/event API, deterministic pure-WASM jets (`authority-jet.wasm`,
+`rich-doc.wasm`), and one operation journal. Native and browser peers supply
+storage, transport, and dynamic WASM execution; Cloudflare Workers host
+Chronolog's `LogService` over native DO SQLite + prolly chunks (with
+`server/node-service.mjs` hosting the identical `LogService` over `node:sqlite`
+for self-hosted deployments), while application reducers, custom Datalog
+rulesets, predicate programs, and dynamic WASM crypto suites run on the
+participants. A service with no decryption keys is simply a
+zero-key participant under the flow rule. A log organizes application components
+into domains and reducer topics; its pinned interpretation and settlement
+contracts choose selection, order, and authority from exact committed cuts.
+Atomic in-app reducer upgrades run via `upgrade(topic, newProgramHash, migrationInput)`
+and `verify(before, after, ctx)` inside the domain fold.
 
 Durability, computation, agreement, current applicability and availability are independent facts. Late
 earlier operations can revise current outcomes, rows and schema. DDL and permission
@@ -200,7 +207,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 ### Coordinate state
 
 - [Guard CRDT edits with causal and row assumptions](cookbooks/guard-crdt-assumptions/COOKBOOK.md) — Attach signed outcome dependencies (op_accepted, op_rejected) and ergonomic SQL row guards (based_on_row, row_matches) so offline edits self-heal or surface cleanly in a conflict inbox.
-- [Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md) — Keep editing instant and offline, but let a booking, checkout or payout become final so a late offline edit can't undo it: close history for that state with signed checkpoints, show each change as pending, final or too late, and give agents hard spending limits that work offline.
+- [Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md) — Settle contested bookings, checkouts and payouts with height-stratified settlement contracts, governed/timed takeover with monotonic recovery fences, committee finality protection, exact committed dependency links, multi-log joint facts and sagas, and offline allowances.
 - [Preview AI agent edits with zero-copy SQL branches](cookbooks/preview-agent-sql-branches/COOKBOOK.md) — Let agents fork a Merkle-paged chronolog-db in O(1), compute exact row diffs, and submit guarded proposals humans can approve with one click.
 
 ### Decide and act
@@ -242,9 +249,9 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 ### Keep work dependable
 
 - [Adapt an interface without losing work](cookbooks/adapt-without-losing-work/COOKBOOK.md) — Choose ordinary DOM, framework state, or declarative rendering while preserving drafts, focus, and stable task identity.
-- [Open a private page quickly and reconnect without losing work](cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md) — Use one-request genesis bootstrap, timestamped enrollment, per-tab Workers, one sync-v3 fact path and checked snapshots while preserving offline authoring.
+- [Open a private page quickly and reconnect without losing work](cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md) — Use 1-RTT boot with prolly-tree authority proofs and new-device self-admission, derivations/claims, sequenced cursor catch-up plus intrinsic-keyed Negentropy, offline rewrap retry on minWriteEpoch, and Layer-1 epoch-rotation wakeups while preserving offline authoring.
 - [Choose the right home for application data](cookbooks/choose-data-model/COOKBOOK.md) — Match authority, ordering, lifetime, and privacy to each kind of information instead of putting everything in shared state.
-- [Choose page governance and public access honestly](cookbooks/choose-page-governance/COOKBOOK.md) — Select between default private OAuth E2EE, on-log org-group rules, zero-OAuth public read/write, M-of-N multisig, or custom $admission reducers—and surface clear security UX whenever a page is not private.
+- [Choose page governance and public access honestly](cookbooks/choose-page-governance/COOKBOOK.md) — Choose between 3-axis trust hardening and the Paranoid preset, Biscuit-style Datalog authority with ingress tumbling rate windows, sovereign 3-layer fuel/gas policy, and TreeKEM or 2027-ready PQ-MLS—and surface clear security UX whenever a page is not private.
 - [Connect an agent that actually resumes](cookbooks/connect-resuming-agent/COOKBOOK.md) — Route requests into an active turn or resume the intended idle conversation, and acknowledge only handled work.
 - [Evolve live schemas, RLS rules, and ES Module reducers without redeploys](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md) — Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, hot-publish to $reducers, and lock finished rules with $seals.
 - [Export, inspect, and restore portable work](cookbooks/export-and-restore-work/COOKBOOK.md) — Make exports explicit about their contents and limits, then preview identity mappings and conflicts before restoring reviewed work.
@@ -256,14 +263,14 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 - [Publish public starters with temporary forks](cookbooks/publish-forkable-public-starters/COOKBOOK.md) — Publish a read-only Tendril with editable source so visitors can try it locally, create a temporary private fork, or keep a permanent copy.
 - [Maintain a shared editable collection](cookbooks/reconcile-concurrent-edits/COOKBOOK.md) — Choose stable identities and explicit conflict behavior for additions, edits, ordering, and deletion.
 - [Recover from queued, repeated, and outdated work](cookbooks/recover-outdated-work/COOKBOOK.md) — Keep original command meaning across interruption and distinguish retry from a new, deliberately reviewed action.
-- [Remix application structure or fork a live page with reviewed merges](cookbooks/remix-and-snapshot-apps/COOKBOOK.md) — Choose a secret-free application blueprint or a checkpoint-based page fork, set its new rules and permission for parent updates, then review exact changes before merging.
+- [Remix application structure or fork a live page with reviewed merges](cookbooks/remix-and-snapshot-apps/COOKBOOK.md) — Use one unified fork primitive (local provisional cut for offline simulate/forkSql vs. settled cut), choose O(1) inherited-epoch forks or disclosure-scoped clean-fork SQLite-CAS reconstruction with per-log quota retention, and merge with provenance, union, or Dolt-style 3-way SQL state merge.
 - [Report live page errors and diagnostics to your agent](cookbooks/report-page-diagnostics/COOKBOOK.md) *(runnable snippets)* — Capture boot-to-runtime browser errors in a redacted ring buffer and stream live diagnostics over ephemeral signals.
 - [Resume across devices and agent sessions](cookbooks/resume-across-sessions/COOKBOOK.md) — Keep task context, consumer progress, view checkpoints, and device focus separate so a handoff does not skip work.
-- [Build a local-first peer application](cookbooks/run-a-peer-application/COOKBOOK.md) *(runnable snippets)* — Author durable signed requests, interpret exact input cuts, and build topic-owned event or SQL applications with pinned commands and queries.
+- [Build a local-first peer application](cookbooks/run-a-peer-application/COOKBOOK.md) *(runnable snippets)* — Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (rich-doc.wasm, authority-jet.wasm), and identical LogService hosting across Workers and self-hosted Node.
 - [Seal immutable rules, enforce topic invariants, and preview edits with simulate()](cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md) — Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate().
 - [Share verified information between logs](cookbooks/share-verified-information/COOKBOOK.md) — Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics.
 - [Test an adaptive page honestly](cookbooks/test-adaptive-page/COOKBOOK.md) — Use exact authored files and explicit fixtures, then verify authority and transactions at the real service boundary.
-- [Upstream templates, agent-free upgrades, and cross-log awareness](cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md) — Publish canonical templates as public Tendrils, propagate multi-hop team templates, apply agent-free in-browser fast-forward upgrades reusing attested builds, and combine untrusted host hints with Paranoid direct polling.
+- [Upstream templates, agent-free upgrades, and cross-log awareness](cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md) — Propagate upstream templates via code-domain following, push-delivered export/import rules with hash-keyed prolly-tree selective-disclosure lookup proofs, ordered dependency cut activations, and agent-free fast-forward or 3-way preview upgrades.
 - [Keep a task useful offline and reconnect deliberately](cookbooks/work-offline-and-reconnect/COOKBOOK.md) — Prepare the exact page for offline use, preserve local drafts and pending intent, and reconcile current authority and task context on return.
 
 ### Make sense of information

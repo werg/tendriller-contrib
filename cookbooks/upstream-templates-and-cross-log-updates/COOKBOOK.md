@@ -1,17 +1,26 @@
 ---
 id: upstream-templates-and-cross-log-updates
 title: Upstream templates, agent-free upgrades, and cross-log awareness
-summary: Publish canonical templates as public Tendrils, propagate multi-hop team templates, apply agent-free in-browser fast-forward upgrades reusing attested builds, and combine untrusted host hints with Paranoid direct polling.
+summary: Propagate upstream templates via code-domain following, push-delivered export/import rules with hash-keyed prolly-tree selective-disclosure lookup proofs, ordered dependency cut activations, and agent-free fast-forward or 3-way preview upgrades.
 group: Keep work dependable
 tags: ["templates", "upstream", "derivations", "cross-log", "paranoid", "git", "preview-branches"]
 choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge into a preview branch", "Untrusted host wake-up hints or Paranoid direct client polling", "Direct fork from an official template or multi-hop org/team template propagation"]
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
 evidence: exercised
 related: ["publish-coherent-updates", "boot-and-reconnect-private-pages", "run-a-peer-application"]
-sources: ["tendriller:server/src/application.ts", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:scripts/publish-official-templates.mjs", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:tools/cli/lib/upstream-merge.mjs", "chronolog:packages/peer-session/src/cross-log.ts"]
+sources: ["tendriller:server/src/application.ts", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:scripts/publish-official-templates.mjs", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:tools/cli/lib/upstream-merge.mjs", "chronolog:packages/peer-session/src/cross-log.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:packages/prolly/src/proof.ts"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
+
+## Export/import rules, prolly-tree selective disclosure, and ordered cut activation
+
+Cross-log awareness, authority delegation, and template upgrades unify into **sovereign export/import rules** evaluated at settled source positions:
+
+- **Push-delivered exports and subscriptions:** The source decides disclosure (`can(Target, read, export(Name))`), and the target decides meaning by mapping imported relations, view results, or effects in its own Datalog rules. Targets subscribe to the export's tag so the `deliver` role pushes new source positions automatically (no manual `followObservation` or `followParent` bridge loop); Paranoid pages still refuse host watches and poll directly.
+- **Hash-keyed prolly-tree selective-disclosure lookup proofs (`@chronolog/prolly`):** By default, imported relations and keyed lookup views verify against a claimed prolly-tree root using compact Merkle paths with per-entry leaf hashing, hash-keyed exact-match keys (`H(domain_sep || key)`), and blinded sibling hashes—verified in pure JS without SQLite WASM. Proving "Alice is a member" or "release `v2` is published" reveals zero adjacent plaintext keys, zero neighboring rows, and zero SQLite freeblocks. Targets trust the source's own `index` principals by default (adding no new trust party beyond the source's governance), or require M-of-N indexers, spot-check replay with challenges/sanctions, or full replay when the source permits disclosure.
+- **Ordered dependency cut activation:** Every imported source position enters the target through an explicit ordered activation committed in the target settlement statement's `links`. Rules can bound staleness (for example, `maxLinkLagMs`) and facts can carry causal cross-log links ("after source@N"). Crucially, when a later source position arrives (such as a membership revocation or withdrawn export), it enters via a **subsequent activation** and governs **future** target commands and live views—it never retroactively rewrites an already-settled target prefix whose committed dependency was an earlier cut. If evidence for a committed dependency cut is missing, evaluation stays pending rather than substituting an older cut.
+- **Upstream code-domain following:** Template subscriptions become fork-following of the upstream's **code domain** ("my binding for topic X follows upstream U's latest release", optionally gated by an approval rule or delay). An unmodified downstream page follows automatically in-browser; a diverged page receives an ephemeral domain fork with a 3-way source merge preview (`P~upgrade-upstream/` or `#~upgrade-upstream/`) before the owner chooses to adopt it.
 
 ## Verification boundary
 
