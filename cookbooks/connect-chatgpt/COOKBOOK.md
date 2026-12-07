@@ -99,9 +99,16 @@ exception: the hosted MCP participant. It runs inside the host and is
 **host-trusted, not blind**. The host generates each OAuth grant's wrap key and
 seals it under its own signing key, so a host operator could unwrap the keys of
 pages the owner connects to that grant. Say so before the owner connects a page.
-Browsers, `tendril agent run` and sync-v3 stay blind. Reuse the public native
-bootstrap and the existing direct/relay introductions; do not add another
-ordering or coordinator policy.
+Browsers, `tendril agent run` and the page log service stay blind. A connected
+grant is a device of account `mcp:<grant>` on the page log: the owner's devices
+give it its role and page key, and disconnecting removes it (rotating the key).
+Hosted MCP routes commands and queries through the definition the owner's device
+states. Reuse the public native bootstrap and the existing direct/relay
+introductions; do not add another ordering or coordinator policy.
+
+On the page log, hosted MCP does not offer `read_application_events`,
+`query_as_of`, `propose_sql_branch`, `audit_verifications` or the `source_*`
+tools yet (`mcp_tool_unported`); use `tendril mcp-stdio` on a local peer for them.
 
 Paranoid pages refuse hosted MCP connections and requests
 (`paranoid_hosted_mcp`). Existing connections stop serving while paranoid mode
