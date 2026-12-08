@@ -2653,7 +2653,7 @@
     {
       "id": "teams-and-cross-log-delegation",
       "title": "Teams, directory URLs, and access through Home",
-      "summary": "Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal or team Home publishes its people's page roles as a signed delegation view; each linked page log imports it, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.",
+      "summary": "Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal or team Home (which follows its team's host roster) publishes its people's page roles as a signed delegation view; each linked page log imports it, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.",
       "group": "Coordinate participants",
       "tags": [
         "teams",
@@ -2703,7 +2703,7 @@
       "path": "cookbooks/teams-and-cross-log-delegation/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/teams-and-cross-log-delegation/COOKBOOK.md. Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal or team Home publishes its people's page roles as a signed delegation view; each linked page log imports it, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/teams-and-cross-log-delegation/COOKBOOK.md. Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal or team Home (which follows its team's host roster) publishes its people's page roles as a signed delegation view; each linked page log imports it, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "test-adaptive-page",
