@@ -149,7 +149,6 @@
         "tendriller:contract/transport-diagnostics.d.mts",
         "tendriller:runtime/src/transport.ts",
         "tendriller:server/src/log-service.ts",
-        "tendriller:server/src/mailbox.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/PERFORMANCE.md",
         "chronolog:examples/inspect-reservation.mjs",
@@ -2081,7 +2080,7 @@
     {
       "id": "run-a-peer-application",
       "title": "Build a local-first peer application",
-      "summary": "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (rich-doc.wasm, authority-jet.wasm), and identical LogService hosting across Workers and self-hosted Node.",
+      "summary": "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and identical LogService hosting across Workers and self-hosted Node.",
       "group": "Keep work dependable",
       "tags": [
         "peers",
@@ -2135,7 +2134,7 @@
         "cookbooks/run-a-peer-application/snippets/peer-query-witness.mjs",
         "cookbooks/run-a-peer-application/snippets/peer-task-board.mjs"
       ],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (rich-doc.wasm, authority-jet.wasm), and identical LogService hosting across Workers and self-hosted Node. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and identical LogService hosting across Workers and self-hosted Node. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "run-a-session-companion-page",
@@ -2496,10 +2495,7 @@
         "chronolog:packages/verify/src/live-session-witness.test.ts",
         "chronolog:packages/peer-session/src/proofs.ts",
         "tendriller:docs/SECURITY_VERIFICATION.md",
-        "tendriller:server/src/control/mirror.ts",
         "tendriller:server/migrations/0022_control_mirror_revision.sql",
-        "tendriller:server/test/control-mirror.public.test.ts",
-        "tendriller:server/test/control-mirror-chaos.public.test.ts",
         "chronolog:specs/tla/ControlMirrorDelivery.tla",
         "chronolog:specs/tla/SequenceProofComposition.tla",
         "chronolog:docs/SEQUENCE_PROOFS.md",
@@ -2516,9 +2512,6 @@
         "chronolog:packages/verify/src/outbox-observation.test.ts",
         "chronolog:packages/verify/src/observation-interpretation.test.ts",
         "chronolog:packages/peer-session/src/observation-errors.ts",
-        "tendriller:server/src/control/engine.ts",
-        "tendriller:server/src/sync-store.ts",
-        "tendriller:server/test/control-replay.public.test.ts",
         "chronolog:packages/verify/src/observation-reconciliation-work.test.ts",
         "chronolog:specs/tla/PrivateProjectionCoverage.tla",
         "chronolog:packages/peer-session/src/observations.ts",
@@ -2644,7 +2637,6 @@
         "tendriller:docs/tutorial/shared/helpers/lazy-media.mjs",
         "tendriller:session/attachments.mjs",
         "tendriller:session/ciphertext-mirror.mjs",
-        "tendriller:server/src/retained-cas.ts",
         "tendriller:scripts/test/attachments.test.mjs",
         "tendriller:session/private-publication.mjs",
         "tendriller:session/publication-blobs.mjs",

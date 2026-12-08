@@ -106,11 +106,11 @@ Rate limiting splits cleanly by what needs coordination:
 
 ## Govern sovereign 3-layer fuel and gas policy
 
-Resource metering scales from free personal Tendrils to smart-contract fee economics without double-wrapping the runtime:
+Resource metering is the same on every replica:
 
-1. **Fixed `UsageVector` + declarative `CostSchedule`:** QuickJS-NG, `chronolog:wasm`, SQLite-CAS, prolly trees, and native/WASM jets all charge the same fixed logical counters (`wasmOps`, `jsTicks`, `sqlSteps`, `pageReads`, `pageWrites`, `casBytes`, `bytesHashed`, `sigVerifies`). An on-log `cost_schedule(Domain, Schedule, From)` register sets integer weights and `perFactMaxFuel` / `perStatementMaxFuel` inside one parameterized `SovereignFuelMeter`—weighting `pageWrites` and `casBytes` provides native storage-growth gas, and seals can freeze the schedule.
+1. **Fixed `UsageVector` + declarative `CostSchedule`:** QuickJS-NG, `chronolog:wasm`, SQLite-CAS, prolly trees, and native/WASM jets all charge the same fixed logical counters (`wasmOps`, `jsTicks`, `sqlSteps`, `pageReads`, `pageWrites`, `casBytes`, `bytesHashed`, `sigVerifies`). One protocol `CostSchedule` (`DEFAULT_COST_SCHEDULE`), the same on every replica, sets the integer weights and `perFactMaxFuel` / `perStatementMaxFuel` inside `SovereignFuelMeter`; `pageWrites` and `casBytes` weights charge storage growth. There is no replica-local schedule or fee hook: replicas configured differently would disagree on `vm:fuel_exhausted`.
 2. **Datalog `fuel_budget(Principal, Topic, Budget)`:** Authority rules derive per-invocation fuel caps per role, tumbling-window fuel quotas, optional `unmetered` allowlists (cleared and sealable under Paranoid mode), or prepaid `gasLimit` / paymaster checks via lookup views.
-3. **Optional `fee_policy` fold hook:** Domains that need dynamic base fees, escrow, refunds, or fee splits bind a pinned `fee_policy` pre/post hook in their domain fold. Every executed command records its deterministic `UsageVector` in the built-in `outcome` lookup view—even when it aborts with `vm:fuel_exhausted` and rolls back mutations—so failed commands cannot run for free. Verifiers and hosts still enforce their own local `verificationMaxFuel` safety ceiling and fail loudly if a log's sovereign caps exceed it.
+3. **Recorded usage:** every executed command records its deterministic `UsageVector` in its outcome, even when it aborts with `vm:fuel_exhausted` and rolls back, so an application that charges for work does it in its own reducers from those outcomes. Verifiers and hosts still enforce their own local `verificationMaxFuel` safety ceiling and fail loudly if a log's caps exceed it.
 
 ## Decide whether a passkey may let the owner's devices in
 
