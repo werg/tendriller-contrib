@@ -398,7 +398,7 @@
     {
       "id": "choose-page-governance",
       "title": "Choose page governance and public access honestly",
-      "summary": "Choose between 3-axis trust hardening and the Paranoid preset, Biscuit-style Datalog authority with ingress tumbling rate windows, sovereign 3-layer fuel/gas policy, and TreeKEM or 2027-ready PQ-MLS—and surface clear security UX whenever a page is not private.",
+      "summary": "Choose between 3-axis trust hardening and the Paranoid preset, Biscuit-style Datalog authority with ingress tumbling rate windows, sovereign 3-layer fuel/gas policy, and Key-Tagged TreeKEM key groups—and surface clear security UX whenever a page is not private.",
       "group": "Keep work dependable",
       "tags": [
         "authority",
@@ -446,13 +446,12 @@
         "tendriller:docs/design/REDESIGN.md",
         "chronolog:docs/DATALOG_SPEC.md",
         "chronolog:packages/datalog/src/presets.ts",
-        "chronolog:packages/kernel/src/fuel.ts",
-        "chronolog:packages/kernel/src/mls-pq.ts"
+        "chronolog:packages/kernel/src/fuel.ts"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/choose-page-governance/COOKBOOK.md. Choose between 3-axis trust hardening and the Paranoid preset, Biscuit-style Datalog authority with ingress tumbling rate windows, sovereign 3-layer fuel/gas policy, and TreeKEM or 2027-ready PQ-MLS—and surface clear security UX whenever a page is not private. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/choose-page-governance/COOKBOOK.md. Choose between 3-axis trust hardening and the Paranoid preset, Biscuit-style Datalog authority with ingress tumbling rate windows, sovereign 3-layer fuel/gas policy, and Key-Tagged TreeKEM key groups—and surface clear security UX whenever a page is not private. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "choose-voice-interaction",
@@ -1434,8 +1433,7 @@
         "chronolog:packages/peer-session/src/effect-release.ts",
         "chronolog:packages/peer-session/src/effect-delivery.ts",
         "tendriller:docs/design/REDESIGN.md",
-        "chronolog:packages/kernel/src/consensus-state.ts",
-        "chronolog:packages/kernel/src/joint-and-saga.ts"
+        "chronolog:packages/kernel/src/consensus-state.ts"
       ],
       "path": "cookbooks/make-results-final/COOKBOOK.md",
       "runnable": false,
