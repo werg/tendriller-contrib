@@ -1,14 +1,14 @@
 ---
 id: teams-and-cross-log-delegation
 title: Teams, directory URLs, and access through Home
-summary: Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view; each linked page log imports it, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.
+summary: Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal or team Home publishes its people's page roles as a signed delegation view; each linked page log imports it, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.
 group: Coordinate participants
 tags: ["teams", "authority", "delegation", "directory-urls", "cross-log", "paranoid", "home"]
-choices: ["Follow Home's list or keep a page's own access only", "Cap what Home may give on a page (administrator by default)", "Host moves pages (central access) or members move them as they open (paranoid)"]
+choices: ["Follow Home's list or keep a page's own access only", "Cap what Home may give on a page (administrator by default)", "Host moves pages (central access) or members move them as they open (paranoid)", "Approve unlisted accounts with a fixed role, listed ones to inherit"]
 capabilities: ["Chronolog application session", "Cross-log delegation views"]
 evidence: exercised
 related: ["upstream-templates-and-cross-log-updates", "coordinate-participants", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:session/log-home-delegation.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-page.mjs", "tendriller:server/src/home-delegation.ts", "tendriller:server/src/log-service.ts", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:scripts/test/home-delegation.test.mjs", "tendriller:server/test/home-delegation.public.test.ts", "tendriller:server/src/teams.ts", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/verify/src/authority-delegation.property.test.ts"]
+sources: ["tendriller:session/log-home-delegation.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-page.mjs", "tendriller:server/src/home-delegation.ts", "tendriller:server/src/log-service.ts", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:scripts/test/home-delegation.test.mjs", "tendriller:server/test/home-delegation.public.test.ts", "tendriller:session/log-admission.mjs", "tendriller:server/src/teams.ts", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/verify/src/authority-delegation.property.test.ts"]
 ---
 
 # Teams and access through Home
@@ -102,7 +102,7 @@ instead.
 
 Any member may move a page to a later cut: it only relays what Home's sequencer signed.
 
-- **The host.** A following page subscribes with its owner's Home on the host. Right after Home
+- **The host.** A following page subscribes with its Home on the host. Right after Home
   publishes, the host moves each following page as that page's central-access keyring (a key
   courier on the page log). A removal reaches pages with no device online.
 - **Members.** Every member device moves its page as it opens (`followHomeDelegation`). On a paranoid
@@ -113,14 +113,20 @@ Any member may move a page to a later cut: it only relays what Home's sequencer 
 When an account's last Home device is removed, Home publishes its list without it. On each page that
 follows Home:
 
-- The account's delegated role goes with the next cut.
-- A page that admits signed-in devices gives every device it attests the page's default role, so the
-  host also tracks the accounts a page's delegation listed and dropped (and that the page names no
-  other way). It stops serving their devices on that page's log at once, keeps them from signing in,
-  and names them to the owner's device, which removes their devices and rotates the page keys.
-- A paranoid page trusts no host sign-in: a listed account's new device still waits for approval
-  there, and an approved device holds the role the approval gave. Its owner's device removes
-  dropped accounts' devices as it opens.
+- The account's delegated role goes with the next cut, on the page's log itself. A page that follows
+  Home has no default join role (`setDefaultJoinRole(null)`, set in the same step as
+  `setDelegation`), so a signed-in device holds only what its account's role, Home's list, an org
+  group rule, an invite or its own approval gives it. A dropped account's devices hold nothing, with
+  no host involvement, and the host's sign-in mirror follows the log's `effectiveRole`.
+- Turning following on keeps everyone's access: devices that held the default role are admitted
+  with it as the page's own grant first. Turning it off removes the devices Home's list took out,
+  then restores the default, so what Home took away stays away.
+- An account the page names no other way that signs in (a guest link, a team rule) becomes a join
+  request with role `null`. Home's sheet shows it as not on Home's list and lets it in with a role
+  of its own (`writer` unless one is chosen).
+- Approving a listed account's device inherits (`approveJoin(device, 'inherit')`): it holds what its
+  account's sources give it, now and later. A paranoid page trusts no host sign-in, so every device
+  waits for approval there, but approved devices of listed accounts follow Home's list too.
 - A page's own removal (`revoke_device`) always wins: a device the page removed holds no role,
   whatever Home lists.
 
@@ -138,15 +144,24 @@ stay public.
 
 - Link a page to Home and list a second account on Home: its new device joins the page without
   approval and holds the role Home gives.
-- Remove that account in Home: the host moves the page (no page device online), the delegated role
-  is gone, and the host names the account in `homeDropped`.
-- On a paranoid page, publish a new cut and confirm the owner's next open moves the page.
+- Remove that account in Home: the host moves the page (no page device online), and its devices hold
+  no role on the page's log (`effectiveRole` is `null`).
+- Sign in on the page with an account Home does not list: it waits as a join request in Home's sheet.
+- On a paranoid page, approve a listed account's device (it inherits), drop the account in Home, and
+  confirm the next cut takes its role away.
 - Remove a listed account's device on the page itself and confirm it stays out.
 - Read Home's view anonymously on Home's origin and confirm the refusal.
 
 ## Limits
 
-Pages link to their owner's Personal Home. An organization Home can publish a view the same way, but
-team-owned pages do not follow it yet. Delegation by account relies on the host's sign-in
-attestation, which paranoid mode does not trust; delegation by device key (an agent or native app
-keeping one key everywhere) works there, but Home does not list device keys today.
+Team-owned pages follow their team's Home, and personal pages their owner's Personal Home. An agent
+that manages a page learns Home's log in its `log/page` and reaches it through the page API
+(`log/home/*`), so a page the agent creates follows Home with no owner device. The host's
+central-access keyring cannot set following up: it is a key courier, and declaring an import or a
+delegation needs `bind` and `admin`.
+
+Home lists accounts that hold a Home device, and owner accounts Home's own log names. Members only
+the host's team roster names are not listed: listing them would let the host's roster grant page
+roles, and Chronolog cannot take an account role away again once Home signs one. Delegation by
+account relies on the host's sign-in attestation, which paranoid mode does not trust for admission;
+delegation by device key works there, but Home does not list device keys today.
