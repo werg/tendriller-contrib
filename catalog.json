@@ -1906,7 +1906,7 @@
     {
       "id": "remix-and-snapshot-apps",
       "title": "Remix application structure or copy a live page",
-      "summary": "Reuse an app's design with a secret-free blueprint, or copy a page with the data you can read into a new independent page whose log is seeded by an encrypted command, never by public authority facts.",
+      "summary": "Reuse an app's design with a secret-free blueprint, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands.",
       "group": "Keep work dependable",
       "tags": [
         "blueprint",
@@ -1918,7 +1918,8 @@
       ],
       "choices": [
         "Copy application structure or the data you can read",
-        "Copy current data or start clean"
+        "Copy current data or start clean",
+        "Independent copy or one that follows its parent"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -1934,6 +1935,8 @@
         "tendriller:docs/tutorial/shared/helpers/forks-view.mjs",
         "tendriller:session/browser-forks.mjs",
         "tendriller:session/log-forks.mjs",
+        "tendriller:tools/cli/lib/page-forks.mjs",
+        "tendriller:server/src/page-forks.ts",
         "tendriller:contract/blueprint-codec.mjs",
         "tendriller:scripts/test/log-page.test.mjs",
         "tendriller:test/e2e/page-forks.spec.ts",
@@ -1943,7 +1946,7 @@
       "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Reuse an app's design with a secret-free blueprint, or copy a page with the data you can read into a new independent page whose log is seeded by an encrypted command, never by public authority facts. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Reuse an app's design with a secret-free blueprint, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "report-page-diagnostics",

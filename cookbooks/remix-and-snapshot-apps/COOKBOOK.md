@@ -1,14 +1,14 @@
 ---
 id: "remix-and-snapshot-apps"
 title: "Remix application structure or copy a live page"
-summary: "Reuse an app's design with a secret-free blueprint, or copy a page with the data you can read into a new independent page whose log is seeded by an encrypted command, never by public authority facts."
+summary: "Reuse an app's design with a secret-free blueprint, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands."
 group: "Keep work dependable"
 tags: ["blueprint", "remix", "fork", "branches", "history-admission", "snapshots"]
-choices: ["Copy application structure or the data you can read", "Copy current data or start clean"]
+choices: ["Copy application structure or the data you can read", "Copy current data or start clean", "Independent copy or one that follows its parent"]
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:session/log-forks.mjs", "tendriller:contract/blueprint-codec.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:test/e2e/page-forks.spec.ts", "tendriller:docs/tools/CLI.md", "tendriller:docs/design/CUTOVER.md"]
+sources: ["tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:session/log-forks.mjs", "tendriller:tools/cli/lib/page-forks.mjs", "tendriller:server/src/page-forks.ts", "tendriller:contract/blueprint-codec.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:test/e2e/page-forks.spec.ts", "tendriller:docs/tools/CLI.md", "tendriller:docs/design/CUTOVER.md"]
 ---
 
 # Remix application structure or copy a live page
@@ -29,10 +29,34 @@ generated install icons.
 | Work on your own copy of current data | **Copy current data** (`starter: 'state'`) | The topics the copying device can read, as a new page with its own log. |
 | Start the same app empty | **Start clean** (`starter: 'clean'`) | The app and its source, no data. |
 
-A copy is independent: later changes on either page do not reach the other.
-Copies that follow their parent, copies announced on their parent, and merging
-selected changes back are not on the page log yet; the host refuses following
-(`fork_follow_unported`) and the CLI refuses merges (`fork_merge_unported`).
+| Keep up with the source page | `tendril page fork … --follow-parent`, then `tendril page follow` | Current data, then the parent's later public commands with their signatures. |
+
+A copy is independent unless it follows its parent: later changes on either
+page do not reach the other. On public pages, an agent workspace can keep a copy
+following its parent and merge a copy's changes back (below). A copy can be
+listed on its parent (**List my copy on this page**, or `--announce`).
+
+## Follow a parent and merge back
+
+Public pages write their commands to their fork family, and a copy's log names
+its parent, so the pages of a family admit each other's commands with the
+authors' original signatures, each under its own rules:
+
+```sh
+tendril page fork notes notes-next --follow-parent [--keep-parent-writers]
+tendril page follow notes-next                      # the parent's later commands
+tendril page merge notes-next notes --dry-run       # what would merge back
+tendril page merge notes-next notes [--operations FACT_ID,…]
+```
+
+Read the summaries: `imported`, `known` (already there) and `refused` with
+`codes`. A command whose author the destination does not let write is refused
+(`UNAUTHORIZED`): each page has its own device keys, so a following copy takes
+the parent's writers' commands only with `--keep-parent-writers` (the copy's
+administrator admits them), and a parent takes a copy's work once its owner
+admits the copy's writers. Private pages' copies are independent
+(`PAGE_FORK_FOLLOW_PRIVATE`), and a browser copy cannot follow
+(`fork_follow_workspace`): offer the workspace command.
 
 ## Reuse application structure without private state
 

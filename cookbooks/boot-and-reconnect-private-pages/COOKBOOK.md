@@ -45,9 +45,10 @@ them rather than calling the routes yourself.
    `POST _tendril/log/attest` for a host attestation of its public key and
    calls `app.join`. A guest redeems an invite instead (`admission.redeem`);
    the invite token travels in the URL fragment, which browsers never send to
-   the host. In paranoid mode the log is in approval admission mode: an
-   attestation admits nobody, the device shows `phase: 'waiting-approval'`, and
-   an administrator approves it.
+   the host. In paranoid mode the log is in approval admission mode and holds
+   every account back (`approval_scope: 'every'`): an attestation admits nobody,
+   the owner's own account included, the device shows
+   `phase: 'waiting-approval'`, and an administrator approves it.
 5. **Keep what was learned.** A successful open stores the host's page info and
    the genesis under `tendriller/log-page-opened`, so the next open works
    without the host.
