@@ -12,7 +12,8 @@ const git = (root, args, encoding) => execFileSync('git', args, {
 export function captureContribSource(root, { development = false } = {}) {
   let source, sourceTree, dirty;
   try {
-    assert.equal(realpathSync(git(root, ['rev-parse', '--show-toplevel'], 'utf8').trim()), realpathSync(root));
+    // .native: on Windows it expands 8.3 short names (RUNNER~1) the way Git reports the path
+    assert.equal(realpathSync.native(git(root, ['rev-parse', '--show-toplevel'], 'utf8').trim()), realpathSync.native(root));
     source = git(root, ['rev-parse', 'HEAD'], 'utf8').trim();
     sourceTree = git(root, ['rev-parse', 'HEAD^{tree}'], 'utf8').trim();
     dirty = Boolean(git(root, ['status', '--porcelain', '--untracked-files=all'], 'utf8').trim());
