@@ -165,7 +165,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 - [Encrypt topics and rows with key groups, and scale group rotation](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md) — Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require ML-KEM-768 key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets.
 - [Open a private page on a new device with nobody else online](cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md) — Give a newly admitted device the page keys without waiting for another member: central access (the host's key, on by default), the owner's Home, an invite link that carries the keys, a passkey keyring, or a Home recovery code, and say honestly who could read the page with each.
-- [Set up trusted backup contacts for social recovery](cookbooks/setup-social-recovery/COOKBOOK.md) — Protect encrypted spaces against total device loss using M-of-N trusted backup contacts who hold encrypted recovery shares and must meet the chosen threshold.
+- [Plan recovery after losing every device, and say what trusted contacts can do today](cookbooks/setup-social-recovery/COOKBOOK.md) — Choose how a person gets back into private pages after total device loss: the host's central access, Home recovery (account copy, passkey or code), a trusted co-admin who seals the keys, or an M-of-N quorum for governance. Threshold guardian recovery (contacts holding key shares) is not available on the page log, so never offer it.
 
 ### Build and evolve
 
