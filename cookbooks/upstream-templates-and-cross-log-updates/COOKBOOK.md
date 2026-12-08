@@ -1,49 +1,75 @@
 ---
 id: upstream-templates-and-cross-log-updates
 title: Upstream templates, agent-free upgrades, and cross-log awareness
-summary: Propagate upstream templates via code-domain following, push-delivered export/import rules with hash-keyed prolly-tree selective-disclosure lookup proofs, ordered dependency cut activations, and agent-free fast-forward or 3-way preview upgrades.
+summary: Follow a pinned home-bundle upstream with SHA-256-verified, agent-free fast-forward upgrades published on the page log, roll back from the log's own release history, review diverged updates on a preview branch, and learn of new releases through untrusted hints or direct polling.
 group: Keep work dependable
-tags: ["templates", "upstream", "derivations", "cross-log", "paranoid", "git", "preview-branches"]
-choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge into a preview branch", "Untrusted host wake-up hints or Paranoid direct client polling", "Direct fork from an official template or multi-hop org/team template propagation"]
+tags: ["templates", "upstream", "cross-log", "paranoid", "git", "preview-branches", "releases"]
+choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge into a preview branch", "Untrusted host wake-up hints or Paranoid direct client polling", "Pinned home-bundle upstream, or a fork of an official template until Tendril-page upstreams are readable"]
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
 evidence: exercised
 related: ["publish-coherent-updates", "boot-and-reconnect-private-pages", "run-a-peer-application"]
-sources: ["tendriller:server/src/application.ts", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:scripts/publish-official-templates.mjs", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/design/UPSTREAM_TEMPLATES_AND_CROSS_LOG_AWARENESS.md", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:tools/cli/lib/upstream-merge.mjs", "chronolog:packages/peer-session/src/cross-log.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:packages/prolly/src/proof.ts"]
+sources: ["tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:session/publication.mjs", "tendriller:session/private-publication.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/upstream-merge.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:scripts/publish-official-templates.mjs", "tendriller:scripts/test/upstream-upgrades.test.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/design/CUTOVER.md", "tendriller:docs/PAGE_FORKS.md", "chronolog:packages/peer-session/src/cross-log.ts"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
 
-## Export/import rules, prolly-tree selective disclosure, and ordered cut activation
+A page can track an upstream, learn that it published a newer release, and
+either adopt it in the browser or hand a merge to an agent. Every step that
+decides what to install is verified on the device. A host hint only tells the
+device to check sooner.
 
-Cross-log awareness, authority delegation, and template upgrades unify into **sovereign export/import rules** evaluated at settled source positions:
+## What an upstream is today
 
-- **Push-delivered exports and subscriptions:** The source decides disclosure (`can(Target, read, export(Name))`), and the target decides meaning by mapping imported relations, view results, or effects in its own Datalog rules. Targets subscribe to the export's tag so the `deliver` role pushes new source positions automatically (no manual `followObservation` or `followParent` bridge loop); Paranoid pages still refuse host watches and poll directly.
-- **Hash-keyed prolly-tree selective-disclosure lookup proofs (`@chronolog/prolly`):** By default, imported relations and keyed lookup views verify against a claimed prolly-tree root using compact Merkle paths with per-entry leaf hashing, hash-keyed exact-match keys (`H(domain_sep || key)`), and blinded sibling hashes—verified in pure JS without SQLite WASM. Proving "Alice is a member" or "release `v2` is published" reveals zero adjacent plaintext keys, zero neighboring rows, and zero SQLite freeblocks. Targets trust the source's own `index` principals by default (adding no new trust party beyond the source's governance), or require M-of-N indexers, spot-check replay with challenges/sanctions, or full replay when the source permits disclosure.
-- **Ordered dependency cut activation:** Every imported source position enters the target through an explicit ordered activation committed in the target settlement statement's `links`. Rules can bound staleness (for example, `maxLinkLagMs`) and facts can carry causal cross-log links ("after source@N"). Crucially, when a later source position arrives (such as a membership revocation or withdrawn export), it enters via a **subsequent activation** and governs **future** target commands and live views—it never retroactively rewrites an already-settled target prefix whose committed dependency was an earlier cut. If evidence for a committed dependency cut is missing, evaluation stays pending rather than substituting an older cut.
-- **Upstream code-domain following:** Template subscriptions become fork-following of the upstream's **code domain** ("my binding for topic X follows upstream U's latest release", optionally gated by an approval rule or delay). An unmodified downstream page follows automatically in-browser; a diverged page receives an ephemeral domain fork with a 3-way source merge preview (`P~upgrade-upstream/` or `#~upgrade-upstream/`) before the owner chooses to adopt it.
+A page records its upstream in `tendril.json` (`name`, `kind`, `url`, `branch`,
+and the pins below, with `policy` set to `prompt`, `auto-ff` or `manual`). Two
+kinds exist:
+
+- **Home bundle (`kind: 'home-bundle'`).** The host's versioned
+  `tendriller-home-bundle/v1` manifest at
+  `<service>/_tendril/home-bundle/manifest.json`. This is fully supported: a Home
+  with no explicit upstream tracks its host's bundle.
+- **Another Tendril page.** Reading its release means reading its page log as an
+  anonymous visitor, which the page log does not offer yet. Following one throws
+  `UPSTREAM_TENDRIL_UNPORTED` (and a reducer package read from its content,
+  `UPSTREAM_CAS_UNPORTED`), and `git clone tendril::<url>` of a page outside the
+  workspace fails with `public_read_unported`. Until that lands, start from an
+  official template by forking it, and read an upstream page only through a
+  workspace that holds it (see [page forks](https://github.com/werg/tendriller/blob/HEAD/docs/PAGE_FORKS.md)).
+  Check the cutover notes before relying on this path.
 
 ## Verification boundary
 
-A Tendril upstream requires an independently pinned `logId`. Its release descriptor carries original signed history and CAS dependencies; the generic operation-sequence verifier derives the exact `$publications` branch, tree, entry, files, and source reducer policy. A detached signature or host-provided bootstrap state cannot authorize an upgrade. The target retains and reconciles verified source observations before applying, so a valid older packet cannot override already-known later history. This supports public sources and public or private targets without a ZK prover.
+- **Pin the manifest.** `manifestHash` is the SHA-256 of the exact manifest bytes,
+  obtained independently of the host. A claimed `bundleHash`, a service URL or an
+  installed baseline is not a pin. Without `manifestHash`, inspection still works
+  but returns `status: 'blocked'` with `blockedReason: 'artifact_pin_required'`,
+  and nothing applies automatically.
+- **Verify every file.** Each manifest file names its SHA-256. A missing hash is
+  `UPSTREAM_FILE_HASH_REQUIRED` and a wrong one `UPSTREAM_FILE_HASH_MISMATCH`;
+  both stop the upgrade before anything is published. The manifest is capped at
+  1 MiB.
+- **Never go backwards.** A manifest older than the recorded `baseReleaseRev` is
+  `UPSTREAM_DOWNGRADE_REFUSED`.
+- **Files only.** A home-bundle lists files. A fast-forward replaces released
+  files and does not migrate topics. When a descriptor declares reducers, the page
+  compares them with its own and escalates any difference (`diverged` with
+  `reducer_migration_required`, or `blocked_by_seals`) instead of applying it as a
+  file update.
 
-The HTTP witness transport is bounded to 4,096 operations, 8,192 CAS nodes, and 16 MiB decoded bytes. Missing dependencies, unsupported source histories, and oversized witnesses block automatic application; use ordinary source synchronization instead. This is provisional knowledge, not proof that no disconnected participant holds a later source fact.
+`inspectUpstream` reports one of `none`, `up-to-date`, `fast-forward`, `diverged`
+(local source commits exist, or a reducer migration is needed) or `blocked`.
+Only `fast-forward` offers the in-browser upgrade.
 
-The official `home-bundle` artifact adapter separately requires `manifestHash`, the independently obtained SHA-256 of exact manifest bytes. A claimed `bundleHash`, service URL, or installed baseline is not an authenticity pin. Without that pin, inspection remains available but automatic application is blocked. Every downloaded file requires its pinned SHA-256.
-
-## When to use this pattern
-
-Use this when you ship a template (official Home/Hub templates, or an internal team template) to many downstream Tendrils and want:
-
-- **Unmodified (or dry-run-verified additive-schema) downstream pages** to prompt their owner and upgrade **in-place inside the browser** — no local agent, no bundler — by independently replaying the pinned source publication and reusing its exact content-hashed files (re-encrypting in the browser Worker for private releases), with a 45-second **boot-failure rollback watchdog** and 1-click **append-only rollback** to any prior signed release.
-- **Customized / diverged pages** to hand off cleanly to a coding agent that merges upstream into a **Published Branch View** (`P~upgrade-upstream/` or `#~upgrade-upstream/`), where a sticky **Upgrade Preview Bar** shows the offline source diff and lets the owner **Approve & land on `main`** or **Discard preview** in one click.
-- **Generalized cross-log awareness** that never trusts the host: non-Paranoid forks and Homes automatically register watches and receive untrusted wake-up hints (`_tendril/upstream/hints` and live discovery WebSocket `upstream_hint` push frames, surfaced as **Updates** badges in Home). Genesis/control bootstrap never waits for optional upstream polling. Paranoid pages reject host watches & pushes (`403 paranoid_mode_no_host_watches`) and poll directly via `createCrossLogWatcher({ mode: 'poll' })`.
-
-## 1. Track an upstream template in `tendril.json`
+## 1. Track an upstream in `tendril.json`
 
 ```sh
-tendril source upstream my-app --set https://template-home.tendriller.site/ --branch main --policy prompt
+tendril source upstream my-app --set https://tendriller.example/_tendril/home-bundle/manifest.json --branch main --policy prompt
 tendril source upstream my-app --check
 ```
+
+`--check` inspects the upstream and reports the status above. `--set` also takes
+`--log-id` to pin a page log. Reading a Tendril-page upstream stops at
+`UPSTREAM_TENDRIL_UNPORTED`.
 
 ## 2. Mount the in-browser upgrade banner
 
@@ -53,33 +79,93 @@ import { mountUpstreamUpdateBanner } from '@tendriller/kit/helpers/upstream-upgr
 const banner = mountUpstreamUpdateBanner(bannerSlot, {
   session,
   configuration,
+  pageBaseUrl: location.href,
   slug: 'my-app',
   paranoid: Boolean(admissionState?.paranoid),
   onAskAgent: async ({ cliCmd, versionLabel }) => {
-    await session.command('postMessage', {
-      channel: 'main',
-      body: `@agent Upstream **${versionLabel}** is ready — please run \`${cliCmd}\` and share \`[Preview](#~upgrade-upstream/overview)\`.`,
-    });
+    // Hand the maintainer the merge command through the page's own request channel.
   },
 });
 ```
 
-- When the page is unmodified (`fastForwardEligible: true`), clicking **Update page** downloads upstream's verified files, checks every SHA-256 digest, checks `$reducers.runtime` and `$seals`, signs the new `$publications` release (or re-encrypts in-Worker via `publishPrivateRelease`), and reloads cleanly without losing encrypted state or devices.
-- When local commits exist (`status: 'diverged'`), clicking **Ask agent to prepare update** (or copying a plain-language request for the maintainer) hands off to a real 3-way Git merge.
+- **Fast-forward.** **Update page** downloads each file, checks its SHA-256, keeps
+  the instance's `configuration.json` and records the new baseline in
+  `params.upstream`, then publishes.
+  - A public page uploads the files the host does not hold yet to
+    `_tendril/log/assets` (it lists hashes it has and receives the missing ones,
+    at most 5 MiB per request), then states the release with `publishRelease`.
+    That needs the `bind` capability and fails with
+    `UPSTREAM_PUBLICATION_REJECTED` otherwise. The host serves the release once
+    the log settles it. A release published this way carries no provenance claim.
+  - A private page seals the files as its key group's private content
+    (`privatePub.publish`); only group members read that release record.
+- **Diverged.** **Ask agent to prepare update** (or copying a plain request to the
+  maintainer) hands off to a 3-way Git merge.
+- **Manual pin.** Under developer settings the owner can paste the manifest's
+  SHA-256, obtained independently, to verify and apply an unpinned upstream.
 
-## 3. Agent-assisted 3-way merge & multi-hop propagation
+## 3. Roll back safely
+
+Before it publishes, an upgrade captures the branch's current release and arms a
+local watchdog (`tendril:upgrade-watchdog:<appId>`, 45-second lifetime). The page
+marks itself healthy once it mounts without boot errors (the banner does this).
+If the upgraded page hits a startup error inside that window,
+`mountBootRollbackPrompt` offers a one-click revert to the captured release.
+
+`mountRollbackControl` lists rollback targets from the log itself, newest first:
+
+- a public branch's earlier releases, as the device folded the log's release
+  register (`branches.history`; each change of the register is a revision, and a
+  withdrawal is not one);
+- a private page's earlier private releases, from the settled history of its
+  group's encrypted releases topic (`privatePub.history`);
+- the locally retained watchdog baseline.
+
+A rollback is append-only. It states the earlier release's `treeRoot`, `entry` and
+files again with `publishRelease` (a private page reopens and republishes it
+through `privatePub.publish`); it never rewrites log history. A public rollback
+works only while the host still holds that release's files: otherwise it fails
+with `UPSTREAM_ROLLBACK_FILES_MISSING`, and the release must be published again
+from its source.
+
+## 4. Review a diverged update on a preview branch
 
 ```sh
-# Merge upstream into a preview branch and publish P~upgrade-upstream/ for live human review
+# Merge upstream into a preview branch and publish P~upgrade-upstream/ for review
 tendril source merge-upstream my-app --preview-branch upgrade-upstream --publish-preview
-
-# Audit a multi-hop Official -> Org Template -> Team Page graph across a workspace
-tendril source propagate official-hub
+tendril source merge-upstream my-app --dry-run
 ```
 
-## 4. Generalized cross-log awareness (`@chronolog/peer-session`)
+`merge-upstream` runs a 3-way Git merge between the page (`tendril://my-app`) and
+the upstream, which is `tendril::<url>` or any Git URL, into the preview branch,
+and reports `up-to-date`, `fast-forward-ready` / `fast-forward-merged`,
+`merge-clean` / `merged-preview` or `conflicts` (with the conflicted files for an
+agent to resolve). The upstream must be readable from the workspace; for another
+Tendril page that currently means a page the workspace holds.
+`--publish-preview` builds and publishes the branch as `P~upgrade-upstream/`
+(`#~upgrade-upstream/` for a private page).
 
-Use `createCrossLogWatcher` directly for any cross-log observation or release-head follower:
+Anyone who may read a branch may review it: the host's branch delivery applies the
+page's `branch_policy` and routes (`tendril source branch-policy`), the same rule
+as every other branch.
+
+On an `upgrade-*` branch the page mounts a sticky preview bar with the offline
+source diff:
+
+- **Approve and land on `main`** restates the preview's release on `main`
+  (a public page first checks that the host still holds its files), arms the rollback watchdog against
+  the previous `main` release and advances the source `main` ref. The preview ref
+  stays as a recovery point, and a partial source failure is reported rather than
+  hidden.
+- **Discard preview** withdraws the branch's release (`unpublishRelease`, or
+  `privatePub.unpublish` for a private page) and deletes the preview source ref.
+
+## 5. Learn of updates without trusting the host
+
+`createCrossLogWatcher` (`@chronolog/peer-session/browser`) follows any
+release-head or observation source in one of three modes: `hint-driven`, `poll`
+or `manual`. A hint never supplies accepted truth. It only triggers a verified
+check whose result must advance monotonically.
 
 ```js
 import { createCrossLogWatcher } from '@chronolog/peer-session/browser';
@@ -90,38 +176,58 @@ const watcher = createCrossLogWatcher({
     sourceId: 'upstream',
     kind: 'release-head',
     async check({ signal }) {
-      // Cryptographic verification only — never trust a hint payload.
+      // Cryptographic verification only; never trust a hint payload.
       return verifiedResult;
     },
   }],
 });
 ```
 
+`createUpstreamWatcher(session, { upstream, configuration, pageBaseUrl, paranoid })`
+wires that to `inspectUpstream`:
+
+- **Not paranoid:** `hint-driven`. The watcher registers a host watch
+  (`POST _tendril/upstream/watch`, owner or a managing agent, at most 8 per page)
+  and reads `GET _tendril/upstream/hints` once on attach. The host resolves a hint
+  only for a same-host upstream (its own home-bundle manifest, or an `openRead`
+  page on the same host); other upstreams produce none, so rely on a check at
+  open or the poll. A hint carries `latestRev`, `commitSha`, `treeRoot`,
+  `bundleHash` and `version`, and a session may also deliver `upstream_hint`
+  extension messages. All are wake-ups only.
+- **Paranoid:** `poll` (every 5 minutes by default, `pollIntervalMs`). The host
+  rejects watches (`403 paranoid_mode_no_host_watches`), `hints` answers
+  `paranoid: true` with nothing, and the client checks the upstream directly.
+
+## 6. Audit a workspace
+
+```sh
+tendril source propagate official-hub
+```
+
+`propagate` follows each workspace page's `tendril.json` upstream link through
+every hop (for example official template, team template, project page) and lists
+each downstream page with its status, `ahead` and `behind`, and a recommended
+action: `fast-forward-in-browser`, the `merge-upstream` command above, `none` or
+`inspect`. It reads canonical workspace page records and needs no owner
+attachment. A page whose upstream is another Tendril page appears in the graph
+with an `error` status carrying `UPSTREAM_TENDRIL_UNPORTED` until that upstream is
+readable.
+
+Maintainers publish the official templates with
+`scripts/publish-official-templates.mjs`, which writes a pinned
+`official-templates.json` (URL, 64-hex `logId`, branch, version, commit).
+
 ## Recovery and review
 
-Failed update checks stay visible with Check again; they never imply that the
+Failed update checks stay visible with **Check again**; they never imply that the
 page is current. Unverified publisher information keeps the current page usable.
-Manual digest entry is under developer settings and still requires an independent
-trusted source. Preview copy explains that edits use the real shared data before
-the user chooses Use this version. Developer commands remain available in details.
+Manual digest entry is under developer settings and still requires an
+independent trusted source. Preview copy explains that edits use the real shared
+data before the person chooses to use that version. Developer commands remain
+available in details.
 
-## Upgrade and publishing contract checks
-
-Reducer inspection passes an operation with `$reducers` updates to Chronolog’s
-real `simulate()` API and checks its `outcome` and rejection details. A successful
-registry simulation does not prove that every future application operation is
-compatible; schema changes still need review and application-specific testing.
-Inspection never changes the signed live registry.
-
-The upstream CLI accepts `--set`, `--check`, `--log-id`, `--policy`, `--upstream`,
-`--preview-branch`, `--dry-run` and boolean `--publish-preview`. Propagation reads
-canonical workspace page records and needs no owner attachment for its scan.
-Official publishing creates pages with `page new --template … --name … --authority
-open --open-read true --open-write false` and publishes synced existing pages.
-It reads `.tendriller/pages/<id>/page.json` using the workspace’s slug-to-ID map.
-
-## Upgrade and restore guarantees
-
-Browser fast-forward requires an unchanged complete reducer graph, including binding configuration, topic deletions, imports, packages and bundle. Registry simulation does not establish migration correctness. Publication and restore require accepted materialization and successful mirror upload; private restore uses normal encrypted publication and retention. Promotion retains the preview source ref as a recovery point and reports partial source-update failures.
-
-Encrypted template releases retain their revision when the destination rotates keys. A later source update creates a new revision only when it changes the publication.
+Verify these failure paths before shipping an upgrade flow: a tampered file, a
+manifest that does not match its pin, an older manifest, an upgrade from a
+device without `bind`, a rollback after the host evicted the old files, a boot
+failure inside the watchdog window, and a paranoid page that must never contact
+the hint routes.
