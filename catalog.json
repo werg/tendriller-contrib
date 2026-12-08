@@ -2363,36 +2363,67 @@
     },
     {
       "id": "setup-social-recovery",
-      "title": "Set up trusted backup contacts for social recovery",
-      "summary": "Protect encrypted spaces against total device loss using M-of-N trusted backup contacts who hold encrypted recovery shares and must meet the chosen threshold.",
+      "title": "Plan recovery after losing every device, and say what trusted contacts can do today",
+      "summary": "Choose how a person gets back into private pages after total device loss: the host's central access, Home recovery (account copy, passkey or code), a trusted co-admin who seals the keys, or an M-of-N quorum for governance. Threshold guardian recovery (contacts holding key shares) is not available on the page log, so never offer it.",
       "group": "Access and identity",
       "tags": [
         "recovery",
         "guardians",
-        "permissions",
-        "encryption",
+        "home",
+        "quorum",
+        "keys",
+        "central-access",
         "ux"
       ],
       "choices": [
-        "2-of-3 trusted contacts vs backup hardware device",
-        "Zero-read guardian isolation",
-        "6-digit verbal match codes without hex keys"
+        "Which route restores access: the host's sign-in key, Home, a passkey or code, a trusted co-admin, or nothing",
+        "Home recovery kept by the account, a passkey, or a code only",
+        "Roles alone or an M-of-N quorum of co-owners for access changes",
+        "A paranoid page that accepts losing every approved device means losing the page"
       ],
       "capabilities": [],
       "evidence": "explained",
       "related": [
+        "open-new-devices-with-a-passkey",
         "choose-page-governance",
-        "coordinate-participants"
+        "boot-and-reconnect-private-pages",
+        "join-across-devices",
+        "export-and-restore-work"
       ],
       "sources": [
+        "tendriller:docs/design/HOME_KEYRING.md",
+        "tendriller:docs/design/CUTOVER.md",
+        "tendriller:docs/SECURITY_SCENARIOS.md",
+        "tendriller:contract/keyring.mjs",
+        "tendriller:session/log-home.mjs",
+        "tendriller:session/log-home-keyring.mjs",
+        "tendriller:session/home-link.mjs",
+        "tendriller:session/log-central-access.mjs",
+        "tendriller:session/log-admission.mjs",
+        "tendriller:session/log-governance.mjs",
+        "tendriller:server/src/central-access.ts",
+        "tendriller:server/src/home-recovery.ts",
+        "tendriller:docs/tutorial/shared/helpers/home-recovery.mjs",
         "tendriller:docs/tutorial/shared/helpers/social-recovery.mjs",
+        "tendriller:docs/tutorial/shared/ui/recovery-panel.mjs",
+        "tendriller:docs/tutorial/templates/home/dashboard.mjs",
+        "tendriller:tools/cli/lib/session.mjs",
+        "tendriller:tools/cli/lib/page-lifecycle.mjs",
+        "tendriller:test/e2e/page-restore.spec.ts",
+        "tendriller:scripts/test/log-page.test.mjs",
+        "tendriller:scripts/test/home-page-access.test.mjs",
+        "tendriller:scripts/test/browser/home-recovery.test.mjs",
+        "tendriller:server/test/central-access.public.test.ts",
+        "chronolog:packages/peer-session/src/log-application.ts",
+        "chronolog:packages/peer-session/src/log-session.ts",
+        "chronolog:packages/peer-session/src/datalog-authority.ts",
         "chronolog:packages/peer-session/src/social-recovery.ts",
-        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md"
+        "chronolog:packages/peer-session/src/log-restore.test.ts"
       ],
       "path": "cookbooks/setup-social-recovery/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/setup-social-recovery/COOKBOOK.md. Protect encrypted spaces against total device loss using M-of-N trusted backup contacts who hold encrypted recovery shares and must meet the chosen threshold. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/setup-social-recovery/COOKBOOK.md. Choose how a person gets back into private pages after total device loss: the host's central access, Home recovery (account copy, passkey or code), a trusted co-admin who seals the keys, or an M-of-N quorum for governance. Threshold guardian recovery (contacts holding key shares) is not available on the page log, so never offer it. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "share-live-signals",
