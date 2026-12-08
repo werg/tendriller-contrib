@@ -1007,7 +1007,8 @@
       ],
       "sources": [
         "tendriller:docs/PROTOCOL.md",
-        "tendriller:docs/tools/CLI.md"
+        "tendriller:docs/tools/CLI.md",
+        "tendriller:session/log-page.mjs"
       ],
       "capabilities": [],
       "evidence": "explained",

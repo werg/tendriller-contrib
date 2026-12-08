@@ -6,7 +6,7 @@ group: "Keep work dependable"
 tags: ["export", "restore", "provenance"]
 choices: ["Readable report versus restorable data versus portable page", "Complete evidence versus explicitly bounded export", "New copy versus guarded restore into existing work"]
 related: ["import-for-review", "publish-coherent-updates", "choose-data-model"]
-sources: ["tendriller:docs/PROTOCOL.md", "tendriller:docs/tools/CLI.md"]
+sources: ["tendriller:docs/PROTOCOL.md", "tendriller:docs/tools/CLI.md", "tendriller:session/log-page.mjs"]
 capabilities: []
 evidence: "explained"
 ---
@@ -46,7 +46,7 @@ Show an inspection summary: source/version, contents, record counts, exact evide
 
 Separate three actions: inspect, stage, and apply. Staging must not be presented as a completed restore. Let the person cancel or revise the mapping while the live destination remains intact.
 
-An archived page is not lost work and needs no export to come back. Archiving, and the host's deletion of an archived page's host copy when storage is over quota, never touch device data. `tendril page restore <slug>` makes it active again, and the running agent program re-seeds a deleted host copy from its local log. Reserve export and restore for moving work to a different page or account.
+An archived page is not lost work and needs no export to come back. Archiving, and the host's deletion of an archived page's host copy when storage is over quota, never touch device data. `tendril page restore <slug>` makes it active again. When its host copy was deleted, the page waits for a device that kept its log: the running agent program (`tendril agent run`), or an administrator's device holding the page's whole verified history, gives the host the log back as it opens the page, and the agent re-sends the current release's files. The page never starts a new log over the lost one. Until a restore, other members open the page from their own copy, and a device that never held it is told the page is waiting. The restore returns the log's history, not everything the host kept: an administrator seals keys again for members whose lockboxes were on the host, and content or published files no device re-sends stay gone. Reserve export and restore for moving work to a different page or account.
 
 ## Choose copy or restore and resolve identity
 
