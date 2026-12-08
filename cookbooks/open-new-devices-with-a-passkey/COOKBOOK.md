@@ -21,11 +21,9 @@ It is a speed-up, never a requirement. Browsers without the WebAuthn PRF extensi
 
 The page holds a **keyring**: an ordinary member that can only read, whose ML-DSA-65 signing and ML-KEM-768 wrap keys are domain-separated derivations from the passkey's PRF output. An administrator device adds it once. From then on every key rotation seals the new key to the keyring's public keys, so nobody is ever asked for the passkey again until a new device needs it.
 
-The new device evaluates the passkey, rebuilds the keyring's keys, opens the keyring's sealed keys and signs one operation as the keyring. That operation admits the device with exactly the owner rights the page's policy already grants to the owner's signed-in devices, and seals the keys to the device's own keys. The host checks the operation like any other and learns nothing secret.
+The new device is already a member: the host's sign-in check admits the owner's devices. It lacks only the page keys while nobody who holds them is online. It evaluates the passkey, rebuilds the keyring's keys, opens every key sealed to the keyring, keeps each one only if it matches the commitment the page log names for that epoch, and stores copies sealed to itself. The host serves only ciphertext. Writes the device made while it waited are sent once it holds the key.
 
-This shortcut admits a device, not an agent. Agent subjects are rejected before
-looking up existing roster membership; an already listed key cannot turn an
-agent request into a device request.
+This shortcut opens keys for a device that is already admitted; it admits nobody. On a page that requires approval, a new device waits for an administrator first.
 
 The derived application keys use the mandatory post-quantum suite. The
 authenticator, its synchronization and recovery services, and any host-served
