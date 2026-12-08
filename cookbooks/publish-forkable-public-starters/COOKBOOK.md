@@ -4,11 +4,11 @@ title: "Publish public starters with temporary forks"
 summary: "Publish a read-only Tendril with editable source so visitors can try it locally, create a temporary private fork, or keep a permanent copy."
 group: "Keep work dependable"
 tags: ["public", "starter", "fork", "ephemeral", "try", "self-hosted", "templates"]
-choices: ["Instant browser-local tryout before sign-in vs real 24h private ephemeral fork", "Clean start, start with sample data, or follow upstream updates", "Read-only public starter vs live open-write public Tendril with Fork"]
+choices: ["Instant browser-local tryout before sign-in vs real 24h private ephemeral fork", "Clean start or start with the starter's data", "Read-only public starter vs live open-write public Tendril with Fork"]
 capabilities: []
 evidence: "explained"
 related: ["develop-self-hosted-tendrils-with-git", "remix-and-snapshot-apps", "choose-page-governance", "produce-pages-from-templates"]
-sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs", "tendriller:server/src/page-forks.ts", "tendriller:server/src/owner-pages.ts", "tendriller:server/src/lifetime.ts", "tendriller:session/forks.mjs", "tendriller:server/src/router.ts"]
+sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs", "tendriller:server/src/page-forks.ts", "tendriller:server/src/owner-pages.ts", "tendriller:server/src/lifetime.ts", "tendriller:session/log-forks.mjs", "tendriller:server/src/router.ts"]
 ---
 
 # Publish public starters with temporary forks
@@ -43,31 +43,26 @@ mountPublicStarterBar({
    browser-only trial. **Inspect source** reads the page's Git source through
    `createSourceRepo`; public files come from the CAS mirror when the device has
    no local copy, verified against their Git SHAs.
-2. **Try with an agent.** Sign in on the public page and choose a closed 24-hour
-   fork. The browser transfers the selected source and state to the new owner's
-   page, where future writes are encrypted. Keep both pages open until the
-   transfer finishes. A tryout only uses a free active-page slot; it never
-   archives your other pages. The service's `/fork?lifetime=ephemeral`
-   confirmation offers a copy of the published app files. It shows the source
-   title only after checking that the signed-in account can copy the source.
+2. **Try with an agent.** Sign in on the public page and choose a 24-hour
+   copy. The new page opens in a pop-up; the starter's tab seals the data it
+   can read to the new page's device, which creates its own log with it, where
+   future writes are encrypted. Keep both pages open until the copy is ready.
+   A tryout only uses a free active-page slot; it never archives your other
+   pages. The service's `/fork?lifetime=ephemeral` confirmation offers a clean
+   copy of the published app files. It shows the source title only after
+   checking that the signed-in account can copy the source.
 3. **Keep a copy.** Use **Keep this Tendril** before expiration to convert the
    temporary page to a resident page in the active slot it already holds (or pin
-   it). A closed fork copies the starter's state (`state`) or keeps only the
-   source and reducer bindings (`clean`).
-   Following upstream requires an unencrypted log to accept public source
-   application operations, and a peer must deliver those operations to the child.
-   Git source is transferred through verified export/import with unchanged Git
-   SHAs and destination content keys; further source changes use Git remotes.
-   Private UI transfers retain exact retry identities. Hidden private reducer
-   topics support closed state and clean forks; their names never enter a public
-   follow allowlist.
+   it). A copy carries the starter's data (`state`) or only its app and source
+   (`clean`). Copies that follow the starter's later changes are not on the page
+   log yet (`fork_follow_unported`); attachments are not copied
+   (`PAGE_FORK_RESOURCES_UNPORTED`, offer a clean copy).
 
-The maintained **Forks and branches** panel exposes **Start clean (keep app and
-source)** under **Starting data**. Receiving later parent changes requires a
-state copy. Pending choices stay locked for exact retry, including after reload.
-Only a fresh, proven preparation rejection offers an explicit different-copy
-action; it leaves the allocated page in place. Uncertain transfers keep their
-original request and cannot be replaced from that panel.
+The maintained **Versions & forks** panel exposes **Start clean (keep app and
+source)** under **Starting data**. Pending choices stay locked for exact retry
+(**Retry this copy** reuses the allocated page). Only a refusal before anything
+was sent offers an explicit different-copy action; it leaves the allocated page
+in place.
 
 ## Live open-write public Tendrils
 
@@ -77,6 +72,5 @@ On public collaborative pages (`openWrite: true`), pass `openWrite: true` to `mo
 
 Team and template directory entries route browsers to isolated page origins. Their read-only public proxies still require independently verified source history; a directory entry or host registration does not authorize an upgrade or grant native controller authority.
 
-A private fork can keep encrypted attachments available after the originating browser closes. Wait for attachment availability to report that the full ciphertext reached the mirror before closing that browser.
 
 Signing in to fork can take a new user through the account access choice. Personal Home is optional. The browser resumes the original fork request after either choice.
