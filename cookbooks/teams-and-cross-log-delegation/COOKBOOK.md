@@ -1,7 +1,7 @@
 ---
 id: teams-and-cross-log-delegation
 title: Teams, directory URLs, and access through Home
-summary: Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal or team Home publishes its people's page roles as a signed delegation view; each linked page log imports it, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.
+summary: Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal or team Home (which follows its team's host roster) publishes its people's page roles as a signed delegation view; each linked page log imports it, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.
 group: Coordinate participants
 tags: ["teams", "authority", "delegation", "directory-urls", "cross-log", "paranoid", "home"]
 choices: ["Follow Home's list or keep a page's own access only", "Cap what Home may give on a page (administrator by default)", "Host moves pages (central access) or members move them as they open (paranoid)", "Approve unlisted accounts with a fixed role, listed ones to inherit"]
@@ -64,6 +64,33 @@ that created a page stays its owner. Keyrings, agents and devices without an acc
 a page device has its own key on each page origin, so the account is what a page can recognize.
 Only an owner's or administrator's Home device can publish (`bind` on Home's log). A view holds at
 most 256 entries.
+
+### An organization Home follows the host's roster
+
+A team's Home lists the team's members too, with or without a Home device. The host serves the
+team's roster on Home's origin (`_tendril/log/roster`: active members and their roster roles, to
+any team member and to an agent that manages Home). An administrator's open Home device follows it
+as Home opens, every five minutes, and on `homeRoster.sync` (`syncHomeRoster`):
+
+| Roster role | Role on Home | Role Home gives on its pages |
+| --- | --- | --- |
+| owner | admin | admin |
+| admin | admin | admin |
+| member | writer | writer |
+| billing | none | none |
+
+- Each member's account role on Home's log is set from the roster. Home's owner account roles stay
+  Home's own decision.
+- When the roster drops a member, Home takes the account role away (`account_role` with
+  `role: null`), removes the member's Home devices and publishes its list. Pages that follow Home
+  drop the member with the next cut.
+- Until the host answers, Home publishes nothing, so an offline device never drops device-less
+  members. A departure takes effect once an administrator's Home device is open.
+
+This adds trust in the host: its team records now drive page roles, up to administrator, on every
+page that follows the team's Home, capped by that page's `maxRole`. A page that should not trust it
+lowers the cap or stops following (a paranoid page too; its approvals still decide which devices
+join). A Personal Home follows no roster: nothing the host says lists anyone there.
 
 ```js
 // Home's Worker (session/log-home.mjs does this for you)
@@ -150,6 +177,9 @@ stay public.
 - On a paranoid page, approve a listed account's device (it inherits), drop the account in Home, and
   confirm the next cut takes its role away.
 - Remove a listed account's device on the page itself and confirm it stays out.
+- On a team's Home, add a roster member with no Home device: its first sign-in on a team page holds
+  the mapped role. Remove it from the team and run `homeRoster.sync`: its role on the page goes with
+  the next cut.
 - Read Home's view anonymously on Home's origin and confirm the refusal.
 
 ## Limits
@@ -160,8 +190,6 @@ that manages a page learns Home's log in its `log/page` and reaches it through t
 central-access keyring cannot set following up: it is a key courier, and declaring an import or a
 delegation needs `bind` and `admin`.
 
-Home lists accounts that hold a Home device, and owner accounts Home's own log names. Members only
-the host's team roster names are not listed: listing them would let the host's roster grant page
-roles, and Chronolog cannot take an account role away again once Home signs one. Delegation by
-account relies on the host's sign-in attestation, which paranoid mode does not trust for admission;
+A Personal Home lists accounts that hold a Home device, and owner accounts Home's own log names; an
+organization Home also lists its roster. Delegation by account relies on the host's sign-in attestation, which paranoid mode does not trust for admission;
 delegation by device key works there, but Home does not list device keys today.
