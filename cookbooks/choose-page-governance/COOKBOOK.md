@@ -1,235 +1,97 @@
 ---
 id: "choose-page-governance"
-title: "Choose page governance and public access honestly"
-summary: "Choose between 3-axis trust hardening and the Paranoid preset, Biscuit-style Datalog authority with ingress tumbling rate windows, sovereign 3-layer fuel/gas policy, and Key-Tagged TreeKEM key groups—and surface clear security UX whenever a page is not private."
+title: "Choose who governs a page and say plainly who can get in"
+summary: "Pick the page log's roles, how devices join (sign-in, approval, invite, an open role, an org group), whether one owner device acts alone or M of N approvers must agree, and when to turn on paranoid mode, and show visitors honestly whenever a page is not private."
 group: "Keep work dependable"
-tags: ["authority", "governance", "public", "multisig", "privacy", "admission"]
-choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission)", "Public read-only vs open-contribution write rules (chronolog/rls)", "Single-owner attestation vs M-of-N multisigAdmission or custom createAdmission({ authorize, verify, admit })"]
+tags: ["authority", "governance", "public", "quorum", "privacy", "admission"]
+choices: ["Private page or public page (and which open roles)", "Admit signed-in accounts directly or require approval", "Roles alone or an M-of-N quorum for access changes", "Ordinary mode or paranoid mode"]
 capabilities: []
 evidence: "explained"
-related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:scripts/test/browser/home-authority.test.mjs", "tendriller:docs/tutorial/shared/helpers/device-groups.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:session/home-device-removal.mjs", "tendriller:session/authority-proposals.mjs", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/tutorial/shared/helpers/home-authority.mjs", "tendriller:session/admission.mjs", "tendriller:session/home-governance.mjs", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/STATE_MODELS.md", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "chronolog:packages/protocol/src/authority.ts", "tendriller:server/src/steward.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/datalog/src/presets.ts", "chronolog:packages/kernel/src/fuel.ts"]
+related: ["open-new-devices-with-a-passkey", "boot-and-reconnect-private-pages", "join-across-devices", "manage-sensitive-data", "encrypt-rows-and-scale-group-keys", "seal-rules-and-enforce-invariants"]
+sources: ["tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/design/CUTOVER.md", "tendriller:session/log-admission.mjs", "tendriller:session/log-governance.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-central-access.mjs", "tendriller:server/src/central-access.ts", "tendriller:server/src/groups/org-groups.ts", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:docs/tutorial/shared/helpers/page-data.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/home-page-access.test.mjs", "tendriller:scripts/test/browser/home-access.test.mjs", "tendriller:scripts/test/browser/home-setup.test.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:server/test/central-access.public.test.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/datalog/src/presets.ts"]
 ---
 
-# Choose page governance and public access honestly
+# Choose who governs a page and say plainly who can get in
 
-Most people assume a Tendriller page is private, sign-in protected, and end-to-end encrypted—because that is the default (`attestedAdmission` in `chronolog/admission` with `privateLog: true`). Chronolog puts configurable signed-log target admission (`authorizeLogTarget`), per-operation authorization (`authorize`), cross-topic post-conditions (`verify(before, after, tx, ctx)`), live signal rules, org-group rules (`admission.groupPolicy`), membership queries (`query`, which backs `ctx.can`) and optional history admission (`admit`) in one `$admission` module. All presets come from `chronolog/admission` and share one core built by `defineAdmission(model)`. That enables zero-OAuth public pages, embeddable dashboards, open community boards, and M-of-N multisig governance. Whenever a page departs from that private default, make its actual privacy and write model unmistakable in the interface.
+Every Tendriller page runs on one Chronolog page log, and that log's authority decides who is in and what they may do. The defaults suit most pages: the page is private (its app data is encrypted under the page's key group), a signed-in device of a member account joins on the host's sign-in attestation, and an owner's device changes access alone. This cookbook covers the choices on top of that and how to explain them to people.
 
-Before choosing, work out the app's whole security scenario (readers, writers, private subsets, finality, removed members) with [Security scenarios](https://tendriller.dev/docs/SECURITY_SCENARIOS.md).
+## Know the five roles
 
-## Compare the four governance models
+Each role holds every weaker one (`owner > admin > key-courier > writer > reader`):
 
-| Model | `privateLog` | Visitor sign-in | Who governs membership | When to choose it |
-| --- | --- | --- | --- | --- |
-| **`attestedAdmission` (default)** | `true` (E2EE) | GitHub or Google OAuth + 1-RTT ML-DSA host attestation (with ML-KEM-768 `wrapKey`) | Owner & admitted administrators (+ on-log `groupPolicy` org rules) | Personal tools, family pages, private team workspaces. |
-| **`openAdmission` (read-only)** | `false` (plaintext) | None for readers | Listed `admins` & writers | Public status boards, shared portfolios, embeddable interactive microsites, live event schedules. Passive viewers read edge-cached snapshots, fact packs and public feeds without joining the WebRTC mesh. |
-| **`openAdmission` (authenticated-public)** | `false` (plaintext) | Signed-in account (for a host pass) | Listed `admins` & `moderators` + `$admission.admission.passes` | Public community boards, wikis, or comments where any signed-in user can write with a host pass (a `chronolog/host-attestation/v2` record with `grant: 'pass'`, enrollment action `pass`) without growing `$admission.members` (keeps `$admission` $O(\text{moderators} + \text{bans})$). |
-| **`openAdmission` (open-write)** | `false` (plaintext) | None for readers or writers | Listed `admins` & `moderators` (`setOpen`, `setAdmin`, `setModerator`, `vouchAuthor`, `setAntiSpam`) | Open guestbooks, public polls, collaborative community boards—paired with `chronolog/rls` write predicates and `chronolog/quotas`! |
-| **`multisigAdmission` / custom `createAdmission({ base, ... })`** | `true` or `false` | ML-DSA-65 identities; optional external WebAuthn P-256 proofs via `crypto@4` | `M`-of-`N` signers (`propose` / `approve`) or custom `{ authorize, verify, admit, query }` overlaid on a preset `base` | Shared treasuries, high-assurance team logs, passkey-gated spaces, or cross-topic invariant enforcement. |
-
-## Make deviations from private E2EE visible
-
-Never let a visitor type personal or confidential information into an unencrypted `openAdmission` page under the impression that it is private. Use the starter's `mountGovernanceBanner` helper (`shared/helpers/governance.mjs`)—or an equivalent clear notice—so that:
-
-- Standard private E2EE pages stay calm and clutter-free, unless an opt-in hosted MCP assistant is connected. Say plainly that hosted MCP is **host-trusted**: the server generates and retains the grant's ML-KEM-768 wrap secret under host-controlled encryption, so the host operator could unwrap that page's keys. The keys exist only in RAM during an `/mcp` request and the grant can be revoked at any time. Every other path (browsers, the agent program, sync and the mailbox) stays blind. `mountGovernanceBanner` shows this notice when a hosted participant is connected.
-- Public read-only pages clearly indicate **Public · Read-only (unencrypted)** and explain that anyone with the URL can view and sync peer-to-peer without signing in (with blind mailbox hydration even while the creator is offline).
-- Public open-write pages display a prominent warning badge (**Public · Open contributions**) reminding visitors not to enter private secrets, keep author-owned SQL guards (`NEW.author = actor()` / `OLD.author = actor()`) active, and allow admins to mute/block abusive keys (`blockAuthor` / `unblockAuthor`) or require vouching (`setAntiSpam({ requireVouch: true })`).
-- Multisig pages surface the active `M-of-N` threshold and any pending proposals awaiting co-signatures. Use `mountMultisigPanel({ root, session, peers, identity, wrapKey })` for 1-click signed join requests with a deterministic 6-digit out-of-band `verificationCode(logId, publicKey, wrapKey)` (`482-917`) and 1-click `approveMultisigAndSeal` co-signing.
-
-## On-log org-group rules and per-group key policy
-
-- **On-log org-group policy (`$admission.admission.groupPolicy.rules`):** Organization and team admission rules live only on the log, in `$admission` (Team plan). Blind hosts and full replicas enforce the same rules, and the host derives its webhook indexes from the signed log. There is no separate host-side policy endpoint.
-- **Attested admission is bound to the log.** Host attestations use `chronolog/host-attestation/v2`: the signed payload names the log id, the ML-DSA-65 signing identity, ML-KEM-768 `wrapKey` and an expiry. `$admission` rejects an attestation for another log (`attestation_log_mismatch`), an expired one (`attestation_expired`), or one whose wrap key differs from the member record (`attestation_wrap_key_mismatch`). Each admitted member records `admittedBy`.
-- **Read membership through the roster.** Every preset stores `$admission.members` keyed by public key (`{ [publicKey]: record }`, each record naming its `publicKey`), so a custom `initialState` starts from `members: {}`. `session.admission.roster().members` and the `{ kind: 'roster' }` query return the sorted list; `{ kind: 'members', publicKeys }` answers just the keys you name. `ctx.query()` results are deep-frozen: copy before changing one.
-- **Invite caps and expiry are on the log.** `createInvite` records `maxUses` and `expiresAtMs`; the kernel rejects a non-administrator admission past the cap (`invite_exhausted`) or authored at or after the expiry (`invite_expired`), with no admin online. The host also refuses both early. On a private page an invite created by a device that holds the keys also carries them (a reader keyring `keyring:invite:<inviteId>` derived from the link's token), so the invitee opens the page with nobody online; the keyring retires with the invite.
-- **An account, not a link, holds a role.** Under ordinary account admission, another device of a member account (subject `device`, host-attested for it) is pre-authorized with the role of the account's highest-ranked member device, never higher: any online member admits it, and the host opens the page's plain URL because the account is a member on the log. Paranoid pages instead hold it for one administrator approval at that role. When `observationSources` governs the owner account, automatic enrollment must wait for current verified source authority; an online administrator must not bypass that condition merely because the account matches. Explicit administrator approval remains a separate grant. The account role ends when every device of that account is removed (`tendril page remove-account <slug> <account-id>`); removing one device does not. Explain which admission route the page uses before promising that sign-in alone lets a new device in.
-- **Metadata-hardened private spaces and 2027-ready post-quantum group suites:** Each key group in `$keys.groups` carries its own policy: mandatory post-quantum ML-KEM-768 lockboxes (`minSuite: 'hpke-mlkem768-aes256gcm'` even when omitted), optional `hideEnvelopeAuthor` and `paddingBucketBytes` for anonymous padded envelopes checked against each epoch's `mailboxVerifyKey`, and two pure post-quantum group-key suites with zero classical-only Ed25519 or X25519 fallback:
-  - **Key-Tagged TreeKEM (default):** flat or $O(\log N)$ tree distribution (`distribution: 'tree'`) using FIPS 203 ML-KEM-768, FIPS 204 ML-DSA-65, and AES-256-GCM. Large flat groups keep their lockboxes in public CAS (lockbox sets and grant nodes) so rotations name a bounded root reference.
-- **Subsets of readers:** org-group rules decide who becomes a member and with which role; declared key groups (`tendril.json` `"groups"`, members `owner`, `account:<id>`, `role:<role>`, `agents`, optional `"agents": false`) decide which members receive which keys. A `role:` selector connects the two.
-
-Initialize a new page with declared groups through the agent so each group's
-reducer code starts in its own encrypted partition.
-
-## Keep authentication dependencies explicit
-
-ML-DSA authenticates application operations, host attestations and participant
-proofs; ML-KEM-768 protects delivered application keys. OAuth account authentication,
-external JOSE tokens, WebAuthn authenticators and negotiated TLS/DTLS are
-separate dependencies. A custom policy that grants authority solely from a
-P-256 passkey proof retains a classical trust anchor. Evaluate each admission
-route and require an existing administrator where that matches the page's
-policy. The application suite is not a claim that every route is post-quantum.
-
-## Decide which other logs may contribute
-
-Every operation signs its source `logId`. `$admission.authorizeLogTarget` compares
-that target with the destination and its explicit source rules; admitting a source
-never grants its actor or importer a role. `setLogTargets` can constrain exact
-source hashes, topics and original timestamps, including imports-only selections.
-A custom `createAdmission({ authorizeLogTarget })` replaces this target policy;
-its separate `authorize` overlay still tightens ordinary role permissions.
-
-`$branches` notices make cooperative forks visible. Members may announce, but
-administrators must select or include their changes. Whole-branch grants admit
-application updates, while controls need explicit named topic permissions. An
-atomic `includeHistory` checks source grants and importer roles before any selected
-change runs. Updating admission within that transaction cannot approve another
-previously disallowed source in the same inclusion. Show lineage and selected
-hashes at review time; see [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
-
-## Choose three-axis trust hardening and the Paranoid preset
-
-Hardening is split into **three independent on-log axes** so teams and agents can tighten one boundary without breaking workflows that do not need the others. **Paranoid** is the preset that hardens all three axes together (and removes passkey keyrings):
-
-| Axis | Default (speedy) | Intermediate / Hardened (opt-in) |
+| Role | Adds | Typical holder |
 | --- | --- | --- |
-| **Admission** | Service attestation, 1-RTT self-admission | **Intermediate:** keyring box required. **Hardened (Paranoid):** member co-signature or M-of-N approval; passkey keyrings disabled. |
-| **Data path** | Sequencer clock, service-claimed `authorityRoot` and checkpoint roots, `service`-enforced read rules, optional hosted MCP | Author or committee clock; local replay or member claims only; all `service`-enforced paths refused; hosted MCP refused. |
-| **Metadata** | Visible outer author, author time, labels, payload sizes, and Layer-2 opaque notification tags | Encrypted outer envelopes hide `author` and `authorTime` (inner values stay intact for key holders) with anonymous `mailboxTag`s, bucket padding, `publicBranding: false`, and **Layer-1 position wakeups only** (Layer-2 opaque tags disabled). |
+| `owner` | Governance: the owner grant, open roles, org group rules, lifting approval, quorum, seals, group and branch policies | The owner account's devices (by default), the agent that created the page, Home's keyring on a linked page |
+| `admin` | Admits and removes devices, makes invites, binds programs and publishes releases | A co-manager |
+| `key-courier` | Seals key-group keys to members who lack them | The host's central-access keyring (`keyring:central`) |
+| `writer` | Writes the page's data | Collaborators; the default role for a signed-in account the log does not name |
+| `reader` | Reads | Viewers, passkey and invite keyrings |
 
-Keep three axis-interaction rules explicit in governance UI and reviews:
+In Chronolog's `LogApplicationSession` the owner-only checks need the `admin` capability, while the `admin` role holds `admit` and `bind`. Read `app.can('admit')` and similar when you decide which controls to show. Do not work it out from role names.
 
-- **Device-attested downgrade guard (`subject: 'device'`):** Weakening any hardened axis (including disabling Paranoid mode) requires an owner-account administrator whose recorded attestation carries `subject: 'device'`. Enforced by the default Biscuit-style Datalog governance rule set, this prevents a compromised admin agent from silently downgrading a hardened log.
-- **Metadata + clocks:** Because Hardened Metadata hides outer `author` and `authorTime`, any blind clock ordering hardened-metadata partitions uses `arrival` order (or causal links) rather than `authored` watermarks over outer timestamps.
-- **Admission + Data Path:** Combining Hardened Admission with a default service-trusted Data Path still relies on the service's claimed `authorityRoot` for revocation freshness unless clients verify authority locally (asynchronously in the background or by hardening the Data Path axis).
+## Choose how devices join
 
-## Unify authority in Biscuit-style Datalog and pair ingress windows with `chronolog/quotas`
+Tendriller creates every page log with Chronolog's `attestedAdmission` preset, which trusts the host's sign-in attestations. (Chronolog's other preset, `openAdmission`, has no sign-in at all: devices join only with an open role or an invite. Tendriller pages do not use it.) On top of the preset:
 
-Every admission preset (`attestedAdmission`, `openAdmission`, `multisigAdmission`), org-group rule, branch read rule, builder trust rule, and history-selection verifier compiles to one deterministic, stratifiable **Biscuit-style Datalog** authority language (`@chronolog/datalog`), evaluated uniformly through `can(principal, action, resource) @ position` (backed by canonical prolly-tree `authorityRoot` snapshots, never a blind-host-only control replay).
+| Route | Who gets in | Set it with |
+| --- | --- | --- |
+| **Sign-in** (default) | A device of an account the log names joins with that account's role. Any other signed-in account joins as `writer`. The owner account gets the owner grant (`owner` unless changed). | `admission.ownerGrant` / `tendril page owner-grant <slug> admin\|writer\|reader` |
+| **Approval** | Signed-in devices of accounts the log does not name wait in a join request queue until someone who may admit lets them in. Named accounts, such as the owner's, still join on their attestation, so losing every device never locks the owner out. | `app.setAdmissionMode('approval')`; `app.setApprovalScope('every')` holds back named accounts too |
+| **Invite** | Whoever holds the link, with the invite's role, uses and expiry. A link can be one-time, public (up to `max` uses) or email-bound (only that signed-in address). | `admission.invite`, Devices and access, `tendril page invite` |
+| **Open role** ("anyone with the link") | Any device, signed in or not, as `reader`, `writer` or both. Devices that joined that way lose the role when it is closed. | `app.setOpenRoles(['reader'])`; `tendril page init <slug> --authority open [--open-write false]` |
+| **Org group rule** | Devices of an account the host verified as a member of `github-org:…`, `github-team:…/…` or `google-domain:…` at sign-in (the group travels inside the join attestation). The rule gives at most `writer`, or `key-courier`. | `app.setOrgGroupRole(group, role)`; `null` removes the rule and the role it gave |
 
-Every `can` answer carries its position, its on-demand provenance proof, and its **enforcement kind** (`cryptographic` vs. `service`), so the Paranoid preset refuses every `service`-enforced path mechanically.
+The join request queue is fair and bounded. It holds 256 requests per log and 8 per account. When it is full, whoever holds the most requests (one account, one invite, or every open join together) loses its oldest, so a flood from one requester never pushes out another person's request. An approver sees each request with its account, any org groups it named, and a fingerprint (the first 16 hex digits of the device key). Ask the person to compare the fingerprint with the one the waiting device shows. Home's `approveHomeDevice` dialog does this.
 
-Rate limiting splits cleanly by what needs coordination:
+A browser-first page refuses `--paranoid`, `--owner-grant` and `--authority open` at init (`page_setting_browser_first`). Apply them after the owner's first browser has created the log. The page log does not accept `--authority multisig` or other genesis settings it does not support yet (`page_setting_unported`). For M-of-N, use a quorum (below).
 
-- **Ingress tumbling rate windows (in Datalog authority):** Coarse, $O(1)$ per-bucket admission and notification throttling uses deterministic tumbling windows (`floor(time / window)`) with automatic bucket expiry/GC, keeping authority state $O(\text{active window})$ instead of $O(\text{all history})$. Rules admitted to the ingress profile must be incremental (`O(|affected derived tuples|)`) and use exact-key or projected `NOT EXISTS` for proof-producing negation.
-- **Continuous token buckets (in folds via `chronolog/quotas`):** Fine-grained application rate limits—continuous refill, burst allowances, variable per-command weights, and cooldowns—stay inside domain folds using `chronolog/quotas` (`enforcePublicQuota`, `moderateItem`, bounded `maxBuckets`).
+## Say plainly when a page is not private
 
-## Govern sovereign 3-layer fuel and gas policy
+A public page (`privateLog: false`) keeps its data in plaintext on the log. With an open `reader` role, anyone with its address reads it and the host serves its assets to signed-out visitors. With an open `writer` role, anyone may also write. Show this on the page itself, for example **Public · anyone with the link can read** or **Public · anyone can contribute**, and never let a visitor type something confidential into it thinking it is private. Pair open writing with per-author rules in your reducers or SQL (`chronolog/rls`, `OLD.author = actor()`), and keep removal of abusive devices one tap away for administrators.
 
-Resource metering is the same on every replica:
+A private page with an open role is a subtler case. Central access is on by default, so the host seals the page keys to every device that joins with the open role. Anyone with the link can read the page, and the host holds a key to it. Say both. If that is not what the owner wants, close the role or use invites.
 
-1. **Fixed `UsageVector` + declarative `CostSchedule`:** QuickJS-NG, `chronolog:wasm`, SQLite-CAS, prolly trees, and native/WASM jets all charge the same fixed logical counters (`wasmOps`, `jsTicks`, `sqlSteps`, `pageReads`, `pageWrites`, `casBytes`, `bytesHashed`, `sigVerifies`). One protocol `CostSchedule` (`DEFAULT_COST_SCHEDULE`), the same on every replica, sets the integer weights and `perFactMaxFuel` / `perStatementMaxFuel` inside `SovereignFuelMeter`; `pageWrites` and `casBytes` weights charge storage growth. There is no replica-local schedule or fee hook: replicas configured differently would disagree on `vm:fuel_exhausted`.
-2. **Datalog `fuel_budget(Principal, Topic, Budget)`:** Authority rules derive per-invocation fuel caps per role, tumbling-window fuel quotas, optional `unmetered` allowlists (cleared and sealable under Paranoid mode), or prepaid `gasLimit` / paymaster checks via lookup views.
-3. **Recorded usage:** every executed command records its deterministic `UsageVector` in its outcome, even when it aborts with `vm:fuel_exhausted` and rolls back, so an application that charges for work does it in its own reducers from those outcomes. Verifiers and hosts still enforce their own local `verificationMaxFuel` safety ceiling and fail loudly if a log's caps exceed it.
+Owner management stays signed-in only whatever the page's openness. Hosted MCP grants, outbound connections and org group listings (`_tendril/groups`) are never open to anonymous visitors.
 
-## Decide whether a passkey may let the owner's devices in
+## Roles by default, a quorum when an organization needs one
 
-Organization Home discovery uses verified identity-group membership. Designation and removal also require a delegation in the service database’s `org_home_managers` table. Agents need a `host:manage` grant on the affected pages.
+By default an owner's device changes governance on its own. An organization can require M of N approver accounts instead (Chronolog's `setQuorum`; Tendriller's `governance.*` owner extensions and Home's **Approvals for access changes**):
 
-On attested private pages, a passkey keyring (a reader-only `$admission` member with `subject: 'keyring'`) lets the owner's new devices admit themselves with no member online, with exactly the owner grant. It is on by default as an offer (`account` scope), never required, and off in paranoid mode, on multisig and open pages. `tendril page passkey <slug> account|page|off` sets it. See [Open a private page on a new device with a passkey](../open-new-devices-with-a-passkey/COOKBOOK.md).
+```js
+// In a page or in Home: the page owner's extensions
+const call = (name, ...args) => session.extensions.call(name, args);
+await call('governance.setQuorum', { threshold: 2, roles: ['owner'] }); // or accounts: ['…']
+const { quorum, proposals, approver } = await call('governance.state');
+await call('governance.endorse', proposals[0].proposalId);
+await call('governance.withdraw', proposalId);                         // the proposer only
+await call('governance.setQuorum', null);                              // lifting it is itself a proposal
+```
 
-Paranoid mode is the signed policy value `admission.mode: 'paranoid'` (setting all three trust axes to hardened). Turning it on (`tendril page paranoid <slug> on`) requires administrator authority and removes automatic admissions, all passkey keyrings (including page-scoped ones), Layer-2 opaque notification tags (leaving Layer-1 position wakeups only), and host snapshot distribution. It clears the page's unmetered reducer list where seals allow, refuses hosted MCP and `service`-enforced paths, and makes the host check published-file access without its grant cache. When enabled, the account's paranoid default also requires newly created pages to use it. Turning it off additionally requires a verified owner-account administrator carrying `subject: 'device'`; an agent cannot grant itself that authority by changing its label. An owner device that created genesis without enrolling obtains a verified self-attestation during the explicit `admission.paranoid(false)` action. The self-member proof and policy change are one atomic operation and preserve its existing roles. Disabling paranoid mode permits host snapshot distribution again, but does not restore the unmetered list. Independent computation verification remains mandatory.
+While a quorum is set, every change that needs the owner's `admin` capability becomes a proposal. That covers admitting, inviting or removing an owner or admin, lifting approval or widening its scope, the owner grant, open roles, org group rules, group and branch policies, routes, seals, and the quorum itself. Day-to-day work stays direct: attested, open and invited joins, admitting, inviting and removing readers, writers and key couriers, declining requests, requiring approval, and key rotation.
 
-## Choose when a new device may display candidate state
+- A direct gated change throws `QuorumRequiredError` (`code: 'AUTHORITY_QUORUM_REQUIRED'`) carrying its assertions. `governed(app, change)` in `session/log-governance.mjs` turns that into `app.propose(error.assertions)`, so `admission.approve|remove|removeAccount|paranoid|ownerGrant` and Home's `homePages.*` answer `{ proposed }` instead of failing. Tell the person "Proposed. Other approvers can endorse it", not "Done".
+- The proposer's device endorses its own proposal. Distinct accounts count once, so one person's several devices are one approval. The assertions apply atomically at the endorsement that reaches the threshold, as if one administrator signed them.
+- Proposals lapse after a week by default (at most 30 days) and are bounded per log and per account like join requests. A change that would leave fewer eligible approvers than the threshold is refused.
+- `describeAssertion` gives each proposal a plain sentence. Keep the exact assertions under a **Technical details** disclosure.
 
-Snapshots never confer authority over computed state. Independent replay establishes
-verified computation regardless of signer. Non-paranoid UI reads may render candidate
-application data immediately, with `basis.state: 'provisional'`, while controls,
-code installation, keys, receipts, outgoing messages and exports remain verified.
-Paranoid mode keeps verified reads. There is no snapshot-trust setting or
-administrator computation shortcut. See [responsive snapshot bootstrap](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).
+## Paranoid mode
 
-Refresh membership and action availability on `session.onChange` using verified
-access queries. Application data and permissions have different evidence: a
-provisional data view never grants a role, and membership changes can arrive
-without changing the application digest. Keep drafts and signed operation IDs
-through presentation correction.
+Paranoid mode is for pages whose admission should trust no host. `admission.paranoid(true)` (`tendril page paranoid <slug> on`) sets approval mode with scope `every`, so even the owner's own new device waits for an approved device. It also removes every keyring (passkey, invite, Home and central access, rotating the keys), and the host keeps no key. Any admitter may require approval. Only an owner's own device, never an agent, lifts it. Under a quorum, lifting it is a proposal.
 
-## Keep host-level administration isolated
+Tell the owner what they give up: no instant opening on new devices, no central access, and no management from Home (Home lists the page's requests and sends the owner to the page).
 
-Opening a page with `openAdmission` (`openRead: true`) allows anonymous browsers to load page files and sync the public Chronolog log peer-to-peer, but it must **never** expose owner management (`_tendril/manage`), Hosted MCP (`_tendril/mcp/*`), outbound OAuth connections (`_tendril/connections/*`), or organization group rules (`_tendril/groups/*`). Keep those endpoints strictly authenticated and owner-gated (`403` for anonymous `openPublic` callers).
+## Manage pages from Home
 
-## Pair open-write with `chronolog/rls`, quotas, and stateless passes
+Home is the owner's control room for every private page linked to it. Home's keyring is an owner of each linked page's log, so Home's **Access to connected pages** sheet (`mountConnectedPageAccess`, `homePages.*`) works with the page closed. From it the owner can see who holds access, approve or decline join requests, remove a device, create invite links that carry the keys (email-bound when an address is given), and turn central access on or off. Accounts that are members of Home are managed in Home's **Devices & access**. Removing a device there (`admission.removeHomeDevice`) removes it from Home and from every page Home manages, and removes the whole account once it has no device left on Home. Home's `homeRoster` is the one list of who holds access through Home.
 
-On an `openWrite: true` public page, any anonymous visitor generates a local ML-DSA-65 key pair in their browser and signs their own operations. Inside a `chronolog/sql` database topic, use Postgres-style write RLS (`chronolog/rls`) so each visitor can only edit or delete their own contributions (`OLD.author = actor()`) while admins and `moderators` retain moderation rights. Protect public collaborative pages with:
+Under a quorum, Home's actions on a page become proposals too. Home cannot manage a paranoid page.
 
-- **Host passes (`passes`):** For authenticated-public pages (`openRead: true, openWrite: false`), create the page with `authority: { mode: 'open', passes: { capabilities: ['writer'], maxAgeMs } }` and the host's `hostKey` (or `{ action: 'setPasses', passes }` later). Signed-in visitors fetch a short-lived pass (`peers.requestPass(publicKey)`) and attach it to `session.submit({ ..., attestation })`. A pass is the host's member attestation with `grant: 'pass'`: it grants only `writer`, never admits a member, and the kernel rejects it on private logs, so a blind host can never mint itself access. The host also refuses pass ops that arrive after expiry or from a suspended account.
-- **Deterministic anti-spam & quotas:** Configure `setAntiSpam({ minIntervalMs, maxPayloadBytes })` on `openAdmission`, and use `chronolog/quotas` (`enforcePublicQuota`, `moderateItem`, bounded `maxBuckets`) or `ctx.authorLastOpTime()` inside custom reducers for per-author write throttling and moderator hide/tombstone actions.
-- **Isolated host budgets:** Anonymous `openPublic` traffic charges the page's isolated budget (never the owner's `ACCOUNT_RATE` bucket), and open-write anonymous mailbox uploads are isolated per author (`public-author:<author>`) so one spammy visitor cannot evict another visitor's ops.
-
-If an open board needs to freeze contributions, an admin can switch it to read-only instantaneously with a single signed `$admission` operation (`setOpen({ openRead: true, openWrite: false })`).
+**Planned, not yet available:** cross-log delegation, where a page imports Home's verified account and role view and grants roles from it up to a cap, revoking when Home drops an entry. Until then Home applies its list to each page itself through its keyring. Nor does the page log have guardians and social recovery, scopes and caveats, or custom admission programs yet. Do not promise them.
 
 ## Verify
 
-1. Open a public read-only page in an incognito browser (no OAuth cookie): verify it loads immediately, reaches `phase: 'admitted'` with `canWrite: false`, syncs existing public operations peer-to-peer, and rejects unauthorized writes deterministically.
-2. Verify `_tendril/manage`, `_tendril/mcp/grants`, `_tendril/connections`, and `_tendril/groups` return `403` for the anonymous visitor.
-3. Open a public open-write page: verify the warning banner is visible, two anonymous tabs converge P2P, and RLS prevents Tab B from modifying Tab A's rows.
-4. On a `multisigAdmission` (2-of-2) page: verify a single signer's `propose` does not execute until the second signer's `approve` arrives, and that cancellation works before threshold is met.
-
-## Verified cross-log sharing
-
-A target can condition membership on an independently verified source observation. The target supplies local roles; the source supplies facts under its own governance. These are separate decisions: a single owner or multisig may govern the source, but neither an owner signature nor a quorum substitutes for computation verification. Controller rotation explicitly chooses carried generations; reintroducing a controller key does not implicitly restore dropped or revoked grants. See [share verified information](../share-verified-information/COOKBOOK.md).
-
-For accounts configured for Home observation, a new device requires verified source admission; an online administrator's automatic enrollment must not bypass that requirement. Explicit administrator approval and agent grants remain separate authority.
-Receive-bridge export requires the original source facts and runtime dependencies needed by its pinned query. Missing content can be hydrated; an incomplete input cut requires expanded evidence. Failed or incomplete verification prevents export.
-
-A proof publisher has no authority to calculate source truth. Sequence authentication proves signatures, and the bounded accepted-record profile checks its pinned governance. Device authority uses complete ordinary pinned replay; target permission remains a local decision. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
-
-The pinned authority program has a genesis-pinned controller threshold and explicit controller epochs; ordinary Home membership never supplies controller power. Its commands share the ordinary request ledger and declared history admission. Targets use `session.authority.trust` to map verified source capabilities to local roles. Exact-recipient receive permits authorize only specified key epochs before self-admission, and must not silently pre-admit a device or grant administrator power.
-
-Home's private access group and its authority controllers answer different questions. Personal Home uses owner-only access; organization Home uses administrator access, with agents excluded in both. Each access-group holder can decrypt bridged target history. Controller quorum is not threshold encryption. Retiring a source group epoch disables its receive bridges and requires target key rotation; revoking an authority grant generation retracts the device's conditional membership. Test these independently, including direct signed ingestion and reconnect after missed evidence.
-
-New page genesis sets the publication binding’s `reservedPathRoots` to include `_tendril`, `_publications`, and `~*`. Keep these reservations when installing a custom publication overlay so signed asset trees respect the host’s API and branch routes.
-
-## Home governance
-
-Home is an ordinary page log created by the owner's first browser. Its directory (`home`) is
-readable by every member; its `access` directory is a declared key group of the owner accounts
-and the recovery keyring with `agents: false`, so a granted agent reads bookmarks but never the
-access group. Home's reducers ask `ctx.can('administrator')` and `ctx.can('agent')`; there is no
-custom admission overlay, controller quorum or steward role, and the host only reserves the page.
-Approval-required mode, the owner grant and member removal work as on any page log.
-
-
-New accounts can choose separate page access or create a Personal Home. The owner selects a recovery method inside Home and returns to the original Tendril or invitation. Home publishes an inbox key at setup, so each owned private Tendril links itself to Home once an administrator device that holds its keys (the creating agent or the owner's browser) opens it; **Connect to Home** remains for a Home without an inbox key. A new device of the account then opens the page with **Open with Home** while no agent or other device runs.
-
-A new Home reserves its setup shell on the host; the owner browser creates its pinned authority program and signs the page/application/scope/genesis binding. Personal Home starts with that device as its sole controller. Team setup defaults to this device as its first manager after an explicit Create team Home action. Optional shared-approval settings let the creator select a larger quorum. OAuth group admission and ordinary administrators do not confer controller power. The first device's membership/outbox proposal remains pending until its exact command has enough controller endorsements.
-
-
-Home’s Devices & access screen includes pending approval requests recovered from
-verified original operations. Managers review the scope and permissions and
-approve without copying JSON. Known manager devices can be selected by name;
-advanced key entry and exact command import remain available. Manager changes
-keep existing access by default and preview removal if that choice is cleared.
-
-Home starts its directory and linked-page responders independently of this
-panel. The panel checks grants in batches of at most four and publishes the
-complete current result; a late batch from a superseded refresh cannot restore
-old controls. It subscribes before its first read so changes during startup are
-observed too. Pending checks are labeled and do not make directory access depend
-on finishing every grant query. Browser checks hold these responses open at
-desktop and phone widths, and exercise out-of-order grant completions.
-
-
-
-## Browser device grouping
-
-Home can group separate page keys under one Home browser signing key. The
-manager approval includes the association in the exact native grant (`device`);
-names and account membership never merge identities. During page approval, keep
-Group this page with this Home browser selected for the local browser; remote
-approvals can leave an entry separate. Separate profiles and storage resets are
-separate devices; this is not physical hardware attestation.
-
-Remove browser group uses quorum-approved `retireDevice`. Retirement disables
-all grouped grants, including future issues to the retired identity and grants
-carried through manager rotation. Reconnection needs a new Home browser identity.
-Pending manager approvals and disconnected targets remain visible. Independent
-page grants and already-downloaded content cannot be removed by this action.
-The Home member-list action also removes Home membership; the connected-page
-list can retire page access directly. Earlier ungrouped entries are not silently
-associated. Changed Rust proof images require new receipts before ZK qualification.
-
-## Membership changes and recovery
-
-Membership mutations report success only after accepted materialization. A rejected or sealed removal must leave an actionable error. Connected-page browser-group retirement is labeled separately from removing Home membership. An uncertain endorsement reply is checked against verified votes before asking for a retry.
-
-Home's account deletion confirmation stays in place during billing, domain and connection refreshes for the same account. Closing the confirmation clears the typed text.
-
-A Personal Home can offer account recovery, a saved code, or a passkey. Account recovery gives the service custody of the recovery secret and lets the signed-in owner restore a manager. On an approval-required Home only the saved code is offered: its keyring is an owner on Home's log, so the code admits its own waiting device and opens Home with nobody online. Team quorums retain their existing approval rules.
-
-
-Home proposal parsing exposes stable error codes for source mismatch, changed
-commands and unsupported wrapper fields. Tests and callers should use those
-codes rather than match user-facing wording; native command normalization still
-rejects unknown command fields. Keep the error message actionable for people.
+1. On an approval-mode page, sign in on a new device of an account the page does not name: it reads `waiting-approval` until an administrator approves it. The owner's account still joins on sign-in (and waits too after `setApprovalScope('every')`). See the paranoid-mode test in `scripts/test/log-page.test.mjs`.
+2. Set a 2-of-N quorum and make a gated change (the owner grant, removing an owner): it returns `{ proposed }`, changes nothing until a second approver account endorses it, and the proposer can withdraw it (`scripts/test/home-page-access.test.mjs`).
+3. From Home, approve, decline and remove on a linked page with the page closed, and switch its central access, with the copy saying the host could read the page while it is on (`scripts/test/browser/home-access.test.mjs`).
+4. Open a private page with an open `reader` role in a fresh profile: the device gets the keys through central access (`server/test/central-access.public.test.ts`), and the page says that anyone with the link can read it.
+5. Turn paranoid mode on and check that every keyring is gone from Devices and access and that central access shows as unavailable.

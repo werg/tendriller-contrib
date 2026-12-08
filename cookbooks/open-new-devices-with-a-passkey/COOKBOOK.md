@@ -1,154 +1,90 @@
 ---
 id: "open-new-devices-with-a-passkey"
-title: "Open a private page on a new device with a passkey"
-summary: "Let the owner's new phone or laptop open an encrypted page at once, with no agent or other device online, by unlocking a reader-only keyring member with a synced passkey."
+title: "Open a private page on a new device with nobody else online"
+summary: "Give a newly admitted device the page keys without waiting for another member: central access (the host's key, on by default), the owner's Home, an invite link that carries the keys, a passkey keyring, or a Home recovery code, and say honestly who could read the page with each."
 group: "Access and identity"
-tags: ["passkey", "devices", "admission", "encryption", "ux"]
-choices: ["One account-wide passkey or one per page", "Offer the passkey or keep member admission only", "What to say about who can let a device in"]
+tags: ["devices", "keys", "home", "passkey", "recovery", "central-access", "ux"]
+choices: ["Central access on or off", "Link the page to Home", "Offer a passkey: account-wide, per page, or none", "Home recovery: kept by the account, a passkey, or a code only"]
 capabilities: []
 evidence: "explained"
-related: ["join-across-devices", "choose-page-governance", "setup-social-recovery"]
-sources: ["tendriller:session/log-home.mjs", "tendriller:contract/keyring.mjs", "tendriller:session/home-recovery.mjs", "tendriller:scripts/test/home-recovery.test.mjs", "tendriller:server/src/accounts/access.ts", "tendriller:server/migrations/0020_account_access.sql", "tendriller:docs/tutorial/shared/helpers/home-recovery.mjs", "chronolog:packages/verify/src/home-recovery.test.ts", "tendriller:session/admission.mjs", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:docs/PASSKEY_UNLOCK.md", "tendriller:docs/INFORMATION_SHARING.md"]
+related: ["choose-page-governance", "boot-and-reconnect-private-pages", "join-across-devices", "setup-social-recovery"]
+sources: ["tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/PASSKEY_UNLOCK.md", "tendriller:docs/design/CUTOVER.md", "tendriller:session/log-admission.mjs", "tendriller:session/log-central-access.mjs", "tendriller:server/src/central-access.ts", "tendriller:session/log-home.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/home-link.mjs", "tendriller:session/log-invite-keyring.mjs", "tendriller:contract/keyring.mjs", "tendriller:server/src/passkey-broker.ts", "tendriller:docs/tutorial/shared/helpers/passkey.mjs", "tendriller:docs/tutorial/shared/helpers/home-recovery.mjs", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:docs/tutorial/shared/helpers/devices-view.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:scripts/test/home-page-access.test.mjs", "tendriller:server/test/central-access.public.test.ts", "tendriller:scripts/test/browser/passkey-unlock.test.mjs", "tendriller:scripts/test/browser/home-recovery.test.mjs", "chronolog:packages/peer-session/src/log-application.ts"]
 ---
 
-# Open a private page on a new device with a passkey
+# Open a private page on a new device with nobody else online
 
-A private page encrypts everything, and a new device has no keys. Normally an online member, usually the agent program, lets it in and seals the keys to it. When the laptop is closed and the agent is stopped, the new phone waits. A passkey removes that wait: one tap and one fingerprint or face prompt, and the phone is in.
+A private page encrypts its data under key-group keys, and a new device starts with none. Joining the page log (by sign-in, invite or open role) makes the device a member. A member that holds the keys still has to seal them to it. If the laptop is closed and the agent is stopped, the new phone joins but shows "waiting for its key" (`waitingForKeys` in `admission.state`). Each route below removes that wait. Each is a member of the page log that holds the keys on someone's behalf, a **keyring**, and they differ in who holds its secret.
 
-It is a speed-up, never a requirement. Browsers without the WebAuthn PRF extension never see a passkey button and keep the usual member admission.
+## Pick the routes
 
-## What happens underneath
+| Route | Keyring (role) | Secret held by | New device does | Host could read the page |
+| --- | --- | --- | --- | --- |
+| **Central access** (default for private pages) | `keyring:central` (`key-courier`) | The host | Nothing: the host seals the keys after it joins | Yes |
+| **Home** | `keyring:home` (`owner`) | The owner's Home, sealed to Home's inbox key | **Open with Home** | No more than its sign-in already allows |
+| **Invite link that carries keys** | `keyring:invite:<id>` (`reader`) | Whoever holds the link | Opens the link | No |
+| **Passkey** | `keyring:account` or `keyring:page` (`reader`) | The owner's synced passkey | **Open with passkey** | No (the `account` scope trusts the host-served broker code) |
+| **Home recovery** (for Home itself) | `keyring:recovery` on Home's log | The account, a passkey, or a saved code | Opens Home, which can then open its pages | With the account copy, yes |
 
-The page holds a **keyring**: an ordinary member that can only read, whose ML-DSA-65 signing and ML-KEM-768 wrap keys are domain-separated derivations from the passkey's PRF output. An administrator device adds it once. From then on every key rotation seals the new key to the keyring's public keys, so nobody is ever asked for the passkey again until a new device needs it.
+These routes deliver keys to a device that has already joined. Except for invites, they admit nobody. A paranoid page (approval for every device) has none of them: there, every key holder was approved by an existing device.
 
-The new device is already a member: the host's sign-in check admits the owner's devices. It lacks only the page keys while nobody who holds them is online. It evaluates the passkey, rebuilds the keyring's keys, opens every key sealed to the keyring, keeps each one only if it matches the commitment the page log names for that epoch, and stores copies sealed to itself. The host serves only ciphertext. Writes the device made while it waited are sent once it holds the key.
+## Central access: the default
 
-This shortcut opens keys for a device that is already admitted; it admits nobody. On a page that requires approval, a new device waits for an administrator first.
+The host keeps one 32-byte secret per private page log, Home's included, and offers the keyring it derives to the owner's device. An administrator device admits it as a key courier, with its wrap key in the same fact (`syncCentralAccess`, run whenever the page opens). Members then seal it every epoch's keys. After each authority change the host seals the current keys to every member the group's policy admits that lacks them: the owner's new devices, invitees, and devices that joined with an open role. Nothing else needs to be online.
 
-The derived application keys use the mandatory post-quantum suite. The
-authenticator, its synchronization and recovery services, and any host-served
-broker remain separate trust dependencies. This derivation does not establish
-post-quantum security for WebAuthn/P-256 or for the account that gates admission.
-Use administrator approval when access should depend on an already admitted
-device; a passkey shortcut is an explicit choice of admission authority.
+The trade-off is real, so show it in the owner's words (`CENTRAL_ACCESS_COPY` in `@tendriller/kit/helpers/home-access`): "Tendriller keeps a key to this, so any new device you sign in on opens it right away, with nothing else online. The trade-off: the host could read it." The owner turns it off on Home's card, in a page's row of Home's **Access to connected pages**, by removing **Central access (host)** in the page's Devices and access, or with `DELETE _tendril/log/central-access`. Turning it off removes the keyring and rotates the page keys, and the host forgets its secret. Turning it back on makes a new secret. Public pages have no keys to keep. Paranoid pages never get central access.
 
-## Choose the scope
+## Home: open the account's pages with Home
 
-| Scope | Use when | Trade-off |
+At first setup Home publishes an inbox key (an ML-KEM-768 public key). Whenever an administrator device that holds a private page's keys opens the page (the creating agent or the owner's browser), it links the page to Home by itself (`linkPageToHome`). It makes a secret, seals it to Home's inbox (`tendriller/home-keyring/v1`, bound to the log), stores the seal at the host, and admits the keyring the secret derives, with Home closed. A Home without an inbox yet can link by hand through **Connect to Home**.
+
+A device of the owner's account that has joined but holds no key sees **Open with Home** (`homeUnlock` in the admission state; `requestHomeUnlock` in `session/home-link.mjs`). Home opens in a pop-up, opening itself first if needed. It confirms with the host that the page is the account's at that origin and log, opens the seal, and hands the secret to that page origin only. The page's Worker then opens the keys sealed to `keyring:home`. Home's inbox key never leaves Home, and each page only ever sees its own secret.
+
+Home's keyring is an owner of the page, which also lets Home manage the page's access with the page closed (see [page governance](../choose-page-governance/COOKBOOK.md#manage-pages-from-home)). Removing `keyring:home` (**Disconnect from Home**) rotates the page keys and ends the link.
+
+## Invite links that carry the keys
+
+When a device that holds a private page's keys creates an invite, it also admits a reader keyring whose keys derive from the invite token in the link's fragment. Browsers never send that token to the host. The invitee joins with the invite and adopts the keys sealed to that keyring (`admission.redeem`), so nobody else need be online. Two limits to state:
+
+- The keyring is a reader. A declared group for writers or owners only still waits for an online member, or for central access.
+- Until the invite is used up, expires or is withdrawn, whoever holds the link reads what is sealed to it: the link is the key. Withdrawing the invite retires its keyring (rotating the keys), and so does the next administrator visit after it expired or was used up. An invite made without the keys (hosted MCP) carries none (`carriesKeys: false`).
+
+## Passkey keyrings
+
+A passkey's WebAuthn PRF output yields a per-page secret. From it, `contract/keyring.mjs` derives an ML-DSA-65 and an ML-KEM-768 key for one log. An administrator device enrolls the keyring once (`admission.keyring.enroll`), and later rotations seal to it with no prompt. A new device of the owner's account that has already joined taps **Open with passkey** (`admission.keyring.unlock`). It keeps each key only if it matches the commitment the log names for that epoch, and the host serves only ciphertext.
+
+| Scope | Passkey | Choose when |
 | --- | --- | --- |
-| `account` (default) | Most owners: one passkey, one prompt, every page | The passkey lives on the service origin. Its broker gives each page only a secret derived for that page's origin, but the broker code itself is served by the host. |
-| `page` | The owner does not want to trust the host-served broker, or the page has a custom domain | One passkey per page in the password manager. |
-| `off` | New devices must wait for a person or the agent (paranoid mode, shared computers) | No instant open. |
-
-The agent decides and tells the person in plain words. Keep the browser simple: the person sees only **Set up a passkey** in Devices and access and **Open with passkey** on a waiting device.
+| `account` (default) | One passkey for all pages, through the host-served broker iframe, which hands each page origin only a secret derived for it | Almost always |
+| `page` | One per page, on the page origin | The owner does not trust the host-served broker, or the page has a custom domain |
+| `off` | None | New devices must wait for a member, central access or Home |
 
 ```sh
-tendril page passkey notes            # status
-tendril page passkey notes page       # a passkey for this page only (republishes the page)
-tendril page passkey notes off        # no passkey; removes existing keyrings (rotates the key)
+tendril page passkey notes            # status: the offer and the keyrings on the log
+tendril page passkey notes page       # per-page passkey (rebuilds and republishes the page)
+tendril page passkey notes off        # no offer; removes the keyrings (rotates the keys)
 ```
 
-For an encrypted release, keep the agent program running while changing the offer.
-The CLI republishes using the page's declared publication settings.
+Browsers without PRF never see a passkey button. Passkeys do not cross ecosystems, so an iPhone and an Android phone each need their own, and each becomes its own keyring. Losing a passkey loses only the shortcut: remove the keyring and set up another. The derived keys are post-quantum, but the authenticator, its sync service and the broker remain classical trust dependencies.
 
-Removing keyrings is an administrator action. A browser-first page makes the agent a writer, so ask the person to remove **Passkey unlock** in Devices and access instead.
+## Home recovery: opening Home itself
+
+Home is a private page log too. A new device of the account opens it through central access (unless Home is paranoid) or through the recovery method the owner chose at first setup:
+
+- **Sign in and it opens** (recommended): the host keeps a copy of the recovery code, opened only to a signed-in device of the account on Home's log. The service could open Home.
+- **Only I hold the key**: a synced passkey copy or a saved recovery code (**Copy code**, then **I saved my code**). Lose both and nobody can recover Home.
+
+The code derives `keyring:recovery`, a member of Home's owner-only `access` group (no agents), and `homeRecovery.open|openHosted|openPasskey` takes the keys sealed to it. A new code retires the old keyring and its copies. On an approval-required Home the code stays private (no account or passkey copy, `HOME_RECOVERY_PRIVATE_ONLY`). Its keyring is an owner there, so the code approves its own waiting device with the account's role and opens Home with nobody online.
 
 ## Say what it means
 
-Tell the person: "With a passkey, your new devices open this page instantly. Whoever has your passkey and can sign in to your account can let a device in, so treat the passkey like the account itself. If you lose a device, remove it, and remove the passkey too if it was on that device."
+- Show only what applies: **Open with Home** and **Open with passkey** on a waiting device, **Set up a passkey** and the central access switch for an administrator. Keep the details behind a disclosure.
+- Each keyring appears in Devices and access with a plain label ("Central access (host)", "Your Home", "Invite link", "Passkey", "Home recovery code"). Removing one rotates the keys, and devices that already downloaded data keep it.
+- Tell owners which of their choices let the host read the page: central access, and Home's account recovery copy. Nothing else does.
 
-- **Paranoid mode turns it off.** In paranoid mode an administrator approves every device; turning it on (`tendril page paranoid <slug> on`) removes all keyrings, including page-scoped ones, and rotates the key. A page-scoped passkey still enables automatic admission, so it is not an exception.
-- **Passkeys do not cross ecosystems.** An iPhone and an Android phone hold different passkeys. Set up one on each; each becomes its own keyring.
-- **Losing the passkey loses only the shortcut.** Members still hold the keys; remove the keyring and set up a new passkey.
-- **A stolen sign-in is a separate risk.** Ordinary automatic admission lets an online member admit another owner-account device with or without a passkey. Paranoid mode requires approval even after a successful sign-in. If Home's `observationSources` governs the owner account, automatic admission instead waits for current verified Home authority; an online administrator must not silently bypass that requirement. Explicit administrator approval and agent grants remain separate authority.
+## Verify
 
-## Verify it in a browser
-
-During first-run Home setup, **Copy code** copies the recovery code. **I saved my code** confirms the user has stored it. For Home access, connect a fresh child from its own page or an authorized Home browser, open it in a new browser profile, and confirm the child records the new device. The native `tendril home link <slug>` route requires an owner or organization-administrator attachment that holds the private Home access-group key; default Home access groups exclude ordinary workspace agents, so they must direct the person to the browser flow. Pages an agent creates for an owner whose Home published its inbox key link themselves: the agent seals the page's `keyring:home` secret to Home's inbox key.
-Check the full condition: the device first waits, current scoped Home evidence
-admits it, and subsequent source revocation removes its effective authority.
-An online administrator must not make the waiting step disappear through
-automatic owner-account enrollment.
-
-Test with Chromium's virtual authenticator (`WebAuthn.addVirtualAuthenticator` with `hasPrf: true`): set up the passkey on the first profile, close it, keep the agent program stopped, open the page in a new profile with the same passkey, tap **Open with passkey**, and confirm the existing data renders and a new edit saves. Then check a browser without PRF: it shows no passkey button, and the agent admits it once it runs.
-
-## Home sharing and revocation
-
-Home is a separate group receive-bridge flow, not a passkey keyring scope. A target
-administrator verifies the Home root and its owner-only `homeAccess` group epoch,
-then installs a bridge encrypted to that group's derived recipient key. Home
-stores the bridge identifier and group, never a reusable recovery secret.
-
-A device requires a verified native grant for the exact target. An allowed child
-origin cannot issue that grant; an unknown device requires explicit controller
-approval, and quorum proposals stay pending. The Home group holder opens the
-bridge inside its Worker and rewraps the target keys to that exact authorized
-device. The device signs its own admission and key receipt, preserving its
-otherwise valid membership and offline writes when delivery is unavailable.
-If the target has received a contributor's control operations ahead of their
-admission evidence, it synchronizes control facts once and verifies the bridge
-again before exporting it.
-
-Revoke the native device generation to retract its target permissions. Ordinary
-Home member removal is distinct; source group rotation expires an old bridge.
-Deliver the new evidence, verify target rotation debt and repair excludes the old
-recipients, and confirm old packets cannot restore permission. Renew an expired
-bridge using an authorized Home device and target administrator; no fresh bearer
-secret is created. Target enrollment confirms the origin and exact Home root,
-with proof material sent over a bound browser exchange rather than in the URL.
-Old Home bearer links require explicit relinking. Independent account/page
-passkeys and target recovery grants remain separate authority.
-
-See [share verified information](../share-verified-information/COOKBOOK.md) for coverage, disclosure and snapshot constraints. The account/page passkey flow above is distinct from Home's maintained sharing path.
-
-When embedding Devices in a sheet, use `onAttention` to show new admission requests
-and `onAttentionEnd` to react when they finish. Track whether the page opened the
-sheet automatically, and close only that automatic presentation. A person who opens
-Devices to inspect access should keep that view when a request completes. Pending
-attention is scoped to the application and view, so another page cannot dismiss it.
-
-Home verifies authority queries by replaying the complete public cut through its pinned interpretation and authority program. That cut includes ordinary facts that can bind logical requests, not only endorsements. The former authority-only proof profile is removed; current authorization uses ordinary replay. Keep source verification, target permission, and authorized group-key delivery as distinct required steps. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
-
-New Home roots are founded by the owner browser's native controller policy. Organization setup explicitly selects cryptographic controllers and threshold; OAuth group membership and passkey recovery remain separate adapters. Neither sign-in nor recovering an ordinary Home member automatically completes a native device-authority proposal. A legacy host-founded Home must be recreated and its targets explicitly relinked.
-
-## Home approval feedback
-
-Home-based opening shows progress while waiting for approval, provides Cancel
-request, and detects a closed Home window. Cancellation preserves approvals
-already saved. A Home address is remembered only after successful verification;
-Find my Home opens the service’s `/home` entry point. Ordinary tasks use device
-names; exact fingerprints remain available where an approval needs comparison.
-
-## Browser device grouping
-
-Home can group separate page keys under one Home browser signing key. The
-manager approval includes the association in the exact native grant (`device`);
-names and account membership never merge identities. During page approval, keep
-Group this page with this Home browser selected for the local browser; remote
-approvals can leave an entry separate. Separate profiles and storage resets are
-separate devices; this is not physical hardware attestation.
-
-Remove browser group uses quorum-approved `retireDevice`. Retirement disables
-all grouped grants, including future issues to the retired identity and grants
-carried through manager rotation. Reconnection needs a new Home browser identity.
-Pending manager approvals and disconnected targets remain visible. Independent
-page grants and already-downloaded content cannot be removed by this action.
-The Home member-list action also removes Home membership; the connected-page
-list can retire page access directly. Earlier ungrouped entries are not silently
-associated. Changed Rust proof images require new receipts before ZK qualification.
-
-## Home management recovery
-
-A lost device leaves admission immediately. Private groups awaiting a holder suspend writes under the exposed epoch. An admitted browser’s durable writes and reads remain independent of agent availability.
-
-In Personal Home, **Home recovery** offers a passkey, an offline code, or explicit account storage. Account storage lets sign-in restore a manager on a replacement device. Set up recovery before linking private pages to the Home recipient.
-
-## Personal Home recovery and management
-
-A Home recovery code is a 32-byte secret that derives a keyring on Home's page log: a reader member admitted as `keyring:recovery`. Home's declared `access` group admits it (`home-recovery`), so members seal it Home's page key and access key like any member's, and later rotations include it. A new device of the owner's account joins by the host sign-in check and opens Home with the code (`homeRecovery.open`), taking the keys sealed to the keyring, with no other device online. Explain that possession of the code opens Home and everything Home can unlock.
-
-An account copy is kept by the host under the keyring's enrollment id and opened only to a device of the account on Home's log, sealed to the wrap key that device published there. It explicitly lets the service recover Home and read what Home can unlock; a client-encrypted passkey copy and an offline code keep the recovery key private. Do not silently enable account storage. A new code replaces the keyring (Home's keys rotate) and leaves earlier copies unusable; disabling recovery removes the keyring and deletes the copies.
-
-An approval-required (paranoid) Home keeps recovery private: no account or passkey copies. Because the recovery keyring is a reader, a new device of such a Home still needs another Home device to approve it before the code opens the keys.
-
-A new account first chooses a Personal Home or separate page access. In Home, choose **Only I hold the key** for a passkey or saved code. **Sign in and it opens** (recommended) gives Tendriller a recovery copy, so the service could open Home; each option states this in one line, with details behind "What's the difference?". Each path returns to the page or invitation that started sign-in. The wizard retains its code across retries and does not replace a saved method when only the final setup acknowledgment needs retrying. Choosing a page list as the default does not change an explicit Home link.
+1. With central access on, sign in on a second profile of the owner's account with every other device and the agent stopped. The page opens and an edit saves. Turn central access off: the keyring leaves the log and a fresh device waits again (`server/test/central-access.public.test.ts`).
+2. Link an agent-created private page to Home while Home is closed, then open the page on a new device of the account with nobody online through **Open with Home** (`scripts/test/log-page.test.mjs`).
+3. Open an invite link that carries keys in a fresh profile with nobody online. Withdraw the invite and check that its keyring retires and the keys rotate.
+4. With Chromium's virtual authenticator (`hasPrf: true`), set up the account passkey, close that profile, and open the page in another profile with the same passkey (`scripts/test/browser/passkey-unlock.test.mjs`). A browser without PRF shows no button.
+5. Set up Home recovery with each method on desktop and phone widths (`scripts/test/browser/home-recovery.test.mjs`), then open Home on a new device with the code while nobody else is online, on an ordinary and on an approval-required Home (`scripts/test/log-page.test.mjs`). On the approval-required Home, check that only the code is offered.
