@@ -195,7 +195,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 ### Coordinate participants
 
-- [First-class Teams, directory URLs, and pinned authority](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md) — Keep Team directory ownership separate from native controller governance, invite teammates via consent-based links, pin a Team Home root for 1-hop device grants or 2-hop Personal Home delegation with multi-capability role mapping, and use maintained observations and receive bridges for revocable access.
+- [Teams, directory URLs, and access through Home](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md) — Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view; each linked page log imports it, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.
 
 ### Coordinate people and tools
 
