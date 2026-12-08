@@ -125,7 +125,7 @@
         "tendriller:scripts/bench/workspace.mjs",
         "tendriller:scripts/bench/README.md",
         "tendriller:scripts/test/browser/private-publication.test.mjs",
-        "tendriller:scripts/test/browser/page-forks.test.mjs",
+        "tendriller:scripts/test/browser/release-routing.test.mjs",
         "tendriller:scripts/test/browser/bench-instrumentation.test.mjs",
         "tendriller:docs/design/PRIVATE_PUBLICATIONS_AND_REDUCERS.md",
         "tendriller:docs/SECURITY_VERIFICATION.md",
@@ -1797,7 +1797,7 @@
       ],
       "choices": [
         "Instant browser-local tryout before sign-in vs real 24h private ephemeral fork",
-        "Clean start, start with sample data, or follow upstream updates",
+        "Clean start or start with the starter's data",
         "Read-only public starter vs live open-write public Tendril with Fork"
       ],
       "capabilities": [],
@@ -1817,7 +1817,7 @@
         "tendriller:server/src/page-forks.ts",
         "tendriller:server/src/owner-pages.ts",
         "tendriller:server/src/lifetime.ts",
-        "tendriller:session/forks.mjs",
+        "tendriller:session/log-forks.mjs",
         "tendriller:server/src/router.ts"
       ],
       "path": "cookbooks/publish-forkable-public-starters/COOKBOOK.md",
@@ -1950,8 +1950,8 @@
     },
     {
       "id": "remix-and-snapshot-apps",
-      "title": "Remix application structure or fork a live page with reviewed merges",
-      "summary": "Use one unified fork primitive (local provisional cut for offline simulate/forkSql vs. settled cut), choose O(1) inherited-epoch forks or disclosure-scoped clean-fork SQLite-CAS reconstruction with per-log quota retention, and merge with provenance, union, or Dolt-style 3-way SQL state merge.",
+      "title": "Remix application structure or copy a live page",
+      "summary": "Reuse an app's design with a secret-free blueprint, or copy a page with the data you can read into a new independent page whose log is seeded by an encrypted command, never by public authority facts.",
       "group": "Keep work dependable",
       "tags": [
         "blueprint",
@@ -1962,9 +1962,8 @@
         "snapshots"
       ],
       "choices": [
-        "Copy application structure or authorized live state",
-        "Independent fork or allow parent updates",
-        "One reviewed operation or an atomic selected history"
+        "Copy application structure or the data you can read",
+        "Copy current data or start clean"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -1976,32 +1975,20 @@
         "make-results-final"
       ],
       "sources": [
-        "tendriller:docs/AUTHORITY_AND_PUBLICATIONS.md",
         "tendriller:docs/PAGE_FORKS.md",
         "tendriller:docs/tutorial/shared/helpers/forks-view.mjs",
         "tendriller:session/browser-forks.mjs",
-        "tendriller:session/forks.mjs",
-        "tendriller:session/private-publication.mjs",
-        "tendriller:scripts/test/page-fork-private.test.mjs",
+        "tendriller:session/log-forks.mjs",
+        "tendriller:contract/blueprint-codec.mjs",
+        "tendriller:scripts/test/log-page.test.mjs",
+        "tendriller:test/e2e/page-forks.spec.ts",
         "tendriller:docs/tools/CLI.md",
-        "tendriller:docs/tutorial/shared/helpers/retained-feed.mjs",
-        "tendriller:docs/tutorial/templates/notes/domain.mjs",
-        "chronolog:docs/FORKS.md",
-        "chronolog:packages/materializer/src/execution-state.ts",
-        "chronolog:packages/records/src/cas-retention.ts",
-        "chronolog:packages/records/src/cas.ts",
-        "chronolog:packages/peer-session/src/snapshot.ts",
-        "chronolog:packages/peer-session/src/admission.ts",
-        "chronolog:packages/peer-session/src/session-forks.ts",
-        "chronolog:docs/SHARING.md",
-        "tendriller:docs/design/REDESIGN.md",
-        "chronolog:packages/derivations/src/derivations.ts",
-        "chronolog:packages/prolly/src/tree.ts"
+        "tendriller:docs/design/CUTOVER.md"
       ],
       "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Use one unified fork primitive (local provisional cut for offline simulate/forkSql vs. settled cut), choose O(1) inherited-epoch forks or disclosure-scoped clean-fork SQLite-CAS reconstruction with per-log quota retention, and merge with provenance, union, or Dolt-style 3-way SQL state merge. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Reuse an app's design with a secret-free blueprint, or copy a page with the data you can read into a new independent page whose log is seeded by an encrypted command, never by public authority facts. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "report-page-diagnostics",
