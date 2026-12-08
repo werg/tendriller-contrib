@@ -54,9 +54,11 @@ mountPublicStarterBar({
 3. **Keep a copy.** Use **Keep this Tendril** before expiration to convert the
    temporary page to a resident page in the active slot it already holds (or pin
    it). A copy carries the starter's data (`state`) or only its app and source
-   (`clean`). A browser copy is independent (`fork_follow_workspace`); a
-   workspace copy can follow the starter's later public changes
-   (`tendril page fork … --follow-parent`, `tendril page follow`), and visitors
+   (`clean`). On a starter with a public log, a copy can follow the starter's
+   later public changes: in the browser (**Copy current data and keep following
+   this page**, read from the starter's log without signing in and verified) or
+   from a workspace (`tendril page fork … --follow-parent`, `tendril page
+   follow`). Visitors
    may list their copy on the starter (**List my copy on this page**). Attachments
    are not copied (`PAGE_FORK_RESOURCES_UNPORTED`, offer a clean copy).
 

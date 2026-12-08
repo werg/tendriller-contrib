@@ -47,7 +47,7 @@
 - [Collect and discuss a sketch](cookbooks/collect-sketch/COOKBOOK.md): Choose a drawing model, preserve local work, and submit a reviewed snapshot with meaningful context.
 - [Import information for review](cookbooks/import-for-review/COOKBOOK.md): Turn pasted or uploaded data into a correctable model with preserved originals and explicit partial acceptance.
 - [Keep evidence and interpretation separate](cookbooks/separate-evidence-interpretation/COOKBOOK.md): Preserve original observations while allowing conclusions, labels, and explanations to evolve.
-- [Keep attachments available across devices](cookbooks/store-lazy-peer-media/COOKBOOK.md): Store compact references in the log, retain private ciphertext on the blind mirror, and fetch verified media only when needed.
+- [Keep attachments available across devices](cookbooks/store-lazy-peer-media/COOKBOOK.md): Store compact references in the log, keep the bytes as the page log's content, and fetch verified media only when someone opens it.
 
 ## Coordinate participants
 
@@ -119,7 +119,7 @@
 - [Publish public starters with temporary forks](cookbooks/publish-forkable-public-starters/COOKBOOK.md): Publish a read-only Tendril with editable source so visitors can try it locally, create a temporary private fork, or keep a permanent copy.
 - [Maintain a shared editable collection](cookbooks/reconcile-concurrent-edits/COOKBOOK.md): Choose stable identities and explicit conflict behavior for additions, edits, ordering, and deletion.
 - [Recover from queued, repeated, and outdated work](cookbooks/recover-outdated-work/COOKBOOK.md): Keep original command meaning across interruption and distinguish retry from a new, deliberately reviewed action.
-- [Remix application structure or copy a live page](cookbooks/remix-and-snapshot-apps/COOKBOOK.md): Reuse an app's design with a secret-free blueprint, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands.
+- [Remix application structure or copy a live page](cookbooks/remix-and-snapshot-apps/COOKBOOK.md): Reuse an app with a clean copy, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands.
 - [Report live page errors and diagnostics to your agent](cookbooks/report-page-diagnostics/COOKBOOK.md): Capture boot-to-runtime browser errors in a redacted ring buffer and stream live diagnostics over ephemeral signals.
 - [Resume across devices and agent sessions](cookbooks/resume-across-sessions/COOKBOOK.md): Keep task context, consumer progress, view checkpoints, and device focus separate so a handoff does not skip work.
 - [Build a local-first peer application](cookbooks/run-a-peer-application/COOKBOOK.md): Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and identical LogService hosting across Workers and self-hosted Node.
