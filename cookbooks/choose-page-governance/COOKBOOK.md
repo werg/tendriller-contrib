@@ -8,7 +8,7 @@ choices: ["Private E2EE (attestedAdmission) vs unencrypted public (openAdmission
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "collect-private-responses", "manage-sensitive-data", "run-a-peer-application", "seal-rules-and-enforce-invariants", "encrypt-rows-and-scale-group-keys"]
-sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:scripts/test/browser/home-authority.test.mjs", "tendriller:docs/tutorial/shared/helpers/device-groups.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:session/home-device-removal.mjs", "tendriller:session/authority-proposals.mjs", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/tutorial/shared/helpers/home-authority.mjs", "tendriller:session/admission.mjs", "tendriller:session/home-governance.mjs", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:scripts/test/home-governance.test.mjs", "tendriller:docs/STATE_MODELS.md", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "chronolog:packages/protocol/src/authority.ts", "tendriller:server/src/steward.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/datalog/src/presets.ts", "chronolog:packages/kernel/src/fuel.ts", "chronolog:packages/kernel/src/mls-pq.ts"]
+sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:scripts/test/browser/home-authority.test.mjs", "tendriller:docs/tutorial/shared/helpers/device-groups.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:session/home-device-removal.mjs", "tendriller:session/authority-proposals.mjs", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/tutorial/shared/helpers/home-authority.mjs", "tendriller:session/admission.mjs", "tendriller:session/home-governance.mjs", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/STATE_MODELS.md", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:packages/peer-session/src/session-types.ts", "chronolog:docs/SHARING.md", "chronolog:packages/protocol/src/authority.ts", "tendriller:server/src/steward.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/datalog/src/presets.ts", "chronolog:packages/kernel/src/fuel.ts", "chronolog:packages/kernel/src/mls-pq.ts"]
 ---
 
 # Choose page governance and public access honestly
@@ -172,21 +172,14 @@ Home's private access group and its authority controllers answer different quest
 
 New page genesis sets the publication binding’s `reservedPathRoots` to include `_tendril`, `_publications`, and `~*`. Keep these reservations when installing a custom publication overlay so signed asset trees respect the host’s API and branch routes.
 
-## Home controller genesis
+## Home governance
 
-Home declares its custom admission composition explicitly with `homeGovernance`.
-The owner resolves that declaration to exact content-addressed source, pins the
-controller and outbox policies once, and seals the admission, authority and sender
-bindings. The same declaration travels through browser bootstrap and CLI creation.
-Combining an undeclared custom admission policy with authority helpers fails;
-construction must not silently replace application guards.
-
-The Home composition admits an isolated, valid controller endorsement under its
-authority program. Other work, including grant-authorized outbox sends, still
-passes Home's steward restrictions. The existing member-change guards preserve
-the steward privilege ceiling and prevent direct removal or demotion of the last
-human device administrator. Verify these paths alongside controller/steward
-identity overlap, private delivery and cold reopening.
+Home is an ordinary page log created by the owner's first browser. Its directory (`home`) is
+readable by every member; its `access` directory is a declared key group of the owner accounts
+and the recovery keyring with `agents: false`, so a granted agent reads bookmarks but never the
+access group. Home's reducers ask `ctx.can('administrator')` and `ctx.can('agent')`; there is no
+custom admission overlay, controller quorum or steward role, and the host only reserves the page.
+Approval-required mode, the owner grant and member removal work as on any page log.
 
 
 New accounts can choose separate page access or create a Personal Home. The owner selects a recovery method inside Home and returns to the original Tendril or invitation. After arrival, an admitted administrator of an owned private Tendril can choose **Connect to Home**. Each target administrator approves the groups that Home can unlock.

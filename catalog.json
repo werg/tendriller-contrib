@@ -425,6 +425,7 @@
       ],
       "sources": [
         "tendriller:docs/tutorial/templates/home/dashboard.mjs",
+        "tendriller:docs/tutorial/templates/home/domain.mjs",
         "tendriller:scripts/test/browser/home-template.test.mjs",
         "tendriller:scripts/test/browser/home-authority.test.mjs",
         "tendriller:docs/tutorial/shared/helpers/device-groups.mjs",
@@ -436,7 +437,6 @@
         "tendriller:session/admission.mjs",
         "tendriller:session/home-governance.mjs",
         "tendriller:docs/tutorial/templates/home/domain.mjs",
-        "tendriller:scripts/test/home-governance.test.mjs",
         "tendriller:docs/STATE_MODELS.md",
         "chronolog:packages/materializer/src/std/programs/admission.mjs",
         "chronolog:packages/peer-session/src/session-types.ts",
@@ -1589,6 +1589,7 @@
         "setup-social-recovery"
       ],
       "sources": [
+        "tendriller:session/log-home.mjs",
         "tendriller:contract/keyring.mjs",
         "tendriller:session/home-recovery.mjs",
         "tendriller:scripts/test/home-recovery.test.mjs",
