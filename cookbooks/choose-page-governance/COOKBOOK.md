@@ -182,7 +182,7 @@ custom admission overlay, controller quorum or steward role, and the host only r
 Approval-required mode, the owner grant and member removal work as on any page log.
 
 
-New accounts can choose separate page access or create a Personal Home. The owner selects a recovery method inside Home and returns to the original Tendril or invitation. After arrival, an admitted administrator of an owned private Tendril can choose **Connect to Home**. Each target administrator approves the groups that Home can unlock.
+New accounts can choose separate page access or create a Personal Home. The owner selects a recovery method inside Home and returns to the original Tendril or invitation. Home publishes an inbox key at setup, so each owned private Tendril links itself to Home once an administrator device that holds its keys (the creating agent or the owner's browser) opens it; **Connect to Home** remains for a Home without an inbox key. A new device of the account then opens the page with **Open with Home** while no agent or other device runs.
 
 A new Home reserves its setup shell on the host; the owner browser creates its pinned authority program and signs the page/application/scope/genesis binding. Personal Home starts with that device as its sole controller. Team setup defaults to this device as its first manager after an explicit Create team Home action. Optional shared-approval settings let the creator select a larger quorum. OAuth group admission and ordinary administrators do not confer controller power. The first device's membership/outbox proposal remains pending until its exact command has enough controller endorsements.
 
