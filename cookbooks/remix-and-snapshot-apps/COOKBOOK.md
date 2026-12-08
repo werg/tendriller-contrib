@@ -77,7 +77,8 @@ accepted. Every device of the copy replays the same commands to the same state,
 and an interrupted copy resumes on the creating device's next open.
 
 A copy is a new page: its creator owns it, and the source's members, agents,
-invites and Home link are not carried over. Link the copy to Home separately.
+invites and Home link are not carried over. The copy links itself to its owner's Home when an
+administrator device that holds its keys opens it.
 
 ## Verify the intended boundary
 

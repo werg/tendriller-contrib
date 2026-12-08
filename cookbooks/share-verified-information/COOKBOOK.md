@@ -80,7 +80,8 @@ All replay observations share canonical CAS pages, bounded authentication and ex
 
 Personal Home no longer uses receive bridges. On the page log, Home links a page with a keyring
 `keyring:home` whose secret Home keeps in its owner-only access group and hands only to that
-page's origin (see Tendriller's `docs/INFORMATION_SHARING.md`, "Home links"). Any holder of
+page's origin. A page's administrator links it without Home open by sealing that secret to
+Home's published inbox key (see Tendriller's `docs/INFORMATION_SHARING.md`, "Home links"). Any holder of
 Home's access keys can open every linked page; select that audience deliberately.
 
 Replay exports may omit independent key-exposure facts only when neither replay
