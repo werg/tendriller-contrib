@@ -8,7 +8,7 @@ choices: ["Disclose a replay witness or wait for a qualified private proof profi
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "boot-and-reconnect-private-pages"]
-sources: ["chronolog:docs/WITNESSES.md", "chronolog:packages/verify/src/live-session-witness.test.ts", "chronolog:packages/peer-session/src/proofs.ts", "tendriller:docs/SECURITY_VERIFICATION.md", "tendriller:server/src/control/mirror.ts", "tendriller:server/migrations/0022_control_mirror_revision.sql", "tendriller:server/test/control-mirror.public.test.ts", "tendriller:server/test/control-mirror-chaos.public.test.ts", "chronolog:specs/tla/ControlMirrorDelivery.tla", "chronolog:specs/tla/SequenceProofComposition.tla", "chronolog:docs/SEQUENCE_PROOFS.md", "chronolog:proofs/sequence/README.md", "chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/proof-authority-qualification.test.ts", "chronolog:packages/materializer/src/observations.ts", "chronolog:packages/materializer/src/std/programs/outbox.mjs", "chronolog:packages/materializer/src/observation-outbox-verifier.ts", "chronolog:packages/verify/src/outbox-observation.test.ts", "chronolog:packages/verify/src/observation-interpretation.test.ts", "chronolog:packages/peer-session/src/observation-errors.ts", "tendriller:server/src/control/engine.ts", "tendriller:server/src/sync-store.ts", "tendriller:server/test/control-replay.public.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "chronolog:docs/VERIFIED_SHARING.md", "chronolog:packages/peer-session/src/key-groups.ts", "chronolog:packages/peer-session/src/authority.ts", "chronolog:packages/verify/src/home-recovery.test.ts", "chronolog:packages/verify/src/peerless-removal.test.ts", "chronolog:packages/protocol/src/receive-bridge.ts", "tendriller:session/home-sharing.mjs", "tendriller:docs/INFORMATION_SHARING.md"]
+sources: ["chronolog:docs/WITNESSES.md", "chronolog:packages/verify/src/live-session-witness.test.ts", "chronolog:packages/peer-session/src/proofs.ts", "tendriller:docs/SECURITY_VERIFICATION.md", "tendriller:server/src/control/mirror.ts", "tendriller:server/migrations/0022_control_mirror_revision.sql", "tendriller:server/test/control-mirror.public.test.ts", "tendriller:server/test/control-mirror-chaos.public.test.ts", "chronolog:specs/tla/ControlMirrorDelivery.tla", "chronolog:specs/tla/SequenceProofComposition.tla", "chronolog:docs/SEQUENCE_PROOFS.md", "chronolog:proofs/sequence/README.md", "chronolog:docs/SHARING.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:tools/verify-crypto.mjs", "chronolog:packages/verify/src/observation-coverage.test.ts", "chronolog:packages/verify/src/proof-authority-qualification.test.ts", "chronolog:packages/materializer/src/observations.ts", "chronolog:packages/materializer/src/std/programs/outbox.mjs", "chronolog:packages/materializer/src/observation-outbox-verifier.ts", "chronolog:packages/verify/src/outbox-observation.test.ts", "chronolog:packages/verify/src/observation-interpretation.test.ts", "chronolog:packages/peer-session/src/observation-errors.ts", "tendriller:server/src/control/engine.ts", "tendriller:server/src/sync-store.ts", "tendriller:server/test/control-replay.public.test.ts", "chronolog:packages/verify/src/observation-reconciliation-work.test.ts", "chronolog:specs/tla/PrivateProjectionCoverage.tla", "chronolog:packages/peer-session/src/observations.ts", "chronolog:packages/peer-session/src/sharing.ts", "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md", "tendriller:scripts/examples/verified-sharing.mjs", "chronolog:docs/VERIFIED_SHARING.md", "chronolog:packages/peer-session/src/key-groups.ts", "chronolog:packages/peer-session/src/authority.ts", "chronolog:packages/verify/src/home-recovery.test.ts", "chronolog:packages/verify/src/peerless-removal.test.ts", "chronolog:packages/protocol/src/receive-bridge.ts", "tendriller:docs/INFORMATION_SHARING.md"]
 ---
 
 # Share verified information between logs
@@ -78,34 +78,10 @@ Tendriller's `node scripts/examples/verified-sharing.mjs` runs a three-log publi
 
 All replay observations share canonical CAS pages, bounded authentication and execution work, and the same complete-cut interpretation. The transport container permits one million operations; one interpretation cut currently permits 262,144 facts. Execution follows the pinned program's selected order, which can differ from transport order or omit facts while retaining them as authenticated input coverage. Cold verification remains linear; warm reuse requires the identical complete cut and observation context. Composed observations share a verification graph and budgets, and actual verified dependencies determine whether a result remains usable after upstream knowledge changes. Sharing-dependent snapshots retain evidence but require signed history before adoption.
 
-Home uses the general `prepareReceiveBridge` / `exportReceiveBridge` /
-`openReceiveBridge` / `acceptReceiveBridge` flow. Its private directory stores
-bridge identifiers, never per-page bearer secrets or a shared signing identity.
-The target grants specified group-key access to a source epoch; an independently
-authorized device signs its own admission and durable key receipts. An unknown
-device requires explicit Home controller approval, and replacing an existing
-standalone administrator grant retires that grant before conditional admission.
-Revocation must not restore the retired independent grant. Routine authorization
-and encrypted outboxes work without a ZK prover. Peerless and desktop/phone Home
-lifecycle checks exercise these paths; qualification applies only to the exact
-source and artifact composition named by a fresh report.
-
-A receive bridge grants key access without adding a shared signing principal to
-target membership. Personal Home's access group excludes agents and belongs to
-the owner; an organization uses its administrator group with agents excluded.
-Controller endorsements govern device authorization separately: any holder of
-the access-group key can decrypt the bridged history, even when controller
-changes require a quorum. Select both audiences deliberately.
-
-Bridge keys include the actual authenticated backward key chain. Before releasing
-ciphertext, record exposure for every reachable ancestor, both for the source
-group recipient and for each exact device receiving a rewrapped capsule. The
-target verifies the complete exposure closure before installing keys; stripping
-ancestor notices must fail. A chain break grants no earlier keys. These bridges
-currently require visible-history target groups and reject from-join history.
-Source epoch retirement leaves the target's bridge descriptor for audit but
-disables delivery and creates rotation debt for exposed keys. It does not erase
-previously disclosed plaintext or independently revoke device membership.
+Personal Home no longer uses receive bridges. On the page log, Home links a page with a keyring
+`keyring:home` whose secret Home keeps in its owner-only access group and hands only to that
+page's origin (see Tendriller's `docs/INFORMATION_SHARING.md`, "Home links"). Any holder of
+Home's access keys can open every linked page; select that audience deliberately.
 
 Replay exports may omit independent key-exposure facts only when neither replay
 nor the projected query reads them. The verifier rejects exposure-dependent
