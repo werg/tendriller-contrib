@@ -107,9 +107,12 @@ states. Reuse the public native bootstrap and the existing direct/relay
 introductions; do not add another ordering or coordinator policy.
 
 On the page log, `read_application_events` returns the page's settled commands
-(author, times, topic, command, input, outcome). Hosted MCP does not offer
-`query_as_of`, `propose_sql_branch`, `audit_verifications` or the `source_*`
-tools yet (`mcp_tool_unported`); use `tendril mcp-stdio` on a local peer for them.
+(author, times, topic, command, input, outcome). The `source_*` tools read the
+page's Git source on the log (private source once the connection holds the page
+key); `source_commit` pushes only when the page lets the connection publish, so a
+writer connection gets `publisher_required`. Hosted MCP does not offer
+`query_as_of`, `propose_sql_branch` or `audit_verifications` yet
+(`mcp_tool_unported`); use `tendril mcp-stdio` on a local peer for them.
 
 Paranoid pages refuse hosted MCP connections and requests
 (`paranoid_hosted_mcp`). Existing connections stop serving while paranoid mode
