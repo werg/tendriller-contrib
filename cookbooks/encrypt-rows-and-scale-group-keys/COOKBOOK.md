@@ -8,7 +8,7 @@ choices: ["Separate private log vs envelope key group vs private group row boxes
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "manage-sensitive-data", "collect-private-responses", "setup-social-recovery", "seal-rules-and-enforce-invariants"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:packages/peer-session/src/group-policy.ts", "chronolog:packages/peer-session/src/topic-names.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/programs/groups.mjs", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/groups.mjs", "tendriller:session/log-groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:packages/peer-session/src/group-policy.ts", "chronolog:packages/peer-session/src/topic-names.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/programs/groups.mjs", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md", "chronolog:docs/SHARING.md"]
 ---
 
 # Encrypt topics and rows with key groups, and scale group rotation
@@ -53,7 +53,7 @@ describes the scope and independent qualification required before deployment.
 | Need | Mechanism | Who can read | What the host sees |
 | --- | --- | --- | --- |
 | Separate audience and metadata | Another `privateLog: true` page | That page's `$admission` readers | A separate log and control plane |
-| Whole topics for a subset, such as `payroll` | Declared key group (`tendril.json` `"groups"`, members by person and role) or `session.groups.create({ members, topics, memberPolicy })` | Holders of that group's current epoch | An opaque 64-hex group id and its epochs in `$keys`; never the topic name, label or policy |
+| Whole topics for a subset, such as `payroll` | Declared key group (`tendril.json` `"groups"`, members by person and role); on a page log it is a domain of the log's genesis | Members its `group_policy` admits | On a page log: the group's label, topics and policy (as every page log's topic names); never its contents |
 | Individual rows or projects, such as `deal:acme` | Private group in an encrypted registry topic (`chronolog/groups` `privateGroups`) | The private group's members | Nothing: membership, admins and rotations stay inside the encrypted partition |
 | A one-off field for named people | `session.sealFor(recipients, payload)` / `session.unseal(box)` | The listed public keys | Nothing beyond the ordinary encrypted op |
 
@@ -66,9 +66,9 @@ create a topic with its group rather than planning to move it later.
 
 ## Declare groups by person and role
 
-In a Tendriller page, declare the group beside the domain and let the tools
-reconcile it (`tendril page init`, `sync-template`, `tendril page groups <slug>
-[--apply]`):
+In a Tendriller page, declare the group beside the domain. Groups are fixed
+when the page log is created (`tendril page init`, or the first browser of a
+browser-first page, whose Worker passes `groups` to `servePageWorker`):
 
 ```json
 "groups": {
@@ -77,14 +77,20 @@ reconcile it (`tendril page init`, `sync-template`, `tendril page groups <slug>
 }
 ```
 
-Members are `owner`, `account:<id>`, `role:admin|writer|reader`, `agents` or a
-key. Agents are included by default; `"agents": false` keeps the agent from
-ever holding the key, so the owner's browser creates (and later rotates) the
-group on its next visit from a sealed request. Admission grants a selected
-newcomer the key in the same op, online holders heal the rest, and narrowing a
-policy rotates the dropped holders out (planned until `--apply`).
-`session.groups.visibility('journal')` and the kit's `mountVisibilityLabel`
-say who can read it, without telling non-holders anything.
+Members are `owner`, `account:<id>`, `role:admin|writer|reader`, `agents`,
+`pk:<hex>` or `home-recovery`. Each group becomes a domain `g-<label>` of the
+log under its own key group, and its members become the log's `group_policy`
+for it. Members deliver the group's keys only to members the policy admits, and
+only such a member may start the group's next epoch, so `"agents": false` keeps
+the agent from ever holding the key: an agent that creates the page leaves the
+group unkeyed and the owner's first device keys it. Removing, demoting or
+narrowing a member out of a group rotates it. A member outside a group reads
+everything else, never waits for that group's keys, and cannot write to it
+(`GROUP_NOT_HELD`). An administrator changes who holds a group with `tendril
+--page <slug> groups add-member|remove-member <label> <member>` or `tendril
+page groups <slug> [--apply]`. `session.groups.visibility('journal')` and the
+kit's `mountVisibilityLabel` say who can read it, without telling non-holders
+anything.
 
 Initialization and template sync put reducer modules and their dependencies in
 the groups whose topics use them. A module required by default topics remains
