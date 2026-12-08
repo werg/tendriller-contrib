@@ -1,14 +1,14 @@
 ---
 id: "remix-and-snapshot-apps"
 title: "Remix application structure or copy a live page"
-summary: "Reuse an app's design with a secret-free blueprint, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands."
+summary: "Reuse an app with a clean copy, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands."
 group: "Keep work dependable"
-tags: ["blueprint", "remix", "fork", "branches", "history-admission", "snapshots"]
-choices: ["Copy application structure or the data you can read", "Copy current data or start clean", "Independent copy or one that follows its parent"]
+tags: ["remix", "fork", "branches", "history-admission", "snapshots"]
+choices: ["Copy current data or start clean", "Independent copy or one that follows its parent"]
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:session/log-forks.mjs", "tendriller:tools/cli/lib/page-forks.mjs", "tendriller:server/src/page-forks.ts", "tendriller:contract/blueprint-codec.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:test/e2e/page-forks.spec.ts", "tendriller:docs/tools/CLI.md", "tendriller:docs/design/CUTOVER.md"]
+sources: ["tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:session/log-forks.mjs", "tendriller:session/log-public-reader.mjs", "tendriller:tools/cli/lib/page-forks.mjs", "tendriller:server/src/page-forks.ts", "tendriller:scripts/test/log-page.test.mjs", "tendriller:test/e2e/page-forks.spec.ts", "tendriller:docs/tools/CLI.md", "tendriller:docs/design/CUTOVER.md"]
 ---
 
 # Remix application structure or copy a live page
@@ -55,16 +55,26 @@ Read the summaries: `imported`, `known` (already there) and `refused` with
 the parent's writers' commands only with `--keep-parent-writers` (the copy's
 administrator admits them), and a parent takes a copy's work once its owner
 admits the copy's writers. Private pages' copies are independent
-(`PAGE_FORK_FOLLOW_PRIVATE`), and a browser copy cannot follow
-(`fork_follow_workspace`): offer the workspace command.
+(`fork_follow_private`, `PAGE_FORK_FOLLOW_PRIVATE`).
+
+A browser copy follows too: the panel's **Copy current data and keep following
+this page** gives the copy the parent's public address, and the copy's Worker
+reads the parent's log as anyone may (`openPublicLog` from
+`@tendriller/core/log-public-reader`: no sign-in, credentials omitted, the
+genesis, statement chain and every signature verified), then imports the
+parent's later commands while the copy is open on the device that made it.
+Merging a browser copy back runs from a workspace (`tendril page merge`).
 
 ## Reuse application structure without private state
 
-A `PageBlueprint` (`@tendriller/core/blueprint`) and the host's clean fork
-(`POST /dashboard/t/:id/fork`, `GET /fork?from=<id>`) copy reducer bindings,
-public modules, schema DDL and current public publication assets. Private rows,
-group keys, operation history, signing keys, invite links and agent grants stay
-behind. The remixer generates fresh identity and key material.
+A clean copy reuses the app without its data: **Start clean (keep app and
+source)** in the panel, `tendril page fork SOURCE NEW-SLUG --clean`, or the
+host's clean fork (`GET /fork?from=<id>`, Home's `POST …/account/t/<id>/fork`). The
+host copies the app's published files; the copy's device creates a new log with
+fresh identity and key material and binds the app's programs. Rows, group keys,
+operation history, signing keys, invite links and agent grants stay behind.
+(The page log has no separate blueprint file: the v2 `PageBlueprint` and its
+`from-blueprint` routes are gone.)
 
 ## Copy a live page
 
@@ -106,8 +116,8 @@ administrator device that holds its keys opens it.
 
 ## Verify the intended boundary
 
-1. Export a populated blueprint and confirm it holds no private rows, keys or
-   operation history.
+1. Make a clean copy of a populated page and confirm it starts with the app and
+   no rows, keys or operation history.
 2. Copy a private notes page with current data, then add a note on each page;
    confirm neither reaches the other and both survive reload.
 3. Copy a page with a key group the copying device does not hold; confirm that

@@ -1906,10 +1906,9 @@
     {
       "id": "remix-and-snapshot-apps",
       "title": "Remix application structure or copy a live page",
-      "summary": "Reuse an app's design with a secret-free blueprint, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands.",
+      "summary": "Reuse an app with a clean copy, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands.",
       "group": "Keep work dependable",
       "tags": [
-        "blueprint",
         "remix",
         "fork",
         "branches",
@@ -1917,7 +1916,6 @@
         "snapshots"
       ],
       "choices": [
-        "Copy application structure or the data you can read",
         "Copy current data or start clean",
         "Independent copy or one that follows its parent"
       ],
@@ -1935,9 +1933,9 @@
         "tendriller:docs/tutorial/shared/helpers/forks-view.mjs",
         "tendriller:session/browser-forks.mjs",
         "tendriller:session/log-forks.mjs",
+        "tendriller:session/log-public-reader.mjs",
         "tendriller:tools/cli/lib/page-forks.mjs",
         "tendriller:server/src/page-forks.ts",
-        "tendriller:contract/blueprint-codec.mjs",
         "tendriller:scripts/test/log-page.test.mjs",
         "tendriller:test/e2e/page-forks.spec.ts",
         "tendriller:docs/tools/CLI.md",
@@ -1946,7 +1944,7 @@
       "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Reuse an app's design with a secret-free blueprint, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Reuse an app with a clean copy, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "report-page-diagnostics",
@@ -2573,7 +2571,7 @@
     {
       "id": "store-lazy-peer-media",
       "title": "Keep attachments available across devices",
-      "summary": "Store compact references in the log, retain private ciphertext on the blind mirror, and fetch verified media only when needed.",
+      "summary": "Store compact references in the log, keep the bytes as the page log's content, and fetch verified media only when someone opens it.",
       "group": "Collect evidence",
       "tags": [
         "media",
@@ -2583,9 +2581,10 @@
         "publications"
       ],
       "choices": [
-        "Mirrored private attachments or deliberate peer-only storage",
+        "Private or public media",
         "Who can decrypt the selected key group",
-        "Deduplication or randomized encryption"
+        "Deduplication or randomized encryption",
+        "Pin on this device or fetch on open"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -2596,9 +2595,8 @@
       ],
       "sources": [
         "tendriller:docs/tutorial/shared/helpers/lazy-media.mjs",
-        "tendriller:session/attachments.mjs",
-        "tendriller:session/ciphertext-mirror.mjs",
-        "tendriller:scripts/test/attachments.test.mjs",
+        "tendriller:session/log-admission.mjs",
+        "tendriller:scripts/test/lazy-media.test.mjs",
         "tendriller:session/private-publication.mjs",
         "tendriller:session/publication-blobs.mjs",
         "chronolog:packages/peer-session/src/content.ts",
@@ -2607,7 +2605,7 @@
       "path": "cookbooks/store-lazy-peer-media/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/store-lazy-peer-media/COOKBOOK.md. Store compact references in the log, retain private ciphertext on the blind mirror, and fetch verified media only when needed. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/store-lazy-peer-media/COOKBOOK.md. Store compact references in the log, keep the bytes as the page log's content, and fetch verified media only when someone opens it. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "teams-and-cross-log-delegation",

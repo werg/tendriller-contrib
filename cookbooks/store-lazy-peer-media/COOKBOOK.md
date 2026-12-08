@@ -1,50 +1,60 @@
 ---
 id: "store-lazy-peer-media"
 title: "Keep attachments available across devices"
-summary: "Store compact references in the log, retain private ciphertext on the blind mirror, and fetch verified media only when needed."
+summary: "Store compact references in the log, keep the bytes as the page log's content, and fetch verified media only when someone opens it."
 group: "Collect evidence"
 tags: ["media", "content", "p2p", "blobs", "publications"]
-choices: ["Mirrored private attachments or deliberate peer-only storage", "Who can decrypt the selected key group", "Deduplication or randomized encryption"]
+choices: ["Private or public media", "Who can decrypt the selected key group", "Deduplication or randomized encryption", "Pin on this device or fetch on open"]
 capabilities: []
 evidence: "explained"
 related: ["capture-reviewed-evidence", "choose-data-model", "publish-coherent-updates"]
-sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.mjs", "tendriller:session/attachments.mjs", "tendriller:session/ciphertext-mirror.mjs", "tendriller:scripts/test/attachments.test.mjs", "tendriller:session/private-publication.mjs", "tendriller:session/publication-blobs.mjs", "chronolog:packages/peer-session/src/content.ts", "chronolog:packages/materializer/src/std/programs/retention.mjs"]
+sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.mjs", "tendriller:session/log-admission.mjs", "tendriller:scripts/test/lazy-media.test.mjs", "tendriller:session/private-publication.mjs", "tendriller:session/publication-blobs.mjs", "chronolog:packages/peer-session/src/content.ts", "chronolog:packages/materializer/src/std/programs/retention.mjs"]
 ---
 
 # Keep attachments available across devices
 
-Put the compact content reference in your row or note. Keep the actual bytes in Chronolog's chunked content store and fetch them when someone opens the attachment. Private attachments retain ciphertext on the blind mirror, so an admitted browser does not need another device or an agent online to retrieve them. Decryption still requires the selected key group's keys.
+Put the compact content reference in your row or note. Keep the actual bytes as the page log's content and fetch them when someone opens the attachment. A put lands on this device at once and on the page's log service at the next sync, so an admitted browser does not need another device or an agent online to read it later. Private media is encrypted under the selected key group: reading it still needs that group's keys, and the log service holds only ciphertext.
 
 ## Save and display media
 
-Use `putMedia` and `mountMediaGallery` from `@tendriller/kit/helpers/lazy-media`. Private media defaults to `durability: 'mirrored'`: the owning session retains an opaque root in `$retention`, saves a durable local upload intent and uploads bounded ciphertext batches. A restart resumes unfinished work. A successful local save means the local copy is durable; **Ready for your other devices** appears only after the mirror acknowledges the complete content graph.
+Use `putMedia` and `mountMediaGallery` from `@tendriller/kit/helpers/lazy-media`. `putMedia` stores the bytes with `session.content.put` and returns a small, JSON-serializable `MediaRef` to save in a reducer input or SQL row.
 
 ```js
 const media = await putMedia(session, file, {
-  visibility: 'private',
-  group: selectedGroup,
-  deduplicate: true,
+  visibility: 'private',   // the default on a private page
+  group: selectedGroup,    // which key group can decrypt it
+  deduplicate: true,       // identical files share chunks; false encrypts each copy apart
 });
 // Save media as a normal reducer input or SQL row field.
 ```
 
-Use `durability: 'peer-only'` deliberately when every durable copy should remain on participating devices. Public blobs use `visibility: 'public'` and expose their contents to anyone who can retrieve them. Match the UI description to this choice.
+Public media (`visibility: 'public'`, the default on a page with a public log) is readable by anyone who can read the page's log. Say so in the UI. `pin: true` (or `pinMedia`) keeps the bytes on this device; otherwise `getMediaBytes` fetches them from this device first and from the log service on a miss, and verifies them against the reference. `createMediaUrlCache` bounds active Blob URLs and revokes them on eviction or teardown.
 
-Large private files can pass a Blob stream through `session.content.put(stream, { visibility: 'private', totalBytes })`; consumers can use `readStream`. Avoid loading an entire recording into memory. `createMediaUrlCache` bounds active Blob URLs and revokes them on eviction or teardown.
+## Show where each item stands
 
-## Keep failures recoverable
+The page owner answers `content.status`, `content.retry` and `content.release` (`contentExtensions` in `@tendriller/core/log-admission`, part of the page's owner extensions). Use them through `mediaStatus`, `retryMedia` and `releaseMedia`; the gallery shows each item's status:
 
-A disconnected upload stays **Saved on this device · upload pending**. Storage exhaustion instead shows **Page storage is full · saved on this device**, with a **Retry upload** action. Write-access failures are also explicit. Retain the local content until upload is acknowledged or the attachment is deliberately released. Do not promise that another device already has the bytes.
+| Status | Meaning | Gallery |
+| --- | --- | --- |
+| `available` | Held here and nothing waits to upload | **Ready for your other devices** |
+| `saved-locally` | Held here; the upload waits for the next sync | **Saved on this device · upload pending** |
+| `storage-full` | The last sync was refused: page storage is full | **Page storage is full · saved on this device**, with **Retry upload** |
+| `access-required` | The last sync was refused: this device may not write | **Upload needs write access · saved on this device**, with **Retry upload** |
+| `unconfirmed` | This device does not hold it | **Availability unconfirmed** |
 
-Each logical attachment has its own `attachmentId`, even when chunks deduplicate. After accepting the domain removal, release that reference with `attachments.release`; the gallery does this through the owner extension. Other references to the same chunks remain retained. A domain write failure should leave the reference available for retry or deliberate cleanup.
+`retryMedia` syncs now and answers the new status. Do not promise another device has the bytes before the status is `available`.
+
+## Remove media
+
+Remove the reference from your domain state first; once that write is accepted, `releaseMedia` unpins the bytes on this device (the gallery's **Remove** does both through its `onRemove`). The log service keeps the log's content for as long as the log keeps it: there is no per-attachment lease to give back, and other references to the same chunks are unaffected.
 
 ## Private publications
 
-Private releases use the publication retention path rather than ordinary attachment leases. Their files use peer-only content writes and one publication root set. Group rotation rewraps retained release keys while preserving revision and ciphertext; it does not require the former publisher online. Keep publication rollback and historical recovery in `session/private-publication` and `session/publication-blobs`.
+Private releases keep their files as private content on the page log, one tree per release, sealed under the key group's epoch key (`session/private-publication`, `session/publication-blobs`). Group rotation rewraps retained release keys while preserving revision and ciphertext; it does not require the former publisher online.
 
 ## Verify
 
-1. Save a private file offline, restart its owner, reconnect and verify the upload resumes and a second admitted device reads identical bytes.
-2. Force a quota failure; verify the local copy remains readable, storage exhaustion is explained, and retry succeeds after space is available.
-3. Retain identical content under two attachment IDs; releasing one must leave the other available.
-4. Check that the blind mirror sees opaque references and ciphertext, and that unauthorized writers cannot upload unrelated nodes through an attachment lease.
+1. Save a private file offline, restart, reconnect and verify the status moves from **upload pending** to **Ready for your other devices**, and a second admitted device reads identical bytes.
+2. Force a quota failure; verify the local copy stays readable, **Page storage is full** is shown, and **Retry upload** succeeds once space is available.
+3. Remove an item and verify its reference leaves the domain state before the bytes are unpinned here.
+4. Check that a device outside the selected key group can fetch the ciphertext but not decrypt it, and that public media says it is public.
