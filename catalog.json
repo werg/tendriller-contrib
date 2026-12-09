@@ -400,6 +400,8 @@
         "tendriller:scripts/test/browser/home-access.test.mjs",
         "tendriller:scripts/test/browser/home-setup.test.mjs",
         "tendriller:scripts/test/log-page.test.mjs",
+        "tendriller:docs/VERIFIED_CHECKPOINTS.md",
+        "tendriller:docs/OPERATIONS.md",
         "tendriller:server/test/central-access.public.test.ts",
         "chronolog:packages/peer-session/src/log-application.ts",
         "chronolog:packages/peer-session/src/datalog-authority.ts",
