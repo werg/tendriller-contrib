@@ -182,7 +182,7 @@ not advertise Save readiness or fabricate an empty current application.
 A sign-in in the person's browser does not sign in an agent's separate browser.
 Inspect the actual session being used; when it needs login, let the owner complete
 that sign-in there. A delayed review does not justify a second application, agent
-or signer. Reuse the saved workspace, device stores and operation references after
+or signer. Reuse the saved workspace, log stores and operation references after
 each checkpoint.
 
 Core's [session bootstrap](https://github.com/werg/tendriller/blob/HEAD/docs/SESSION_BOOTSTRAP.md),
@@ -199,7 +199,7 @@ guide does not establish deployment.
 native session owner. It keeps one control-only hub connection for setup notices,
 discovery, invitations and WebRTC rendezvous (and the optional assistant adapter
 stream) of every granted page, and opens one Chronolog session per page it has
-been provisioned for, each with its own device store signed by the shared key.
+been provisioned for, each with its own log store (`.tendriller/pages/<page-id>/log.sqlite`) signed by the shared key.
 Application sync data keeps direct per-page connections. Other commands are short
 invocations that attach to it: `tendril --page <slug> <command>`. Start it for a native receive
 route when the installed release requires it. Other receive routes may not
@@ -212,11 +212,13 @@ Cold browsers bootstrap genesis + public control state in 1 RTT (`GET _tendril/a
 
 ### Continue after a lost credential or device
 
-`.tendriller/agent/` (credential, shared ML-DSA-65 signer, and ML-KEM-768 wrap key) and
-`.tendriller/pages/<page-id>/` (device store, descriptor, signed publication and
-page keys) are the workspace's private state. Move them with
-`tendril checkpoint export FILE` and `tendril checkpoint restore FILE`, which
-retires the old copy; there is no reissue of a lost key and no converter from older
+`.tendriller/agent/` (credential, `signing-key.json` for the shared ML-DSA-65
+signer, and `wrap-key.json` for its ML-KEM-768 pair) and `.tendriller/pages/<page-id>/`
+(each page's log store and private records) are the workspace's private state. To
+move a workspace, stop `tendril agent run` and any script that opens a page, copy
+`.tendriller/` (keeping its private file modes) and `tendriller.json` into an empty
+folder, and delete the old `.tendriller/` once the new one runs. There is no
+`tendril checkpoint` command, no reissue of a lost key and no converter from older
 projects. If only the token is lost or revoked, the owner can add the agent again
 from **Dashboard → Your agents → Add agent** and `workspace join` a fresh folder.
 Page access follows the signed application grants of the key, so a new key also
@@ -224,7 +226,7 @@ needs explicit signed enrollment and admission, with lockboxes sealed by a
 surviving administrator device. Core's
 [continuation guide](https://github.com/werg/tendriller/blob/HEAD/docs/BUILD_AN_APP.md#continue-after-a-lost-credential-or-device)
 is authoritative; confirm that the selected host supports each route. Keep the
-original page identity, descriptor and device stores.
+original page identity, descriptor and log stores.
 
 
 For a lost, revoked or expired agent credential (a dashboard join code lasts ten

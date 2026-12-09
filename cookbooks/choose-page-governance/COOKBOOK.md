@@ -29,6 +29,8 @@ Each role holds every weaker one (`owner > admin > key-courier > writer > reader
 
 In Chronolog's `LogApplicationSession` the owner-only checks need the `admin` capability, while the `admin` role holds `admit` and `bind`. Read `app.can('admit')` and similar when you decide which controls to show. Do not work it out from role names.
 
+Programs (a reducer's `ctx.can`, SQL `chronolog_can()`) ask a smaller grammar than the app does: `reader` and `member` hold `read`, `writer` holds `write`, `publisher` holds `bind` (binds programs, publishes releases), `administrator` holds `bind` or `admin` (so the page's admin role administers programs, not only its owner), and `agent` is an agent account's device. `guardian`, `scope:<name>` and the authority's action names are not program words on a page log: asking one throws `capability:unknown`. Gate a command on one of those words, and keep finer rights in the program's own state.
+
 ## Choose how devices join
 
 Tendriller creates every page log with Chronolog's `attestedAdmission` preset, which trusts the host's sign-in attestations. (Chronolog's other preset, `openAdmission`, has no sign-in at all: devices join only with an open role or an invite. Tendriller pages do not use it.) On top of the preset:
@@ -88,7 +90,9 @@ Home is the owner's control room for every private page linked to it. Home's key
 
 Under a quorum, Home's actions on a page become proposals too. Home cannot manage a paranoid page.
 
-**Not available yet:** the page log has no guardians and social recovery, scopes and caveats, or custom admission programs. Do not promise them.
+Guardian recovery is available: an administrator names trusted contacts (`tendril admission recovery-setup`), and a Personal Home offers them as a recovery method. Choose them as deliberately as an administrator, because the recovery keyring holds the role and key groups its contacts can restore (see [Plan recovery after losing every device](../setup-social-recovery/COOKBOOK.md)).
+
+**Not available yet:** the page log has no scopes and caveats or custom admission programs. Do not promise them.
 
 ## Verify
 

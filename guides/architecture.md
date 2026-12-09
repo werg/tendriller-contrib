@@ -25,11 +25,11 @@ state operation, for example, does not decide a team's approval or access policy
 
 The [multi-participant reference](../cookbooks/coordinate-participants/COOKBOOK.md)
 is the current composition for shared conversation and guarded agent work. It
-imports the maintained optional core collaboration module and Chronolog's public
-owner facade. Its independent views, review policy and qualification runner stay
-in Contrib. The underlying ownership, identity, routing, claim guards and
-operation-reference primitives stay in the public packages; applications use
-those primitives for conversation and task-board behavior.
+models requests, claims and results as an ordinary reducer on the page log, which
+records each write's signer and `opId`. Its review policy stays in Contrib. The
+underlying ownership, identity, routing and operation-reference primitives stay in
+the public packages; applications use those primitives for conversation and
+task-board behavior.
 
 A core improvement should include its behavior across the relevant browser,
 service, SDK, and tools surfaces, meaningful failure tests, and an exact source

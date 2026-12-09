@@ -57,9 +57,15 @@ before coalescing. A payload's `runId` alone cannot establish this identity.
 
 The default peer signal policy reaches connected neighbors. A bootstrap may
 explicitly select bounded application delivery for multi-hop peers; that policy
-does not change the channel into a durable log. The current
-[multi-participant consumer](../coordinate-participants/checks/README.md) exercises
-two same-topic runs over that authenticated application route.
+does not change the channel into a durable log. The
+[multi-participant reference](../coordinate-participants/COOKBOOK.md) uses one
+such stream per agent run for disposable progress, and keeps the durable result
+in the page log.
+
+Chronolog's `connectLogPeer` and `connectNativeLogPeer` open direct WebRTC links
+between a page log's members, with ML-DSA-65 signed, nonce-bound signalling carried
+over the log's signals. Tendriller's page runtime does not wire them yet, so a page's
+devices reach each other through the host.
 
 For chunked previews, a missing chunk means the preview is incomplete. Include a
 stream/request ID and chunk index, detect gaps, and replace the preview from the

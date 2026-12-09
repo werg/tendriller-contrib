@@ -72,6 +72,7 @@ Home is a private page log too. A new device of the account opens it through cen
 
 - **Sign in and it opens** (recommended): the host keeps a copy of the recovery code, opened only to a signed-in device of the account on Home's log. The service could open Home.
 - **Only I hold the key**: a synced passkey copy or a saved recovery code (**Copy code**, then **I saved my code**). Lose both and nobody can recover Home.
+- **Trusted contacts** (added on top of either): other Tendriller accounts the owner names, any M of N of whom can restore Home after a one-day wait that any of the owner's devices can cancel (see [Plan recovery after losing every device](../setup-social-recovery/COOKBOOK.md)). Without them, losing both the passkey and the code means nobody can recover Home.
 
 The code derives `keyring:recovery`, a member of Home's owner-only `access` group (no agents), and `homeRecovery.open|openHosted|openPasskey` takes the keys sealed to it. A new code retires the old keyring and its copies. On an approval-required Home the code stays private (no account or passkey copy, `HOME_RECOVERY_PRIVATE_ONLY`). Its keyring is an owner there, so the code approves its own waiting device with the account's role and opens Home with nobody online.
 

@@ -77,34 +77,38 @@ The host's participant transport accepts signed authority, discovery, introducti
 ## Publish through a running native owner
 
 A UI-only release does not require stopping a compatible native owner and
-disconnecting its listeners. Use the existing local attachment with publication
-granted to it: the agent program's one local terminal binding carries the
-ordinary application capabilities and `publish`, not `ownerAdmin`, and is reused
-on restart and never broadened. No broader administrative attachment is needed for
-a UI-only release. The agent's shared signer still needs its signed publisher
-grant in the page application; local attachment access alone does not supply it.
-Publish with `tendril --page <slug> publish`. Browser-first publication before the
-first owner sign-in does not need the agent program: the workspace's one shared
-signer signs under the prepared publisher policy.
+disconnecting its listeners. Use the existing local attachment: the agent
+program's one local terminal binding carries the ordinary application
+capabilities, `extensions`, `admission` and `publish`, not `ownerAdmin`, and is
+reused on restart and never broadened. The binding only exposes the API: the
+page log's roles still authorize each act, so a release needs the log's `bind`
+capability (owners and admins hold it). A denied action names the capability this
+terminal was not granted (`ENDPOINT_CAPABILITY_FORBIDDEN`). A workspace created
+before a capability was added keeps its old policy; to take the current one,
+stop `tendril agent run`, delete `.tendriller/agent/attach.json` and the
+`local-terminal` entry of `.tendriller/agent/owner/bindings.json`, then start it
+again. Publish with `tendril page publish <slug> [--branch NAME]`, which builds
+the page, stores its files with the host and states the release through the
+running agent program. Browser-first publication before the first owner sign-in
+does not need the agent program: the host serves the deploy as the page's
+bootstrap release.
 
 ```sh
-tendril --page notes publish ./pages/notes/dist --operation reviewed-ui-001
-tendril --page notes publication-operation reviewed-ui-001
+tendril page publish notes
 tendril --page notes publication
 ```
 
-On an uncertain reply, inspect the original operation and retry the same reviewed
-file graph and operation ID through the same application and binding. Publication
-IDs are scoped by application and binding, as command IDs are. The signed payload
-may return a full namespaced operation ID; keep it opaque. The original
-short ID and returned full ID identify that binding's same operation, not work
-belonging to another agent. A new graph or reviewed predecessor needs a new ID.
+A release is a `release` fact on the page log, and the host serves it once the
+log settles it; it settles before `page publish` returns. `publication` lists the
+log's releases and routes. `page publish` does not state a release again when the
+branch's tree root is unchanged.
 
-Old bindings without `publish` remain restricted: have the owner deliberately
-provision the intended scope rather than widening a retained policy, exposing
-the signer or falling back to a second owner process. Credential rotation retains
-the stable binding's namespace; revoked bindings cannot publish or recover access
-by restarting. Do not grant publication to an ordinary assistant as a side effect.
+On an uncertain reply, keep the agent program running, read the releases the log
+lists, and run `page publish` again if the one you meant to publish is missing:
+it sends the same files and states the release only when the tree root is not
+already the branch's current one. A settled release and the host serving it are
+separate observations. The CLI has no `publication-operation`, `publication-history`
+or `publication-rollback` commands, and no peer pins older releases' files yet: to go back, republish an earlier tree with `tendril page publish`.
 
 Use a matching qualified core/session composition containing this scoped attach
 path. Publication acceptance, current host selection and a browser loading the

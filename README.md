@@ -23,16 +23,14 @@ component library, complete starter catalog, or application schema.
 ## Build a workspace with people and independent agents
 
 Start with [Coordinate people, views and agent runs](cookbooks/coordinate-participants/COOKBOOK.md)
-for a shared application with several tabs, devices or agents. Its board and
-discussion views consume the maintained optional `@tendriller/core/collaboration`
-module: one retained browser signer with per-tab Workers, independent local drafts,
-addressed requests, exclusive claims, frozen contribution slots, guarded synthesis
-and revisable materialized outcomes. The reference includes browser owner/bootstrap templates
-and a [packed collaboration check](cookbooks/coordinate-participants/checks/README.md)
-that runs against the exact public archives.
+for a shared application with several tabs, devices or agents. Coordination is
+ordinary application state: a reducer bound to a topic of the page log records the
+addressed requests, exclusive claims, frozen contribution slots and results under
+each write's actual signer (`tx.author`, `tx.opId`), with one retained browser
+signer, per-tab Workers and independent local drafts on the client side. Tendriller
+ships no separate collaboration module.
 
-The reference's native evidence and the browser owner's qualification are
-separate records. An agent's label, a connected route and active reasoning are
+A reducer sketch and a browser owner's qualification are separate records. An agent's label, a connected route and active reasoning are
 separate facts. Choose explicit claim and completion policies before starting
 external work; shared data does not make that work exactly once.
 
@@ -165,7 +163,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 - [Encrypt topics and rows with key groups, and scale group rotation](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md) — Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require ML-KEM-768 key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets.
 - [Open a private page on a new device with nobody else online](cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md) — Give a newly admitted device the page keys without waiting for another member: central access (the host's key, on by default), the owner's Home, an invite link that carries the keys, a passkey keyring, or a Home recovery code, and say honestly who could read the page with each.
-- [Plan recovery after losing every device, and say what trusted contacts can do today](cookbooks/setup-social-recovery/COOKBOOK.md) — Choose how a person gets back into private pages after total device loss: the host's central access, Home recovery (account copy, passkey or code), a trusted co-admin who seals the keys, or an M-of-N quorum for governance. Threshold guardian recovery (contacts holding key shares) is not available on the page log, so never offer it.
+- [Plan recovery after losing every device, with trusted contacts or without them](cookbooks/setup-social-recovery/COOKBOOK.md) — Choose how a person gets back into private pages after total device loss: the host's central access, Home recovery (account copy, passkey or code), trusted contacts (any M of N Tendriller accounts restore Home after a day's wait that the owner's devices can cancel, and never see the data), a trusted co-admin who seals the keys, or an M-of-N quorum for governance.
 
 ### Build and evolve
 
@@ -195,12 +193,12 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 ### Coordinate participants
 
-- [Teams, directory URLs, and access through Home](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md) — Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal or team Home (which follows its team's host roster) publishes its people's page roles as a signed delegation view; each linked page log imports it, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.
+- [Teams, directory URLs, and access through Home](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md) — Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. Removals reach pages before the removal request returns, the host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.
 
 ### Coordinate people and tools
 
 - [Connect an application to an assistant and choose a fallback](cookbooks/connect-chatgpt/COOKBOOK.md) — Keep application state in Chronolog while combining account-linked hosted MCP tools, on-demand event catch-up, explicit card actions, and retained local-agent routes.
-- [Coordinate people, views and independent agents](cookbooks/coordinate-participants/COOKBOOK.md) *(runnable snippets)* — Use per-tab Workers, independently admitted signers and guarded contribution slots to coordinate people, views and agent runs.
+- [Coordinate people, views and independent agents](cookbooks/coordinate-participants/COOKBOOK.md) — Coordinate people, views and agent runs as an ordinary reducer on the page log: per-tab Workers, independently admitted signers, addressed requests, fenced claims and frozen contribution slots.
 - [Federate queries across multiple pages from Hosted MCP or a local agent](cookbooks/query-across-pages/COOKBOOK.md) — Introspect live chronolog-db schemas and run parallel read-only SQL or declared queries across several pages with strict per-page capability isolation.
 - [Steer a running agent session from its page](cookbooks/steer-an-agent-session-remotely/COOKBOOK.md) — Route chat, voice, quick actions and approvals from a session page into the running Claude Code, Codex or Antigravity session, and be honest about when they arrive.
 

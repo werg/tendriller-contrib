@@ -19,7 +19,7 @@ In Chronolog, application logic and database schema live directly inside the log
 
 Prefer `defineReducer` (`chronolog/reducer`) for small, bounded JSON/KV topics and `defineSqlReducer` (`chronolog/sqlite-helpers`) or `chronolog/sql` for SQL topics. Put any collection that grows in SQLite: a topic's JSON state crosses the VM boundary whole and is re-hashed on every op, so copying a growing collection per op slows every write and every replay.
 - Inputs (`state`, `tx`, `ctx.config`, `ctx.topic()`) are deep-frozen per invocation so accidental mutation cannot leak.
-- Check capabilities monotonically via `ctx.can('writer')` / `ctx.can('scope', tx.author, { scope })` on top of fail-closed `$admission.authorize()`.
+- Check capabilities monotonically via `ctx.can('writer')` (and `ctx.can('scope:<name>', tx.author)` on a log whose `$admission` grants scopes; a page log has none, so `scope:<name>` fails there as `capability:unknown`) on top of fail-closed `$admission.authorize()`.
 - Reject domain-invalid requests cleanly with `ctx.reject('code', 'detail')` so callers distinguish intentional business rejections from unexpected `reducer:crash` bugs.
 
 ## Package larger reducers deterministically
@@ -54,9 +54,9 @@ attestation envelope, but `$builders` and `$admission` retain different trust
 policies. Verify the pinned computation independently before using a claimed output. A trusted builder is not automatically a trusted history signer.
 
 Structured derivation inputs are canonical CAS nodes with explicit child hashes
-in `CasNode.links`. Replay history (`chronolog-history/v3`) shares unchanged
+in `CasNode.links`. Replay history (`chronolog-history/v4`) shares unchanged
 256-way buckets and keeps original signed bodies in separate binary nodes.
-Execution state (`chronolog-exec/v3`) stages only dirty buckets at commit points;
+Execution state (`chronolog-exec/v4`) stages only dirty buckets at commit points;
 its receipt and handle lookups do not require the old signed stream. Reducers
 still receive their normal logical values. Arbitrary strings grant neither
 resource retention nor access.
@@ -83,7 +83,7 @@ LIMIT ?`) and a separate count, as the notes template's `notes` query does
 ## Always dry-run candidate reducers and simulate edits first
 
 - **Dry-run module upgrades:** Before publishing any custom ES Module to `$reducers`, run `dryRunReducerModule` (from `shared/helpers/live-evolution.mjs`) or `dryRunReducerUpgrade` (`@chronolog/peer-session/kernel`) in an ephemeral in-memory QuickJS-NG + SQLite-CAS sandbox to verify syntax, exports, imports, and sample execution.
-- **Simulate live transactions:** Use `session.simulate({ updates })` (`tendril simulate` answers `session_command_unported` on a page log until log forks return) to preview any command, migration, or RLS policy change against live state—including `$seals` and `$admission.verify()`—without signing or mutating the log.
+- **Simulate live transactions:** Use `session.simulate({ updates })` (`tendril simulate <topic> <json>` does the same on a page log) to preview any command, migration, or RLS policy change against live state—including `$seals` and `$admission.verify()`—without signing or mutating the log.
 
 ## Lock finished rules selectively with kernel-enforced `$seals`
 

@@ -366,7 +366,7 @@
         "admission"
       ],
       "choices": [
-        "Private page or public page (and which open roles)",
+        "Private page or public page (and which access level)",
         "Admit signed-in accounts directly or require approval",
         "Roles alone or an M-of-N quorum for access changes",
         "Ordinary mode or paranoid mode"
@@ -687,7 +687,7 @@
     {
       "id": "coordinate-participants",
       "title": "Coordinate people, views and independent agents",
-      "summary": "Use per-tab Workers, independently admitted signers and guarded contribution slots to coordinate people, views and agent runs.",
+      "summary": "Coordinate people, views and agent runs as an ordinary reducer on the page log: per-tab Workers, independently admitted signers, addressed requests, fenced claims and frozen contribution slots.",
       "group": "Coordinate people and tools",
       "tags": [
         "collaboration",
@@ -702,8 +702,7 @@
         "Durable outcome or disposable progress"
       ],
       "capabilities": [
-        "Chronolog application session",
-        "Tendriller collaboration module"
+        "Chronolog application session"
       ],
       "related": [
         "run-a-peer-application",
@@ -713,16 +712,16 @@
         "observe-long-running-process"
       ],
       "evidence": "explained",
-      "path": "cookbooks/coordinate-participants/COOKBOOK.md",
-      "runnable": true,
-      "snippets": [
-        "cookbooks/coordinate-participants/snippets/bootstrap.mjs",
-        "cookbooks/coordinate-participants/snippets/review-workspace.mjs",
-        "cookbooks/coordinate-participants/snippets/reviewer-cli.mjs",
-        "cookbooks/coordinate-participants/snippets/reviewer.mjs",
-        "cookbooks/coordinate-participants/snippets/worker.mjs"
+      "sources": [
+        "tendriller:docs/MULTIPARTICIPANT.md",
+        "tendriller:docs/STATE_MODELS.md",
+        "chronolog:packages/materializer/src/std/programs/reducer.mjs",
+        "chronolog:packages/materializer/src/std/programs/schema.mjs"
       ],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/coordinate-participants/COOKBOOK.md. Use per-tab Workers, independently admitted signers and guarded contribution slots to coordinate people, views and agent runs. Reading this cookbook does not install software or activate a trusted capability."
+      "path": "cookbooks/coordinate-participants/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/coordinate-participants/COOKBOOK.md. Coordinate people, views and agent runs as an ordinary reducer on the page log: per-tab Workers, independently admitted signers, addressed requests, fenced claims and frozen contribution slots. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "detect-meaningful-changes",
@@ -781,6 +780,7 @@
         "evolve-live-schema-and-reducers"
       ],
       "sources": [
+        "tendriller:session/log-public-source.mjs",
         "tendriller:docs/SELF_HOSTED_SOURCE.md",
         "tendriller:contract/source.mjs",
         "tendriller:tools/cli/lib/source-git.mjs",
@@ -1390,6 +1390,7 @@
         "chronolog:packages/peer-session/src/settled-view.ts",
         "chronolog:packages/peer-session/src/effect-release.ts",
         "chronolog:packages/peer-session/src/effect-delivery.ts",
+        "chronolog:packages/peer-session/src/effects-program.ts",
         "tendriller:docs/design/REDESIGN.md",
         "chronolog:packages/kernel/src/consensus-state.ts"
       ],
@@ -2365,12 +2366,13 @@
     },
     {
       "id": "setup-social-recovery",
-      "title": "Plan recovery after losing every device, and say what trusted contacts can do today",
-      "summary": "Choose how a person gets back into private pages after total device loss: the host's central access, Home recovery (account copy, passkey or code), a trusted co-admin who seals the keys, or an M-of-N quorum for governance. Threshold guardian recovery (contacts holding key shares) is not available on the page log, so never offer it.",
+      "title": "Plan recovery after losing every device, with trusted contacts or without them",
+      "summary": "Choose how a person gets back into private pages after total device loss: the host's central access, Home recovery (account copy, passkey or code), trusted contacts (any M of N Tendriller accounts restore Home after a day's wait that the owner's devices can cancel, and never see the data), a trusted co-admin who seals the keys, or an M-of-N quorum for governance.",
       "group": "Access and identity",
       "tags": [
         "recovery",
         "guardians",
+        "trusted-contacts",
         "home",
         "quorum",
         "keys",
@@ -2378,8 +2380,9 @@
         "ux"
       ],
       "choices": [
-        "Which route restores access: the host's sign-in key, Home, a passkey or code, a trusted co-admin, or nothing",
-        "Home recovery kept by the account, a passkey, or a code only",
+        "Which route restores access: the host's sign-in key, Home, a passkey or code, trusted contacts, a trusted co-admin, or nothing",
+        "Home recovery kept by the account, a passkey, a code, or trusted contacts",
+        "Trusted contacts: which people, and how many of them must agree (two of three suggested)",
         "Roles alone or an M-of-N quorum of co-owners for access changes",
         "A paranoid page that accepts losing every approved device means losing the page"
       ],
@@ -2400,32 +2403,37 @@
         "tendriller:session/log-home.mjs",
         "tendriller:session/log-home-keyring.mjs",
         "tendriller:session/home-link.mjs",
+        "tendriller:session/log-recovery.mjs",
+        "tendriller:session/log-home-guardians.mjs",
         "tendriller:session/log-central-access.mjs",
         "tendriller:session/log-admission.mjs",
         "tendriller:session/log-governance.mjs",
         "tendriller:server/src/central-access.ts",
         "tendriller:server/src/home-recovery.ts",
+        "tendriller:server/src/home-guardians.ts",
         "tendriller:docs/tutorial/shared/helpers/home-recovery.mjs",
-        "tendriller:docs/tutorial/shared/helpers/social-recovery.mjs",
-        "tendriller:docs/tutorial/shared/ui/recovery-panel.mjs",
+        "tendriller:docs/tutorial/shared/ui/trusted-contacts.mjs",
         "tendriller:docs/tutorial/templates/home/dashboard.mjs",
         "tendriller:tools/cli/lib/session.mjs",
         "tendriller:tools/cli/lib/page-lifecycle.mjs",
         "tendriller:test/e2e/page-restore.spec.ts",
         "tendriller:scripts/test/log-page.test.mjs",
         "tendriller:scripts/test/home-page-access.test.mjs",
+        "tendriller:scripts/test/home-guardians.test.mjs",
         "tendriller:scripts/test/browser/home-recovery.test.mjs",
+        "tendriller:scripts/test/browser/trusted-contacts.test.mjs",
         "tendriller:server/test/central-access.public.test.ts",
+        "tendriller:server/test/home-guardians.public.test.ts",
+        "chronolog:docs/ARCHITECTURE.md",
         "chronolog:packages/peer-session/src/log-application.ts",
         "chronolog:packages/peer-session/src/log-session.ts",
         "chronolog:packages/peer-session/src/datalog-authority.ts",
-        "chronolog:packages/peer-session/src/social-recovery.ts",
         "chronolog:packages/peer-session/src/log-restore.test.ts"
       ],
       "path": "cookbooks/setup-social-recovery/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/setup-social-recovery/COOKBOOK.md. Choose how a person gets back into private pages after total device loss: the host's central access, Home recovery (account copy, passkey or code), a trusted co-admin who seals the keys, or an M-of-N quorum for governance. Threshold guardian recovery (contacts holding key shares) is not available on the page log, so never offer it. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/setup-social-recovery/COOKBOOK.md. Choose how a person gets back into private pages after total device loss: the host's central access, Home recovery (account copy, passkey or code), trusted contacts (any M of N Tendriller accounts restore Home after a day's wait that the owner's devices can cancel, and never see the data), a trusted co-admin who seals the keys, or an M-of-N quorum for governance. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "share-live-signals",
@@ -2519,7 +2527,6 @@
         "chronolog:packages/peer-session/src/observations.ts",
         "chronolog:packages/peer-session/src/sharing.ts",
         "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md",
-        "tendriller:scripts/examples/verified-sharing.mjs",
         "chronolog:docs/VERIFIED_SHARING.md",
         "chronolog:packages/peer-session/src/key-groups.ts",
         "chronolog:packages/peer-session/src/authority.ts",
@@ -2653,7 +2660,7 @@
     {
       "id": "teams-and-cross-log-delegation",
       "title": "Teams, directory URLs, and access through Home",
-      "summary": "Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal or team Home (which follows its team's host roster) publishes its people's page roles as a signed delegation view; each linked page log imports it, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.",
+      "summary": "Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. Removals reach pages before the removal request returns, the host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.",
       "group": "Coordinate participants",
       "tags": [
         "teams",
@@ -2693,6 +2700,8 @@
         "tendriller:server/test/home-delegation.public.test.ts",
         "tendriller:session/log-admission.mjs",
         "tendriller:server/src/teams.ts",
+        "tendriller:server/src/team-roster.ts",
+        "tendriller:scripts/bench/home-scale.mjs",
         "tendriller:server/src/access.ts",
         "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md",
         "chronolog:docs/ARCHITECTURE.md",
@@ -2703,7 +2712,7 @@
       "path": "cookbooks/teams-and-cross-log-delegation/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/teams-and-cross-log-delegation/COOKBOOK.md. Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal or team Home (which follows its team's host roster) publishes its people's page roles as a signed delegation view; each linked page log imports it, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/teams-and-cross-log-delegation/COOKBOOK.md. Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. Removals reach pages before the removal request returns, the host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "test-adaptive-page",
@@ -2884,6 +2893,7 @@
         "run-a-peer-application"
       ],
       "sources": [
+        "tendriller:session/log-public-source.mjs",
         "tendriller:session/upstream.mjs",
         "tendriller:session/upstream-proof.mjs",
         "tendriller:session/publication.mjs",

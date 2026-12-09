@@ -144,19 +144,20 @@ they do not prove unbounded liveness under arbitrary network or Byzantine behavi
 
 For an irreversible delivery, record the release decision in the owning
 application using `effectReleaseProgram()` and read it through the qualified
-settled capture via `createSessionEffects()` + `createEffectDispatcher()`
-(`@tendriller/core/collaboration/effects` or `@chronolog/peer-session/effects`).
-On Tendriller private pages (`privateLog: true, privateReducers: true`),
-`createPageGenesis` keeps the sealed effect release binding and its reducer seal
-in public genesis automatically while keeping your domain reducers private:
+settled capture via `createSessionEffects()` + `createEffectDeliverySupervisor()`
+(both from `@chronolog/peer-session/effects`; Tendriller's own
+`@tendriller/core/collaboration/effects` module and its `createEffectDispatcher`
+are gone).
+On a v2 application log, compose the sealed effects program into genesis
+and keep your domain reducers private:
 
 ```js
 import {
   effectReleaseProgram,
   createSessionEffects,
-  createEffectDispatcher,
+  createEffectDeliverySupervisor,
   effectPayloadDigest,
-} from '@tendriller/core/collaboration/effects';
+} from '@chronolog/peer-session/effects';
 
 const fx = effectReleaseProgram({
   format: 'chronolog-effect-program/v1',
@@ -166,9 +167,10 @@ const fx = effectReleaseProgram({
 });
 // Spread ...fx.imports / ...fx.topics / seals: fx.seals with executionEnvironment: 'on-log' and consensus.
 const effects = createSessionEffects(session);
+const delivery = createEffectDeliverySupervisor({ store, owner: effects.owner, sink });
 const checked = await effects.release(effectId);
 if (checked.kind === 'released') {
-  await dispatcher.execute({ release: checked.release });
+  await delivery.execute({ release: checked.release });
 }
 ```
 
@@ -222,8 +224,8 @@ await (await session.admission.schedulePolicy({
 | `merkle-anchor` | A Merkle inclusion proof under a root signed by `anchorSigners` or listed in `trustedRoots`. |
 | `pinned-checkpoint` | A fixed `{ closedThroughMs, stateRoot, historyDigest, includedOpIds }` written into the schedule. |
 
-On a page log the sequencer settles every write, and `tendril admission schedule` answers
-`session_command_replaced`: read an operation's `finalized` state with `tendril operation <id>`.
+On a page log the sequencer settles every write, and the CLI has no `admission schedule` command:
+read an operation's `finalized` state with `tendril operation <id>`.
 Seal `$admission.schedule` as `append-only` with `$seals` when nobody should be
 able to rewrite past policy (see [Seal rules](../seal-rules-and-enforce-invariants/COOKBOOK.md)).
 
@@ -266,8 +268,8 @@ receipt, revision, deduplication and epoch-counter maps. The derivation is
 `kind: 'checkpoint'` and binds that exact context; a build-purpose signature does
 not authorize a checkpoint. The exact signed history is a shared map keyed by
 operation hash, so successive manifests reuse unchanged subtrees. Every replica, and the blind host, evaluates
-it with the same `$admission.admit()`. On a page log, `tendril admission close|notarize|submit`
-answer `session_command_replaced`: the log's sequencer settles each write, and
+it with the same `$admission.admit()`. On a page log, the CLI has no `admission close|notarize|submit`
+commands: the log's sequencer settles each write, and
 `tendril operation <id>` shows when it is final. A new device can start
 from a matching derivation-backed checkpoint with
 `session.admission.bootstrapFromCheckpoint(evidence, snapshot)` and replay only
