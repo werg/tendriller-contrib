@@ -123,7 +123,6 @@
         "tendriller:runtime/src/device.ts",
         "tendriller:server/src/log-service.ts",
         "tendriller:server/node-service.mjs",
-        "tendriller:docs/design/CUTOVER.md",
         "tendriller:docs/design/HOME_KEYRING.md",
         "tendriller:docs/MEMBERSHIP.md",
         "tendriller:docs/MULTI_TAB.md",
