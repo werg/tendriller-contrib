@@ -8,7 +8,7 @@ choices: ["Open history vs scheduled checkpoints vs on-log source settlement con
 capabilities: []
 evidence: "explained"
 related: ["guard-crdt-assumptions", "choose-page-governance", "work-offline-and-reconnect", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
-sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/peer-session/src/consensus-driver.ts", "chronolog:packages/peer-session/src/consensus-config.ts", "chronolog:packages/authority/src/settlement.ts", "chronolog:packages/peer-session/src/settled-view.ts", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:packages/kernel/src/consensus-state.ts"]
+sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/peer-session/src/consensus-driver.ts", "chronolog:packages/peer-session/src/consensus-config.ts", "chronolog:packages/authority/src/settlement.ts", "chronolog:packages/peer-session/src/settled-view.ts", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:packages/peer-session/src/effects-program.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:packages/kernel/src/consensus-state.ts"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline
@@ -170,6 +170,22 @@ const checked = await effects.release(effectId);
 if (checked.kind === 'released') {
   await dispatcher.execute({ release: checked.release });
 }
+```
+
+On a page log (`LogApplicationSession`), the same model runs without genesis
+composition: the page program names the effect with `ctx.effectId(slot)` and
+records its intention, `bindLogEffects(app, config)` binds and seals the effects
+program beside it (the config is its binding's `ctx.config`), and releases come
+from the log's final prefix:
+
+```js
+import { bindLogEffects, createTransactionalEffectSink } from '@chronolog/peer-session/effects';
+
+await bindLogEffects(app, { format: 'chronolog-effect-program/v1',
+  source: { topic: 'orders', query: 'intention' }, capability: 'administrator', destinations: ['provider'] });
+await app.effects().request({ effectId, payloadDigest, destination: 'provider' });
+// After the release is final: one bounded, resumable pass with durable delivery records
+await app.deliverEffects({ sink });
 ```
 
 The receiving system still needs stable effect identity and atomic deduplication
