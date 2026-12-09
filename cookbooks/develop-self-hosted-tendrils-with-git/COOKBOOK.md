@@ -8,7 +8,7 @@ choices: ["Local coding agent with git-remote-tendril or git-less MCP source too
 capabilities: []
 evidence: "explained"
 related: ["produce-pages-from-templates", "remix-and-snapshot-apps", "publish-coherent-updates", "evolve-live-schema-and-reducers"]
-sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts"]
+sources: ["tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts"]
 ---
 
 # Develop self-hosted Tendrils with Git, two-way GitHub mirror, or MCP source tools
@@ -38,8 +38,8 @@ If `worker.mjs` is omitted, the declarative build generates the standard 1-line 
 
 ```sh
 git clone tendril://notes ./work/notes         # or: tendril source checkout notes ./work/notes
-# Public openRead pages also support zero-setup read-only clone (state first: the host's state
-# snapshot, then newer ops by sync and archived ones from history segments; never partial):
+# A public page (--access read or higher) also clones read-only without signing in: the helper
+# reads its page log as a visitor (from the latest checkpoint, verifying the sequencer's statements):
 # git clone tendril::https://abc.pages.tendriller.dev/ ./public-copy
 
 cd ./work/notes

@@ -13,7 +13,7 @@ sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_FORKS.m
 
 # Publish public starters with temporary forks
 
-Instead of distributing starter apps only as static GitHub repos, host each starter as a live read-only public Chronolog (`--authority open`, `openRead: true`, `openWrite: false`) with its `source` topic populated and an admin checkpoint sealed.
+Instead of distributing starter apps only as static GitHub repos, host each starter as a live read-only public page (`--access read` at init, or `tendril page access <slug> read` later: anyone reads, a signed-in stranger joins as a reader) with its `source` topic populated. The agent program publishes checkpoints as the page grows, so a visitor's browser starts from the latest one instead of replaying the history. A page created private stays encrypted: to open it to everyone, publish a public copy of it.
 
 Publishing source on the starter's public log serves its built UI from the host. A standard
 source build on a private fork defaults to encrypted publication.
@@ -70,7 +70,9 @@ in place.
 
 ## Live open-write public Tendrils
 
-On public collaborative pages (`openWrite: true`), pass `openWrite: true` to `mountPublicStarterBar`: visitors collaborate directly in the shared public Chronolog while keeping a **Fork my own copy** and **Inspect source** action in the header.
+On public collaborative pages (`--access write`: signed-in visitors write; `write-anonymous`: anyone writes), pass `openWrite: true` to `mountPublicStarterBar`: visitors collaborate directly in the shared public log while keeping a **Fork my own copy** and **Inspect source** action in the header.
+
+Visitors write as **guests**. They never join, and the log keeps no device record per visitor. Each write is signed by the visitor's key and, on `write`, carries the host's sign-in attestation, so programs see `tx.guest.account` (members have no `tx.guest`). Guests send commands only, within the page's guest topics and limits (`tendril page guests <slug> --topics entries --per-account 20`). Moderate with `tendril page ban <slug> account:<id>` and `tendril page withdraw <slug> --by account:<id>`. Withdrawn writes never happened: every device folds the page again without them, the agent program publishes a checkpoint without them, and the service deletes their content. In the reducer, let guests add and change only their own rows (compare `tx.author`), as the notes template does.
 
 ## Directory isolation and retained attachments
 
