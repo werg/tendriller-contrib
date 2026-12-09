@@ -107,8 +107,7 @@ On an uncertain reply, keep the agent program running, read the releases the log
 lists, and run `page publish` again if the one you meant to publish is missing:
 it sends the same files and states the release only when the tree root is not
 already the branch's current one. A settled release and the host serving it are
-separate observations. The CLI has no `publication-operation`, `publication-history`
-or `publication-rollback` commands, and no peer pins older releases' files yet: to go back, republish an earlier tree with `tendril page publish`.
+separate observations. No peer pins older releases' files yet: to go back, republish an earlier tree with `tendril page publish`.
 
 Use a matching qualified core/session composition containing this scoped attach
 path. Publication acceptance, current host selection and a browser loading the

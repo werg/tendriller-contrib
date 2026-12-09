@@ -892,7 +892,6 @@
       ],
       "sources": [
         "tendriller:docs/MEMBERSHIP.md",
-        "tendriller:session/groups.mjs",
         "tendriller:session/log-groups.mjs",
         "tendriller:docs/tutorial/shared/helpers/visibility.mjs",
         "chronolog:packages/peer-session/src/group-policy.ts",
