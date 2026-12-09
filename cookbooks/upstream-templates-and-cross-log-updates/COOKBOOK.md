@@ -8,7 +8,7 @@ choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
 evidence: exercised
 related: ["publish-coherent-updates", "boot-and-reconnect-private-pages", "run-a-peer-application"]
-sources: ["tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:session/publication.mjs", "tendriller:session/private-publication.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/upstream-merge.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:scripts/publish-official-templates.mjs", "tendriller:scripts/test/upstream-upgrades.test.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/design/CUTOVER.md", "tendriller:docs/PAGE_FORKS.md", "chronolog:packages/peer-session/src/cross-log.ts"]
+sources: ["tendriller:session/log-public-source.mjs", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:session/publication.mjs", "tendriller:session/private-publication.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/upstream-merge.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:scripts/publish-official-templates.mjs", "tendriller:scripts/test/upstream-upgrades.test.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/design/CUTOVER.md", "tendriller:docs/PAGE_FORKS.md", "chronolog:packages/peer-session/src/cross-log.ts"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
@@ -28,14 +28,16 @@ kinds exist:
   `tendriller-home-bundle/v1` manifest at
   `<service>/_tendril/home-bundle/manifest.json`. This is fully supported: a Home
   with no explicit upstream tracks its host's bundle.
-- **Another Tendril page.** Reading its release means reading its page log as an
-  anonymous visitor, which the page log does not offer yet. Following one throws
-  `UPSTREAM_TENDRIL_UNPORTED` (and a reducer package read from its content,
-  `UPSTREAM_CAS_UNPORTED`), and `git clone tendril::<url>` of a page outside the
-  workspace fails with `public_read_unported`. Until that lands, start from an
-  official template by forking it, and read an upstream page only through a
-  workspace that holds it (see [page forks](https://github.com/werg/tendriller/blob/HEAD/docs/PAGE_FORKS.md)).
-  Check the cutover notes before relying on this path.
+- **Another Tendril page (`kind: 'tendril'`).** A public page (`--access read` or
+  higher) is read from its page log without signing in: the reader verifies the
+  sequencer's statements and the authority, takes the branch's release register,
+  and checks every file it fetches against the release's hashes. The release
+  signer must be one the downstream trusts (`trustedSigners`, else
+  `UPSTREAM_SIGNER_UNTRUSTED`). A branch with no release fails with
+  `UPSTREAM_RELEASE_MISSING`, and a private page fails with `UPSTREAM_PRIVATE`
+  (follow it through a workspace that holds it, or publish a public copy). The
+  same public read serves `git clone tendril::<url>` of a page outside the
+  workspace (`page_private` for a private one).
 
 ## Verification boundary
 
@@ -68,8 +70,7 @@ tendril source upstream my-app --check
 ```
 
 `--check` inspects the upstream and reports the status above. `--set` also takes
-`--log-id` to pin a page log. Reading a Tendril-page upstream stops at
-`UPSTREAM_TENDRIL_UNPORTED`.
+`--log-id` to pin a page log (otherwise it is read from the page's address).
 
 ## 2. Mount the in-browser upgrade banner
 
@@ -189,7 +190,7 @@ wires that to `inspectUpstream`:
 - **Not paranoid:** `hint-driven`. The watcher registers a host watch
   (`POST _tendril/upstream/watch`, owner or a managing agent, at most 8 per page)
   and reads `GET _tendril/upstream/hints` once on attach. The host resolves a hint
-  only for a same-host upstream (its own home-bundle manifest, or an `openRead`
+  only for a same-host upstream (its own home-bundle manifest, or a public
   page on the same host); other upstreams produce none, so rely on a check at
   open or the poll. A hint carries `latestRev`, `commitSha`, `treeRoot`,
   `bundleHash` and `version`, and a session may also deliver `upstream_hint`
@@ -209,9 +210,8 @@ every hop (for example official template, team template, project page) and lists
 each downstream page with its status, `ahead` and `behind`, and a recommended
 action: `fast-forward-in-browser`, the `merge-upstream` command above, `none` or
 `inspect`. It reads canonical workspace page records and needs no owner
-attachment. A page whose upstream is another Tendril page appears in the graph
-with an `error` status carrying `UPSTREAM_TENDRIL_UNPORTED` until that upstream is
-readable.
+attachment. A page whose upstream is a private Tendril page this workspace does not hold
+appears in the graph with an `error` status carrying `UPSTREAM_PRIVATE`.
 
 Maintainers publish the official templates with
 `scripts/publish-official-templates.mjs`, which writes a pinned
