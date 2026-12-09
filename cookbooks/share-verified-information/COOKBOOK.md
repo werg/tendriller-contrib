@@ -65,7 +65,7 @@ A query witness can contain decrypted private originals and private content beyo
 
 Authority, outbox and application queries use the same pinned execution and complete disclosed replay. An authority witness includes every public fact that can bind a logical request, including rejected ordinary commands; endorsement-only history cannot establish current authorization. An outbox opening binds an ordinary verified sender query and the selected ciphertext's inclusion path. It adds no independent acceptance rule or private-proof claim. The witness can include other ciphertexts and public resources required by that replay.
 
-Use the unified `risc0-sequence/v1` proof profile only for its qualified `signed-updates` and bounded `records` claims. The former authority-only Rust proof profile is removed. Historical authority receipts are negative-test fixtures, not current authorization evidence. General QuickJS/SQLite execution needs a separately qualified private proof profile. Consult the sequence implementation report and Tendriller implementation ledger for exact image identities and measured verification costs. Unsupported evidence never grants permission, and an unavailable private profile does not justify disclosing a sensitive replay witness.
+Use the unified `risc0-sequence/v1` proof profile only for its qualified `signed-updates` and bounded `records` claims. The former authority-only Rust proof profile and its receipts are removed; an `authority` projection is rejected even when genuine current receipts back it. General QuickJS/SQLite execution needs a separately qualified private proof profile. Consult the sequence implementation report and Tendriller implementation ledger for exact image identities and measured verification costs. Unsupported evidence never grants permission, and an unavailable private profile does not justify disclosing a sensitive replay witness.
 
 ## Verify the whole lifecycle
 
@@ -189,12 +189,14 @@ program and verifier with fresh receipts.
 
 ## Proof fixture qualification
 
-Actual-receipt tests pin a coherent fixture bundle and its compiled verifier by
-hash. Receipts qualified against that verifier do not qualify subsequently
-changed guest source. Rebuilding supported proof programs requires new image pins
-and fresh receipts; never mix independently regenerated witness metadata with
-older linked receipts. Historical authority receipts remain rejection fixtures
-after retirement of that proof profile.
+Actual-receipt tests pin a coherent fixture bundle, the guest images that
+proved it and its compiled verifier by hash. Receipts qualified against that
+verifier do not qualify subsequently changed guest source. Rebuilding supported
+proof programs requires new image pins and fresh receipts; never mix
+independently regenerated witness metadata with older linked receipts. One
+script regenerates all of it in order (`tools/regenerate-sequence-proof.mjs`),
+and an ordinary-suite test (`sequence-proof-pins.test.ts`) fails when guest
+sources, the records template or the receipts' images drift.
 
 ## Maintained source policies
 
