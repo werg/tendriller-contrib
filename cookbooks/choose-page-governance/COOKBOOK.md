@@ -46,7 +46,7 @@ Tendriller creates every page log with Chronolog's `attestedAdmission` preset, w
 
 The join request queue is fair and bounded. It holds 256 requests per log and 8 per account. When it is full, whoever holds the most requests (one account, one invite, or every open join together) loses its oldest, so a flood from one requester never pushes out another person's request. An approver sees each request with its account, any org groups it named, and a fingerprint (the first 16 hex digits of the device key). Ask the person to compare the fingerprint with the one the waiting device shows. Home's `approveHomeDevice` dialog does this.
 
-A browser-first page refuses `--paranoid`, `--owner-grant` and `--access` at init. Apply them after the owner's first browser has created the log. The page log does not accept `--authority multisig` or other genesis settings it does not support yet (`page_setting_unported`). For M-of-N, use a quorum (below).
+A browser-first page refuses `--paranoid`, `--owner-grant` and `--access` at init. Apply them after the owner's first browser has created the log. The page log has no `multisig` authority. For M-of-N, use a quorum (below).
 
 ## Say plainly when a page is not private
 
