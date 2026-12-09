@@ -62,10 +62,11 @@ does not change the channel into a durable log. The
 such stream per agent run for disposable progress, and keeps the durable result
 in the page log.
 
-Chronolog's `connectLogPeer` and `connectNativeLogPeer` open direct WebRTC links
-between a page log's members, with ML-DSA-65 signed, nonce-bound signalling carried
-over the log's signals. Tendriller's page runtime does not wire them yet, so a page's
-devices reach each other through the host.
+Signals always travel through the page's log service. Media and custom `app:*`
+streams can instead go over a direct WebRTC link between two members, which both
+ask for (`attachment.rtc.connect(peerKey)` in a browser, `owner.rtc` in a native
+agent); its rendezvous is ML-DSA-65 signed and nonce-bound and is carried over the
+log's signals.
 
 For chunked previews, a missing chunk means the preview is incomplete. Include a
 stream/request ID and chunk index, detect gaps, and replace the preview from the
@@ -352,22 +353,10 @@ tearing down the reliable history connection. This isolation does not turn an
 invalid signature, malformed timestamp or transport/protocol failure into an
 ignorable clock problem.
 
-With a matching session package, inspect the receiver's existing participation
-controller diagnostics (the controller is separate from the application session):
-
-```js
-const connections = await participation.diagnostics();
-for (const connection of connections) {
-  const counts = connection.signalRejections;
-  if (counts) showSignalDrops(connection.peerId, counts);
-}
-```
-
-`signalRejections` is an optional, bounded snapshot with fixed counters:
-`total`, `clockSkew`, `expired`, `unauthorized`, `duplicate`, `capacity`.
-Absence means unreported, not zero. A connection may carry relayed authors, so
-its peer ID and counters do not establish the originating device's clock offset.
-They retain no payloads or unbounded per-author history.
+The receiver drops such a frame without a count a page can read, and a signal
+relayed by the page's log service carries no per-link counters. When a stream goes
+quiet, compare the sender's and receiver's clocks and ask the receiver what it
+observed.
 
 Inspect the configured skew/expiry policy and actual device time. Do not infer
 remote delivery from `localEcho`, blindly raise TTL/skew limits, or introduce a

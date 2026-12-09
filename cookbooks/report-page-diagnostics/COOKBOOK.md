@@ -23,11 +23,11 @@ When a person uses a Tendriller page on a phone or tablet away from your desk, b
 ## When the telemetry channel itself is silent
 
 Successful local echo does not prove that the agent received `dev/telemetry`.
-Keep the copyable local report available and inspect the receiving participant's
-[signal rejection counters](../share-live-signals/COOKBOOK.md#diagnose-clock-rejection-without-confusing-it-with-lost-authority).
-An authorized expired/future frame can be dropped while reliable commands remain
-healthy. Missing counters mean unreported; a receive-link counter is not a
-measurement of an original author's clock. Avoid another heartbeat service or
+Signals are disposable: the page's log service relays them without storing them,
+and a receiver drops a signed frame that has expired or comes from too far in the
+future while reliable commands stay healthy. Keep the copyable local report
+available, check both devices' clocks, and have the agent confirm what it
+received (`tendril --page <slug> logs`). Avoid another heartbeat service or
 durable telemetry stream merely to observe this failure.
 
 ## Runnable snippet and check
