@@ -8,7 +8,7 @@ choices: ["Copy current data or start clean", "Independent copy or one that foll
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "choose-page-governance", "encrypt-rows-and-scale-group-keys", "publish-coherent-updates", "make-results-final"]
-sources: ["tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:session/log-forks.mjs", "tendriller:session/log-public-reader.mjs", "tendriller:tools/cli/lib/page-forks.mjs", "tendriller:server/src/page-forks.ts", "tendriller:scripts/test/log-page.test.mjs", "tendriller:test/e2e/page-forks.spec.ts", "tendriller:docs/tools/CLI.md", "tendriller:docs/design/CUTOVER.md"]
+sources: ["tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:session/log-forks.mjs", "tendriller:session/log-public-reader.mjs", "tendriller:tools/cli/lib/page-forks.mjs", "tendriller:server/src/page-forks.ts", "tendriller:scripts/test/log-page.test.mjs", "tendriller:test/e2e/page-forks.spec.ts", "tendriller:docs/tools/CLI.md"]
 ---
 
 # Remix application structure or copy a live page
