@@ -86,12 +86,15 @@ is required. See [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
 
 Use `createApplicationSession({ device, definition, genesis, casNodes })` for initial open and the retained log ID for reopening. The task program is pinned as `app/tasks` and invokes `chronolog/sql` inside its owner. Apply `initializeTaskBoard` as an ordinary signed command. Its migration installs write predicates that bind task claims to `actor()`. After a disconnected claim race the earlier eligible operation wins by authored time, and the other intent remains inspectable.
 
-In a Worker, provide the precompiled QuickJS `wasmModule` and SQLite
-`sqliteWasmModule` (or its lazy `sqliteWasmLoader`) when opening a session that
-verifies observations or builds checkpoints. The destination may need SQLite to
-replay a source even when its own application has no SQL. Native Node sessions
-can load the bundled runtime. Direct blind-control replay accepts the same
-prepared driver through `sqliteDriver`. A missing or mismatched runtime is an
+In a Worker, provide the precompiled QuickJS `wasmModule`, and give the session
+a `builtins` runtime whose SQLite provider can load the module
+(`createBuiltinRuntime({ providers: [sqliteProvider({ url })] })`, or
+`sqliteProvider({ module })` for a module the host injects). SQLite then loads
+only when a replay needs it, including when a session verifies observations or
+builds checkpoints: the destination may need SQLite to replay a source even when
+its own application has no SQL. Native Node sessions load the bundled runtime by
+default. Direct blind-control replay accepts a prepared driver through
+`sqliteDriver`. A missing or mismatched runtime is an
 unsupported local capability; it must never become an application rejection or
 certify a different result.
 
