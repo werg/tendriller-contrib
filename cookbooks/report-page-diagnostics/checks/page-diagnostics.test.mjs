@@ -4,10 +4,10 @@ import { createDiagnosticForwarder, redactDiagnosticText } from '../snippets/pag
 
 test('diagnostic forwarder redacts secrets, buffers offline errors, flushes on connect, and enforces rate limits', () => {
   const sent = [];
-  let peers = [];
+  let peers = 0;
   const session = {
     signals: { async send(topic, payload) { sent.push({ topic, payload }); } },
-    participation: { get status() { return { connectedPeers: peers }; } },
+    get status() { return { connectedPeers: peers }; },
   };
 
   const diag = createDiagnosticForwarder({ session, maxBuffered: 5, maxPerMinute: 2 });
@@ -23,7 +23,7 @@ test('diagnostic forwarder redacts secrets, buffers offline errors, flushes on c
   assert.equal(sent.length, 0);
 
   // Connect and flush buffered boot error.
-  peers = ['agent-1'];
+  peers = 1;
   assert.equal(diag.flush(2_000), 1);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].topic, 'dev/telemetry');

@@ -25,7 +25,8 @@ export function createDiagnosticForwarder({
     return true;
   };
 
-  const connected = () => (session?.participation?.status?.connectedPeers?.length ?? 0) > 0;
+  // A page session counts the page's log service as its one peer while it reaches it
+  const connected = () => (session?.status?.connectedPeers ?? 0) > 0;
 
   const forward = (entry, now = Date.now()) => {
     if (!session?.signals || sentIds.has(entry.id) || !connected() || !allowSend(now)) return false;
