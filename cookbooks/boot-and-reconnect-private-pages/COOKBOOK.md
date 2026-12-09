@@ -135,8 +135,10 @@ By default a session syncs every 2 seconds. When the page's `signals` WebSocket
 (`chronolog-log-signals.v1`, receive-only) is up, the host pushes a `$log` change
 notice and the session syncs on it instead. A session that is still waiting
 (unsent writes, a missing key, a failed sync) keeps a timer that backs off
-toward 60 seconds. Pushed notices carry no content: the session pulls and
-verifies as usual. The signal stream can fail without affecting correctness.
+toward 60 seconds. Pushed notices carry no content, only the log's settlement
+mark: the session pulls and verifies as usual, and its public pulls name the
+last mark it heard, so a cache in front of the host (the router keeps public
+pulls) answers with a page made after the notice. The signal stream can fail without affecting correctness.
 
 ## Open from the device, whatever the network does
 
