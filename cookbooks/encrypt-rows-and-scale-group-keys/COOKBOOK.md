@@ -78,7 +78,14 @@ browser-first page, whose Worker passes `groups` to `servePageWorker`):
 ```
 
 Members are `owner`, `account:<id>`, `role:admin|writer|reader`, `agents`,
-`pk:<hex>` or `home-recovery`. Each group becomes a domain `g-<label>` of the
+`pk:<fingerprint>` or `home-recovery`. A `pk:` selector names one device by its
+key's fingerprint, the SHA-256 of the key's bytes in 64 lowercase hex
+(`keyFingerprint` from `@tendriller/core/log-groups`, or Chronolog's
+`keyFingerprint(publicKeyHex)`; a bare 64-hex fingerprint works too). A whole
+ML-DSA-65 key is 3,904 hex and fits no policy entry, so it is refused
+(`group_member_whole_key`), and a policy entry that is not a fingerprint is
+malformed. Use it to key a group to one device of an account, such as a phone and
+not the laptop. Each group becomes a domain `g-<label>` of the
 log under its own key group, and its members become the log's `group_policy`
 for it. Members deliver the group's keys only to members the policy admits, and
 only such a member may start the group's next epoch, so `"agents": false` keeps

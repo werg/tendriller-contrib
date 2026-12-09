@@ -41,8 +41,8 @@ Event-only applications avoid an unnecessary SQL engine. SQL adds transactional 
 
 Structured CAS objects encode their bytes canonically and declare child hashes
 in `CasNode.links`; links are explicit dependencies, not references inferred from
-arbitrary JSON strings. Execution state (`chronolog-exec/v3`) and exact replay
-history (`chronolog-history/v3`) use deterministic 256-bucket maps and share
+arbitrary JSON strings. Execution state (`chronolog-exec/v4`) and exact replay
+history (`chronolog-history/v4`) use deterministic 256-bucket maps and share
 unchanged buckets. Guards load the requested execution bucket lazily, while
 `chronolog-db` remains the choice for indexed relational queries. Storage sharing
 does not grant read or write authority.
@@ -66,7 +66,7 @@ SQL write predicates and preconditions can read the operation context determinis
 | Function or table | Returns |
 | --- | --- |
 | `actor()`, `op_id()`, `op_time()` | The signing key, stable `opId` and signed author time of the executing operation |
-| `chronolog_can('writer')`, `chronolog_can('scope:review')` | Whether the actor holds that `$admission` capability in the interpreted authorization context |
+| `chronolog_can('writer')`, `chronolog_can('scope:review')` | Whether the actor holds that `$admission` capability in the interpreted authorization context. A page log answers only `reader`, `member`, `writer`, `publisher`, `administrator` and `agent`; `guardian` and `scope:<name>` fail as `capability:unknown` |
 | `chronolog_topic(name)`, `chronolog_topic_last_op(name)`, `chronolog_topic_query(name, input)` | Another visible component's state, last committed operation ID or pure query result |
 | `chronolog_op(opId)`, `chronolog_author_last_op(author)` | A committed outcome receipt or author-head register from explicit execution state |
 | `chronolog_tx`, `chronolog_topics` (read-only), `chronolog_history` (local top-level queries only) | The executing operation, the topic list, and separate history diagnostics |

@@ -31,8 +31,8 @@ and [ChatGPT integration guide](https://github.com/werg/tendriller/blob/HEAD/doc
 for the current hosted `/mcp` contracts.
 
 For several people, tools or agents in one application, compose the gateway with
-the [multi-participant reference](../coordinate-participants/COOKBOOK.md) and
-core's maintained collaboration module. Keep an observed event, a delivered
+the [multi-participant reference](../coordinate-participants/COOKBOOK.md)
+(an ordinary page-log reducer for requests, claims and results). Keep an observed event, a delivered
 wake, a claimed task, an active run and an accepted result separate. Authenticated
 run bindings supply signer and endpoint identity; a payload's agent label or
 conversation ID cannot grant access. Independent specialist agents need separate
@@ -109,10 +109,14 @@ introductions; do not add another ordering or coordinator policy.
 On the page log, `read_application_events` returns the page's settled commands
 (author, times, topic, command, input, outcome). The `source_*` tools read the
 page's Git source on the log (private source once the connection holds the page
-key); `source_commit` pushes only when the page lets the connection publish, so a
-writer connection gets `publisher_required`. Hosted MCP does not offer
+key); `source_commit` pushes when the connection holds the page's `writer` role
+and the source topic is bound (the first push binds it and needs `bind`), so a
+reader connection gets `writer_required`. Publishing a branch still needs the
+log's `bind` capability. Hosted MCP does not offer
 `query_as_of`, `propose_sql_branch` or `audit_verifications` yet
-(`mcp_tool_unported`); use `tendril mcp-stdio` on a local peer for them.
+(`mcp_tool_unported`), and `tendril mcp-stdio` has no such tools either: preview a
+write with `tendril simulate` on a local peer and read history through the page's
+log instead.
 
 Paranoid pages refuse hosted MCP connections and requests
 (`paranoid_hosted_mcp`). Existing connections stop serving while paranoid mode

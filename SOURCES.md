@@ -21,7 +21,7 @@ binds both the referenced source tree and the source recorded inside the peer
 session archive; there is one Chronolog checkpoint for the composition.
 
 The packed-consumer job builds the pinned Tendriller checkpoint, checks its clean
-artifact identity, and exercises native peers, collaboration and all five official
+artifact identity, and exercises native peers and all five official
 template domains against that same Chronolog archive on Node 22 and 24. It checks
 pinned command and query descriptions without a client-supplied definition, as
 well as named execution and malformed-input rejection. A source pointer alone

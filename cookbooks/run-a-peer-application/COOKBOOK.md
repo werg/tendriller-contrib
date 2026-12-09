@@ -32,7 +32,7 @@ claim is not globally exclusive authority for irreversible external work.
 
 The [application primitive guide](../../guides/application-primitives.md) explains
 the independent guarantees. The [multi-participant reference](../coordinate-participants/COOKBOOK.md)
-adds conversation, attachment ownership, and claim/result domain primitives.
+shows requests, claims and results as an ordinary page-log reducer.
 These examples remain independently installed public consumers, not another
 application database or production connection manager.
 
@@ -154,7 +154,8 @@ has a new destination-signed operation identity and preserves its source evidenc
 
 The [board page](checks/peer-ui/board.html) and compact layout render coherent
 materialized snapshots plus separate local view state. `createLiveView`
-invalidation re-derives lists, counts, and details. It does not append transport
+(typed by the session it follows, so it also follows a page's
+`LogApplicationSession` and its port client) invalidation re-derives lists, counts, and details. It does not append transport
 arrivals to another mutable UI database. Stable `opId`s preserve selection
 and links while earlier facts revise the view. Unsent text and keyboard focus
 remain local. Schema invalidation exposes an explicit view error without

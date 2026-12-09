@@ -2,7 +2,7 @@
 
 Install the exact clean Chronolog session archive into a fresh consumer directory
 and run the cookbook. Supply the SDK archive from the same Tendriller composition
-to check the public collaboration module in that directory too. Add the matching
+to check the SDK composition in that directory too. Add the matching
 kit archive to execute all five official template domains with the installed
 packages. Release qualification also requires their matching build composition
 file; the runner binds each supplied archive hash and package source to it. Run

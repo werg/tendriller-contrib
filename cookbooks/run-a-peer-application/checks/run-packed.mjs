@@ -59,7 +59,6 @@ const files = [
   ['../snippets/peer-task-board.mjs', 'peer-task-board.mjs'],
   ['../snippets/peer-query-witness.mjs', 'peer-query-witness.mjs'],
 ];
-if (sdk !== null) files.push(['../../coordinate-participants/checks/packed-collaboration.mjs', 'packed-collaboration.mjs']);
 if (kit !== null) {
   files.push(['./template-consumer.mjs', 'template-consumer.mjs']);
   for (const name of ['inventory', 'decision-log', 'habit-tracker', 'knowledge', 'call']) {
@@ -76,7 +75,6 @@ const run = entry => JSON.parse(execFileSync(process.execPath, [join(output, ent
   cwd: output, encoding: 'utf8', timeout: 120_000,
 }));
 const result = run('peer-consumer.mjs');
-const collaboration = sdk === null ? null : run('packed-collaboration.mjs');
 const templates = kit === null ? null : run('template-consumer.mjs');
 for (const [, name] of files) assert.equal(await digest(join(output, name)), fixtures[name], 'Tested fixture changed during qualification: ' + name);
 for (const name of policyNames) assert.equal(await digest(new URL(name, import.meta.url)), qualificationPolicy[name], 'Qualification policy changed during execution: ' + name);
@@ -98,7 +96,7 @@ const report = {
   qualificationPolicy,
   fixtures,
   result,
-  ...(sdk === null ? {} : { sdkSha256, collaboration }),
+  ...(sdk === null ? {} : { sdkSha256 }),
   ...(kit === null ? {} : { kitSha256, templates }),
 };
 await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
