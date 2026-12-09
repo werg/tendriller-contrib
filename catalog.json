@@ -384,7 +384,6 @@
       "sources": [
         "tendriller:docs/design/HOME_KEYRING.md",
         "tendriller:session/log-home-delegation.mjs",
-        "tendriller:docs/design/CUTOVER.md",
         "tendriller:session/log-admission.mjs",
         "tendriller:session/log-governance.mjs",
         "tendriller:session/log-page.mjs",
@@ -1553,7 +1552,6 @@
       "sources": [
         "tendriller:docs/design/HOME_KEYRING.md",
         "tendriller:docs/PASSKEY_UNLOCK.md",
-        "tendriller:docs/design/CUTOVER.md",
         "tendriller:session/log-admission.mjs",
         "tendriller:session/log-central-access.mjs",
         "tendriller:server/src/central-access.ts",
@@ -1952,8 +1950,7 @@
         "tendriller:server/src/page-forks.ts",
         "tendriller:scripts/test/log-page.test.mjs",
         "tendriller:test/e2e/page-forks.spec.ts",
-        "tendriller:docs/tools/CLI.md",
-        "tendriller:docs/design/CUTOVER.md"
+        "tendriller:docs/tools/CLI.md"
       ],
       "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
       "runnable": false,
@@ -2398,7 +2395,7 @@
       ],
       "sources": [
         "tendriller:docs/design/HOME_KEYRING.md",
-        "tendriller:docs/design/CUTOVER.md",
+        "tendriller:docs/SESSION_BOOTSTRAP.md",
         "tendriller:docs/SECURITY_SCENARIOS.md",
         "tendriller:contract/keyring.mjs",
         "tendriller:session/log-home.mjs",
@@ -2910,7 +2907,6 @@
         "tendriller:scripts/test/upstream-upgrades.test.mjs",
         "tendriller:scripts/test/upstream-proof.test.mjs",
         "tendriller:server/test/upstream-hints.public.test.ts",
-        "tendriller:docs/design/CUTOVER.md",
         "tendriller:docs/PAGE_FORKS.md",
         "chronolog:packages/peer-session/src/cross-log.ts"
       ],
