@@ -58,7 +58,10 @@ through the same attestation path.
 
 Heavy builtins stay off the boot. SQLite-CAS and the Linux machine load the
 first time one of the page's programs needs them (the Worker's
-`createBuiltinRuntime`); a page Worker passes no SQL engine. For a page whose
+`createBuiltinRuntime`); a page Worker passes no SQL engine. A page with
+machines passes `derive: 'submitters'` to `servePageWorker` so each tab runs
+and signs the commands it submits while taking other submitters' signed results
+(and re-running unclaimed or disputed ones). For a page whose
 programs use SQL, the host names `chronolog:sqlite` in the boot answer and
 the entry document preloads the build's content-hashed `sqlite-cas-<hash>.wasm`,
 so it loads beside the boot. A page without SQL never fetches it. While a fold
