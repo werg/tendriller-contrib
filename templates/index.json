@@ -26,7 +26,7 @@
         }
       },
       "archive": "call.tgz",
-      "digest": "9b44487a03593eec8775c4c8a93ea5909b5f704940078c58b8b6eefaa66d6a04",
+      "digest": "f9899aad233a5c9e2cf01a60ed5ff5274dc4e68ed673cb4de750f63e5f3440b2",
       "files": {
         "agent.mjs": "58033263f8afcdd18b0c26aa32a90f8b8e825acafae9c3d58cdad613aef1d8be",
         "build.mjs": "1c8785ff7c48be9df2b6211a6840740955c0f1a9bf5c67607fc6565a11ad70d1",
@@ -38,7 +38,7 @@
         "page.mjs": "c801b9071fe05cab6a371c0f3f492dbecbf46a57a7b23f639f04b7073a6a183c",
         "setup.mjs": "f730d98c784148acbc9d0ae9b6e4007a0fed8cf30f18863942e00d7948a336a7",
         "template.json": "24bec5f1dbe179c3218c294df959efc8fe09625d231b0e088aa6afa7781fea9f",
-        "worker.mjs": "140c3145d169d886c5947d486b6a9110b43c0b50fb196b0c885e671d9b655746"
+        "worker.mjs": "c8a9466ecb753c9d07d25c734f9d504955c16fbdcad7854768dfafe92e8dc0c8"
       }
     },
     {
@@ -76,14 +76,14 @@
         }
       },
       "archive": "decision-log.tgz",
-      "digest": "26002c4f7140952a3d569ef84546e29dfb60c3deef41f45b04983edaccd86897",
+      "digest": "6b7a92b0908dbfde8eec464a74e701b2ea339bdbce79a75b848525ff3273a543",
       "files": {
         "domain.mjs": "9741a6bf41ce5bd51f9a18ffc0ee3a05afc3e6213efc1d5891d1cc8fc84ed4c9",
         "index.html": "f24300b62b812f6a3e080cf9c0ffe46b31efc3741af4f7746a9868b129400c5c",
         "page.mjs": "71c0fec0d61943c0890ef1af5286e1c59b20535e353e7ed86d99ec30b272928e",
         "template.json": "248d95d06f012773a2471990f525e873904bd8d202ebf8c9e46b67ecfb542996",
         "tendril.json": "b84ff03a6fb2e0374fe1d2c02a0a38ee99b785cfc829a1aa19080e8dd87e59bd",
-        "worker.mjs": "44b2322a110796917be7f4d725e6630106d00e5cc28b6c36010fb16d50ffe728"
+        "worker.mjs": "c8a9466ecb753c9d07d25c734f9d504955c16fbdcad7854768dfafe92e8dc0c8"
       }
     },
     {
@@ -116,14 +116,14 @@
         }
       },
       "archive": "habit-tracker.tgz",
-      "digest": "0b663412a2802417cbfe78e256b371a81ec8f6025fa510ea1b5226383b0df6d3",
+      "digest": "225c76890f4f28a29afa1eb0580f450d8ab0c9e20357b05b821fd4ef5eadf7fd",
       "files": {
         "domain.mjs": "1be487c2c81ac03f0f23ed54dae7ad5806a88fe1e1457397d0ac4f5e4fd30a66",
         "index.html": "b3b03c0dff68b1e034c33615e3fde2740f1ea4954dd7310ae1f0d2b9b8390e5d",
         "page.mjs": "5012774a86c433eb13c29092346ba63641a995fb9073c9c816a7ed7519dee9e0",
         "template.json": "d342d79ace0f0c7b807c13e8a4300a8ba2f21f296ad7595bb086696bdd60d7a1",
         "tendril.json": "e43c9f85ed1a8604dec9bde62a6c538c3be576227869a8824b743e6fa0c1c164",
-        "worker.mjs": "44b2322a110796917be7f4d725e6630106d00e5cc28b6c36010fb16d50ffe728"
+        "worker.mjs": "c8a9466ecb753c9d07d25c734f9d504955c16fbdcad7854768dfafe92e8dc0c8"
       }
     },
     {
@@ -150,7 +150,7 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "37abfe23cc6fa0948127099c3b6b66155b133fbf6e57cb383b87f5f75497643f",
+      "digest": "1687eddf5fb34e7ec12d16ab5aaa545d3e1d9f2f441a9b9c6bfb09cf47879bb6",
       "files": {
         "README.md": "4d3f8f4b9fb5c1a9d54962bf421f81229a6efdfcc9100d4a6aa82bdbc0308277",
         "agent.mjs": "5cd401b277bd37b0ff4e384221f2168efe94694a49ca269b9b88e149c2061a29",
@@ -164,7 +164,7 @@
         "setup.mjs": "f730d98c784148acbc9d0ae9b6e4007a0fed8cf30f18863942e00d7948a336a7",
         "template.json": "e8e8e180550233a494888ecfe0bd94f48eac6ce90962848b808d599a226477db",
         "ui-state.mjs": "7438552b2987a128646a869d497be78c7639a900b01c714509c8d2fea20f1486",
-        "worker.mjs": "44b2322a110796917be7f4d725e6630106d00e5cc28b6c36010fb16d50ffe728"
+        "worker.mjs": "c8a9466ecb753c9d07d25c734f9d504955c16fbdcad7854768dfafe92e8dc0c8"
       }
     },
     {
@@ -191,7 +191,7 @@
         }
       },
       "archive": "knowledge.tgz",
-      "digest": "3f598090a00a21c625dfdd8a00a6ed3a061dda9f52613ff2f6f039612aceebc7",
+      "digest": "b96d0a811c43cc0c1f080e6142b58a1cbe5768d5851b34068b77867d742f9629",
       "files": {
         "README.md": "b6060d53f7ddce40ed2005e836115c016833382148e0d30bf2093afb60906bdd",
         "agent.mjs": "5cd401b277bd37b0ff4e384221f2168efe94694a49ca269b9b88e149c2061a29",
@@ -201,7 +201,7 @@
         "page.mjs": "742eb396d494fc8a9e2aa2ed5c71c81b403f0eb227435795b33175f990fbf059",
         "setup.mjs": "f730d98c784148acbc9d0ae9b6e4007a0fed8cf30f18863942e00d7948a336a7",
         "template.json": "d89a956260dde70649776b7ee91787cad56c331bfc61893b762da89a474de836",
-        "worker.mjs": "44b2322a110796917be7f4d725e6630106d00e5cc28b6c36010fb16d50ffe728"
+        "worker.mjs": "c8a9466ecb753c9d07d25c734f9d504955c16fbdcad7854768dfafe92e8dc0c8"
       }
     }
   ]
