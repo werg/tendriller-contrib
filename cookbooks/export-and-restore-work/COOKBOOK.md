@@ -6,7 +6,7 @@ group: "Keep work dependable"
 tags: ["export", "restore", "provenance"]
 choices: ["Readable report versus restorable data versus portable page", "Complete evidence versus explicitly bounded export", "New copy versus guarded restore into existing work"]
 related: ["import-for-review", "publish-coherent-updates", "choose-data-model"]
-sources: ["tendriller:docs/PROTOCOL.md", "tendriller:docs/tools/CLI.md", "tendriller:session/log-page.mjs"]
+sources: ["tendriller:docs/PROTOCOL.md", "tendriller:docs/tools/CLI.md", "tendriller:session/log-page.mjs", "tendriller:tools/cli/lib/proc-timers.mjs"]
 capabilities: []
 evidence: "explained"
 ---

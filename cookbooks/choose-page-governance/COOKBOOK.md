@@ -8,7 +8,7 @@ choices: ["Private page or public page (and which access level)", "Admit signed-
 capabilities: []
 evidence: "explained"
 related: ["open-new-devices-with-a-passkey", "boot-and-reconnect-private-pages", "join-across-devices", "manage-sensitive-data", "encrypt-rows-and-scale-group-keys", "seal-rules-and-enforce-invariants"]
-sources: ["tendriller:docs/design/HOME_KEYRING.md", "tendriller:session/log-home-delegation.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-governance.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-central-access.mjs", "tendriller:server/src/central-access.ts", "tendriller:server/src/groups/org-groups.ts", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:docs/tutorial/shared/helpers/page-data.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/home-page-access.test.mjs", "tendriller:scripts/test/browser/home-access.test.mjs", "tendriller:scripts/test/browser/home-setup.test.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/OPERATIONS.md", "tendriller:server/test/central-access.public.test.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/datalog/src/presets.ts", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/accounts/access.ts"]
+sources: ["tendriller:docs/design/HOME_KEYRING.md", "tendriller:session/log-home-delegation.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-governance.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-central-access.mjs", "tendriller:server/src/central-access.ts", "tendriller:server/src/groups/org-groups.ts", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:docs/tutorial/shared/helpers/page-data.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/home-page-access.test.mjs", "tendriller:scripts/test/browser/home-access.test.mjs", "tendriller:scripts/test/browser/home-setup.test.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/OPERATIONS.md", "tendriller:server/test/central-access.public.test.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/datalog/src/presets.ts", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/accounts/access.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:session/page-compute.mjs"]
 ---
 
 # Choose who governs a page and say plainly who can get in
@@ -88,10 +88,15 @@ required number of distinct signatures and any independent auditors. Keep
 release approval with the page publisher. A worker can supply a result without
 gaining permission to publish it.
 
-Use `page_builders` to inspect the current policy. If an independent replay
-disagrees, review the signed claim and the step proof. With local MCP, preview
-`page_builder_decide` before committing a challenge. The page checks proofs
-locally and requires independent verifier votes to impose a sanction. Confirm
+1. On an administrator device, pass `builders: { builders: [keyA, keyB], threshold: 2 }` to `openNativePage` or `servePageWorker`. Supply distinct ML-DSA public keys. Add independent `verifiers` to resolve disputes, and `auditors` when requiring an audit.
+2. On participating devices, choose `compute: 'worker'` for deferred execution claims or `compute: 'audit'` for an independent replay. Keep credentials on the device. The page refuses these options for private logs.
+3. Inspect the policy and challenges with local MCP `page_builders`. Use `page_builder_decide` to simulate a challenge or relay signed votes. A live write needs `preview: false` and a stable `operationId`.
+
+For a governed release, use `publishSandboxBuild` with the claim evidence in `verification`. Test a disputed claim, a missing audit, a changed tree and a builder sanctioned during upload. All four should block the signature. Reopening a page must preserve the existing policy and sanctions.
+
+If an independent replay disagrees, review the signed claim and the step proof.
+The page checks proofs locally and requires independent verifier votes to
+impose a sanction. Confirm
 the challenged derivation is excluded from mirror reuse and check the settled
 policy again after a pardon.
 

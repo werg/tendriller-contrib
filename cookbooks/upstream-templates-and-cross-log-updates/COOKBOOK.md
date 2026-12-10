@@ -8,7 +8,7 @@ choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
 evidence: exercised
 related: ["publish-coherent-updates", "boot-and-reconnect-private-pages", "run-a-peer-application"]
-sources: ["tendriller:session/log-public-source.mjs", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:session/publication.mjs", "tendriller:session/private-publication.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/upstream-merge.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:scripts/publish-official-templates.mjs", "tendriller:scripts/test/upstream-upgrades.test.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "chronolog:packages/peer-session/src/cross-log.ts"]
+sources: ["tendriller:session/log-public-source.mjs", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:session/publication.mjs", "tendriller:session/private-publication.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/upstream-merge.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:scripts/publish-official-templates.mjs", "tendriller:scripts/test/upstream-upgrades.test.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "chronolog:packages/peer-session/src/cross-log.ts", "tendriller:tools/cli/lib/runtime-bundle.mjs"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
@@ -166,7 +166,9 @@ omit `--publish-preview` to review a merged branch before sharing it. Use local
 MCP `page_build` on that branch and record `commitSha` and `treeRoot`. Supply
 both to `page_preview` for the same non-default branch. Rebuild and review again
 if the source or output changes. A signed build from a public cache still needs
-the page publisher's approval.
+the page publisher's approval. Verify that the mirror used the expected
+compiler and SDK. Rebuild locally if a claim is disputed or the page
+requires an independent audit.
 
 ## 5. Learn of updates without trusting the host
 

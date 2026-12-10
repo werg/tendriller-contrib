@@ -8,7 +8,7 @@ choices: ["Local coding agent with git-remote-tendril or git-less MCP source too
 capabilities: []
 evidence: "explained"
 related: ["produce-pages-from-templates", "remix-and-snapshot-apps", "publish-coherent-updates", "evolve-live-schema-and-reducers"]
-sources: ["tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts"]
+sources: ["tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:tools/cli/lib/sandbox-build.mjs"]
 ---
 
 # Develop self-hosted Tendrils with Git, two-way GitHub mirror, or MCP source tools

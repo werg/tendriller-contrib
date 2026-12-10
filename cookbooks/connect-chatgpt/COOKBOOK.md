@@ -8,7 +8,7 @@ choices: ["Hosted MCP tools or a local participant", "On-demand catch-up or a co
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "manage-sensitive-data", "recover-outdated-work", "resume-across-sessions", "review-exact-proposal", "share-live-signals"]
-sources: ["tendriller:docs/CHATGPT_INTEGRATION.md", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/INTEGRATION_OAUTH.md", "tendriller:docs/CLOUDFLARE_ASSISTANT.md", "tendriller:server/src/mcp-participant.ts"]
+sources: ["tendriller:docs/CHATGPT_INTEGRATION.md", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/INTEGRATION_OAUTH.md", "tendriller:docs/CLOUDFLARE_ASSISTANT.md", "tendriller:server/src/mcp-participant.ts", "tendriller:server/src/mcp-computer.ts", "tendriller:server/test/integration-oauth.public.test.ts"]
 ---
 
 # Connect an application to an assistant and choose a fallback
