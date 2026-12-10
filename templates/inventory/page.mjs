@@ -7,13 +7,12 @@ import { createLiveView, createViewStore, createApplicationBackend, isSigningPub
 import { browserProfileId } from '@tendriller/kit/helpers/browser-profile';
 import { createSubmissionState } from '@tendriller/kit/helpers/submission-state';
 import { mountDevices } from '@tendriller/kit/helpers/devices-view';
-import { mountHistoryAdmission } from '@tendriller/kit/helpers/admission-view';
 import { listPendingProposals } from '@tendriller/kit/helpers/proposals';
 import { listUnresolvedConflicts, resolveConflictEntry } from '@tendriller/kit/helpers/finality-ux';
 import { renderProposalCard } from '@tendriller/kit/ui/proposal-card';
-import { mountRecoveryPanel } from '@tendriller/kit/ui/recovery-panel';
+import { mountPageRecovery } from '@tendriller/kit/ui/trusted-contacts';
 import { definition, deriveInventory } from './domain.mjs';
-import { liveViewKey, liveViewStorage, persistedSnapshot, syncState, zeroRecordState } from '@tendriller/kit/helpers/persisted-view';
+import { currentSnapshotReads, liveViewKey, liveViewStorage, persistedSnapshot, syncState, zeroRecordState } from '@tendriller/kit/helpers/persisted-view';
 import { openPageStorage } from '@tendriller/kit/helpers/page-storage';
 import { loadPublicConfiguration } from '@tendriller/kit/helpers/boot-fetch';
 import { pageElement, untilLocalOpen } from '@tendriller/kit/helpers/page-element';
@@ -41,7 +40,7 @@ const read = (key, fallback) => { try { return local.readDraft(key) ?? fallback;
 const save = (key, value) => { try { local.writeDraft(value, key); } catch { toast('Couldn’t keep your draft on this device. Finish this change before leaving.', { tone: 'danger' }); } };
 const intents = read('intents', {});
 const attention = read('attention', {});
-let session, attachment, live, devices, pageForks, historyAdmission, stopAdmission, snapshot = null, stale = false;
+let session, attachment, live, reads, devices, pageForks, stopAdmission, snapshot = null, stale = false;
 let operationView, observedOperationId, syncStatus = null, lastStatus = null, admissionState = null, me = null, openError = null, retryNotice = '';
 const MAX_INTENTS = 50;
 
@@ -84,7 +83,6 @@ const shell = mountAppShell(document.body, {
     '-', { section: 'Behind the scenes' },
     { label: 'Proposals & conflicts', hint: 'Changes waiting for review', icon: 'inbox', run: () => system.open('proposals') },
     { label: 'Backup contacts', hint: 'People who can help you recover', icon: 'shield', run: () => system.open('recovery') },
-    { label: 'History checks', hint: 'Rules for older edits', icon: 'clock', run: () => system.open('history') },
     { label: 'Developer tools', hint: 'Look up a change, schema, grants', icon: 'code', run: () => system.open('developer') },
     { label: 'Diagnostics', hint: 'For when something feels off', icon: 'pulse', run: () => system.open('diagnostics') },
   ],
@@ -275,7 +273,6 @@ const move = mountSheet({
 const SYSTEM = {
   devices: ['Devices & access', 'Who can open this inventory, and on which devices.', '#devices'],
   forks: ['Versions & forks', 'Try changes on a copy, then bring them back.', '#forks'],
-  history: ['History checks', 'Optional rules for accepting older edits. Most inventories never need them.', '#history-admission'],
   diagnostics: ['Diagnostics', 'A snapshot of how this device is doing. Share it when asking for help.', '#diagnostics-slot'],
   proposals: ['Proposals & conflicts', 'Changes waiting for someone’s OK, and edits that crossed.', '#proposals-panel'],
   recovery: ['Backup contacts', 'People who can help you get back in if you lose every device.', '#recovery-mount'],
@@ -328,8 +325,15 @@ function render(value) {
 }
 function renderSummary() {
   if (!snapshot || (stale && !snapshot.stale)) return;
-  const rows = snapshot.value.stock, sync = syncState(syncStatus, { stale }), zero = zeroRecordState(syncStatus?.extensions?.history ?? null);
-  // Zero bins claim an empty inventory only once this device is current.
+  const rows = snapshot.value.stock, sync = syncState(syncStatus, { stale }), zero = zeroRecordState(reads?.historyFor(snapshot) ?? null);
+  // Zero bins claim an empty inventory only from a read begun after this device became current.
+  if (rows.length === 0) {
+    collection.setItems([]);
+    if (zero.kind !== 'empty') collection.element.querySelector('.ds-empty')?.replaceWith(emptyState({
+      icon: zero.kind === 'unknown' ? 'offline' : 'cloud',
+      title: zero.kind === 'joining' ? 'Waiting to join' : zero.kind === 'unknown' ? 'Offline for now' : 'Fetching bins…', body: zero.text,
+    }));
+  }
   const total = rows.reduce((sum, row) => sum + row.units, 0);
   const counts = rows.length === 0 && zero.kind !== 'empty' ? zero.text : `${rows.length} ${rows.length === 1 ? 'bin' : 'bins'} · ${total.toLocaleString()} total units`;
   shell.setSubtitle(!stale && sync.text ? `${counts} · ${sync.text}` : stale ? `${counts} · refreshing` : counts);
@@ -473,7 +477,7 @@ async function refreshReviewPanels() {
     $('#proposals-status').hidden = !proposals.length && !conflicts.length;
     if (!proposals.length && !conflicts.length) $('#proposals-list').replaceChildren(emptyState({ icon: 'inbox', title: 'Nothing waiting for review',
       body: 'When your agent suggests changes (say, recounting a shelf), they wait here for your OK before anything changes. Edits that crossed show up here too.' }));
-    await mountRecoveryPanel($('#recovery-mount'), session, { onRecovered: () => void live?.refresh() }).catch(() => {});
+    await mountPageRecovery($('#recovery-mount'), (name, ...args) => session.extensions.call(name, args), { onRecovered: () => void live?.refresh() }).catch(() => {});
   } catch { /* optional panels may not be materialized yet */ }
 }
 async function saveOffline() {
@@ -507,6 +511,7 @@ try {
   });
   retryNotice = '';
   session = attachment.session; me = session.identity.publicKey;
+  reads = currentSnapshotReads(session);
   setIdentityResolver(key => {
     if (key === me) return { name: 'You' };
     const m = admissionState?.members?.find(x => x.publicKey?.toLowerCase() === key);
@@ -517,7 +522,9 @@ try {
   shell.bindSession(session, { stale: () => stale });
   session.onStatus(status => {
     const syncChanged = syncState(status).kind !== syncState(syncStatus).kind; syncStatus = status; lastStatus = status;
-    if (syncChanged) renderSummary(); submission.application(status);
+    const historyChanged = reads.updateHistory(status.extensions?.history ?? null);
+    if (historyChanged && status.extensions?.history === 'current' && live) void reads.refresh(live).then(renderSummary).catch(() => {});
+    if (syncChanged || historyChanged) renderSummary(); submission.application(status);
     diagnostics.update({ localOwnerStatus: 'open', sessionStatus: { phase: status.phase, canAuthor: status.canAuthor, connectedPeers: status.connectedPeers } });
     renderConnection();
   });
@@ -532,7 +539,6 @@ try {
   devices = mountDevices({ root: $('#devices'), session, pageUrl: configuration.page_url, storage, configuration, onAttention: () => { if (!document.querySelector('dialog[open] #devices')) { autoOpenedDevices = true; system.open('devices'); } },
     onAttentionEnd: () => { if (autoOpenedDevices && document.querySelector('dialog[open] #devices')) { autoOpenedDevices = false; system.close(); } } });
   pageForks = mountPageForks({ root: $('#forks'), session, configuration });
-  historyAdmission = mountHistoryAdmission({ root: $('#history-admission'), session });
   const onViewError = error => {
     stale = true; viewError.hidden = false;
     viewError.replaceChildren(icon('alert'), el('p', 'Couldn’t refresh the inventory. What you see may be out of date; you can keep making changes.', el('small', error.message ?? String(error))),
@@ -540,7 +546,7 @@ try {
     shell.setSubtitle(snapshot ? `${snapshot.value.stock.length} bins · not current` : 'Not loaded yet');
     if (!snapshot) collection.setItems([]);
   };
-  live = createLiveView(session, deriveInventory, { watchTopics: ['inventory'], persistKey: viewKey, storage: liveViewStorage(profileId), onError: onViewError });
+  live = createLiveView(reads, deriveInventory, { watchTopics: ['inventory'], persistKey: viewKey, storage: liveViewStorage(profileId), onError: onViewError });
   live.subscribe(render);
   try { await live.ready({ timeoutMs: 30_000 }); } catch (error) { onViewError(error); }
   window.tendril.ready();
@@ -555,7 +561,7 @@ try {
   collection.setError({ title: 'Couldn’t open your inventory', detail: 'Nothing is lost. This is usually a hiccup; try again.', retry: () => location.reload() });
 }
 let shutDown = false;
-function shutdown() { if (shutDown) return; shutDown = true; stopOperationObservation(); telemetry?.close(); unregisterFlush?.(); live?.close(); stopAdmission?.(); devices?.close(); pageForks?.close(); historyAdmission?.destroy(); void attachment?.detach().catch(() => {}); }
+function shutdown() { if (shutDown) return; shutDown = true; stopOperationObservation(); telemetry?.close(); unregisterFlush?.(); live?.close(); stopAdmission?.(); devices?.close(); pageForks?.close(); void attachment?.detach().catch(() => {}); }
 window.addEventListener('pagehide', event => { stopOperationObservation(); if (event.persisted) void attachment?.suspend().catch(report); else shutdown(); });
 // A removal wipe (or "Sign out and remove") replaces this document: stop every view and listener first.
 window.tendril?.local?.onClose?.(shutdown);

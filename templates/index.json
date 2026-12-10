@@ -150,7 +150,7 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "933e6060dc097033b7bf691a29993c64fb87c7c68bd97e882285fcf3ead8bace",
+      "digest": "37abfe23cc6fa0948127099c3b6b66155b133fbf6e57cb383b87f5f75497643f",
       "files": {
         "README.md": "4d3f8f4b9fb5c1a9d54962bf421f81229a6efdfcc9100d4a6aa82bdbc0308277",
         "agent.mjs": "5cd401b277bd37b0ff4e384221f2168efe94694a49ca269b9b88e149c2061a29",
@@ -158,8 +158,8 @@
         "demo.mjs": "0bc177c29dff1b8a02614b591fa2ab8535bd2a23b38e1afe2a71e2e23e258b87",
         "domain.mjs": "98d3fda66e622c7d5d88aa4fe045ecd6101f7ea7506bf7540d3233886ddb6509",
         "engine.mjs": "ff9ea3ce9b15f9a15c2b99cb6d66f8509915a127ceab55874b5d22e08093bce8",
-        "index.html": "a954a98a20bf763e9e5a2beebb9254d2cc5c41b6e0077a264a80d9ea91e4e9d0",
-        "page.mjs": "a9adacd5f71b915d8d867b866b8a0442c7021c0532e2dd6c01f03f844b967760",
+        "index.html": "2797e37cc279e13ed844896c8d091fc6f7312d3df57e794bf795083afe8e9acc",
+        "page.mjs": "dc6e47d6c4b44bfa88653a49ef2f05e38c7293ccc946d648dde2564c64a96f32",
         "program.mjs": "7ce901a119f3433daf580806a7950e9db433cb549a765a25c23a5ec317540259",
         "setup.mjs": "f730d98c784148acbc9d0ae9b6e4007a0fed8cf30f18863942e00d7948a336a7",
         "template.json": "e8e8e180550233a494888ecfe0bd94f48eac6ce90962848b808d599a226477db",
@@ -191,14 +191,14 @@
         }
       },
       "archive": "knowledge.tgz",
-      "digest": "6471e5540c205f319692a0883819e05ae3a33c5252ad50f8f8ba6ac35da21837",
+      "digest": "3f598090a00a21c625dfdd8a00a6ed3a061dda9f52613ff2f6f039612aceebc7",
       "files": {
         "README.md": "b6060d53f7ddce40ed2005e836115c016833382148e0d30bf2093afb60906bdd",
         "agent.mjs": "5cd401b277bd37b0ff4e384221f2168efe94694a49ca269b9b88e149c2061a29",
         "build.mjs": "f822aa2e122de1f0c877af15fe0d87c301c844f341bbd9f09c8365ff29110018",
         "domain.mjs": "be6f6fc2b90595102728807a7c22dc85b218d156c8991a4c546dfdf7c50d9276",
         "index.html": "cec0d4c4e4900a1c43a78af1c417782569969ee8ba35aeb838b741b117dc48f2",
-        "page.mjs": "acacf247d949eb7f0e623c44cc9d71ac03a357e99bdea8a76d363ece6821d09d",
+        "page.mjs": "742eb396d494fc8a9e2aa2ed5c71c81b403f0eb227435795b33175f990fbf059",
         "setup.mjs": "f730d98c784148acbc9d0ae9b6e4007a0fed8cf30f18863942e00d7948a336a7",
         "template.json": "d89a956260dde70649776b7ee91787cad56c331bfc61893b762da89a474de836",
         "worker.mjs": "44b2322a110796917be7f4d725e6630106d00e5cc28b6c36010fb16d50ffe728"
