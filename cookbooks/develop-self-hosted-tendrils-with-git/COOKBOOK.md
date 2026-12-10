@@ -58,6 +58,16 @@ tendril source publish notes --ref supervisor --branch supervisor --publication 
 - **Who may push, and how much:** A push needs the page log's `writer` capability (writers, key couriers, admins and owners); only the first push, which binds the `source` topic, needs `bind` (owners and admins). Forcing the default branch needs `administrator`, and publishing a branch needs `bind`. One write stores at most 64 commits or tags, a bound that keeps it inside a page-log write's fuel, so `git push` sends longer histories in chunks of 64 and only the last chunk moves the ref.
 - **Offline concurrent pushes:** A push always stores its commits. If another writer's push to the same ref is ordered first, yours stays under `refs/conflicts/<branch>/<opId>` (auto-fetched into `origin/conflicts/*`); fetch it, merge, and push again. `--force-with-lease` never moves a ref past a stale lease: like a losing concurrent push, such a push keeps its commits under `refs/conflicts/<branch>/<opId>` (a lease that held when pushed can be broken by an earlier push that arrives later).
 
+## Review an exact public build before sharing it
+
+With the matching [Wasm OS and Tendriller updates](https://github.com/werg/tendriller/pull/197), a conventional public `page.mjs` entry and standard Worker build with Oxc Wasm and the SDK served by the page host. Keep your review tied to an immutable commit.
+
+1. On local MCP, call `page_build` with the page and the source ref. Keep its `commitSha` and `treeRoot`.
+2. Review that commit. To share it with collaborators, pass both pins and a non-default branch to `page_preview`. The publisher checks the output tree before signing. If it changes, review the new build.
+3. For a build created inside the shared OS, run `chronolog preview /mnt/app --branch review`. Inspect the file list and hashes with `page_os_preview` or the Commons review panel. Pass the reviewed tree root back to that tool or confirm publication in Commons. The shell only stages the request.
+
+Keep private pages on the encrypted publication path. A separate branch of a public page shares the log and may expose its assets publicly.
+
 ## Git-less / remote agent workflow (MCP `source_*` tools)
 
 Remote or sandboxed agents without local `git` use the exact same commit graph via `tendril source export|push|publish` (also bundled in the standalone SEA binary) or local `tendril mcp-stdio`:
