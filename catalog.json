@@ -403,7 +403,9 @@
         "tendriller:server/test/central-access.public.test.ts",
         "chronolog:packages/peer-session/src/log-application.ts",
         "chronolog:packages/peer-session/src/datalog-authority.ts",
-        "chronolog:packages/datalog/src/presets.ts"
+        "chronolog:packages/datalog/src/presets.ts",
+        "tendriller:server/src/home-account-api.ts",
+        "tendriller:server/src/accounts/access.ts"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
       "runnable": false,
