@@ -64,6 +64,13 @@ A restored page may render while its agent receiver, optional trusted workflow, 
 
 When a restored page has a new log ID or origin, enroll it as a new child in its owner’s personal Home. Keep recovery credentials out of directory exports. Preserve the authored favicon with the portable file graph and verify that Home shows it after publication; the creation/metadata `icon` is only a fallback, not an override for restored artwork.
 
+For a [page with resident processes](https://github.com/werg/tendriller/pull/197),
+record the source page, process topic, PID and last settled checkpoint. After a
+restore, inspect the destination process tree before assigning its managing
+agent. Keep `TENDRIL_PROC_TIMERS` unset until you have confirmed which page
+should run the job. Start one authorized installation, then check that a due
+process advances once. An imported schedule alone cannot start the agent.
+
 ## Close the restore with a receipt
 
 After apply, show the actual destination identity, accepted counts, unchanged/skipped items, unresolved references, and required setup. Preserve a bounded import receipt that links the reviewed manifest to the result. If the reply is lost, reconcile the original operation before applying a second copy. Removing a staged import or downloaded file should describe only what that action actually removes.

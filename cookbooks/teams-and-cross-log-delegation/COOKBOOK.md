@@ -193,6 +193,15 @@ follows Home:
 Revocation cannot recall what a device already downloaded. A page that does not follow Home has the
 account's devices removed one by one by Home, acting as the page's Home keyring.
 
+### Follow up on compute access
+
+For a public page using the [Wasm OS integration](https://github.com/werg/tendriller/pull/197),
+review the separate `$builders` policy when someone leaves a team. Check their
+builder, verifier and auditor keys with `page_builders`. A change to the Home
+roster does not edit those lists. Review the managing agent's grant and its
+assigned processes separately. After modifying access, verify the page's
+settled policy before accepting another build.
+
 ## Privacy
 
 Home's view is its roster. Tendriller serves it on Home's origin only to Home's owner and to the

@@ -161,6 +161,13 @@ source diff:
 - **Discard preview** withdraws the branch's release (`unpublishRelease`, or
   `privatePub.unpublish` for a private page) and deletes the preview source ref.
 
+On an eligible public page with the [Wasm OS integration](https://github.com/werg/tendriller/pull/197),
+omit `--publish-preview` to review a merged branch before sharing it. Use local
+MCP `page_build` on that branch and record `commitSha` and `treeRoot`. Supply
+both to `page_preview` for the same non-default branch. Rebuild and review again
+if the source or output changes. A signed build from a public cache still needs
+the page publisher's approval.
+
 ## 5. Learn of updates without trusting the host
 
 `createCrossLogWatcher` (`@chronolog/peer-session/browser`) follows any

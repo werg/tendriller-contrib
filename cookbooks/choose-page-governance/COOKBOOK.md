@@ -80,6 +80,21 @@ While a quorum is set, every change that needs the owner's `admin` capability be
 - Approver `roles` are `owner` or `admin` only. Making a device an approver is a proposal too: binding a key to an approver account directly is refused (`AUTHORITY_QUORUM_REQUIRED`). A device counts for an approver account when the sign-in service attests that account for it (its own sign-in, or an approved join request). The quorum therefore trusts the host's sign-in attestations; to trust no host for votes, name approvers by device key (`principals`). A delegated role makes an approver only of a device signed in with an account.
 - `describeAssertion` gives each proposal a plain sentence. Keep the exact assertions under a **Technical details** disclosure.
 
+## Decide who can supply a public build
+
+The [Wasm OS integration](https://github.com/werg/tendriller/pull/197) lets a
+public page bind a separate `$builders` policy. Choose the builder keys, the
+required number of distinct signatures and any independent auditors. Keep
+release approval with the page publisher. A worker can supply a result without
+gaining permission to publish it.
+
+Use `page_builders` to inspect the current policy. If an independent replay
+disagrees, review the signed claim and the step proof. With local MCP, preview
+`page_builder_decide` before committing a challenge. The page checks proofs
+locally and requires independent verifier votes to impose a sanction. Confirm
+the challenged derivation is excluded from mirror reuse and check the settled
+policy again after a pardon.
+
 ## Paranoid mode
 
 Paranoid mode is for pages whose admission should trust no host. `admission.paranoid(true)` (`tendril page paranoid <slug> on`) sets approval mode with scope `every`, so even the owner's own new device waits for an approved device. It also removes every keyring (passkey, invite, Home and central access, rotating the keys), and the host keeps no key. Any admitter may require approval. Only an owner's own device, never an agent, lifts it. Under a quorum, lifting it is a proposal.
