@@ -82,7 +82,7 @@ In the browser, mount `mountPageForks` (`@tendriller/kit/helpers/forks-view`);
 from a workspace, run:
 
 ```sh
-tendril page fork SOURCE NEW-SLUG --name "Navigation proposal" [--clean] [--no-publish]
+tendril page fork SOURCE NEW-SLUG --name "Navigation proposal" [--agent-handle H] [--clean] [--no-publish]
 ```
 
 The source device captures each bound topic it can read

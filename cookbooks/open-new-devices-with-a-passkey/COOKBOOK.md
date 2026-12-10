@@ -50,7 +50,7 @@ When a device that holds a private page's keys creates an invite, it also admits
 
 ## Passkey keyrings
 
-A passkey's WebAuthn PRF output yields a per-page secret. From it, `contract/keyring.mjs` derives an ML-DSA-65 and an ML-KEM-768 key for one log. An administrator device enrolls the keyring once (`admission.keyring.enroll`), and later rotations seal to it with no prompt. A new device of the owner's account that has already joined taps **Open with passkey** (`admission.keyring.unlock`). It keeps each key only if it matches the commitment the log names for that epoch, and the host serves only ciphertext.
+A passkey's WebAuthn PRF output yields a per-page secret. From it, `contract/keyring.mjs` derives an ML-DSA-65 and an ML-KEM-768 key for one log. An administrator device enrolls the keyring once (`admission.keyring.enroll`, returning `{ keyring, scope, created, repaired }`), and later rotations seal to it with no prompt. Enrolling again is idempotent and repairing (for passkey, Connect to Home and Home recovery set-ups alike): it stores any wrap key or lockboxes the host lacks and answers only once the host holds them all (`MEMBER_KEYS_NOT_STORED` otherwise; a slot holding something else is refused). A new device of the owner's account that has already joined taps **Open with passkey** (`admission.keyring.unlock`). It keeps each key only if it matches the commitment the log names for that epoch, and the host serves only ciphertext.
 
 | Scope | Passkey | Choose when |
 | --- | --- | --- |
