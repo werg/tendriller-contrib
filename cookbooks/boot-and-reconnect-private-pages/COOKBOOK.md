@@ -56,6 +56,17 @@ them rather than calling the routes yourself.
 Agent accounts (`agent:<id>`) and hosted MCP accounts (`mcp:<grant>`) join
 through the same attestation path.
 
+Heavy builtins stay off the boot. SQLite-CAS and the Linux machine load the
+first time one of the page's programs needs them (the Worker's
+`createBuiltinRuntime`); a page Worker passes no SQL engine. For a page whose
+programs use SQL, the host names `chronolog:sqlite` in the boot answer and
+the entry document preloads the build's content-hashed `sqlite-cas-<hash>.wasm`,
+so it loads beside the boot. A page without SQL never fetches it. While a fold
+waits on one (the page's state stops at that fact until it is ready), the
+page shows "Preparing SQL…" or "Loading the Linux machine · 34 of 52 MB" at
+the top. If the download failed, it shows "Try again" (`builtins.retry`). A
+failed load refuses nothing, and the next sync tries it again.
+
 ## Verification stays on the device
 
 Every pulled page carries settlement statements, and the session walks the
