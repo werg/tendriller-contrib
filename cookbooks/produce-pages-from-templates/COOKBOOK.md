@@ -81,6 +81,17 @@ publication and restricted publication groups. A custom `buildPage` publishes a 
 trust-only release. When publishing a specific source commit, the CLI runs that commit's
 build and publish scripts.
 
+With the [Wasm OS integration](https://github.com/werg/tendriller/pull/197),
+new Commons instances include a shell, the Oxc compiler and a Processes panel.
+Try the panel at phone width and confirm that the selected PID survives a live
+update. The owner must assign runnable descriptors before starting a process.
+Upgrading the UI alone preserves the existing process binding.
+
+A standalone public page with conventional entry points and no custom build
+or publish script defaults to Oxc and the hosted SDK. Test the generated import
+map on the destination host. Keep the template's declared build for instances
+that depend on copied files, custom hooks or an encrypted release.
+
 ## Rolling out changes
 
 Page genesis and publication reducer upgrades bind the host’s reserved URL roots on `$publications`. Keep the template’s custom publication module and configuration when extending those reservations. A standard-module rollout installs the routing policy and updated publication code together.

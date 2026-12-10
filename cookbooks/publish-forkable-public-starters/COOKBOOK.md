@@ -18,6 +18,13 @@ Instead of distributing starter apps only as static GitHub repos, host each star
 Publishing source on the starter's public log serves its built UI from the host. A standard
 source build on a private fork defaults to encrypted publication.
 
+With the [Wasm OS integration](https://github.com/werg/tendriller/pull/197),
+check an eligible public starter on a non-default preview branch first. Open
+the preview in a fresh browser, check that the page and Worker load the host's
+SDK modules, then test the fork as a new reader. Never put private fork content
+on the public starter's preview branch. A private fork keeps its encrypted build
+path and cannot opt into the public compute pool.
+
 ## Mount the starter bar
 
 Import `mountPublicStarterBar` from `@tendriller/kit/starter-bar`:

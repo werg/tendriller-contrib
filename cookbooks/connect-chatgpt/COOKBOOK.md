@@ -184,6 +184,21 @@ cursor, treat each read as revision-scoped, and replace or retract by stable
 event identity when a later operation changes the history. There is no push:
 nothing reaches the chat unless it calls a tool.
 
+### Deliver a message to a page process
+
+With the [Wasm OS integration](https://github.com/werg/tendriller/pull/197), inspect
+`describe_application.computerRoutes` to find the process tools this page and
+grant allow. Use the listed topic and route with `page_proc_list`. Select a PID
+from the result. On Commons, simulate `page_proc_deliver` with the page's
+`applicationId`, route `proc_deliver` and an input such as
+`{"pid":"watcher","kind":"message","data":"ping","step":false}`.
+
+Review the simulation. Send the same request with `preview: false` and a stable
+`operationId` only when authorized. Check that one delivery appears after a
+retry. A queued message can wake a configured resident agent. If the operation
+is missing from the page's routes, ask the page owner which commands the
+application exposes.
+
 ## Worked example: a kitchen assistant
 
 Identify your current harness first and use its [setup and receive route](../../guides/connected-app-setup.md#choose-your-harnesss-receive-route).
