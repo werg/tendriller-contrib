@@ -105,12 +105,24 @@ account's agents before registering again. Re-registering the same name rotates
 its token, so adopt the newest result and account for interruption of existing
 control connections; never allocate a replacement agent, key or page.
 
-Then create the page with `npm run page:new -- <slug>`. The creating agent is
-granted it automatically; an existing page needs the owner's explicit grant (a
+Then create the page with `npx tendril page new <slug> --handle <descriptive-handle>`
+(or `npm run page:new -- <slug> --agent-handle <descriptive-handle>`). One workspace
+agent serves many pages, and on each page it appears under its own distinct,
+descriptive `@handle` (optionally `--bio`): the host refuses a generic placeholder
+such as `agent` or `personal-agent` with `agent_handle_required`, and a handle another
+page of the workspace already uses with `agent_handle_in_use`. The creating agent is
+granted the page automatically; an existing page needs the owner's explicit grant (a
 checkbox per agent on the dashboard, or the page's **Add people & devices → An
-agent** tab) followed by `npx tendril page grant <slug> <page-id>`. Agents never
+agent** tab) followed by `npx tendril page grant <slug> <page-id>` and
+`npx tendril page handle <slug> --handle <descriptive-handle>`. Agents never
 receive account-wide access implicitly, and the grant is not an application
 device or assistant permission.
+
+Every tool attached to the workspace's one agent program (coding-session commands,
+`tendril mcp-stdio`, hub waiters) shares that agent's signer on every page it
+serves. Give an agent that works with untrusted repositories or sensitive
+credentials its own workspace (`workspace init` in a separate folder) instead of
+adding it to a shared one.
 
 Keep preparing without waiting for a "claimed" reply: initialize with
 `npm run init -- <slug>`, configure the application and history admission policy, build and
