@@ -76,3 +76,9 @@ test('a thematic break, quote or list ends the text a Setext underline would tur
   assert.ok(!anchors.has('quoted'));
   assert.ok(anchors.has('lead-indented-continuation'));
 });
+
+test('heading anchors keep unpaired or escaped underscores and read CRLF line endings', () => {
+  const anchors = markdownAnchors('# _id\r\n\r\n# foo_\r\n\r\n# \\_private\\_ name\r\n\r\n## Ready\r\n\r\n```\r\n# Not a heading\r\n```\r\n\r\nSetext\r\n---\r\n');
+  for (const anchor of ['_id', 'foo_', '_private_-name', 'ready', 'setext']) assert.ok(anchors.has(anchor), anchor);
+  assert.equal(anchors.has('not-a-heading'), false);
+});
