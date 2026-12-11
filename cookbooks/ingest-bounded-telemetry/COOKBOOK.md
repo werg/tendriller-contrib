@@ -7,7 +7,7 @@ tags: ["telemetry", "spool", "retention"]
 choices: ["File tail, snapshot command, or remote source", "Scoped producer identity and stable retry records", "Bounded spool, backpressure, and explicit loss"]
 capabilities: []
 evidence: "exercised"
-related: ["turn-records-into-signals", "present-live-measurements", "observe-long-running-process"]
+related: ["present-live-measurements"]
 ---
 
 # Ingest telemetry with a bounded budget

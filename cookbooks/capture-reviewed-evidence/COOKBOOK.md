@@ -7,7 +7,7 @@ tags: ["capture", "privacy", "drafts"]
 choices: ["File or typed fallback versus a live sensor", "Inline review versus a separate capture route", "Local draft lifetime and late rejection behavior"]
 capabilities: ["application content", "durable commands"]
 evidence: "exercised"
-related: ["discover-capabilities", "annotate-a-frame", "recover-outdated-work", "document-a-field-inspection"]
+related: ["discover-capabilities"]
 sources: ["tendriller-contrib:cookbooks/capture-reviewed-evidence/snippets/observation.mjs", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md"]
 ---
 
@@ -166,7 +166,7 @@ The captured revision records what was reviewed; it is not an order input and no
 
 The session separates content transfer from the semantic evidence command. A completed content stage identifies exact bytes; retention establishes the retained copy described by that receipt. A materialized accepted command means the application's guards admitted the reference and context in the current replay, which stays revisable. Neither says an agent has examined it. Keep stored locally, content retained, materialized accepted or rejected, finalized and excluded meanings distinct even when the interface shows only one concise status at a time.
 
-Use the immutable content reference when analysis or annotations must refer to the reviewed bytes. A display URL alone does not establish access or permanent retention. An application event does not retain bytes forever: choose the retention policy, obtain the required actual copies, and test missing or partially transferred content. Replication and encryption follow application membership; placing a reference in a filtered query does not make media private from other authorized readers. The [private-response guide](../collect-private-responses/COOKBOOK.md) explains this separate boundary.
+Use the immutable content reference when analysis or annotations must refer to the reviewed bytes. A display URL alone does not establish access or permanent retention. An application event does not retain bytes forever: choose the retention policy, obtain the required actual copies, and test missing or partially transferred content. Replication and encryption follow application membership; placing a reference in a filtered query does not make media private from other authorized readers. The private-response guide explains this separate boundary.
 
 ## Adapt the plan
 
@@ -199,4 +199,4 @@ The [common browser session gate](../run-a-peer-application/checks/README.md) ex
 - Reload mid-flight. Restore the current-system pending record or visibly explain why a nonpersistent draft could not survive.
 - Leave capture or background the page. The visible active-use state and actual tracks agree; restarting requires the chosen gesture.
 
-Use [image annotation](../annotate-a-frame/COOKBOOK.md) for coordinate identity and [recovery](../recover-outdated-work/COOKBOOK.md) for command outcomes. Avoid assuming a photo is needed when a short description answers the question.
+Use image annotation for coordinate identity and recovery for command outcomes. Avoid assuming a photo is needed when a short description answers the question.

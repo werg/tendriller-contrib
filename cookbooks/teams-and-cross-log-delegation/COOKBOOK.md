@@ -46,7 +46,9 @@ so storage and decrypted data stay separate. Accepting an invite consumes the li
 membership in one transaction; a removed member cannot reuse it. Team removal withdraws host page
 sessions with the membership change. Neither the directory nor an invite admits a device to a private
 page log: the page's own log decides that, and it takes a role from a roster only through a view it
-imported and verified.
+imported and verified. Public guest standing and execution-claim eligibility are separate from
+roster delegation; dropping a delegated role does not close an independently open guest path.
+Choose that policy explicitly using [guest governance](../govern-guests-and-derivations/COOKBOOK.md).
 
 ## Home publishes its list
 
@@ -248,3 +250,9 @@ delegation needs `bind` and `admin`.
 A Personal Home lists accounts that hold a Home device, and owner accounts Home's own log names; an
 organization Home also follows the team's roster log. Delegation by account relies on the host's sign-in attestation, which paranoid mode does not trust for admission;
 delegation by device key works there, but Home does not list device keys today.
+
+## Run the checkpoint-backed checks
+
+Run `npm run test:recipes -- teams-and-cross-log-delegation` against the pinned
+siblings. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes)
+for precisely what is exercised and what still needs a browser or deployed-host rehearsal.

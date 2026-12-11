@@ -7,7 +7,7 @@ tags: ["hardware", "protocols", "telemetry"]
 choices: ["Direct device, remote collector, or uploaded/simulated data", "Packet framing and bounded carry buffers", "Read-only access versus explicit physical commands"]
 capabilities: []
 evidence: "exercised"
-related: ["run-measurement-experiment", "ingest-bounded-telemetry", "discover-capabilities"]
+related: ["ingest-bounded-telemetry", "discover-capabilities"]
 ---
 
 # Connect an instrument and interpret its protocol

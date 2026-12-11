@@ -48,7 +48,7 @@ sole grant of administrator authority or a substitute for ML-DSA signed
 authorization. A passkey PRF can unlock locally derived ML-DSA/ML-KEM-768 keyring
 keys, but that does not make the authenticator, account recovery or sync service
 post-quantum. Choose the [governance model](../cookbooks/choose-page-governance/COOKBOOK.md)
-and [passkey offer](../cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md)
+and passkey offer
 with that trust boundary visible.
 
 ## Verify a concrete build

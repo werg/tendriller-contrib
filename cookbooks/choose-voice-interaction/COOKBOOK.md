@@ -7,7 +7,7 @@ tags: ["voice", "consent", "engines"]
 choices: ["Typed input, push-to-talk, VAD, or wake engine", "Local processing and explicit resource installation", "Review recognized text and control output independently"]
 capabilities: ["optional voice adapter"]
 evidence: "exercised"
-related: ["capture-reviewed-evidence", "discover-capabilities", "coordinate-devices"]
+related: ["capture-reviewed-evidence", "discover-capabilities"]
 ---
 
 # Choose a voice interaction

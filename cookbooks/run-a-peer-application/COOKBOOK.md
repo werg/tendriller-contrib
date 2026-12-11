@@ -7,7 +7,7 @@ tags: ["peers", "events", "sql", "offline", "history-admission", "key-groups"]
 choices: ["Events or permissioned SQL", "Open history or a scheduled history admission policy", "Local durability and independent peer retention"]
 capabilities: []
 evidence: "explained"
-related: ["choose-data-model", "reconcile-concurrent-edits", "recover-outdated-work", "resume-across-sessions", "observe-long-running-process", "manage-sensitive-data", "publish-coherent-updates", "make-results-final", "encrypt-rows-and-scale-group-keys"]
+related: ["choose-data-model", "make-results-final", "encrypt-rows-and-scale-group-keys"]
 sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:docs/SHARING.md", "chronolog:examples/playground/peer.mjs", "chronolog:examples/playground/policies.mjs", "chronolog:packages/peer-session/src/request-scope.test.ts", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:packages/peer-session/src/blind-host.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/datalog/src/wasm-jet.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts"]
 ---
 
@@ -186,9 +186,9 @@ No page residency promise implies wake-up of an existing assistant conversation.
 
 ## Verified cross-log sharing
 
-Use session.observations to export, verify, receive and reconcile cross-log results. Independent observation facts travel through ordinary fact/CAS sync after import; a transport bridge must still deliver new source evidence. The followObservation helper retries failed delivery with capped backoff and exposes close() for lifecycle cleanup. See [share verified information](../share-verified-information/COOKBOOK.md).
+Use session.observations to export, verify, receive and reconcile cross-log results. Independent observation facts travel through ordinary fact/CAS sync after import; a transport bridge must still deliver new source evidence. The followObservation helper retries failed delivery with capped backoff and exposes close() for lifecycle cleanup. See share verified information.
 
-The kernel SDK exposes `createSequenceProofVerifier` and `sequenceSnapshotCommitment` for standalone private projections. Provide the locally pinned verifier WASM and every authentication receipt named by the query proof; a query receipt alone is insufficient. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+The kernel SDK exposes `createSequenceProofVerifier` and `sequenceSnapshotCommitment` for standalone private projections. Provide the locally pinned verifier WASM and every authentication receipt named by the query proof; a query receipt alone is insufficient. See programmable sequence proofs.
 
 Non-paranoid `createLiveView` and browser reads may use provisional snapshot data
 immediately; native sessions opt in with `{ provisional: true }`. Owners can open

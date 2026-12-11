@@ -7,7 +7,6 @@ tags: ["templates", "pages", "volume", "upgrades"]
 choices: ["Thin instance or copied source", "Variant or new template", "Sync every instance or one"]
 capabilities: ["session-pages", "page-lifecycle"]
 evidence: "exercised"
-related: ["run-a-session-companion-page"]
 sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts", "tendriller:docs/BUILD_AN_APP.md", "tendriller:tools/cli/lib/sandbox-build.mjs"]
 ---
 
@@ -126,7 +125,7 @@ Unit tests: `tools/cli/test/templates.test.mjs`.
 
 ## Verified cross-log sharing
 
-Templates that connect independent logs should configure explicit source exports and target observation relationships. Keep source disclosure separate from target roles. Home uses native device grants and target-approved group receive bridges; no per-page bearer secret supplies authority. Development roots from the retired Home custody format must be recreated and explicitly relinked. See [share verified information](../share-verified-information/COOKBOOK.md).
+Templates that connect independent logs should configure explicit source exports and target observation relationships. Keep source disclosure separate from target roles. Home uses native device grants and target-approved group receive bridges; no per-page bearer secret supplies authority. Development roots from the retired Home custody format must be recreated and explicitly relinked. See share verified information.
 
 
 An agent can deliver the prepared page link directly. When a new user opens it, first-run setup offers Personal Home or independent page access and returns them to the delivered page. Home loads the first-run screen from its published files. A normal Home visit loads the dashboard module into the same page. Returning to the agent’s link skips that download. An eligible owner can connect the delivered private Tendril from its own page.
@@ -135,7 +134,7 @@ When adapting the Home dashboard, keep the account deletion disclosure, typed co
 
 For new Home instances, the host prepares a setup shell and the owner browser creates the authority genesis. Organization setup requires explicit controller keys and threshold. Keep the template's private `homeAccess` directory in an agents-excluded access group; use owner membership for personal Home and administrator membership for organization Home. Store target bridge descriptors, never child secrets. Connecting a new target requires its administrator's approval and a separate explicit device grant before peerless admission.
 
-For applications that need private record predicates, Chronolog supplies a fixed `createSequenceRecordsGenesis` profile with programmable queries. Its writer set, reducer semantics and empty initial state are pinned; changing that template requires a new qualified proof profile. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+For applications that need private record predicates, Chronolog supplies a fixed `createSequenceRecordsGenesis` profile with programmable queries. Its writer set, reducer semantics and empty initial state are pinned; changing that template requires a new qualified proof profile. See programmable sequence proofs.
 
 
 ## Review invariants

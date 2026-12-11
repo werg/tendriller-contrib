@@ -406,7 +406,7 @@ existing conversation. Promise unattended responses only after the selected
 host's supported wake route passes the
 [two-probe rehearsal](../cookbooks/connect-resuming-agent/COOKBOOK.md); otherwise
 provide the honest on-demand/manual path from
-[assistant connection choices](../cookbooks/connect-chatgpt/COOKBOOK.md).
+assistant connection choices.
 
 In the starter the optional assistant adapter runs inside the same agent
 program (`npm run assistant:prepare` proposes the declared capabilities); the

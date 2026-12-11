@@ -7,7 +7,6 @@ tags: ["agents", "delivery", "recovery"]
 choices: ["Active-turn steering or idle queue/resume", "Exact receiver identity and reference-only notices", "Delivered versus handled checkpoints and rearming"]
 capabilities: []
 evidence: "explained"
-related: ["recover-outdated-work", "resume-across-sessions", "choose-interruptions"]
 ---
 
 # Connect an agent that actually resumes
@@ -19,7 +18,7 @@ unless the person opts out or the application clearly has none. This includes
 explicit Assistant requests and actionable app-defined events, not every edit.
 Browser-first data creation does not connect a receiver or make one unnecessary.
 Start with [connected-app setup](../../guides/connected-app-setup.md#connect-the-page-back-to-the-creating-agent-by-default)
-and [assistant route choices](../connect-chatgpt/COOKBOOK.md). Use this cookbook's
+and assistant route choices. Use this cookbook's
 automatic-delivery checks for a live or scheduled promise. If only on-demand
 reads are possible, verify that route and say the agent is not listening in the
 background. Opening a native participant does not add a wake API to the host.

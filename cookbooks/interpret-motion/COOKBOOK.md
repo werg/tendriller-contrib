@@ -7,7 +7,7 @@ tags: ["motion", "calibration", "heuristics"]
 choices: ["Manual marking or heuristic events", "Rising edge/refractory period or low/high hysteresis", "Raw diagnostics, corrections, and summary uncertainty"]
 capabilities: []
 evidence: "exercised"
-related: ["detect-meaningful-changes", "present-live-measurements", "discover-capabilities"]
+related: ["present-live-measurements", "discover-capabilities"]
 ---
 
 # Turn noisy motion into useful events
@@ -82,7 +82,7 @@ Store a session ID, source/placement description, algorithm version, parameter r
 
 Represent correction as a reviewed adjustment with a reason or linked event, rather than rewriting the raw signal. For example, a user may reject two pickup artifacts and add one missed lift. The summary should then distinguish detected total, removed detections, added manual events, and resulting reviewed total. This is application-owned information, not a required universal schema.
 
-Bind any event or submitted summary to its original task/session revision. A late sensor callback from a completed session must not increment a new one. If an event is delivered to an agent or shared state, follow the [recovery guide](../recover-outdated-work/COOKBOOK.md) for stable command identity rather than creating duplicate progress after reconnect.
+Bind any event or submitted summary to its original task/session revision. A late sensor callback from a completed session must not increment a new one. If an event is delivered to an agent or shared state, follow the recovery guide for stable command identity rather than creating duplicate progress after reconnect.
 
 ## Pauses, remounting, and changing conditions
 

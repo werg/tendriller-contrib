@@ -1,0 +1,37 @@
+---
+id: "fork-workspaces-and-processes"
+title: "Fork a workspace, split an app, or try it privately"
+summary: "Choose between a named page fork, a constant-size historical continuation fork and an isolated local scratchpad."
+group: "Build on the session"
+choices: ["Public named fork or private workspace copy", "Process checkpoint fork or ephemeral scratchpad"]
+evidence: "exercised"
+related: ["publish-forkable-public-starters", "remix-and-snapshot-apps", "build-with-wasm-os"]
+sources: ["tendriller:docs/PAGE_FORKS.md", "tendriller:session/log-forks.mjs", "tendriller:docs/tutorial/templates/desktop/process-views.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller:tools/cli/test/page-forks.test.mjs", "tendriller:tools/cli/test/page-forks-family.test.mjs", "chronolog:packages/peer-session/src/log-branch.ts"]
+---
+
+# Fork a workspace, split an app, or try it privately
+
+| Choice | Boundary | What is retained |
+| --- | --- | --- |
+| **Remix Workspace / Named Forks Gallery** | Another page, with its own log, access and storage | Existing public state when requested, or clean app/source. Listing (`announce`) and public readability (`publicRead`) are separate choices. |
+| **Split App / Fork Here** | New process ID in the selected workspace | The chosen retained step or checkpoint root. Checkpoint and RAM nodes are shared by content hash, not replayed or copied byte for byte. |
+| **Private Sandbox** | This device only | A read cut and an isolated writable CAS overlay, discarded on close/reset; it never publishes itself. |
+
+## Publish a named fork deliberately
+
+Mount `mountPageForks` from `@tendriller/kit/helpers/forks-view` for the browser's two-tab handoff. Give the copy a name and short description; announce it only when you want it listed on the parent. For workspace copies use `tendril page fork <src> <new> --name "Experiment" --description "Try an alternative" --announce`. Keep the original and new tabs open through seeding. A public copy can advertise public read as a separate opt-in; a gallery entry is not a grant. For signed follow/merge, the receiver still evaluates the original signer's commands under its own authority.
+
+Public OS CAS is pulled by hash and verified; it is copied only from **public domains**, not merely from a public-looking topic name or page. Empty public bindings (e.g. Mail) are still retained. Traversal is capped at 16,384 CAS nodes and 64 MiB of encoded bytes including cached nodes. Private references are refused; choose clean when they cannot be ported. Clean copies keep app/source but do not claim to provision every missing runtime asset.
+
+## Split without replay
+
+Use the process timeline to select a retained step (up to 64 recorded steps), then **Fork Here**. `os.job.fork(pid, newPid, { fromStep })` selects it; provide `fromCheckpointRoot` instead to select the exact retained root. Scrubbing is a read. Forking uses the root in one command without replaying prior inputs; it does not restore spent fuel. O(1) describes root sharing, not decoding a frame, transferring missing CAS nodes or the cost of the new process's next step.
+
+## Try before joining
+
+For an opened `LogApplicationSession`, use `app.branch({ domain: 'os', follow: false, scratchpad: true })`; submit or query on that branch, and close it in `finally`. Cold CAS faults populate the overlay, not the live parent. Desktop's Worker owns that branch for visitors and labels it **Private Sandbox**. Sharing one checkpoint is a separate authorized operation against the **Shared Workspace**: transfer the selected public CAS closure within bounds and spawn with its checkpoint/RAM/frame; do not replay clicks or publish the branch. A failed transfer must not create a shared window.
+
+## Run the checks
+
+From a checkout with the pinned sibling dependencies installed, run
+`npm run test:recipes -- fork-workspaces-and-processes`. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes) for the exact coverage and prerequisites.

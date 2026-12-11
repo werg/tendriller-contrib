@@ -7,7 +7,6 @@ tags: ["location", "uncertainty", "routes"]
 choices: ["One fix, manual progress, or continuous tracking", "Accuracy filtering and inner/outer arrival radii", "First-fix, skipped-waypoint, and replanning semantics"]
 capabilities: []
 evidence: "exercised"
-related: ["detect-meaningful-changes", "guide-explicit-checkpoints", "choose-interruptions"]
 ---
 
 # Follow location changes and route progress
@@ -82,7 +81,7 @@ Calculate geographic distance using a suitable great-circle method or reviewed g
 
 Use distinct inner/outer radii when jitter near a boundary would repeatedly enter and exit. Inside the inner radius, admit an arrival candidate; beyond the outer radius, admit departure; in between, retain the previous state while valid evidence supports it. One workable margin is `max(20 m, radius × 0.25, min(accuracy, 200 m))`. It is an example, not a universal radius or proof of arrival.
 
-Decide separately whether the first fix inside counts as arrival or only initializes state. An exit normally needs a previously observed inside state. A dwell rule can reduce transient passes, but missing fixes must not count as observed dwell time. Use [change-detection semantics](../detect-meaningful-changes/COOKBOOK.md) for those state transitions rather than assuming a timeout proves continued presence.
+Decide separately whether the first fix inside counts as arrival or only initializes state. An exit normally needs a previously observed inside state. A dwell rule can reduce transient passes, but missing fixes must not count as observed dwell time. Use change-detection semantics for those state transitions rather than assuming a timeout proves continued presence.
 
 ## Keep route definition and progress distinct
 
@@ -96,7 +95,7 @@ A route change should produce a comparison: which stop was renamed, moved, remov
 
 The browser may suggest that the person is nearby. The person may report arrival. A completed inspection may require measurements or a reviewed note. Model these separately so an automatic geofence does not silently finish work.
 
-For protected task updates, use the current public command/scoping contract and retain the original operation ID, signed author time and guards on retry. An old queued completion after replanning must stay associated with its original route, not be relabelled as new work. The [checkpoint guide](../guide-explicit-checkpoints/COOKBOOK.md) covers intentional completion, while [recovery](../recover-outdated-work/COOKBOOK.md) covers stale outcomes.
+For protected task updates, use the current public command/scoping contract and retain the original operation ID, signed author time and guards on retry. An old queued completion after replanning must stay associated with its original route, not be relabelled as new work. The checkpoint guide covers intentional completion, while recovery covers stale outcomes.
 
 Emit meaningful changes rather than waking the agent on every fix. A local distance display can update quietly. An interruption might be useful when the person deliberately asks for help or a reviewed exception needs attention. Neither a push notification nor an agent reply guarantees dependable background navigation.
 

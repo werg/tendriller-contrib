@@ -7,7 +7,7 @@ tags: ["testing", "fixtures", "evidence"]
 choices: ["Numerical, browser, publication, or actual-service evidence", "Explicit fixture capability and missing-capability cases", "Behavioral freedom without pixel or component identity"]
 capabilities: []
 evidence: "explained"
-related: ["publish-coherent-updates", "capture-reviewed-evidence", "collect-private-responses"]
+related: ["capture-reviewed-evidence"]
 ---
 
 # Test an adaptive page honestly

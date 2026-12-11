@@ -9,6 +9,8 @@ const workflow=readFileSync(resolve(root,'.github/workflows/ci.yml'),'utf8');
 const pins={tendriller:workflow.match(/TENDRILLER_SOURCE: ([a-f0-9]{40})/u)?.[1],chronolog:workflow.match(/CHRONOLOG_SOURCE: ([a-f0-9]{40})/u)?.[1]};
 for(const [repo,pin]of Object.entries(pins)){
   if(!pin)throw Error(`Missing immutable ${repo} CI checkpoint`);
+  const sourceFile=resolve(root, `${repo.toUpperCase()}_SOURCE`);
+  if(readFileSync(sourceFile,'utf8').trim()!==pin)throw Error(`${sourceFile} disagrees with CI checkpoint ${pin}`);
   const sources=new Set(readCookbooks(root).flatMap(entry=>entry.sources??[]).filter(source=>source.startsWith(repo+':')).map(source=>source.slice(repo.length+1)));
   for(const path of sources){
     try{execFileSync('git',['cat-file','-e',`${pin}:${path}`],{cwd:resolve(root,'..',repo),stdio:'pipe'});}
@@ -16,6 +18,19 @@ for(const [repo,pin]of Object.entries(pins)){
   }
   console.log(`Verified ${sources.size} ${repo} source paths at ${pin}`);
 }
+// Match the archive embedded by the Tendriller checkpoint, not an installed or dirty sibling.
+const tendriller=resolve(root,'..','tendriller');
+const pinnedFile=path=>execFileSync('git',['show',`${pins.tendriller}:${path}`],{cwd:tendriller,maxBuffer:64<<20});
+const dependency=JSON.parse(pinnedFile('package.json')).devDependencies['@chronolog/peer-session'];
+if(!/^file:test\/artifacts\/chronolog-peer-session-[a-f0-9]+\.tgz$/u.test(dependency))throw Error('Missing vendored peer-session at the Tendriller checkpoint');
+const provenance=JSON.parse(execFileSync('tar',['-xzO','-f','-','package/provenance.json'],{input:pinnedFile(dependency.slice(5)),maxBuffer:8<<20}));
+const sourceTree=execFileSync('git',['rev-parse',`${pins.chronolog}^{tree}`],{cwd:resolve(root,'..','chronolog'),encoding:'utf8'}).trim();
+if(provenance.format!=='chronolog-peer-session-package/v3'||provenance.repository!=='werg/chronolog'||
+   provenance.source!==pins.chronolog||provenance.sourceTree!==sourceTree||provenance.dirty!==false){
+  throw Error('Embedded peer-session does not match the clean Chronolog checkpoint');
+}
+console.log(`Verified clean embedded peer-session at ${provenance.source}`);
+
 // Reader-facing links into the upstream repositories must resolve at the same checkpoints.
 const readingFiles=[...walk(resolve(root,'cookbooks')),...walk(resolve(root,'guides')),...walk(resolve(root,'templates')),
   ...['README.md','SOURCES.md','agent.md'].map(name=>resolve(root,name))].filter(path=>path.endsWith('.md'));
