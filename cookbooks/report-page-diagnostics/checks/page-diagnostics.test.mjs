@@ -44,6 +44,11 @@ test('redaction covers prefixed secret parameters, fragments, JSON fields, URL c
     ['body {"client_secret":"tok4","ok":true}', 'tok4', /"client_secret":"\[redacted\]","ok":true/],
     ['retry https://user:tok5@registry.test/pkg', 'tok5', /https:\/\/user:\[redacted\]@registry\.test/],
     ['header Authorization: Basic dG9rNjp4', 'dG9rNjp4', /Authorization: Basic \[redacted\]/],
+    ['header Authorization: Digest username="alice", nonce="tok7", response="tok8"', 'tok8', /Authorization: Digest \[redacted\]$/],
+    ['header Authorization: Digest username="alice", nonce="tok7", response="tok8"', 'tok7', /Authorization: Digest \[redacted\]$/],
+    ['header Authorization: Custom tok9', 'tok9', /Authorization: Custom \[redacted\]$/],
+    ['header Authorization: tok10', 'tok10', /Authorization: \[redacted\]$/],
+    ["headers {Authorization='Token tok11', Accept='*'}", 'tok11', /Authorization='Token \[redacted\]', Accept='\*'/],
     ['at https://p.example/s/abcdefghijklmnopqrstuvwxyz/app.mjs:12:4', 'abcdefghijklmnopqrstuvwxyz', /\/s\/\[redacted\]\/app\.mjs:12:4/],
   ];
   for (const [text, secret, expected] of cases) {
