@@ -49,7 +49,7 @@ Keep original observations separate from conclusions. A photograph may show a ga
 
 ## Make offline work and reconnection intelligible
 
-The field view should distinguish a local draft, a durable queued command, an accepted item update, and a reviewed inspection. Use the [public capture contract](https://github.com/werg/tendriller/blob/HEAD/docs/CAPTURES.md) for saved media operations. If a storage transaction fails, keep the open preview and offer a deliberate save route; do not claim it will survive reload.
+The field view should distinguish a local draft, a durable queued command, an accepted item update, and a reviewed inspection. Use Tendriller's [sensor session paths](https://github.com/werg/tendriller/blob/HEAD/docs/SENSORS.md#choose-the-right-session-path) for saved media: `session.content` for the bytes and a `session.command` that names the content reference. If a storage transaction fails, keep the open preview and offer a deliberate save route; do not claim it will survive reload.
 
 Bound local media storage and show practical constraints before a large batch exhausts it. Explain whether stopping the inspection leaves pending uploads to resume, discards only unsent candidates, or requires explicit cancellation. Discarding local queued work does not undo a request the service already accepted.
 

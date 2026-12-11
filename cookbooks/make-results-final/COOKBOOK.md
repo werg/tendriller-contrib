@@ -253,13 +253,13 @@ const { evidence } = await session.admission.createCheckpoint({
 await session.admission.submitEvidence([evidence]);
 ```
 
-When a page schedules its host's attestation key as the `signed-frontier`
-signer, the owner can use hosted notarization. The host independently replays the original admitted history before signing
-the next checkpoint. Previous inclusion evidence does not endorse computation. Every checkpoint, hosted
-or member-signed, signs a public CAS reference (`coverageRef`) to the exact
+Hosted notarization is not available: the host signs no checkpoints on the page
+log, which does not take a `signed-frontier` history schedule yet. Whoever signs a
+checkpoint must replay the original admitted history first; previous inclusion evidence does not endorse computation. Every checkpoint
+signs a public CAS reference (`coverageRef`) to the exact
 covered operation IDs in the shared coverage format; there is no inline
 inclusion list. Original signed operation bodies remain available for independent replay;
-packing them into durable archives preserves that requirement. See the [host authority guide](https://github.com/werg/tendriller/blob/HEAD/docs/AUTHORITY_AND_PUBLICATIONS.md#hosted-notarization).
+packing them into durable archives preserves that requirement. The checkpoint payload is described in Chronolog's [authority package](https://github.com/werg/chronolog/blob/HEAD/packages/authority/README.md).
 
 The checkpoint names the log, scope, closed time, the coverage of its included op ids, state root,
 history digest and a required replay derivation; its state root includes explicit
