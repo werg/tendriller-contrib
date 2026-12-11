@@ -45,7 +45,7 @@ Keep private signing handles and ML-KEM-768 secrets in the owning device store.
 This changes application cryptography only. OAuth, external JOSE, WebAuthn,
 Web Push and TLS/DTLS retain their own authentication and transport rules.
 Choose admission policy with those trust anchors in mind. The current
-Chronolog [cryptographic inventory](https://github.com/werg/chronolog/blob/codex/post-quantum-cutover/docs/POST_QUANTUM_CRYPTOGRAPHY.md)
+Chronolog [cryptographic inventory](https://github.com/werg/chronolog/blob/HEAD/docs/POST_QUANTUM_CRYPTOGRAPHY.md)
 describes the scope and independent qualification required before deployment.
 
 ## Pick the boundary
