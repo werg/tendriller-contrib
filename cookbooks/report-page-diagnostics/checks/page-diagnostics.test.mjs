@@ -51,8 +51,10 @@ test('redaction covers prefixed secret parameters, fragments, JSON fields, URL c
     assert.ok(!redacted.includes(secret), `${text} kept ${secret}`);
     assert.match(redacted, expected);
   }
-  // Ordinary parameters and prose stay readable.
-  assert.equal(redactDiagnosticText('Basic setup failed at /list?page=2&sort=asc'), 'Basic setup failed at /list?page=2&sort=asc');
+  // Ordinary parameters, prose, and diagnostic JSON error fields stay readable.
+  assert.equal(redactDiagnosticText('Basic setup failed at /list?page=2&sort=asc&author=alice&design=dark'), 'Basic setup failed at /list?page=2&sort=asc&author=alice&design=dark');
+  const diagJson = '{"error":{"code":"not_found","statusCode":"404","author":"alice","signal":"SIGTERM","design":"dark"}}';
+  assert.equal(redactDiagnosticText(diagJson), diagJson);
   // A recorded entry's context is redacted too, before it is buffered or signalled.
   const entry = createDiagnosticForwarder().record({ id: 'c1', message: 'x', context: 'https://p.example/s/abcdefghijklmnopqrstuvwxyz/' }, 1);
   assert.equal(entry.context, 'https://p.example/s/[redacted]/');

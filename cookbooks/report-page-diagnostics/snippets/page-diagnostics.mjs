@@ -1,14 +1,15 @@
 // Redacted bounded error buffer and rate-limited ephemeral telemetry forwarder.
 // Writes zero durable Chronolog records.
 
-// A parameter or field is secret when its name contains one of these words, so
-// access_token, id_token, api_key and client_secret are covered as well as token.
-const SECRET_NAME = String.raw`[\w.-]{0,64}?(?:token|code|secret|key|auth|session|sig|password|passwd|pwd|credential)[\w.-]{0,64}`;
+// Match real secret parameter/field names on segment boundaries so ordinary diagnostic
+// fields ("code", "statusCode", "author", "signal", "design", "publicKey") stay readable.
+const SECRET_FIELD = String.raw`(?:[a-z0-9]{1,32}[._-]){0,3}(?:(?:access|id|refresh|auth|bearer|csrf|xsrf|oauth|session|api|client|private|signing|wrap|master|encryption)?[._-]?(?:token|secret|password|passwd|pwd|credential)|(?:api|private|access|signing|secret|wrap|master|encryption)[._-]?key|(?:auth|oauth|verify|reset|invite)[._-]?code|session[._-]?id|authorization|signature)(?:[._-][a-z0-9]{1,32}){0,2}`;
+const URL_SECRET_PARAM = String.raw`(?:${SECRET_FIELD}|code|key|auth|session|sig)`;
 const REDACTIONS = [
   // Query and fragment parameters (OAuth implicit flows return tokens after #).
-  [new RegExp(String.raw`([?&#;]${SECRET_NAME}=)[^&#\s]+`, 'gi'), '$1[redacted]'],
+  [new RegExp(String.raw`([?&#;]${URL_SECRET_PARAM}=)[^&#\s]+`, 'gi'), '$1[redacted]'],
   // JSON fields quoted in an error message, such as a failed response body.
-  [new RegExp(String.raw`("${SECRET_NAME}"\s*:\s*")(?:[^"\\]|\\.)*`, 'gi'), '$1[redacted]'],
+  [new RegExp(String.raw`("${SECRET_FIELD}"\s*:\s*")(?:[^"\\]|\\.)*`, 'gi'), '$1[redacted]'],
   // Credentials in a URL's user information: https://user:password@host/.
   [/(\b[a-z][a-z0-9+.-]{0,31}:\/\/[^\s/:@]{0,256}:)[^\s/@]+@/gi, '$1[redacted]@'],
   // Authorization headers of any scheme, and bare bearer tokens.
