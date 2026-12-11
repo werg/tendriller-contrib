@@ -42,7 +42,7 @@ export function markdownAnchors(markdown) {
   };
   let fence = null;
   let paragraph = [];
-  for (const line of markdown.split('\n')) {
+  for (const line of markdown.split(/\r?\n/u)) {
     if (fence) {
       const close = /^ {0,3}(`+|~+)[ \t]*$/u.exec(line);
       if (close && close[1][0] === fence[0] && close[1].length >= fence.length) fence = null;
@@ -66,8 +66,9 @@ function headingSlug(text) {
   const rendered = text
     .replace(/!?\[([^\]]*)\]\([^)]*\)/gu, '$1')
     .split(/(`+[^`]*?`+)/u)
-    // Outside code spans, an underscore run that opens or closes emphasis is markup, not text
-    .map((part, i) => i % 2 ? part : part.replace(/(^|[^\p{L}\p{N}_])_+(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}])_+(?=$|[^\p{L}\p{N}_])/gu, '$1'))
+    // Outside code spans, a pair of underscore runs around text is emphasis markup; an unpaired or
+    // escaped underscore is text and stays in the anchor
+    .map((part, i) => i % 2 ? part : part.replace(/(^|[^\p{L}\p{N}_\\])(_+)(?=[\p{L}\p{N}])(.*?[\p{L}\p{N}])\2(?=$|[^\p{L}\p{N}_])/gu, '$1$3'))
     .join('');
   return rendered.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s/gu, '-');
 }
