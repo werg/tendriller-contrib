@@ -12,12 +12,23 @@ const REDACTIONS = [
   [new RegExp(String.raw`("${SECRET_FIELD}"\s*:\s*")(?:[^"\\]|\\.)*`, 'gi'), '$1[redacted]'],
   // Credentials in a URL's user information: https://user:password@host/.
   [/(\b[a-z][a-z0-9+.-]{0,31}:\/\/[^\s/:@]{0,256}:)[^\s/@]+@/gi, '$1[redacted]@'],
-  // Authorization headers of any scheme, and bare bearer tokens.
-  [/(Authorization\s*[:=]\s*["']?(?:Basic|Bearer|Digest)?\s*)[^\s"',;]+/gi, '$1[redacted]'],
+  // An Authorization header's whole value, whatever its scheme: Digest and custom schemes carry
+  // credentials after spaces, quotes and commas. The scheme word stays readable. A quoted value
+  // ends at its closing quote, so later headers on the same line are still redacted; an unquoted
+  // or unclosed value runs to the end of the line.
+  [/(Authorization\s*[:=]\s*)(?:(["'])((?:(?!\2)[^\r\n])*)\2|(["']?)([^\r\n]*))/gi,
+    (match, head, quote, quoted, openQuote, rest) => quote
+      ? `${head}${quote}${redactAuthorizationValue(quoted)}${quote}`
+      : `${head}${openQuote}${redactAuthorizationValue(rest)}`],
   [/(Bearer\s+)(?!\[redacted\])[A-Za-z0-9._~+/=-]+/gi, '$1[redacted]'],
   // A Tendriller page URL carries its capability key in /s/<key>/; stack traces repeat it.
   [/(\/s\/)[a-z0-9]{12,}(?![a-z0-9])/gi, '$1[redacted]'],
 ];
+
+function redactAuthorizationValue(value) {
+  const scheme = /^([A-Za-z][\w-]{0,31})\s+\S/.exec(value);
+  return `${scheme ? `${scheme[1]} ` : ''}[redacted]`;
+}
 
 export function redactDiagnosticText(text, maxLength = 500) {
   let cleaned = String(text ?? '');
