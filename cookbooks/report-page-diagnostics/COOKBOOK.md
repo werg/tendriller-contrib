@@ -17,7 +17,7 @@ When a person uses a Tendriller page on a phone or tablet away from your desk, b
 ## Capture early, redact secrets, never burn journal quota
 
 1. **Buffer from boot (`tendril.errors`):** The Tendriller runtime records `error` and `unhandledrejection` events from startup in a bounded 30-entry ring buffer persisted in `sessionStorage` per page, redacting query tokens and Bearer headers. **Page options → Diagnostics** lets the user copy a complete diagnostic bundle in one tap even while offline.
-2. **Stream ephemerally when connected (`dev/telemetry`):** Forward buffered and live errors plus connectivity transitions over `session.signals.send('dev/telemetry', ...)`. Rate-limit and deduplicate so an error loop never floods signals, and write **zero durable Chronolog records**.
+2. **Stream ephemerally when connected (`dev/telemetry`):** Forward buffered and live errors plus connectivity transitions over `session.signals.send('dev/telemetry', ...)`. Redact before buffering: a stack trace repeats the page URL, and its `/s/<key>/` segment is the page's capability key. Rate-limit and deduplicate so an error loop never floods signals, and write **zero durable Chronolog records**.
 3. **Tail live from the agent terminal:** Run `tendril --page <slug> logs` (or `npm run logs` in the starter) to receive NDJSON error and health events straight from the user's device while hot-publishing fixes with `npm run deploy`.
 
 ## When the telemetry channel itself is silent
@@ -40,5 +40,5 @@ durable telemetry stream merely to observe this failure.
 | Scenario | Expected observation |
 | --- | --- |
 | Error occurs before session connects | Buffered locally and flushed once connected; still copyable offline. |
-| URL or error contains `?token=...` or `Bearer ...` | Secret is replaced with `[redacted]` before storage or signal emission. |
+| URL or error contains `?token=...`, `?access_token=...`, `#id_token=...`, a `"client_secret"` field, `https://user:password@host`, an `Authorization` or `Bearer ...` header, or a page URL's `/s/<key>/` | Secret is replaced with `[redacted]` before storage or signal emission. |
 | Repeated errors in a tight render loop | Deduplicated and rate-limited without flooding signals or writing durable journal records. |
