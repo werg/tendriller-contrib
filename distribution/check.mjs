@@ -18,7 +18,7 @@ function checkSource(id, source) {
 const root=fileURLToPath(new URL('../',import.meta.url));
 const entries=readCookbooks(root);
 const templateEntries=readTemplates(root);
-const paths=[...walk(resolve(root,'cookbooks')),...walk(resolve(root,'guides')),resolve(root,'README.md'),resolve(root,'SOURCES.md'),resolve(root,'agent.md')];
+const paths=[...walk(resolve(root,'cookbooks')),...walk(resolve(root,'guides')),resolve(root,'README.md'),resolve(root,'templates/README.md'),resolve(root,'SOURCES.md'),resolve(root,'agent.md')];
 const errors=validateLocalLinks(root,paths.filter(path=>path.endsWith('.md')));
 assert.deepEqual(errors,[],errors.join('\n'));
 for(const path of ['components','recipes','examples','tools','workflows','core.lock.json','vendor'])assert.ok(!existsSync(resolve(root,path)),`Retired product surface remains: ${path}`);

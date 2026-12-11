@@ -3,8 +3,8 @@
 Install the exact clean Chronolog session archive into a fresh consumer directory
 and run the cookbook. Supply the SDK archive from the same Tendriller composition
 to check the SDK composition in that directory too. Add the matching
-kit archive to execute all five official template domains with the installed
-packages. Release qualification also requires their matching build composition
+kit archive to execute the five Contrib template domains and the Wasm OS
+bridge against real installed sessions. Release qualification also requires their matching build composition
 file; the runner binds each supplied archive hash and package source to it. Run
 release qualification from a clean Contrib Git checkout, with `--output` outside
 that checkout. The report records its actual implementation commit and tree, and
@@ -34,6 +34,8 @@ simulation, decision status transitions, valid habit check-ins, fixed shared and
 personal knowledge routes, and retained call transcripts. It submits malformed
 commands directly to the pinned programs to confirm that host validation cannot
 be bypassed. All template commands and queries use declarative fixed routes.
+The OS scenario starts the kit's real Wasm shell, verifies a fact-free read and
+an atomic shell/VFS write, and validates `chronolog-view/v1` output.
 
 The runner checks the archive's `provenance.json` and file digests and installs with lifecycle
 scripts disabled. The report records the actual Node/OpenSSL versions and platform,

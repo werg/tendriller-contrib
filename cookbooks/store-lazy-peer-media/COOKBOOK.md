@@ -7,7 +7,7 @@ tags: ["media", "content", "p2p", "blobs", "publications"]
 choices: ["Private or public media", "Who can decrypt the selected key group", "Deduplication or randomized encryption", "Pin on this device or fetch on open"]
 capabilities: []
 evidence: "explained"
-related: ["capture-reviewed-evidence", "choose-data-model", "publish-coherent-updates"]
+related: ["capture-reviewed-evidence", "choose-data-model"]
 sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.mjs", "tendriller:session/log-admission.mjs", "tendriller:scripts/test/lazy-media.test.mjs", "tendriller:session/private-publication.mjs", "tendriller:session/publication-blobs.mjs", "chronolog:packages/peer-session/src/content.ts", "chronolog:packages/materializer/src/std/programs/retention.mjs"]
 ---
 

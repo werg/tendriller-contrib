@@ -7,7 +7,7 @@ tags: ["schema", "reducers", "sql", "rls", "evolution", "seals", "simulate", "pa
 choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack", "Hot-evolving $reducers vs selective kernel-enforced $seals", "Pre-flight session.simulate() and dryRunReducerModule before signing"]
 capabilities: []
 evidence: "explained"
-related: ["choose-data-model", "run-a-peer-application", "publish-coherent-updates", "seal-rules-and-enforce-invariants"]
+related: ["choose-data-model", "run-a-peer-application", "seal-rules-and-enforce-invariants"]
 sources: ["tendriller:docs/STATE_MODELS.md", "chronolog:docs/PACKAGES_AND_DERIVATIONS.md", "chronolog:packages/materializer/src/wasm-sandbox.ts", "chronolog:AGENTS.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/VERIFICATION.md", "chronolog:packages/peer-session/src/definition.ts"]
 ---
 

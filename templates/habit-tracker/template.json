@@ -1,7 +1,7 @@
 {
   "format": "tendriller-template/v1",
   "name": "habit-tracker",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": "Daily Habit Tracker",
   "description": "Offline-first personal or shared routine tracker with daily check-ins, streaks, and weekly grid.",
   "icon": "🌿",
@@ -14,6 +14,7 @@
   "params": {
     "title": {
       "type": "string",
+      "maxLength": 200,
       "default": "Daily Habits",
       "description": "Heading shown in the page header"
     }

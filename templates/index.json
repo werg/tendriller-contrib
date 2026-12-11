@@ -43,7 +43,7 @@
     },
     {
       "name": "decision-log",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Decision Log (ADR)",
       "description": "Local-first team decision log with context, options considered, status lifecycle, and searchable history.",
       "icon": "🧭",
@@ -66,29 +66,31 @@
       "params": {
         "title": {
           "type": "string",
+          "maxLength": 200,
           "default": "Decision Log",
           "description": "Heading shown in the page header"
         },
         "team": {
           "type": "string",
+          "maxLength": 200,
           "default": "Team",
           "description": "Team or project label"
         }
       },
       "archive": "decision-log.tgz",
-      "digest": "6b7a92b0908dbfde8eec464a74e701b2ea339bdbce79a75b848525ff3273a543",
+      "digest": "f5106cb87937603f4f890660ff1101824de5c56f21492bf22ff702daf016a6aa",
       "files": {
         "domain.mjs": "9741a6bf41ce5bd51f9a18ffc0ee3a05afc3e6213efc1d5891d1cc8fc84ed4c9",
         "index.html": "f24300b62b812f6a3e080cf9c0ffe46b31efc3741af4f7746a9868b129400c5c",
         "page.mjs": "71c0fec0d61943c0890ef1af5286e1c59b20535e353e7ed86d99ec30b272928e",
-        "template.json": "248d95d06f012773a2471990f525e873904bd8d202ebf8c9e46b67ecfb542996",
+        "template.json": "f9dc3adbdae35a3fa692de45eca6f504218bc128a63f67e873b5461668208a3b",
         "tendril.json": "b84ff03a6fb2e0374fe1d2c02a0a38ee99b785cfc829a1aa19080e8dd87e59bd",
         "worker.mjs": "c8a9466ecb753c9d07d25c734f9d504955c16fbdcad7854768dfafe92e8dc0c8"
       }
     },
     {
       "name": "habit-tracker",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Daily Habit Tracker",
       "description": "Offline-first personal or shared routine tracker with daily check-ins, streaks, and weekly grid.",
       "icon": "🌿",
@@ -111,17 +113,18 @@
       "params": {
         "title": {
           "type": "string",
+          "maxLength": 200,
           "default": "Daily Habits",
           "description": "Heading shown in the page header"
         }
       },
       "archive": "habit-tracker.tgz",
-      "digest": "225c76890f4f28a29afa1eb0580f450d8ab0c9e20357b05b821fd4ef5eadf7fd",
+      "digest": "3ff161a81d1fd4e0170f073f6fda0507b12863dec5061e428b04941fdcc107b8",
       "files": {
         "domain.mjs": "1be487c2c81ac03f0f23ed54dae7ad5806a88fe1e1457397d0ac4f5e4fd30a66",
         "index.html": "b3b03c0dff68b1e034c33615e3fde2740f1ea4954dd7310ae1f0d2b9b8390e5d",
         "page.mjs": "5012774a86c433eb13c29092346ba63641a995fb9073c9c816a7ed7519dee9e0",
-        "template.json": "d342d79ace0f0c7b807c13e8a4300a8ba2f21f296ad7595bb086696bdd60d7a1",
+        "template.json": "8d8f2c8a0f5e01c79321955f2c7dae0eb9c39309e3a7b40570ef0c675d0e4961",
         "tendril.json": "e43c9f85ed1a8604dec9bde62a6c538c3be576227869a8824b743e6fa0c1c164",
         "worker.mjs": "c8a9466ecb753c9d07d25c734f9d504955c16fbdcad7854768dfafe92e8dc0c8"
       }

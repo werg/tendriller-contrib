@@ -2,17 +2,32 @@
 
 The catalog contains design guides. The checks below exercise shared capabilities that an implementation can use. Each application still needs tests for its own workflow, rules, devices and permissions.
 
-| Scenario | Cookbook guides | Evidence and next acceptance check |
-| --- | --- | --- |
-| Shared checklist and scheduling with two people | `choose-data-model`, `coordinate-devices`, `guide-explicit-checkpoints`, `hand-off-responsibility`, `join-across-devices`, `plan-time-and-deadlines`, `reconcile-concurrent-edits`, `schedule-shared-resources`, `search-and-filter-collections`, `track-habits-and-routines`, `triage-incoming-work`, `undo-and-revise-work` | The packed peer check races two disconnected SQL claims, dry-runs and rejects the unauthorized finish, and checks a coherent view. Add application-specific collision tests for bookings, corrections and deadlines. |
-| Recover work after a disconnect or device loss | `connect-resuming-agent`, `export-and-restore-work`, `keep-task-active`, `recover-outdated-work`, `resume-across-sessions`, `work-offline-and-reconnect`, `write-with-versioned-feedback` | The packed peer check covers exact retry, late-op exclusion behind a closed checkpoint, key-group removal and offline reopen. Worker restarts and reconnect belong to the selected Tendriller composition's first-app gates. Test restoring a real exported file separately from peer recovery. |
-| Private forms and reviewed actions | `ask-about-evidence`, `build-correctable-forms`, `capture-reviewed-evidence`, `collect-private-responses`, `import-for-review`, `manage-sensitive-data`, `review-exact-proposal`, `run-reviewed-batch-actions`, `separate-evidence-interpretation` | Origin isolation, guarded commands and retained outcomes exercise the underlying boundaries. Verify the recipe's role matrix, exact displayed proposal, correction path, evidence deletion, and any external provider receipt before automating a real action. |
-| Draft and accessibility continuity across updates | `adapt-without-losing-work`, `compare-options`, `complete-accessible-interactions`, `explore-what-if-scenarios`, `localize-an-interaction`, `publish-coherent-updates`, `publish-smallest-page`, `run-a-peer-application`, `test-adaptive-page` | Test automatic first publication, immutable reload and opening the latest version. Exercise draft, focus, keyboard and assistive technology behavior in each authored UI. |
-| Live instrumentation, progress and previews | `connect-instrument`, `detect-meaningful-changes`, `ingest-bounded-telemetry`, `observe-long-running-process`, `present-live-measurements`, `run-measurement-experiment`, `share-live-signals`, `turn-records-into-signals` | The stream and signal checks cover gaps, bounds, coalescing and expiry. Qualify real instruments, browser permissions and drop/reconnect behavior with their actual input rates. |
-| Mobile field inspection or a sports companion | `annotate-a-frame`, `capture-rendered-evidence`, `collect-sketch`, `discover-capabilities`, `document-a-field-inspection`, `follow-location-progress`, `interpret-motion`, `notice-visual-changes`, `select-local-perception` | Use mobile device checks for permissions, capture cancellation, threshold accuracy, offline evidence and resumed uploads. Headless browser fixtures can exercise UI logic with injected readings. |
-| Hands-free help while cooking or doing maintenance | `choose-interruptions`, `choose-voice-interaction`, `guide-practice-and-feedback` | Core browser checks cover permission, transcript, speech and interruption. Qualify real microphone and speaker behavior, background restrictions and manual fallback on each target device. |
+| Scenario | Check boundary |
+| --- | --- |
+| Private boot, reopen, admission and delegated roles | Encrypted log state plus independent participant, Home and host fixtures. Test owner login and recovery on the selected deployment separately. |
+| Export and restore | Chronolog verification of retained signed history; same-log repair and refusal on tampering or incorrect authority. Verify a portable CLI export separately with the actual queries and identities. |
+| Desktop, named forks and scratchpads | Real `LogApplicationSession` for signed mail/Sudo, VFS ACLs, FTS5 and cold CAS; Worker route for named forks, and CLI family follow/merge. |
+| Guest standing and claim deciders | Member, signed-in and anonymous access through a Tendriller page; ingress, shared budgets and cached quorum revalidation in Chronolog. |
+| Owner wait tasks and Agent Studio | Hosted MCP OAuth test Worker dispatches and revokes actual grants; local CLI exercises Studio against a real VFS topic. No promise of a deployed connector waking an unsupported client. |
+| Measurements, evidence and ephemeral signals | Portable checks exercise bounds, coalescing and expiry. Qualify actual input rates, mobile permissions and foreground/background behavior on devices. |
 
 Run the independent native and SDK consumer described in [peer application checks](../cookbooks/run-a-peer-application/checks/README.md) for exact source qualification. For deployed staging coverage, see the [core operations guide](https://github.com/werg/tendriller/blob/HEAD/docs/OPERATIONS.md). Package and staging checks cover different failure modes.
+
+## Run the checkpoint-backed recipes
+
+Use clean sibling checkouts at `TENDRILLER_SOURCE` and `CHRONOLOG_SOURCE`.
+Run `npm ci --ignore-scripts && npm run build && npm run build:tools` in Tendriller and
+`pnpm install --frozen-lockfile` in Chronolog. Then run `npm run test:recipes`
+from this collection (Node 24), or pass one or more cookbook IDs after `--`.
+For worktrees elsewhere, pass `--upstream-root /path/to/parent` (containing
+`chronolog/` and `tendriller/`). The runner checks source identities and fails
+on missing/failed/skipped checks. It reuses the named upstream integration
+suites instead of maintaining handwritten session doubles. A recipe's operating
+and security advice is not itself a test assertion.
+
+The packed consumer also tests the exported OS bridge, real Wasm shell/VFS and
+`chronolog-view/v1` with `--kit`. It does not substitute for a fresh IndexedDB
+profile, mobile viewport, real sensor, or hosted connector check.
 
 ## Qualify the selected composition before claiming these paths
 

@@ -6,9 +6,9 @@ group: Keep work dependable
 tags: ["offline", "admission", "encryption", "sync", "keys", "performance"]
 choices: ["Retained profile or fresh enrollment", "Attested join, invite or administrator approval", "Passkey, Home or invite keyring, or a member online, for keys", "Pushed change notices or timer sync"]
 capabilities: ["Chronolog application session", "Tendriller page log"]
-evidence: explained
+evidence: exercised
 sources: ["tendriller:session/log-page.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-groups.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-invite-keyring.mjs", "tendriller:session/page-session.mjs", "tendriller:session/browser.mjs", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs", "tendriller:docs/tutorial/shared/helpers/boot-fetch.mjs", "tendriller:runtime/src/device.ts", "tendriller:server/src/log-service.ts", "tendriller:server/node-service.mjs", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/MULTI_TAB.md", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/log-session.ts", "chronolog:packages/peer-session/src/log-session-store.ts", "chronolog:packages/peer-session/src/log-service.ts", "tendriller:tools/cli/lib/proc-timers.mjs"]
-related: ["join-across-devices", "work-offline-and-reconnect", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
+related: ["encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
 # Open a private page quickly and reconnect without losing work
@@ -61,7 +61,9 @@ first time one of the page's programs needs them (the Worker's
 `createBuiltinRuntime`); a page Worker passes no SQL engine. A page with
 machines passes `derive: 'submitters'` to `servePageWorker` so each tab runs
 and signs the commands it submits while taking other submitters' signed results
-(and re-running unclaimed or disputed ones). For a page whose
+(and re-running unclaimed or disputed ones). A cold builtin or CAS fault is retryable; it is not a reducer rejection. An authenticated
+reconnect does not promote a visitor’s scratchpad or sign any shared intent. See
+[Private Sandbox and named forks](../fork-workspaces-and-processes/COOKBOOK.md). For a page whose
 programs use SQL, the host names `chronolog:sqlite` in the boot answer and
 the entry document preloads the build's content-hashed `sqlite-cas-<hash>.wasm`,
 so it loads beside the boot. A page without SQL never fetches it. While a fold
@@ -290,3 +292,9 @@ changed local result and inspect it again after the sync, so the UI can explain 
 conflict with the application's own data. A copy of a page is a new log; follow
 [the copy workflow](../remix-and-snapshot-apps/COOKBOOK.md) rather than treating
 it as a renamed local snapshot.
+
+## Run the checkpoint-backed checks
+
+Run `npm run test:recipes -- boot-and-reconnect-private-pages` against the pinned
+siblings. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes)
+for precisely what is exercised and what still needs a browser or deployed-host rehearsal.

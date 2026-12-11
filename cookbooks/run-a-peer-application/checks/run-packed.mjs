@@ -61,6 +61,7 @@ const files = [
 ];
 if (kit !== null) {
   files.push(['./template-consumer.mjs', 'template-consumer.mjs']);
+  files.push(['../../build-with-wasm-os/checks/os-consumer.mjs', 'os-consumer.mjs']);
   for (const name of ['inventory', 'decision-log', 'habit-tracker', 'knowledge', 'call']) {
     const directory = new URL('../../../templates/' + name + '/', import.meta.url);
     await mkdir(join(output, 'templates', name), { recursive: true });
@@ -76,6 +77,7 @@ const run = entry => JSON.parse(execFileSync(process.execPath, [join(output, ent
 }));
 const result = run('peer-consumer.mjs');
 const templates = kit === null ? null : run('template-consumer.mjs');
+const wasmOs = kit === null ? null : run('os-consumer.mjs');
 for (const [, name] of files) assert.equal(await digest(join(output, name)), fixtures[name], 'Tested fixture changed during qualification: ' + name);
 for (const name of policyNames) assert.equal(await digest(new URL(name, import.meta.url)), qualificationPolicy[name], 'Qualification policy changed during execution: ' + name);
 const sourcePath = source => relative(root, fileURLToPath(new URL(source, import.meta.url))).split(sep).join('/');
@@ -97,7 +99,7 @@ const report = {
   fixtures,
   result,
   ...(sdk === null ? {} : { sdkSha256 }),
-  ...(kit === null ? {} : { kitSha256, templates }),
+  ...(kit === null ? {} : { kitSha256, templates, wasmOs }),
 };
 await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
 console.log(JSON.stringify(report, null, 2));

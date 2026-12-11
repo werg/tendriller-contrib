@@ -7,7 +7,7 @@ tags: ["signals", "presence", "ephemeral", "progress"]
 choices: ["Live signal or durable event", "Every transient message or latest value", "Standalone authorization or database membership"]
 capabilities: []
 evidence: "explained"
-related: ["choose-data-model", "coordinate-devices", "observe-long-running-process", "present-live-measurements", "run-a-peer-application"]
+related: ["choose-data-model", "present-live-measurements", "run-a-peer-application"]
 sources: ["chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/signals/src/index.ts"]
 ---
 

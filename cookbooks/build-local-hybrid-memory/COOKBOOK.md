@@ -7,7 +7,7 @@ tags: ["search", "memory", "sqlite-vec", "fts5", "ai", "sql"]
 choices: ["Deterministic local embeddings vs agent-supplied external vectors", "Hybrid RRF fusion vs keyword-only or semantic-only ranking", "Author-owned RLS vs shared collaborative memory grants"]
 capabilities: []
 evidence: "explained"
-related: ["search-and-filter-collections", "choose-data-model", "run-a-peer-application"]
+related: ["choose-data-model", "run-a-peer-application"]
 sources: ["tendriller:docs/STATE_MODELS.md"]
 ---
 

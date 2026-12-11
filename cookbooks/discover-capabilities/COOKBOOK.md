@@ -7,7 +7,7 @@ tags: ["capabilities", "permissions", "fallbacks"]
 choices: ["No-prompt observation versus a relevant permission request", "API presence, permission, hardware, and actual operation", "Fallbacks that complete the same task"]
 capabilities: []
 evidence: "exercised"
-related: ["capture-reviewed-evidence", "choose-voice-interaction", "connect-instrument", "complete-accessible-interactions"]
+related: ["capture-reviewed-evidence", "choose-voice-interaction", "connect-instrument"]
 sources: ["tendriller:docs/BROWSER_API.md"]
 ---
 

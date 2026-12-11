@@ -4,88 +4,6 @@
   "guidance": "Inspect the task and existing page before choosing an approach. Explain consequential tradeoffs and a plausible alternative. Implement in the page's own style, structure, and ordinary web technology. Treat example state paths, markup, and parameters as choices. Preserve platform guarantees and verify relevant failure cases. Reading a cookbook does not install software or activate a trusted capability.",
   "cookbooks": [
     {
-      "id": "adapt-without-losing-work",
-      "title": "Adapt an interface without losing work",
-      "summary": "Choose ordinary DOM, framework state, or declarative rendering while preserving drafts, focus, and stable task identity.",
-      "group": "Keep work dependable",
-      "tags": [
-        "adaptation",
-        "accessibility",
-        "drafts"
-      ],
-      "choices": [
-        "Ordinary DOM, framework state, or a narrow declarative model",
-        "Logical identity versus task/question identity",
-        "In-place reconciliation or a deliberate disruptive update"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "reconcile-concurrent-edits",
-        "publish-coherent-updates",
-        "capture-reviewed-evidence",
-        "localize-an-interaction"
-      ],
-      "path": "cookbooks/adapt-without-losing-work/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/adapt-without-losing-work/COOKBOOK.md. Choose ordinary DOM, framework state, or declarative rendering while preserving drafts, focus, and stable task identity. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "annotate-a-frame",
-      "title": "Annotate a particular image or frame",
-      "summary": "Keep coordinates, identity, and transforms coherent when evidence is resized or replaced.",
-      "group": "Collect evidence",
-      "tags": [
-        "images",
-        "coordinates",
-        "identity"
-      ],
-      "choices": [
-        "Normalized coordinates or source pixels",
-        "Paused frame, explicit tracking, or approximate live cue",
-        "Local annotation drafts and shared committed edits"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "capture-reviewed-evidence",
-        "reconcile-concurrent-edits"
-      ],
-      "path": "cookbooks/annotate-a-frame/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/annotate-a-frame/COOKBOOK.md. Keep coordinates, identity, and transforms coherent when evidence is resized or replaced. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "ask-about-evidence",
-      "title": "Ask a question about reviewed evidence",
-      "summary": "Bind questions and replies to specific sources and distinguish observation from interpretation.",
-      "group": "Collect evidence",
-      "tags": [
-        "evidence",
-        "reasoning",
-        "correlation"
-      ],
-      "choices": [
-        "Question-led source selection and context",
-        "Observed fact, inference, and unresolved uncertainty",
-        "Stable evidence/reply correlation"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "capture-reviewed-evidence",
-        "annotate-a-frame",
-        "separate-evidence-interpretation",
-        "write-with-versioned-feedback"
-      ],
-      "path": "cookbooks/ask-about-evidence/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/ask-about-evidence/COOKBOOK.md. Bind questions and replies to specific sources and distinguish observation from interpretation. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
       "id": "boot-and-reconnect-private-pages",
       "title": "Open a private page quickly and reconnect without losing work",
       "summary": "Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify every pulled statement, wait for keys without blocking, and handle removal and an expired sign-in.",
@@ -108,7 +26,7 @@
         "Chronolog application session",
         "Tendriller page log"
       ],
-      "evidence": "explained",
+      "evidence": "exercised",
       "sources": [
         "tendriller:session/log-page.mjs",
         "tendriller:session/log-admission.mjs",
@@ -133,8 +51,6 @@
         "tendriller:tools/cli/lib/proc-timers.mjs"
       ],
       "related": [
-        "join-across-devices",
-        "work-offline-and-reconnect",
         "encrypt-rows-and-scale-group-keys",
         "run-a-peer-application"
       ],
@@ -142,37 +58,6 @@
       "runnable": false,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md. Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify every pulled statement, wait for keys without blocking, and handle removal and an expired sign-in. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "build-correctable-forms",
-      "title": "Build forms people can complete and correct",
-      "summary": "Choose progressive fields, validation, saved drafts, review, and submission recovery that preserve meaning and user-entered work.",
-      "group": "Design everyday interactions",
-      "tags": [
-        "forms",
-        "validation",
-        "drafts"
-      ],
-      "choices": [
-        "Single page or purposeful branching steps",
-        "Local draft, authorized saved draft, or submitted snapshot",
-        "Client feedback and authoritative acceptance"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "capture-reviewed-evidence",
-        "recover-outdated-work",
-        "complete-accessible-interactions",
-        "choose-data-model"
-      ],
-      "sources": [
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "path": "cookbooks/build-correctable-forms/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/build-correctable-forms/COOKBOOK.md. Choose progressive fields, validation, saved drafts, review, and submission recovery that preserve meaning and user-entered work. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "build-local-hybrid-memory",
@@ -195,7 +80,6 @@
       "capabilities": [],
       "evidence": "explained",
       "related": [
-        "search-and-filter-collections",
         "choose-data-model",
         "run-a-peer-application"
       ],
@@ -208,33 +92,33 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/build-local-hybrid-memory/COOKBOOK.md. Combine chronolog-db FTS5 full-text search, sqlite-vec vector similarity, and write RLS inside Merkle-paged CAS for zero-infrastructure offline semantic search. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
-      "id": "capture-rendered-evidence",
-      "title": "Capture rendered evidence",
-      "summary": "Choose between DOM rendering, browser capture, and underlying source data, and review what the capture leaves out.",
-      "group": "Collect evidence",
-      "tags": [
-        "capture",
-        "rendering",
-        "provenance"
-      ],
+      "id": "build-with-wasm-os",
+      "title": "Build a shared Wasm OS workspace",
+      "summary": "Run shell tools and resumable apps from a real page session; enforce filesystem policy and record signed decisions without turning a file into an authority grant.",
+      "group": "Build on the session",
       "choices": [
-        "Rendered appearance or source/data export",
-        "DOM reconstruction or browser/screen capture",
-        "Explicit readiness and reviewed disclosure"
+        "Use the Desktop template or provision a page-owned sandbox",
+        "Use the shell for tools, named SQL routes for shared records"
       ],
-      "capabilities": [],
-      "evidence": "explained",
+      "evidence": "exercised",
       "related": [
-        "capture-reviewed-evidence",
-        "publish-coherent-updates"
+        "fork-workspaces-and-processes",
+        "govern-guests-and-derivations",
+        "build-local-hybrid-memory"
       ],
       "sources": [
-        "tendriller:docs/BROWSER_API.md"
+        "tendriller:docs/tutorial/templates/desktop/setup.mjs",
+        "tendriller:docs/tutorial/templates/desktop/domain.mjs",
+        "tendriller:session/os-bridge.mjs",
+        "tendriller:contract/view-protocol.mjs",
+        "tendriller:scripts/test/desktop-domain.test.mjs",
+        "tendriller-contrib:cookbooks/build-with-wasm-os/checks/os-consumer.mjs",
+        "chronolog:packages/materializer/src/std/programs/vfs.mjs"
       ],
-      "path": "cookbooks/capture-rendered-evidence/COOKBOOK.md",
-      "runnable": false,
+      "path": "cookbooks/build-with-wasm-os/COOKBOOK.md",
+      "runnable": true,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/capture-rendered-evidence/COOKBOOK.md. Choose between DOM rendering, browser capture, and underlying source data, and review what the capture leaves out. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/build-with-wasm-os/COOKBOOK.md. Run shell tools and resumable apps from a real page session; enforce filesystem policy and record signed decisions without turning a file into an authority grant. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "capture-reviewed-evidence",
@@ -257,10 +141,7 @@
       ],
       "evidence": "exercised",
       "related": [
-        "discover-capabilities",
-        "annotate-a-frame",
-        "recover-outdated-work",
-        "document-a-field-inspection"
+        "discover-capabilities"
       ],
       "sources": [
         "tendriller-contrib:cookbooks/capture-reviewed-evidence/snippets/observation.mjs",
@@ -297,12 +178,8 @@
       "capabilities": [],
       "evidence": "explained",
       "related": [
-        "recover-outdated-work",
-        "collect-private-responses",
-        "reconcile-concurrent-edits",
         "export-and-restore-work",
         "run-a-peer-application",
-        "guard-crdt-assumptions",
         "encrypt-rows-and-scale-group-keys"
       ],
       "sources": [
@@ -319,38 +196,6 @@
       "runnable": false,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/choose-data-model/COOKBOOK.md. Match authority, ordering, lifetime, and privacy to each kind of information instead of putting everything in shared state. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "choose-interruptions",
-      "title": "Choose when to interrupt",
-      "summary": "Match quiet telemetry, agent wake, local cues, timers, and notifications to a meaningful decision point.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "notifications",
-        "attention",
-        "timers"
-      ],
-      "choices": [
-        "Quiet record, agent wake, local cue, timer, or push",
-        "Coalescing, cooldown, and acknowledgement meaning",
-        "Missed-time grace, time zones, and deduplication"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "detect-meaningful-changes",
-        "connect-resuming-agent",
-        "choose-voice-interaction",
-        "plan-time-and-deadlines",
-        "track-habits-and-routines"
-      ],
-      "sources": [
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "path": "cookbooks/choose-interruptions/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/choose-interruptions/COOKBOOK.md. Match quiet telemetry, agent wake, local cues, timers, and notifications to a meaningful decision point. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "choose-page-governance",
@@ -372,12 +217,9 @@
         "Ordinary mode or paranoid mode"
       ],
       "capabilities": [],
-      "evidence": "explained",
+      "evidence": "exercised",
       "related": [
-        "open-new-devices-with-a-passkey",
         "boot-and-reconnect-private-pages",
-        "join-across-devices",
-        "manage-sensitive-data",
         "encrypt-rows-and-scale-group-keys",
         "seal-rules-and-enforce-invariants"
       ],
@@ -436,8 +278,7 @@
       "evidence": "exercised",
       "related": [
         "capture-reviewed-evidence",
-        "discover-capabilities",
-        "coordinate-devices"
+        "discover-capabilities"
       ],
       "path": "cookbooks/choose-voice-interaction/COOKBOOK.md",
       "runnable": true,
@@ -445,167 +286,6 @@
         "cookbooks/choose-voice-interaction/snippets/voice-chat.mjs"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/choose-voice-interaction/COOKBOOK.md. Compare typed input, push-to-talk, energy detection, and explicit wake engines with consent and reliable stop behavior. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "collect-private-responses",
-      "title": "Collect private responses and publish a reviewed aggregate",
-      "summary": "Keep answers and assignments private while giving a facilitator an explicit, versioned path to shared results.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "privacy",
-        "collaboration",
-        "transactions"
-      ],
-      "choices": [
-        "Public poll or authorized private records",
-        "Revisioned answers or append-only revisions",
-        "Reviewed aggregate and atomic round reset"
-      ],
-      "capabilities": [
-        "application membership",
-        "guarded commands",
-        "coherent queries"
-      ],
-      "evidence": "explained",
-      "related": [
-        "review-exact-proposal",
-        "choose-data-model",
-        "coordinate-devices",
-        "manage-sensitive-data"
-      ],
-      "path": "cookbooks/collect-private-responses/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/collect-private-responses/COOKBOOK.md. Keep answers and assignments private while giving a facilitator an explicit, versioned path to shared results. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "collect-sketch",
-      "title": "Collect and discuss a sketch",
-      "summary": "Choose a drawing model, preserve local work, and submit a reviewed snapshot with meaningful context.",
-      "group": "Collect evidence",
-      "tags": [
-        "canvas",
-        "drafts",
-        "review"
-      ],
-      "choices": [
-        "Bitmap snapshot or editable stroke/object model",
-        "Local drawing versus live shared editing",
-        "Resize, review, and pending-snapshot continuity"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "capture-reviewed-evidence",
-        "annotate-a-frame",
-        "adapt-without-losing-work"
-      ],
-      "path": "cookbooks/collect-sketch/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/collect-sketch/COOKBOOK.md. Choose a drawing model, preserve local work, and submit a reviewed snapshot with meaningful context. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "compare-options",
-      "title": "Build a comparison and decision workspace",
-      "summary": "Make criteria, units, provenance, and uncertainty inspectable instead of disguising assumptions behind a single score.",
-      "group": "Decide and act",
-      "tags": [
-        "comparison",
-        "decisions",
-        "uncertainty"
-      ],
-      "choices": [
-        "Table, small multiples, narrative, or interactive weights",
-        "Hard constraints versus compensating preferences",
-        "Missing evidence and sensitivity to assumptions"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "present-live-measurements",
-        "review-exact-proposal",
-        "import-for-review",
-        "explore-what-if-scenarios"
-      ],
-      "path": "cookbooks/compare-options/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/compare-options/COOKBOOK.md. Make criteria, units, provenance, and uncertainty inspectable instead of disguising assumptions behind a single score. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "complete-accessible-interactions",
-      "title": "Make the complete interaction accessible",
-      "summary": "Preserve keyboard operation, focus, understandable status, and equivalent task paths from first use through errors, recovery, and completion.",
-      "group": "Design everyday interactions",
-      "tags": [
-        "accessibility",
-        "interaction",
-        "recovery"
-      ],
-      "choices": [
-        "Native controls or justified custom interaction",
-        "Status announcements versus deliberate focus changes",
-        "Equivalent task outcomes across input and display needs"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "adapt-without-losing-work",
-        "discover-capabilities",
-        "build-correctable-forms"
-      ],
-      "sources": [
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "path": "cookbooks/complete-accessible-interactions/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/complete-accessible-interactions/COOKBOOK.md. Preserve keyboard operation, focus, understandable status, and equivalent task paths from first use through errors, recovery, and completion. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "connect-chatgpt",
-      "title": "Connect an application to an assistant and choose a fallback",
-      "summary": "Keep application state in Chronolog while combining account-linked hosted MCP tools, on-demand event catch-up, explicit card actions, and retained local-agent routes.",
-      "group": "Coordinate people and tools",
-      "tags": [
-        "assistant",
-        "chatgpt",
-        "mcp",
-        "events",
-        "consent",
-        "recovery",
-        "deployment"
-      ],
-      "choices": [
-        "Hosted MCP tools or a local participant",
-        "On-demand catch-up or a conversation receiver",
-        "Explicit card handoff or manual reference"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "run-a-peer-application",
-        "manage-sensitive-data",
-        "recover-outdated-work",
-        "resume-across-sessions",
-        "review-exact-proposal",
-        "share-live-signals"
-      ],
-      "sources": [
-        "tendriller:docs/CHATGPT_INTEGRATION.md",
-        "tendriller:docs/CONVERSATION_DELIVERY.md",
-        "tendriller:docs/SESSION_BOOTSTRAP.md",
-        "tendriller:docs/INTEGRATION_OAUTH.md",
-        "tendriller:docs/CLOUDFLARE_ASSISTANT.md",
-        "tendriller:server/src/mcp-participant.ts",
-        "tendriller:server/src/mcp-computer.ts",
-        "tendriller:server/test/integration-oauth.public.test.ts"
-      ],
-      "path": "cookbooks/connect-chatgpt/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/connect-chatgpt/COOKBOOK.md. Keep application state in Chronolog while combining account-linked hosted MCP tools, on-demand event catch-up, explicit card actions, and retained local-agent routes. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "connect-instrument",
@@ -625,7 +305,6 @@
       "capabilities": [],
       "evidence": "exercised",
       "related": [
-        "run-measurement-experiment",
         "ingest-bounded-telemetry",
         "discover-capabilities"
       ],
@@ -653,43 +332,10 @@
       ],
       "capabilities": [],
       "evidence": "explained",
-      "related": [
-        "recover-outdated-work",
-        "resume-across-sessions",
-        "choose-interruptions"
-      ],
       "path": "cookbooks/connect-resuming-agent/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/connect-resuming-agent/COOKBOOK.md. Route requests into an active turn or resume the intended idle conversation, and acknowledge only handled work. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "coordinate-devices",
-      "title": "Coordinate views and attention across devices",
-      "summary": "Assign useful device purposes while keeping authority, freshness, focus, and completion receipts distinct.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "devices",
-        "attention",
-        "handoff"
-      ],
-      "choices": [
-        "Same view or complementary device purposes",
-        "Targeted display versus authorized private access",
-        "Audio focus, freshness, presentation, and completion"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "join-across-devices",
-        "collect-private-responses",
-        "resume-across-sessions",
-        "hand-off-responsibility"
-      ],
-      "path": "cookbooks/coordinate-devices/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/coordinate-devices/COOKBOOK.md. Assign useful device purposes while keeping authority, freshness, focus, and completion receipts distinct. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "coordinate-participants",
@@ -713,10 +359,7 @@
       ],
       "related": [
         "run-a-peer-application",
-        "share-live-signals",
-        "connect-chatgpt",
-        "coordinate-devices",
-        "observe-long-running-process"
+        "share-live-signals"
       ],
       "evidence": "explained",
       "sources": [
@@ -729,34 +372,6 @@
       "runnable": false,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/coordinate-participants/COOKBOOK.md. Coordinate people, views and agent runs as an ordinary reducer on the page log: per-tab Workers, independently admitted signers, addressed requests, fenced claims and frozen contribution slots. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "detect-meaningful-changes",
-      "title": "Detect meaningful changes cheaply",
-      "summary": "Choose baseline, hysteresis, debounce, and cooldown according to the cost of false triggers and missed events.",
-      "group": "Choose inputs and algorithms",
-      "tags": [
-        "heuristics",
-        "hysteresis",
-        "sampling"
-      ],
-      "choices": [
-        "Threshold, hysteresis, debounce, or cooldown",
-        "Fixed or adaptive baseline and first observation",
-        "False-trigger versus missed-event costs"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "notice-visual-changes",
-        "interpret-motion",
-        "follow-location-progress",
-        "choose-interruptions"
-      ],
-      "path": "cookbooks/detect-meaningful-changes/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/detect-meaningful-changes/COOKBOOK.md. Choose baseline, hysteresis, debounce, and cooldown according to the cost of false triggers and missed events. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "develop-self-hosted-tendrils-with-git",
@@ -783,7 +398,6 @@
       "related": [
         "produce-pages-from-templates",
         "remix-and-snapshot-apps",
-        "publish-coherent-updates",
         "evolve-live-schema-and-reducers"
       ],
       "sources": [
@@ -824,8 +438,7 @@
       "related": [
         "capture-reviewed-evidence",
         "choose-voice-interaction",
-        "connect-instrument",
-        "complete-accessible-interactions"
+        "connect-instrument"
       ],
       "sources": [
         "tendriller:docs/BROWSER_API.md"
@@ -837,38 +450,6 @@
         "cookbooks/discover-capabilities/snippets/capability-routes.mjs"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/discover-capabilities/COOKBOOK.md. Distinguish API presence from usable permission and offer a task-completing alternative before requesting access. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "document-a-field-inspection",
-      "title": "Complete a field inspection with reviewable evidence",
-      "summary": "Combine a versioned checklist, measurements, annotated evidence, exceptions, offline draft recovery, and a reviewed handover report.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "inspection",
-        "evidence",
-        "handover"
-      ],
-      "choices": [
-        "Required observations and justified not-applicable outcomes",
-        "Offline draft capture versus authoritative completion",
-        "Working notes, reviewed report, and later amendments"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "guide-explicit-checkpoints",
-        "capture-reviewed-evidence",
-        "annotate-a-frame",
-        "follow-location-progress",
-        "import-for-review"
-      ],
-      "sources": [
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "path": "cookbooks/document-a-field-inspection/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/document-a-field-inspection/COOKBOOK.md. Combine a versioned checklist, measurements, annotated evidence, exceptions, offline draft recovery, and a reviewed handover report. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "encrypt-rows-and-scale-group-keys",
@@ -892,9 +473,6 @@
       "evidence": "explained",
       "related": [
         "choose-page-governance",
-        "manage-sensitive-data",
-        "collect-private-responses",
-        "setup-social-recovery",
         "seal-rules-and-enforce-invariants"
       ],
       "sources": [
@@ -946,7 +524,6 @@
       "related": [
         "choose-data-model",
         "run-a-peer-application",
-        "publish-coherent-updates",
         "seal-rules-and-enforce-invariants"
       ],
       "sources": [
@@ -964,68 +541,29 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md. Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, hot-publish to $reducers, and lock finished rules with $seals. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
-      "id": "explore-what-if-scenarios",
-      "title": "Explore assumptions with what-if scenarios",
-      "summary": "Build a bounded model with an inspectable baseline, comparable scenarios, sensitivity checks, and explicit uncertainty.",
-      "group": "Decide and act",
-      "tags": [
-        "scenarios",
-        "models",
-        "uncertainty"
-      ],
-      "choices": [
-        "Simple calculator or a scenario workspace",
-        "Fixed baseline versus changing model and source data",
-        "Sensitivity ranges versus unsupported predictive certainty"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "compare-options",
-        "present-live-measurements",
-        "review-exact-proposal"
-      ],
-      "sources": [
-        "tendriller:docs/BROWSER_API.md",
-        "tendriller:agent.md"
-      ],
-      "path": "cookbooks/explore-what-if-scenarios/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/explore-what-if-scenarios/COOKBOOK.md. Build a bounded model with an inspectable baseline, comparable scenarios, sensitivity checks, and explicit uncertainty. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
       "id": "export-and-restore-work",
-      "title": "Export, inspect, and restore portable work",
-      "summary": "Make exports explicit about their contents and limits, then preview identity mappings and conflicts before restoring reviewed work.",
-      "group": "Keep work dependable",
-      "tags": [
-        "export",
-        "restore",
-        "provenance"
-      ],
+      "title": "Export readable work or restore a lost log",
+      "summary": "Separate a portable query snapshot, a historical evidence export and a verified service restore; none is a copy of the device’s secrets.",
+      "group": "Build on the session",
       "choices": [
-        "Readable report versus restorable data versus portable page",
-        "Complete evidence versus explicitly bounded export",
-        "New copy versus guarded restore into existing work"
+        "Portable named-query snapshot or same-log repair",
+        "Manual data import or true restore with a full replica"
       ],
+      "evidence": "exercised",
       "related": [
-        "import-for-review",
-        "publish-coherent-updates",
-        "choose-data-model"
+        "remix-and-snapshot-apps",
+        "boot-and-reconnect-private-pages"
       ],
       "sources": [
-        "tendriller:docs/PROTOCOL.md",
-        "tendriller:docs/tools/CLI.md",
-        "tendriller:session/log-page.mjs",
-        "tendriller:tools/cli/lib/proc-timers.mjs"
+        "tendriller:tools/cli/lib/cli.mjs",
+        "tendriller:tools/cli/lib/page-export.mjs",
+        "chronolog:packages/peer-session/src/log-history.test.ts",
+        "chronolog:packages/peer-session/src/log-restore.test.ts"
       ],
-      "capabilities": [],
-      "evidence": "explained",
       "path": "cookbooks/export-and-restore-work/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/export-and-restore-work/COOKBOOK.md. Make exports explicit about their contents and limits, then preview identity mappings and conflicts before restoring reviewed work. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/export-and-restore-work/COOKBOOK.md. Separate a portable query snapshot, a historical evidence export and a verified service restore; none is a copy of the device’s secrets. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "follow-location-progress",
@@ -1044,11 +582,6 @@
       ],
       "capabilities": [],
       "evidence": "exercised",
-      "related": [
-        "detect-meaningful-changes",
-        "guide-explicit-checkpoints",
-        "choose-interruptions"
-      ],
       "path": "cookbooks/follow-location-progress/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -1057,156 +590,62 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/follow-location-progress/COOKBOOK.md. Filter uncertain fixes, choose arrival semantics, and keep a route usable when foreground location stops. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
-      "id": "guard-crdt-assumptions",
-      "title": "Guard CRDT edits with causal and row assumptions",
-      "summary": "Attach signed outcome dependencies (op_accepted, op_rejected) and ergonomic SQL row guards (based_on_row, row_matches) so offline edits self-heal or surface cleanly in a conflict inbox.",
-      "group": "Coordinate state",
-      "tags": [
-        "crdt",
-        "assumptions",
-        "preconditions",
-        "sql",
-        "conflicts"
-      ],
+      "id": "fork-workspaces-and-processes",
+      "title": "Fork a workspace, split an app, or try it privately",
+      "summary": "Choose between a named page fork, a constant-size historical continuation fork and an isolated local scratchpad.",
+      "group": "Build on the session",
       "choices": [
-        "Signed operation-outcome dependencies vs row-level based_on_row guards",
-        "Explicit conditional alternatives with op_rejected",
-        "Silent reject vs first-class _chronolog_conflicts inbox"
+        "Public named fork or private workspace copy",
+        "Process checkpoint fork or ephemeral scratchpad"
       ],
-      "capabilities": [],
-      "evidence": "explained",
+      "evidence": "exercised",
       "related": [
-        "choose-data-model",
-        "reconcile-concurrent-edits",
-        "preview-agent-sql-branches"
+        "publish-forkable-public-starters",
+        "remix-and-snapshot-apps",
+        "build-with-wasm-os"
       ],
       "sources": [
-        "chronolog:packages/peer-session/src/assumptions.test.ts",
-        "chronolog:packages/peer-session/src/read-view-gc.test.ts",
-        "chronolog:docs/CRDT_CONTRACT.md",
-        "chronolog:docs/FORKS.md",
-        "chronolog:docs/SHARING.md"
+        "tendriller:docs/PAGE_FORKS.md",
+        "tendriller:session/log-forks.mjs",
+        "tendriller:docs/tutorial/templates/desktop/process-views.mjs",
+        "tendriller:scripts/test/desktop-domain.test.mjs",
+        "tendriller:tools/cli/test/page-forks.test.mjs",
+        "tendriller:tools/cli/test/page-forks-family.test.mjs",
+        "chronolog:packages/peer-session/src/log-branch.ts"
       ],
-      "path": "cookbooks/guard-crdt-assumptions/COOKBOOK.md",
+      "path": "cookbooks/fork-workspaces-and-processes/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/guard-crdt-assumptions/COOKBOOK.md. Attach signed outcome dependencies (op_accepted, op_rejected) and ergonomic SQL row guards (based_on_row, row_matches) so offline edits self-heal or surface cleanly in a conflict inbox. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/fork-workspaces-and-processes/COOKBOOK.md. Choose between a named page fork, a constant-size historical continuation fork and an isolated local scratchpad. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
-      "id": "guide-explicit-checkpoints",
-      "title": "Guide a task with explicit checkpoints",
-      "summary": "Separate task definition from progress, and choose intentional completion, resume, and replanning behavior.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "guidance",
-        "progress",
-        "replanning"
-      ],
+      "id": "govern-guests-and-derivations",
+      "title": "Govern guest writes and execution claims separately",
+      "summary": "Let members, signed-in visitors and anonymous visitors contribute with different rights; independently decide whose proof-backed execution claims can count.",
+      "group": "Keep work dependable",
       "choices": [
-        "Checklist, focused step, or non-linear dependency view",
-        "Manual completion, observed evidence, or reviewed inference",
-        "Resume and replanning across definition revisions"
+        "Members only, signed-in guests, or anonymous guests",
+        "Writer-plus deciders or a narrower rule"
       ],
-      "capabilities": [],
-      "evidence": "explained",
+      "evidence": "exercised",
       "related": [
-        "choose-voice-interaction",
-        "keep-task-active",
-        "resume-across-sessions",
-        "guide-practice-and-feedback"
-      ],
-      "path": "cookbooks/guide-explicit-checkpoints/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/guide-explicit-checkpoints/COOKBOOK.md. Separate task definition from progress, and choose intentional completion, resume, and replanning behavior. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "guide-practice-and-feedback",
-      "title": "Guide practice with useful feedback",
-      "summary": "Make attempts, hints, scoring, reflection, and return sessions transparent without confusing assistance or activity with demonstrated mastery.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "learning",
-        "feedback",
-        "progress"
-      ],
-      "choices": [
-        "Answer keys, rubric feedback, or human review",
-        "Hints and retries versus independent attempts",
-        "Practice history and an explicit return policy"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "guide-explicit-checkpoints",
-        "choose-interruptions",
-        "resume-across-sessions",
-        "complete-accessible-interactions"
-      ],
-      "path": "cookbooks/guide-practice-and-feedback/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/guide-practice-and-feedback/COOKBOOK.md. Make attempts, hints, scoring, reflection, and return sessions transparent without confusing assistance or activity with demonstrated mastery. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "hand-off-responsibility",
-      "title": "Hand off responsibility with a clear acceptance",
-      "summary": "Transfer task context and unresolved work through an explicit offer and acceptance without confusing assignment, access, or completion.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "handoff",
-        "ownership",
-        "context"
-      ],
-      "choices": [
-        "Informational handoff or accepted responsibility transfer",
-        "Whole task or explicitly scoped partial transfer",
-        "Atomic ownership change or visible coordination limits"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "coordinate-devices",
-        "resume-across-sessions",
-        "guide-explicit-checkpoints",
-        "triage-incoming-work"
+        "choose-page-governance",
+        "teams-and-cross-log-delegation",
+        "build-with-wasm-os"
       ],
       "sources": [
-        "tendriller:docs/BROWSER_API.md",
-        "tendriller:docs/PROTOCOL.md"
+        "tendriller:docs/tutorial/templates/desktop/setup.mjs",
+        "tendriller:scripts/test/desktop-domain.test.mjs",
+        "chronolog:packages/peer-session/src/log-application.ts",
+        "chronolog:packages/peer-session/src/datalog-authority.ts",
+        "chronolog:packages/peer-session/src/log-guest-writes.test.ts",
+        "chronolog:packages/verify/src/derivation-deciders.test.ts",
+        "chronolog:packages/verify/src/guest-write-budget.test.ts"
       ],
-      "path": "cookbooks/hand-off-responsibility/COOKBOOK.md",
+      "path": "cookbooks/govern-guests-and-derivations/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/hand-off-responsibility/COOKBOOK.md. Transfer task context and unresolved work through an explicit offer and acceptance without confusing assignment, access, or completion. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "import-for-review",
-      "title": "Import information for review",
-      "summary": "Turn pasted or uploaded data into a correctable model with preserved originals and explicit partial acceptance.",
-      "group": "Collect evidence",
-      "tags": [
-        "import",
-        "review",
-        "provenance"
-      ],
-      "choices": [
-        "Manual entry or staged import",
-        "All-or-nothing versus explicit partial acceptance",
-        "Ambiguous mappings, preserved originals, and retry identity"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "turn-records-into-signals",
-        "separate-evidence-interpretation",
-        "review-exact-proposal",
-        "build-correctable-forms"
-      ],
-      "path": "cookbooks/import-for-review/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/import-for-review/COOKBOOK.md. Turn pasted or uploaded data into a correctable model with preserved originals and explicit partial acceptance. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/govern-guests-and-derivations/COOKBOOK.md. Let members, signed-in visitors and anonymous visitors contribute with different rights; independently decide whose proof-backed execution claims can count. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "ingest-bounded-telemetry",
@@ -1226,9 +665,7 @@
       "capabilities": [],
       "evidence": "exercised",
       "related": [
-        "turn-records-into-signals",
-        "present-live-measurements",
-        "observe-long-running-process"
+        "present-live-measurements"
       ],
       "path": "cookbooks/ingest-bounded-telemetry/COOKBOOK.md",
       "runnable": true,
@@ -1255,7 +692,6 @@
       "capabilities": [],
       "evidence": "exercised",
       "related": [
-        "detect-meaningful-changes",
         "present-live-measurements",
         "discover-capabilities"
       ],
@@ -1265,89 +701,6 @@
         "cookbooks/interpret-motion/snippets/motion.mjs"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/interpret-motion/COOKBOOK.md. Calibrate simple motion heuristics and describe their uncertainty before treating an event as progress. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "join-across-devices",
-      "title": "Join or transfer a page across devices",
-      "summary": "Choose role-aware links and a usable transfer method without turning device purpose into authority.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "devices",
-        "links",
-        "roles"
-      ],
-      "choices": [
-        "QR, typed link, or explicit device handoff",
-        "Same page, participant view, or shared projection",
-        "Authentication and draft-transfer policy"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "coordinate-devices",
-        "resume-across-sessions"
-      ],
-      "path": "cookbooks/join-across-devices/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/join-across-devices/COOKBOOK.md. Choose role-aware links and a usable transfer method without turning device purpose into authority. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "keep-task-active",
-      "title": "Keep an active task usable",
-      "summary": "Choose foreground wake lock and interruption behavior without promising background execution.",
-      "group": "Keep work dependable",
-      "tags": [
-        "foreground",
-        "lifecycle",
-        "wake-lock"
-      ],
-      "choices": [
-        "Ordinary screen behavior or explicit active-task wake lock",
-        "Requested versus actual lock state",
-        "Reacquisition, task stop, and background limits"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "guide-explicit-checkpoints",
-        "resume-across-sessions"
-      ],
-      "path": "cookbooks/keep-task-active/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/keep-task-active/COOKBOOK.md. Choose foreground wake lock and interruption behavior without promising background execution. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "localize-an-interaction",
-      "title": "Localize language, numbers, and direction coherently",
-      "summary": "Keep language, locale, time zone, source values, plural messages, and bidirectional layout consistent without losing drafts or changing meaning.",
-      "group": "Design everyday interactions",
-      "tags": [
-        "localization",
-        "formatting",
-        "accessibility"
-      ],
-      "choices": [
-        "Language, formatting locale, and time zone as separate choices",
-        "Canonical source values versus localized display and input",
-        "Reviewed translations, fallback messages, and direction"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "build-correctable-forms",
-        "complete-accessible-interactions",
-        "adapt-without-losing-work",
-        "choose-data-model"
-      ],
-      "sources": [
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "path": "cookbooks/localize-an-interaction/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/localize-an-interaction/COOKBOOK.md. Keep language, locale, time zone, source values, plural messages, and bidirectional layout consistent without losing drafts or changing meaning. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "make-results-final",
@@ -1379,9 +732,7 @@
       "capabilities": [],
       "evidence": "explained",
       "related": [
-        "guard-crdt-assumptions",
         "choose-page-governance",
-        "work-offline-and-reconnect",
         "seal-rules-and-enforce-invariants",
         "remix-and-snapshot-apps"
       ],
@@ -1409,217 +760,6 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/make-results-final/COOKBOOK.md. Settle contested bookings, checkouts and payouts with height-stratified settlement contracts, governed/timed takeover with monotonic recovery fences, committee finality protection, exact committed dependency links, multi-log joint facts and sagas, and offline allowances. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
-      "id": "manage-sensitive-data",
-      "title": "Give people control over sensitive information",
-      "summary": "Minimize collection, keep private and shared representations distinct, and make redaction, export, retention, and deletion reflect actual authority.",
-      "group": "Keep work dependable",
-      "tags": [
-        "privacy",
-        "retention",
-        "redaction"
-      ],
-      "choices": [
-        "Minimum necessary data and reader boundaries",
-        "Original evidence versus reviewed redacted derivatives",
-        "Local removal versus reference removal versus actual retention"
-      ],
-      "related": [
-        "collect-private-responses",
-        "separate-evidence-interpretation",
-        "choose-data-model"
-      ],
-      "sources": [
-        "tendriller:docs/PROTOCOL.md",
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "path": "cookbooks/manage-sensitive-data/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/manage-sensitive-data/COOKBOOK.md. Minimize collection, keep private and shared representations distinct, and make redaction, export, retention, and deletion reflect actual authority. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "monitor-a-run-from-the-session-page",
-      "title": "Monitor a long run from the session page",
-      "summary": "Push machine metrics and result series from an agent to its session page with bounded storage, one unit per chart, and batched writes.",
-      "group": "Make sense of information",
-      "tags": [
-        "metrics",
-        "charts",
-        "monitoring",
-        "agents"
-      ],
-      "choices": [
-        "Metric tile or chart",
-        "Batch interval",
-        "Which series to keep"
-      ],
-      "capabilities": [
-        "session-pages",
-        "streams"
-      ],
-      "evidence": "exercised",
-      "related": [
-        "present-live-measurements",
-        "ingest-bounded-telemetry",
-        "show-agent-progress"
-      ],
-      "sources": [
-        "tendriller:docs/tutorial/shared/helpers/session-companion.mjs",
-        "tendriller:docs/tutorial/shared/ui/charts.mjs",
-        "tendriller:docs/tutorial/templates/session/template.json"
-      ],
-      "path": "cookbooks/monitor-a-run-from-the-session-page/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/monitor-a-run-from-the-session-page/COOKBOOK.md. Push machine metrics and result series from an agent to its session page with bounded storage, one unit per chart, and batched writes. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "notice-visual-changes",
-      "title": "Notice meaningful visual changes",
-      "summary": "Choose reference frames, thresholds, and sampling budgets for a task where a changed scene matters.",
-      "group": "Choose inputs and algorithms",
-      "tags": [
-        "camera",
-        "heuristics",
-        "budgets"
-      ],
-      "choices": [
-        "Previous, uploaded, or fixed reference frame",
-        "Pixel difference or a selected perception model",
-        "Sampling cadence versus upload cooldown"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "capture-reviewed-evidence",
-        "select-local-perception",
-        "choose-interruptions"
-      ],
-      "path": "cookbooks/notice-visual-changes/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/notice-visual-changes/COOKBOOK.md. Choose reference frames, thresholds, and sampling budgets for a task where a changed scene matters. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "observe-long-running-process",
-      "title": "Observe long-running work and enable intervention",
-      "summary": "Separate freshness, progress, failures, and intervention from the agent conversation that may come and go.",
-      "group": "Decide and act",
-      "tags": [
-        "processes",
-        "status",
-        "intervention"
-      ],
-      "choices": [
-        "Completion notice or continuous observation",
-        "Observed process states and freshness",
-        "Polling/events, scoped collectors, and deliberate intervention"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "present-live-measurements",
-        "ingest-bounded-telemetry",
-        "review-exact-proposal",
-        "triage-incoming-work"
-      ],
-      "path": "cookbooks/observe-long-running-process/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/observe-long-running-process/COOKBOOK.md. Separate freshness, progress, failures, and intervention from the agent conversation that may come and go. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "open-new-devices-with-a-passkey",
-      "title": "Open a private page on a new device with nobody else online",
-      "summary": "Give a newly admitted device the page keys without waiting for another member: central access (the host's key, on by default), the owner's Home, an invite link that carries the keys, a passkey keyring, or a Home recovery code, and say honestly who could read the page with each.",
-      "group": "Access and identity",
-      "tags": [
-        "devices",
-        "keys",
-        "home",
-        "passkey",
-        "recovery",
-        "central-access",
-        "ux"
-      ],
-      "choices": [
-        "Central access on or off",
-        "Link the page to Home",
-        "Offer a passkey: account-wide, per page, or none",
-        "Home recovery: kept by the account, a passkey, or a code only"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "choose-page-governance",
-        "boot-and-reconnect-private-pages",
-        "join-across-devices",
-        "setup-social-recovery"
-      ],
-      "sources": [
-        "tendriller:docs/design/HOME_KEYRING.md",
-        "tendriller:docs/PASSKEY_UNLOCK.md",
-        "tendriller:session/log-admission.mjs",
-        "tendriller:session/log-central-access.mjs",
-        "tendriller:server/src/central-access.ts",
-        "tendriller:session/log-home.mjs",
-        "tendriller:session/log-home-keyring.mjs",
-        "tendriller:session/home-link.mjs",
-        "tendriller:session/log-invite-keyring.mjs",
-        "tendriller:contract/keyring.mjs",
-        "tendriller:server/src/passkey-broker.ts",
-        "tendriller:docs/tutorial/shared/helpers/passkey.mjs",
-        "tendriller:docs/tutorial/shared/helpers/home-recovery.mjs",
-        "tendriller:docs/tutorial/shared/helpers/home-access.mjs",
-        "tendriller:docs/tutorial/shared/helpers/devices-view.mjs",
-        "tendriller:scripts/test/log-page.test.mjs",
-        "tendriller:scripts/test/home-page-access.test.mjs",
-        "tendriller:server/test/central-access.public.test.ts",
-        "tendriller:scripts/test/browser/passkey-unlock.test.mjs",
-        "tendriller:scripts/test/browser/home-recovery.test.mjs",
-        "chronolog:packages/peer-session/src/log-application.ts"
-      ],
-      "path": "cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/open-new-devices-with-a-passkey/COOKBOOK.md. Give a newly admitted device the page keys without waiting for another member: central access (the host's key, on by default), the owner's Home, an invite link that carries the keys, a passkey keyring, or a Home recovery code, and say honestly who could read the page with each. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "plan-time-and-deadlines",
-      "title": "Plan work across time zones and deadlines",
-      "summary": "Distinguish dates, timed commitments, and recurring intent while making overdue work, rescheduling, and real reminder delivery understandable.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "planning",
-        "time",
-        "deadlines",
-        "reminders"
-      ],
-      "choices": [
-        "Date-only task, absolute instant, or local calendar recurrence",
-        "Task deadline versus reminder and delivery receipt",
-        "Missed-run, daylight-saving, and rescheduling policy"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "choose-interruptions",
-        "guide-explicit-checkpoints",
-        "triage-incoming-work",
-        "review-exact-proposal"
-      ],
-      "sources": [
-        "tendriller:contract/v3.json",
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "path": "cookbooks/plan-time-and-deadlines/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/plan-time-and-deadlines/COOKBOOK.md. Distinguish dates, timed commitments, and recurring intent while making overdue work, rescheduling, and real reminder delivery understandable. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
       "id": "present-live-measurements",
       "title": "Present live measurements honestly",
       "summary": "Choose a bounded data model, rendering approach, and recovery policy without hiding gaps or mixing runs.",
@@ -1640,8 +780,7 @@
       "evidence": "exercised",
       "related": [
         "choose-data-model",
-        "ingest-bounded-telemetry",
-        "recover-outdated-work"
+        "ingest-bounded-telemetry"
       ],
       "path": "cookbooks/present-live-measurements/COOKBOOK.md",
       "runnable": true,
@@ -1650,41 +789,6 @@
         "cookbooks/present-live-measurements/snippets/measurements.mjs"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/present-live-measurements/COOKBOOK.md. Choose a bounded data model, rendering approach, and recovery policy without hiding gaps or mixing runs. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "preview-agent-sql-branches",
-      "title": "Preview AI agent edits with zero-copy SQL branches",
-      "summary": "Let agents fork a Merkle-paged chronolog-db in O(1), compute exact row diffs, and submit guarded proposals humans can approve with one click.",
-      "group": "Coordinate state",
-      "tags": [
-        "sql",
-        "branching",
-        "agents",
-        "workflow",
-        "diff"
-      ],
-      "choices": [
-        "Direct agent writes vs human-reviewed Data PRs",
-        "Automatic based_on_row guards on proposed updates",
-        "Time-travel inspection with queryAsOf and audit logs"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "guard-crdt-assumptions",
-        "choose-data-model",
-        "evolve-live-schema-and-reducers"
-      ],
-      "sources": [
-        "tendriller:docs/tutorial/shared/helpers/proposals.mjs",
-        "tendriller:docs/tutorial/shared/helpers/programs/sql-proposals.mjs",
-        "tendriller:docs/tutorial/shared/ui/proposal-card.mjs",
-        "tendriller-contrib:templates/inventory/domain.mjs"
-      ],
-      "path": "cookbooks/preview-agent-sql-branches/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/preview-agent-sql-branches/COOKBOOK.md. Let agents fork a Merkle-paged chronolog-db in O(1), compute exact row diffs, and submit guarded proposals humans can approve with one click. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "produce-pages-from-templates",
@@ -1707,9 +811,6 @@
         "page-lifecycle"
       ],
       "evidence": "exercised",
-      "related": [
-        "run-a-session-companion-page"
-      ],
       "sources": [
         "tendriller:docs/tutorial/templates/home/dashboard.mjs",
         "tendriller:scripts/test/browser/home-template.test.mjs",
@@ -1732,76 +833,31 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/produce-pages-from-templates/COOKBOOK.md. Keep a per-repo template set, create thin instances in one call, add manifest-only variants, and roll template changes out to every instance. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
-      "id": "publish-coherent-updates",
-      "title": "Publish coherent page updates",
-      "summary": "Keep authored assets, runtime identity, nested paths, and draft-aware updates consistent within one target system.",
-      "group": "Keep work dependable",
-      "tags": [
-        "publication",
-        "integrity",
-        "updates"
-      ],
-      "choices": [
-        "Provenance, deliberate dependency, and final publication identity",
-        "Nested relative files and explicit routing assumptions",
-        "Draft-aware publication readiness and update behavior"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "publish-smallest-page",
-        "adapt-without-losing-work",
-        "test-adaptive-page"
-      ],
-      "path": "cookbooks/publish-coherent-updates/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/publish-coherent-updates/COOKBOOK.md. Keep authored assets, runtime identity, nested paths, and draft-aware updates consistent within one target system. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
       "id": "publish-forkable-public-starters",
-      "title": "Publish public starters with temporary forks",
-      "summary": "Publish a read-only Tendril with editable source so visitors can try it locally, create a temporary private fork, or keep a permanent copy.",
-      "group": "Keep work dependable",
-      "tags": [
-        "public",
-        "starter",
-        "fork",
-        "ephemeral",
-        "try",
-        "self-hosted",
-        "templates"
-      ],
+      "title": "Publish a public starter people can try privately",
+      "summary": "Publish a read-only public source and offer a named, temporary or permanent copy without equating a public link with editor access.",
+      "group": "Build on the session",
       "choices": [
-        "Instant browser-local tryout before sign-in vs real 24h private ephemeral fork",
-        "Clean start or start with the starter's data",
-        "Read-only public starter vs live open-write public Tendril with Fork"
+        "Local scratchpad or separate page",
+        "Read-only starter or explicit guest contribution"
       ],
-      "capabilities": [],
-      "evidence": "explained",
+      "evidence": "exercised",
       "related": [
-        "develop-self-hosted-tendrils-with-git",
-        "remix-and-snapshot-apps",
-        "choose-page-governance",
-        "produce-pages-from-templates"
+        "fork-workspaces-and-processes",
+        "govern-guests-and-derivations",
+        "remix-and-snapshot-apps"
       ],
       "sources": [
-        "tendriller:docs/SELF_HOSTED_SOURCE.md",
         "tendriller:docs/PAGE_FORKS.md",
         "tendriller:docs/tutorial/shared/helpers/forks-view.mjs",
-        "tendriller:session/browser-forks.mjs",
-        "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs",
-        "tendriller:server/src/page-forks.ts",
-        "tendriller:server/src/owner-pages.ts",
-        "tendriller:server/src/lifetime.ts",
         "tendriller:session/log-forks.mjs",
-        "tendriller:server/src/router.ts",
-        "tendriller:tools/cli/lib/sandbox-build.mjs"
+        "tendriller:scripts/test/desktop-domain.test.mjs",
+        "tendriller:tools/cli/test/page-forks.test.mjs"
       ],
       "path": "cookbooks/publish-forkable-public-starters/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/publish-forkable-public-starters/COOKBOOK.md. Publish a read-only Tendril with editable source so visitors can try it locally, create a temporary private fork, or keep a permanent copy. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/publish-forkable-public-starters/COOKBOOK.md. Publish a read-only public source and offer a named, temporary or permanent copy without equating a public link with editor access. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "publish-smallest-page",
@@ -1822,7 +878,6 @@
       "evidence": "explained",
       "related": [
         "connect-resuming-agent",
-        "publish-coherent-updates",
         "test-adaptive-page"
       ],
       "path": "cookbooks/publish-smallest-page/COOKBOOK.md",
@@ -1831,142 +886,31 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/publish-smallest-page/COOKBOOK.md. Start with ordinary authored files and one useful event/reply loop, then add structure only when the task needs it. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
-      "id": "query-across-pages",
-      "title": "Federate queries across multiple pages from Hosted MCP or a local agent",
-      "summary": "Introspect live chronolog-db schemas and run parallel read-only SQL or declared queries across several pages with strict per-page capability isolation.",
-      "group": "Coordinate people and tools",
-      "tags": [
-        "mcp",
-        "multi-page",
-        "federation",
-        "sql",
-        "agents"
-      ],
-      "choices": [
-        "Hosted MCP query_multiple_applications vs local workspace queryMultipleSessions",
-        "Live schema introspection via describe_application vs hardcoded query assumptions",
-        "Per-page error isolation without hiding missing pages"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "connect-chatgpt",
-        "coordinate-participants",
-        "build-local-hybrid-memory"
-      ],
-      "sources": [
-        "tendriller:docs/MULTI_PAGE_AGENTS.md"
-      ],
-      "path": "cookbooks/query-across-pages/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/query-across-pages/COOKBOOK.md. Introspect live chronolog-db schemas and run parallel read-only SQL or declared queries across several pages with strict per-page capability isolation. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "reconcile-concurrent-edits",
-      "title": "Maintain a shared editable collection",
-      "summary": "Choose stable identities and explicit conflict behavior for additions, edits, ordering, and deletion.",
-      "group": "Keep work dependable",
-      "tags": [
-        "concurrency",
-        "drafts",
-        "collections"
-      ],
-      "choices": [
-        "Append-only, field patches, revision guards, or human merge",
-        "Stable identity separate from ordering",
-        "Deletion, optimistic edits, and stale-draft review"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "recover-outdated-work",
-        "adapt-without-losing-work",
-        "choose-data-model",
-        "search-and-filter-collections",
-        "undo-and-revise-work"
-      ],
-      "sources": [
-        "tendriller:docs/PROTOCOL.md",
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "path": "cookbooks/reconcile-concurrent-edits/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/reconcile-concurrent-edits/COOKBOOK.md. Choose stable identities and explicit conflict behavior for additions, edits, ordering, and deletion. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "recover-outdated-work",
-      "title": "Recover from queued, repeated, and outdated work",
-      "summary": "Keep original command meaning across interruption and distinguish retry from a new, deliberately reviewed action.",
-      "group": "Keep work dependable",
-      "tags": [
-        "commands",
-        "operations",
-        "drafts"
-      ],
-      "choices": [
-        "Queued, accepted, rejected, and completed are distinct",
-        "Retry original context or deliberately compose new work",
-        "Submitted snapshot separate from current draft"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "capture-reviewed-evidence",
-        "review-exact-proposal",
-        "connect-resuming-agent",
-        "work-offline-and-reconnect"
-      ],
-      "sources": [
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "path": "cookbooks/recover-outdated-work/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/recover-outdated-work/COOKBOOK.md. Keep original command meaning across interruption and distinguish retry from a new, deliberately reviewed action. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
       "id": "remix-and-snapshot-apps",
-      "title": "Remix application structure or copy a live page",
-      "summary": "Reuse an app with a clean copy, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands.",
-      "group": "Keep work dependable",
-      "tags": [
-        "remix",
-        "fork",
-        "branches",
-        "history-admission",
-        "snapshots"
-      ],
+      "title": "Remix an app or copy the data you can read",
+      "summary": "Choose a clean source reuse, a separate live-data copy, or signed follow/merge; know what will not be transferred.",
+      "group": "Build on the session",
       "choices": [
-        "Copy current data or start clean",
-        "Independent copy or one that follows its parent"
+        "Clean app/source or current readable data",
+        "Independent copy or public family follow and merge"
       ],
-      "capabilities": [],
-      "evidence": "explained",
+      "evidence": "exercised",
       "related": [
+        "fork-workspaces-and-processes",
         "export-and-restore-work",
-        "choose-page-governance",
-        "encrypt-rows-and-scale-group-keys",
-        "publish-coherent-updates",
-        "make-results-final"
+        "upstream-templates-and-cross-log-updates"
       ],
       "sources": [
         "tendriller:docs/PAGE_FORKS.md",
-        "tendriller:docs/tutorial/shared/helpers/forks-view.mjs",
-        "tendriller:session/browser-forks.mjs",
         "tendriller:session/log-forks.mjs",
-        "tendriller:session/log-public-reader.mjs",
-        "tendriller:tools/cli/lib/page-forks.mjs",
-        "tendriller:server/src/page-forks.ts",
-        "tendriller:scripts/test/log-page.test.mjs",
-        "tendriller:test/e2e/page-forks.spec.ts",
-        "tendriller:docs/tools/CLI.md"
+        "tendriller:tools/cli/test/page-forks-family.test.mjs",
+        "tendriller:scripts/test/desktop-domain.test.mjs",
+        "chronolog:packages/peer-session/src/log-application-derive.test.ts"
       ],
       "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Reuse an app with a clean copy, or copy a page with the data you can read into a new page whose log is seeded by an encrypted command; on public pages a copy can follow its parent and merge back with the authors' signed commands. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Choose a clean source reuse, a separate live-data copy, or signed follow/merge; know what will not be transferred. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "report-page-diagnostics",
@@ -2000,65 +944,6 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/report-page-diagnostics/COOKBOOK.md. Capture boot-to-runtime browser errors in a redacted ring buffer and stream live diagnostics over ephemeral signals. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
-      "id": "resume-across-sessions",
-      "title": "Resume across devices and agent sessions",
-      "summary": "Keep task context, consumer progress, view checkpoints, and device focus separate so a handoff does not skip work.",
-      "group": "Keep work dependable",
-      "tags": [
-        "handoff",
-        "resume",
-        "context"
-      ],
-      "choices": [
-        "Task brief, handled cursor, view checkpoint, or local draft",
-        "Authorized cross-device state versus private unsent work",
-        "Receiver identity and local consent after handoff"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "connect-resuming-agent",
-        "coordinate-devices",
-        "recover-outdated-work",
-        "run-a-peer-application"
-      ],
-      "path": "cookbooks/resume-across-sessions/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/resume-across-sessions/COOKBOOK.md. Keep task context, consumer progress, view checkpoints, and device focus separate so a handoff does not skip work. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "review-exact-proposal",
-      "title": "Review an exact proposal before acting",
-      "summary": "Bind approval to immutable content and an explicit version, expiry, and execution policy.",
-      "group": "Decide and act",
-      "tags": [
-        "approval",
-        "versions",
-        "authority"
-      ],
-      "choices": [
-        "Approval or a simpler authorized progress receipt",
-        "Response-time and execution-time expiry",
-        "Downstream idempotency and uncertain outcomes"
-      ],
-      "capabilities": [
-        "application commands",
-        "explicit protected actions"
-      ],
-      "evidence": "explained",
-      "related": [
-        "recover-outdated-work",
-        "observe-long-running-process",
-        "schedule-shared-resources",
-        "run-reviewed-batch-actions"
-      ],
-      "path": "cookbooks/review-exact-proposal/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/review-exact-proposal/COOKBOOK.md. Bind approval to immutable content and an explicit version, expiry, and execution policy. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
       "id": "run-a-peer-application",
       "title": "Build a local-first peer application",
       "summary": "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and identical LogService hosting across Workers and self-hosted Node.",
@@ -2080,12 +965,6 @@
       "evidence": "explained",
       "related": [
         "choose-data-model",
-        "reconcile-concurrent-edits",
-        "recover-outdated-work",
-        "resume-across-sessions",
-        "observe-long-running-process",
-        "manage-sensitive-data",
-        "publish-coherent-updates",
         "make-results-final",
         "encrypt-rows-and-scale-group-keys"
       ],
@@ -2118,137 +997,33 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and identical LogService hosting across Workers and self-hosted Node. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
-      "id": "run-a-session-companion-page",
-      "title": "Run a companion page for an agentic session",
-      "summary": "Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it with ref-counted daemon shutdown when the session ends.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "agents",
-        "sessions",
-        "templates",
-        "progress"
-      ],
+      "id": "run-mcp-agent-workflows",
+      "title": "Run MCP agent workflows with a review and wake boundary",
+      "summary": "Use a real grant, an owner-write task or an explicit fallback, and proposal-based Studio changes rather than giving an agent publication rights.",
+      "group": "Coordinate participants",
       "choices": [
-        "No page, a session page, or a variant",
-        "CLI updates or createCompanion in code",
-        "Archive at session end or keep (pin)",
-        "Standing daemon or ref-counted --on-demand client"
-      ],
-      "capabilities": [
-        "session-pages",
-        "page-lifecycle"
+        "Hosted MCP with opt-in or a blind native participant",
+        "Wait task, on-demand catch-up or a supported resuming worker"
       ],
       "evidence": "exercised",
       "related": [
-        "show-agent-progress",
-        "steer-an-agent-session-remotely",
-        "produce-pages-from-templates",
-        "monitor-a-run-from-the-session-page"
+        "connect-resuming-agent",
+        "build-with-wasm-os",
+        "choose-page-governance"
       ],
       "sources": [
-        "tendriller:docs/PROJECT_HUB.md",
-        "tendriller:docs/SESSION_PAGES.md",
-        "tendriller:tools/cli/lib/hub.mjs",
-        "tendriller:tools/cli/lib/companion.mjs",
-        "tendriller:tools/cli/lib/session-leases.mjs",
-        "tendriller:docs/tutorial/templates/project-hub/template.json",
-        "tendriller:docs/tutorial/templates/session/template.json",
-        "tendriller:docs/tutorial/shared/helpers/project-hub.mjs",
-        "tendriller:docs/tutorial/shared/helpers/session-companion.mjs"
+        "tendriller:docs/MCP_AGENT_GUIDE.md",
+        "tendriller:docs/CONVERSATION_DELIVERY.md",
+        "tendriller:server/test/integration-oauth.public.test.ts",
+        "tendriller:tools/cli/lib/studio-tools.mjs",
+        "tendriller:docs/tutorial/templates/desktop/agent-studio.mjs",
+        "tendriller:server/src/mcp-wait.ts",
+        "tendriller-contrib:cookbooks/run-mcp-agent-workflows/checks/studio-proposal.check.mjs"
       ],
-      "path": "cookbooks/run-a-session-companion-page/COOKBOOK.md",
-      "runnable": false,
+      "path": "cookbooks/run-mcp-agent-workflows/COOKBOOK.md",
+      "runnable": true,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-session-companion-page/COOKBOOK.md. Decide when a long agent session gets its own page, pick a session template, keep it current from the CLI or helpers, and archive it with ref-counted daemon shutdown when the session ends. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "run-measurement-experiment",
-      "title": "Run a bounded measurement experiment",
-      "summary": "Choose acquisition, aggregation, intervention, and export policies before treating a dashboard as an experimental record.",
-      "group": "Make sense of information",
-      "tags": [
-        "experiments",
-        "aggregation",
-        "provenance"
-      ],
-      "choices": [
-        "Live acquisition, uploaded data, or declared simulation",
-        "Raw retention versus explicit summary buckets",
-        "Intervention records and honest export scope"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "connect-instrument",
-        "present-live-measurements",
-        "ingest-bounded-telemetry"
-      ],
-      "path": "cookbooks/run-measurement-experiment/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-measurement-experiment/COOKBOOK.md. Choose acquisition, aggregation, intervention, and export policies before treating a dashboard as an experimental record. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "run-reviewed-batch-actions",
-      "title": "Review and execute a batch with clear partial outcomes",
-      "summary": "Freeze the selected work, preview per-item effects, and expose bounded execution, cancellation, retries, and uncertain outcomes without hiding partial completion.",
-      "group": "Decide and act",
-      "tags": [
-        "batch",
-        "review",
-        "partial-results"
-      ],
-      "choices": [
-        "Exact selected snapshot versus changing query results",
-        "Atomic transaction versus independent per-item outcomes",
-        "Retry original item intent versus a newly reviewed batch"
-      ],
-      "related": [
-        "review-exact-proposal",
-        "recover-outdated-work",
-        "undo-and-revise-work"
-      ],
-      "sources": [
-        "tendriller:docs/PROTOCOL.md",
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "path": "cookbooks/run-reviewed-batch-actions/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-reviewed-batch-actions/COOKBOOK.md. Freeze the selected work, preview per-item effects, and expose bounded execution, cancellation, retries, and uncertain outcomes without hiding partial completion. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "schedule-shared-resources",
-      "title": "Reserve shared resources without double booking",
-      "summary": "Guide people from availability to a confirmed reservation with explicit holds, time interpretation, capacity, and authoritative conflict checks.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "scheduling",
-        "resources",
-        "concurrency"
-      ],
-      "choices": [
-        "Advisory availability versus authoritative reservation",
-        "Exclusive resources versus capacity and tentative holds",
-        "Local-time intent versus exact instants and recurring exceptions"
-      ],
-      "related": [
-        "review-exact-proposal",
-        "reconcile-concurrent-edits",
-        "plan-time-and-deadlines"
-      ],
-      "sources": [
-        "tendriller:docs/PROTOCOL.md",
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "path": "cookbooks/schedule-shared-resources/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/schedule-shared-resources/COOKBOOK.md. Guide people from availability to a confirmed reservation with explicit holds, time interpretation, capacity, and authoritative conflict checks. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-mcp-agent-workflows/COOKBOOK.md. Use a real grant, an owner-write task or an explicit fallback, and proposal-based Studio changes rather than giving an agent publication rights. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "seal-rules-and-enforce-invariants",
@@ -2274,8 +1049,7 @@
       "related": [
         "evolve-live-schema-and-reducers",
         "choose-page-governance",
-        "make-results-final",
-        "guard-crdt-assumptions"
+        "make-results-final"
       ],
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
@@ -2288,161 +1062,6 @@
       "runnable": false,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md. Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate(). Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "search-and-filter-collections",
-      "title": "Search and filter a growing collection",
-      "summary": "Make query scope, filtering, ordering, and selection understandable as results grow, change, or become unavailable.",
-      "group": "Design everyday interactions",
-      "tags": [
-        "search",
-        "collections",
-        "navigation"
-      ],
-      "choices": [
-        "Local filtering or an authorized indexed query",
-        "Stable ordering and snapshot versus live results",
-        "Visible-page selection versus every matching record"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "reconcile-concurrent-edits",
-        "separate-evidence-interpretation",
-        "triage-incoming-work"
-      ],
-      "sources": [
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "path": "cookbooks/search-and-filter-collections/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/search-and-filter-collections/COOKBOOK.md. Make query scope, filtering, ordering, and selection understandable as results grow, change, or become unavailable. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "select-local-perception",
-      "title": "Add local perception with an explicit engine",
-      "summary": "Choose model assets, confidence rules, coordinate conventions, and evaluation for optional pose, object, or text recognition.",
-      "group": "Choose inputs and algorithms",
-      "tags": [
-        "perception",
-        "experimental",
-        "models"
-      ],
-      "choices": [
-        "Manual interpretation versus a selected model",
-        "Engine assets, provenance, and processing location",
-        "Confidence, frame identity, and bounded inference"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "annotate-a-frame",
-        "capture-reviewed-evidence",
-        "discover-capabilities"
-      ],
-      "path": "cookbooks/select-local-perception/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/select-local-perception/COOKBOOK.md. Choose model assets, confidence rules, coordinate conventions, and evaluation for optional pose, object, or text recognition. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "separate-evidence-interpretation",
-      "title": "Keep evidence and interpretation separate",
-      "summary": "Preserve original observations while allowing conclusions, labels, and explanations to evolve.",
-      "group": "Collect evidence",
-      "tags": [
-        "evidence",
-        "provenance",
-        "notes"
-      ],
-      "choices": [
-        "Append-only note or structured observation record",
-        "Original evidence versus editable interpretation",
-        "Retention, search coverage, and export scope"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "capture-reviewed-evidence",
-        "reconcile-concurrent-edits",
-        "ask-about-evidence"
-      ],
-      "path": "cookbooks/separate-evidence-interpretation/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/separate-evidence-interpretation/COOKBOOK.md. Preserve original observations while allowing conclusions, labels, and explanations to evolve. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "setup-social-recovery",
-      "title": "Plan recovery after losing every device, with trusted contacts or without them",
-      "summary": "Choose how a person gets back into private pages after total device loss: the host's central access, Home recovery (account copy, passkey or code), trusted contacts (any M of N Tendriller accounts restore Home after a day's wait that the owner's devices can cancel, and never see the data), a trusted co-admin who seals the keys, or an M-of-N quorum for governance.",
-      "group": "Access and identity",
-      "tags": [
-        "recovery",
-        "guardians",
-        "trusted-contacts",
-        "home",
-        "quorum",
-        "keys",
-        "central-access",
-        "ux"
-      ],
-      "choices": [
-        "Which route restores access: the host's sign-in key, Home, a passkey or code, trusted contacts, a trusted co-admin, or nothing",
-        "Home recovery kept by the account, a passkey, a code, or trusted contacts",
-        "Trusted contacts: which people, and how many of them must agree (two of three suggested)",
-        "Roles alone or an M-of-N quorum of co-owners for access changes",
-        "A paranoid page that accepts losing every approved device means losing the page"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "open-new-devices-with-a-passkey",
-        "choose-page-governance",
-        "boot-and-reconnect-private-pages",
-        "join-across-devices",
-        "export-and-restore-work"
-      ],
-      "sources": [
-        "tendriller:docs/design/HOME_KEYRING.md",
-        "tendriller:docs/SESSION_BOOTSTRAP.md",
-        "tendriller:docs/SECURITY_SCENARIOS.md",
-        "tendriller:contract/keyring.mjs",
-        "tendriller:session/log-home.mjs",
-        "tendriller:session/log-home-keyring.mjs",
-        "tendriller:session/home-link.mjs",
-        "tendriller:session/log-recovery.mjs",
-        "tendriller:session/log-home-guardians.mjs",
-        "tendriller:session/log-central-access.mjs",
-        "tendriller:session/log-admission.mjs",
-        "tendriller:session/log-governance.mjs",
-        "tendriller:server/src/central-access.ts",
-        "tendriller:server/src/home-recovery.ts",
-        "tendriller:server/src/home-guardians.ts",
-        "tendriller:docs/tutorial/shared/helpers/home-recovery.mjs",
-        "tendriller:docs/tutorial/shared/ui/trusted-contacts.mjs",
-        "tendriller:docs/tutorial/templates/home/dashboard.mjs",
-        "tendriller:tools/cli/lib/session.mjs",
-        "tendriller:tools/cli/lib/page-lifecycle.mjs",
-        "tendriller:test/e2e/page-restore.spec.ts",
-        "tendriller:scripts/test/log-page.test.mjs",
-        "tendriller:scripts/test/home-page-access.test.mjs",
-        "tendriller:scripts/test/home-guardians.test.mjs",
-        "tendriller:scripts/test/browser/home-recovery.test.mjs",
-        "tendriller:scripts/test/browser/trusted-contacts.test.mjs",
-        "tendriller:server/test/central-access.public.test.ts",
-        "tendriller:server/test/home-guardians.public.test.ts",
-        "chronolog:docs/ARCHITECTURE.md",
-        "chronolog:packages/peer-session/src/log-application.ts",
-        "chronolog:packages/peer-session/src/log-session.ts",
-        "chronolog:packages/peer-session/src/datalog-authority.ts",
-        "chronolog:packages/peer-session/src/log-restore.test.ts"
-      ],
-      "path": "cookbooks/setup-social-recovery/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/setup-social-recovery/COOKBOOK.md. Choose how a person gets back into private pages after total device loss: the host's central access, Home recovery (account copy, passkey or code), trusted contacts (any M of N Tendriller accounts restore Home after a day's wait that the owner's devices can cancel, and never see the data), a trusted co-admin who seals the keys, or an M-of-N quorum for governance. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "share-live-signals",
@@ -2464,8 +1083,6 @@
       "evidence": "explained",
       "related": [
         "choose-data-model",
-        "coordinate-devices",
-        "observe-long-running-process",
         "present-live-measurements",
         "run-a-peer-application"
       ],
@@ -2480,152 +1097,6 @@
         "cookbooks/share-live-signals/snippets/token-preview.mjs"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-live-signals/COOKBOOK.md. Send typing, presence, cursors, progress and transient messages through a bounded live channel with explicit expiry and delivery policy. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "share-verified-information",
-      "title": "Share verified information between logs",
-      "summary": "Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics.",
-      "group": "Keep work dependable",
-      "tags": [
-        "sharing",
-        "privacy",
-        "admission",
-        "peers",
-        "proofs",
-        "witness",
-        "createWitness",
-        "verifyExecutionWitness"
-      ],
-      "choices": [
-        "Disclose a replay witness or wait for a qualified private proof profile",
-        "Display a result or maintain a revocable permission",
-        "Deliver evidence directly or through a retrying bridge"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "run-a-peer-application",
-        "choose-page-governance",
-        "encrypt-rows-and-scale-group-keys",
-        "boot-and-reconnect-private-pages"
-      ],
-      "sources": [
-        "chronolog:docs/WITNESSES.md",
-        "chronolog:packages/verify/src/live-session-witness.test.ts",
-        "chronolog:packages/peer-session/src/proofs.ts",
-        "tendriller:docs/SECURITY_VERIFICATION.md",
-        "tendriller:server/migrations/0022_control_mirror_revision.sql",
-        "chronolog:specs/tla/ControlMirrorDelivery.tla",
-        "chronolog:specs/tla/SequenceProofComposition.tla",
-        "chronolog:docs/SEQUENCE_PROOFS.md",
-        "chronolog:proofs/sequence/README.md",
-        "chronolog:docs/SHARING.md",
-        "chronolog:docs/VERIFICATION.md",
-        "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
-        "chronolog:tools/verify-crypto.mjs",
-        "chronolog:packages/verify/src/observation-coverage.test.ts",
-        "chronolog:packages/verify/src/proof-authority-qualification.test.ts",
-        "chronolog:packages/materializer/src/observations.ts",
-        "chronolog:packages/materializer/src/std/programs/outbox.mjs",
-        "chronolog:packages/materializer/src/observation-outbox-verifier.ts",
-        "chronolog:packages/verify/src/outbox-observation.test.ts",
-        "chronolog:packages/verify/src/observation-interpretation.test.ts",
-        "chronolog:packages/peer-session/src/observation-errors.ts",
-        "chronolog:packages/verify/src/observation-reconciliation-work.test.ts",
-        "chronolog:specs/tla/PrivateProjectionCoverage.tla",
-        "chronolog:packages/peer-session/src/observations.ts",
-        "chronolog:packages/peer-session/src/sharing.ts",
-        "tendriller:docs/design/VERIFIABLE_INFORMATION_SHARING.md",
-        "chronolog:docs/VERIFIED_SHARING.md",
-        "chronolog:packages/peer-session/src/key-groups.ts",
-        "chronolog:packages/peer-session/src/authority.ts",
-        "chronolog:packages/verify/src/home-recovery.test.ts",
-        "chronolog:packages/verify/src/peerless-removal.test.ts",
-        "chronolog:packages/protocol/src/receive-bridge.ts",
-        "tendriller:docs/INFORMATION_SHARING.md"
-      ],
-      "path": "cookbooks/share-verified-information/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-verified-information/COOKBOOK.md. Connect independent logs using post-quantum signed replayable exports, with explicit disclosure, coverage and revocation semantics. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "show-agent-progress",
-      "title": "Show an agent's progress people can trust",
-      "summary": "Model status, tasks, key points and events so a person can tell at a glance what an agent is doing, how much is left, and what needs them.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "agents",
-        "progress",
-        "burn-down",
-        "status"
-      ],
-      "choices": [
-        "Replace the plan or edit single tasks",
-        "Estimates or counts for the burn-down",
-        "Key point, event, or neither"
-      ],
-      "capabilities": [
-        "session-pages"
-      ],
-      "evidence": "exercised",
-      "related": [
-        "run-a-session-companion-page",
-        "present-live-measurements"
-      ],
-      "sources": [
-        "tendriller:docs/tutorial/shared/helpers/session-companion.mjs",
-        "tendriller:docs/tutorial/shared/ui/session-components.mjs",
-        "tendriller:docs/tutorial/shared/ui/charts.mjs",
-        "tendriller:docs/SESSION_PAGES.md"
-      ],
-      "path": "cookbooks/show-agent-progress/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/show-agent-progress/COOKBOOK.md. Model status, tasks, key points and events so a person can tell at a glance what an agent is doing, how much is left, and what needs them. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "steer-an-agent-session-remotely",
-      "title": "Steer a running agent session from its page",
-      "summary": "Route chat, voice, quick actions and approvals from a session page into the running Claude Code, Codex or Antigravity session, and be honest about when they arrive.",
-      "group": "Coordinate people and tools",
-      "tags": [
-        "agents",
-        "remote control",
-        "Claude Code",
-        "Codex",
-        "Antigravity",
-        "approvals",
-        "voice"
-      ],
-      "choices": [
-        "Hooks, a background waiter, or a bridge",
-        "Quick action or free text",
-        "Approval before or after the step"
-      ],
-      "capabilities": [
-        "session-pages",
-        "multi-agent-roster"
-      ],
-      "evidence": "exercised",
-      "related": [
-        "run-a-session-companion-page",
-        "coordinate-participants"
-      ],
-      "sources": [
-        "tendriller:docs/PROJECT_HUB.md",
-        "tendriller:docs/SESSION_PAGES.md",
-        "tendriller:tools/cli/lib/hub.mjs",
-        "tendriller:tools/cli/lib/companion.mjs",
-        "tendriller:tools/cli/lib/session-leases.mjs",
-        "tendriller:docs/CONVERSATION_DELIVERY.md",
-        "tendriller:docs/tutorial/shared/helpers/agent-requests.mjs",
-        "tendriller:docs/tutorial/shared/helpers/project-hub.mjs"
-      ],
-      "path": "cookbooks/steer-an-agent-session-remotely/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/steer-an-agent-session-remotely/COOKBOOK.md. Route chat, voice, quick actions and approvals from a session page into the running Claude Code, Codex or Antigravity session, and be honest about when they arrive. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "store-lazy-peer-media",
@@ -2649,8 +1120,7 @@
       "evidence": "explained",
       "related": [
         "capture-reviewed-evidence",
-        "choose-data-model",
-        "publish-coherent-updates"
+        "choose-data-model"
       ],
       "sources": [
         "tendriller:docs/tutorial/shared/helpers/lazy-media.mjs",
@@ -2742,136 +1212,12 @@
       "capabilities": [],
       "evidence": "explained",
       "related": [
-        "publish-coherent-updates",
-        "capture-reviewed-evidence",
-        "collect-private-responses"
+        "capture-reviewed-evidence"
       ],
       "path": "cookbooks/test-adaptive-page/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/test-adaptive-page/COOKBOOK.md. Use exact authored files and explicit fixtures, then verify authority and transactions at the real service boundary. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "track-habits-and-routines",
-      "title": "Track routines without misleading progress",
-      "summary": "Separate recurring intentions from observed completion, skips, corrections, reminders, and explicit day-boundary rules.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "routines",
-        "scheduling",
-        "progress"
-      ],
-      "choices": [
-        "Calendar-based occurrences or elapsed intervals",
-        "Observed, skipped, unknown, and corrected outcomes",
-        "Optional reminders with honest delivery state"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "guide-explicit-checkpoints",
-        "choose-interruptions",
-        "plan-time-and-deadlines",
-        "resume-across-sessions",
-        "localize-an-interaction"
-      ],
-      "sources": [
-        "tendriller:contract/v3.json",
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "path": "cookbooks/track-habits-and-routines/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/track-habits-and-routines/COOKBOOK.md. Separate recurring intentions from observed completion, skips, corrections, reminders, and explicit day-boundary rules. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "triage-incoming-work",
-      "title": "Triage an incoming queue without losing work",
-      "summary": "Turn incoming items into owned, prioritized work with explicit duplicate, snooze, escalation, and resolution policies.",
-      "group": "Guide and coordinate work",
-      "tags": [
-        "triage",
-        "queues",
-        "ownership"
-      ],
-      "choices": [
-        "Shared inbox or an authoritative claim policy",
-        "Priority, due time, and escalation as separate decisions",
-        "Snoozed or filtered work versus completed work"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "search-and-filter-collections",
-        "reconcile-concurrent-edits",
-        "observe-long-running-process"
-      ],
-      "sources": [
-        "tendriller:docs/BROWSER_API.md",
-        "tendriller:docs/PROTOCOL.md"
-      ],
-      "path": "cookbooks/triage-incoming-work/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/triage-incoming-work/COOKBOOK.md. Turn incoming items into owned, prioritized work with explicit duplicate, snooze, escalation, and resolution policies. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "turn-records-into-signals",
-      "title": "Turn messy records into useful signals",
-      "summary": "Project fields, preserve units, and bound flattening without silently changing the meaning of a source record.",
-      "group": "Make sense of information",
-      "tags": [
-        "records",
-        "projection",
-        "limits"
-      ],
-      "choices": [
-        "Explicit field projection or bounded flattening",
-        "Missing/null/malformed values and units",
-        "Collision, depth, cardinality, and byte limits"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "ingest-bounded-telemetry",
-        "present-live-measurements",
-        "import-for-review"
-      ],
-      "path": "cookbooks/turn-records-into-signals/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/turn-records-into-signals/COOKBOOK.md. Project fields, preserve units, and bound flattening without silently changing the meaning of a source record. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "undo-and-revise-work",
-      "title": "Undo and revise work without changing its meaning",
-      "summary": "Choose local undo, revision history, guarded reversal, or explicit compensation according to what changed and who may have acted on it.",
-      "group": "Design everyday interactions",
-      "tags": [
-        "undo",
-        "history",
-        "concurrency"
-      ],
-      "choices": [
-        "Local edit history versus accepted shared revisions",
-        "Guarded inverse versus restore or compensation",
-        "Reversible UI changes versus irreversible external effects"
-      ],
-      "related": [
-        "reconcile-concurrent-edits",
-        "review-exact-proposal",
-        "recover-outdated-work"
-      ],
-      "sources": [
-        "tendriller:docs/PROTOCOL.md",
-        "tendriller:docs/BROWSER_API.md"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "path": "cookbooks/undo-and-revise-work/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/undo-and-revise-work/COOKBOOK.md. Choose local undo, revision history, guarded reversal, or explicit compensation according to what changed and who may have acted on it. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "upstream-templates-and-cross-log-updates",
@@ -2890,7 +1236,7 @@
       "choices": [
         "Fast-forward in-browser build reuse or agent-assisted 3-way Git merge into a preview branch",
         "Untrusted host wake-up hints or Paranoid direct client polling",
-        "Pinned home-bundle upstream, or a fork of an official template until Tendril-page upstreams are readable"
+        "Pinned home bundle or a public Tendril page with explicitly trusted release signers"
       ],
       "capabilities": [
         "Chronolog application session",
@@ -2898,7 +1244,6 @@
       ],
       "evidence": "exercised",
       "related": [
-        "publish-coherent-updates",
         "boot-and-reconnect-private-pages",
         "run-a-peer-application"
       ],
@@ -2927,70 +1272,6 @@
       "runnable": false,
       "snippets": [],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md. Follow a pinned home-bundle upstream with SHA-256-verified, agent-free fast-forward upgrades published on the page log, roll back from the log's own release history, review diverged updates on a preview branch, and learn of new releases through untrusted hints or direct polling. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "work-offline-and-reconnect",
-      "title": "Keep a task useful offline and reconnect deliberately",
-      "summary": "Prepare the exact page for offline use, preserve local drafts and pending intent, and reconcile current authority and task context on return.",
-      "group": "Keep work dependable",
-      "tags": [
-        "offline",
-        "drafts",
-        "recovery"
-      ],
-      "choices": [
-        "Saved publication versus unsaved optional capabilities",
-        "Local materialization versus retention and finality",
-        "Original retries versus reviewed reconciliation"
-      ],
-      "related": [
-        "recover-outdated-work",
-        "publish-coherent-updates",
-        "resume-across-sessions"
-      ],
-      "sources": [
-        "tendriller:docs/BROWSER_API.md",
-        "tendriller:docs/PROTOCOL.md"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "path": "cookbooks/work-offline-and-reconnect/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/work-offline-and-reconnect/COOKBOOK.md. Prepare the exact page for offline use, preserve local drafts and pending intent, and reconcile current authority and task context on return. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "write-with-versioned-feedback",
-      "title": "Write and review a document across revisions",
-      "summary": "Keep drafts, anchored feedback, suggested changes, reviewer decisions, and publication tied to the document versions they concern.",
-      "group": "Design everyday interactions",
-      "tags": [
-        "writing",
-        "review",
-        "versions"
-      ],
-      "choices": [
-        "Plain text and snapshots or a richer collaborative editor",
-        "Version-bound comments and explicit re-anchoring",
-        "Accepted edits versus deliberate publication"
-      ],
-      "capabilities": [],
-      "evidence": "explained",
-      "related": [
-        "adapt-without-losing-work",
-        "reconcile-concurrent-edits",
-        "review-exact-proposal",
-        "separate-evidence-interpretation"
-      ],
-      "sources": [
-        "tendriller:docs/BROWSER_API.md",
-        "tendriller:docs/PROTOCOL.md",
-        "tendriller:agent.md"
-      ],
-      "path": "cookbooks/write-with-versioned-feedback/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/write-with-versioned-feedback/COOKBOOK.md. Keep drafts, anchored feedback, suggested changes, reviewer decisions, and publication tied to the document versions they concern. Reading this cookbook does not install software or activate a trusted capability."
     }
   ]
 }

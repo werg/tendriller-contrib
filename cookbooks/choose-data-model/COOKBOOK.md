@@ -7,7 +7,7 @@ tags: ["data-model", "authority", "retention", "space", "multi-owner", "defineAp
 choices: ["Current value versus ordered history", "Authority, privacy, and record lifetime", "View checkpoints versus handled-agent-work checkpoints", "One log with reducer topics versus a multi-owner ApplicationSpace"]
 capabilities: []
 evidence: "explained"
-related: ["recover-outdated-work", "collect-private-responses", "reconcile-concurrent-edits", "export-and-restore-work", "run-a-peer-application", "guard-crdt-assumptions", "encrypt-rows-and-scale-group-keys"]
+related: ["export-and-restore-work", "run-a-peer-application", "encrypt-rows-and-scale-group-keys"]
 sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/SHARING.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:examples/seat-log.mjs", "chronolog:packages/peer-session/src/space-definition.ts", "chronolog:packages/peer-session/src/space.ts"]
 ---
 
@@ -79,7 +79,7 @@ stream. Missing state suspends execution instead of becoming an absent receipt.
 Keep any feed, audit trail or revision record needed by the application in its
 domain state so selected topics remain useful after a fork.
 
-A field-value guard permits unrelated edits and may permit change-and-change-back. A record version can reject every relevant intervening mutation if the definition advances it consistently. Choose the domain policy deliberately. The [editing guide](../reconcile-concurrent-edits/COOKBOOK.md) and [guarded SQL definition](../run-a-peer-application/snippets/peer-task-board.mjs) show that common boundary.
+A field-value guard permits unrelated edits and may permit change-and-change-back. A record version can reject every relevant intervening mutation if the definition advances it consistently. Choose the domain policy deliberately. The editing guide and [guarded SQL definition](../run-a-peer-application/snippets/peer-task-board.mjs) show that common boundary.
 
 A command can assert prerequisites, change SQL and emit its domain event atomically. An event-only definition can make its chosen deterministic transition through the same command contract. Independent commands, membership changes, content retention and external effects are not automatically one transaction. Model an explicit intermediate state and recovery when a decision crosses those boundaries.
 
@@ -96,7 +96,7 @@ New typing remains a different draft. A delayed result updates its original subm
 All readers of a topic in the default key group can obtain its replicated plaintext. Query filters and hidden panels are not private collections. Choose a real cryptographic boundary:
 1. **A separate private log (`privateLog: true`):** Independent membership and keys when audience and metadata isolation must be complete.
 2. **An envelope key group:** Bind sensitive topics to their own group when you create them (`session.groups.create({ members, topics })`). The kernel scopes writes and reads to that group, and `$keys` names only an opaque group id.
-3. **Row or field encryption inside one log:** Seal values to a private group (`session.groups.seal(groupId, value, { registry })`) or to named recipients (`session.sealFor()`), and enforce the shape at write time with `chronolog/rls` (`groupBoxPolicy`, `sealRecipientsPolicy`). See [Encrypt topics and rows with key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md) and [private responses](../collect-private-responses/COOKBOOK.md).
+3. **Row or field encryption inside one log:** Seal values to a private group (`session.groups.seal(groupId, value, { registry })`) or to named recipients (`session.sealFor()`), and enforce the shape at write time with `chronolog/rls` (`groupBoxPolicy`, `sealRecipientsPolicy`). See [Encrypt topics and rows with key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md) and private responses.
 
 Verified authorship, permission to submit, history-admission signing, publication authority, page ownership and external-tool credentials are separate roles. A payload field called `owner` cannot grant authority. Preserve verified requester provenance through agent work and recheck required rights at the actual action boundary. Revocation limits future authorized access; it cannot erase plaintext already obtained.
 
@@ -114,9 +114,9 @@ Race independent sessions on the same guarded record. Lose a reply and reopen th
 
 ## Verified cross-log sharing
 
-For a limited result from another log, use a verified JSON-path or deterministic query projection rather than copying foreign rows as authoritative local state. Replay exports disclose their complete verification history. Authority and outbox queries execute through the same pinned programs and full replay as other application queries; message openings add a ciphertext inclusion check. The unified sequence ZK profile covers only its qualified authored-update and bounded-record programs. Consult the current sequence implementation report for qualified receipts and verifier environments. It is not an arbitrary SQL or QuickJS prover. See [share verified information](../share-verified-information/COOKBOOK.md).
+For a limited result from another log, use a verified JSON-path or deterministic query projection rather than copying foreign rows as authoritative local state. Replay exports disclose their complete verification history. Authority and outbox queries execute through the same pinned programs and full replay as other application queries; message openings add a ciphertext inclusion check. The unified sequence ZK profile covers only its qualified authored-update and bounded-record programs. Consult the current sequence implementation report for qualified receipts and verifier environments. It is not an arbitrary SQL or QuickJS prover. See share verified information.
 
-The first programmable ZK snapshot profile uses bounded flat scalar records with puts/removes and exact sequence replay. It does not prove arbitrary SQLite or QuickJS execution; choose the source data model according to the proof profile you actually need. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+The first programmable ZK snapshot profile uses bounded flat scalar records with puts/removes and exact sequence replay. It does not prove arbitrary SQLite or QuickJS execution; choose the source data model according to the proof profile you actually need. See programmable sequence proofs.
 
 State/SQL views can render provisional snapshot data while original history
 verifies in the background. Covered historical events still need their originals.

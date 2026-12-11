@@ -7,7 +7,7 @@ tags: ["streams", "visualization", "recovery"]
 choices: ["Latest reading, trend, or run comparison", "Raw values, EMA, or time-aware smoothing", "Replay or an atomic view-and-cursor checkpoint"]
 capabilities: ["streams"]
 evidence: "exercised"
-related: ["choose-data-model", "ingest-bounded-telemetry", "recover-outdated-work"]
+related: ["choose-data-model", "ingest-bounded-telemetry"]
 ---
 
 # Present live measurements honestly

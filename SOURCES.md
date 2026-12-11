@@ -15,16 +15,19 @@ out next to this one. A source is a reading pointer, not an installed
 dependency.
 
 The source-reference job in `.github/workflows/ci.yml` checks the immutable
-Tendriller and Chronolog checkpoints recorded there. Advance those references
-together with changes to the documented source contracts. `CHRONOLOG_SOURCE`
-binds both the referenced source tree and the source recorded inside the peer
-session archive; there is one Chronolog checkpoint for the composition.
+`TENDRILLER_SOURCE` and `CHRONOLOG_SOURCE` checkpoints. Keep the two source files
+in sync with CI and advance them together with the documented contracts.
+`check-checkpoints.mjs` compares them to CI and checks the peer-session archive
+recorded in Tendriller's exact tree: there is one Chronolog checkpoint for the
+composition. `npm run test:recipes` then exercises the [checkpoint-backed
+recipes](guides/validation.md#run-the-checkpoint-backed-recipes) against those trees.
 
 The packed-consumer job builds the pinned Tendriller checkpoint, checks its clean
-artifact identity, and exercises native peers and all five official
-template domains against that same Chronolog archive on Node 22 and 24. It checks
-pinned command and query descriptions without a client-supplied definition, as
-well as named execution and malformed-input rejection. A source pointer alone
+artifact identity, and exercises native peers and all five Contrib template
+domains against that same Chronolog archive on Node 22 and 24. It checks pinned
+command and query descriptions without a client-supplied definition, named
+execution and malformed-input rejection, and the exported OS bridge with the
+kit's real Wasm shell. A source pointer alone
 does not qualify an executable artifact. Development runs may use dirty archives
 only with `--development`; their reports explicitly record `qualified: false`.
 Fresh clean-artifact reports are required when the composition changes. Browser,

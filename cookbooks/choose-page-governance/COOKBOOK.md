@@ -6,8 +6,8 @@ group: "Keep work dependable"
 tags: ["authority", "governance", "public", "quorum", "privacy", "admission"]
 choices: ["Private page or public page (and which access level)", "Admit signed-in accounts directly or require approval", "Roles alone or an M-of-N quorum for access changes", "Ordinary mode or paranoid mode"]
 capabilities: []
-evidence: "explained"
-related: ["open-new-devices-with-a-passkey", "boot-and-reconnect-private-pages", "join-across-devices", "manage-sensitive-data", "encrypt-rows-and-scale-group-keys", "seal-rules-and-enforce-invariants"]
+evidence: exercised
+related: ["boot-and-reconnect-private-pages", "encrypt-rows-and-scale-group-keys", "seal-rules-and-enforce-invariants"]
 sources: ["tendriller:docs/design/HOME_KEYRING.md", "tendriller:session/log-home-delegation.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-governance.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-central-access.mjs", "tendriller:server/src/central-access.ts", "tendriller:server/src/groups/org-groups.ts", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:docs/tutorial/shared/helpers/page-data.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/home-page-access.test.mjs", "tendriller:scripts/test/browser/home-access.test.mjs", "tendriller:scripts/test/browser/home-setup.test.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/OPERATIONS.md", "tendriller:server/test/central-access.public.test.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/datalog/src/presets.ts", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/accounts/access.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:session/page-compute.mjs"]
 ---
 
@@ -80,6 +80,10 @@ While a quorum is set, every change that needs the owner's `admin` capability be
 - Approver `roles` are `owner` or `admin` only. Making a device an approver is a proposal too: binding a key to an approver account directly is refused (`AUTHORITY_QUORUM_REQUIRED`). A device counts for an approver account when the sign-in service attests that account for it (its own sign-in, or an approved join request). The quorum therefore trusts the host's sign-in attestations; to trust no host for votes, name approvers by device key (`principals`). A delegated role makes an approver only of a device signed in with an account.
 - `describeAssertion` gives each proposal a plain sentence. Keep the exact assertions under a **Technical details** disclosure.
 
+Guest admission does not grant `ctx.can('writer')`, and open guest writes do not enable guest execution claims.
+Use the [guest and derivation policy recipe](../govern-guests-and-derivations/COOKBOOK.md)
+for limits, claim deciders and testing revocation against cached claims.
+
 ## Decide who can supply a public build
 
 The [Wasm OS integration](https://github.com/werg/tendriller/pull/197) lets a
@@ -114,7 +118,7 @@ Under a quorum, Home's actions on a page become proposals too. Home cannot manag
 
 Account management is separate from page roles. A signed-in visit to the service resolves (or provisions) the person's canonical Personal Home, and the account controls live only at that Home's `/_tendril/account/*` routes. An arbitrary page, a public reader or a Home that is not the canonical one never gets them. The owner's browser can do everything there. An agent granted to the same canonical Home needs `host:read` to read the overview, usage and activity, and `host:manage` for non-financial changes such as domains, page lifecycle, forks and settings. Checkout and the billing portal, spend settings, agent credentials, Home reassignment, revoking OAuth or external connections, and account deletion answer `owner_browser_required` to an agent, whatever scopes it holds. These host permissions never change the page's signed reducer roles.
 
-Guardian recovery is available: an administrator names trusted contacts (`tendril admission recovery-setup`), and a Personal Home offers them as a recovery method. Choose them as deliberately as an administrator, because the recovery keyring holds the role and key groups its contacts can restore (see [Plan recovery after losing every device](../setup-social-recovery/COOKBOOK.md)).
+Guardian recovery is available: an administrator names trusted contacts (`tendril admission recovery-setup`), and a Personal Home offers them as a recovery method. Choose them as deliberately as an administrator, because the recovery keyring holds the role and key groups its contacts can restore.
 
 **Not available yet:** the page log has no scopes and caveats or custom admission programs. Do not promise them.
 
@@ -125,3 +129,9 @@ Guardian recovery is available: an administrator names trusted contacts (`tendri
 3. From Home, approve, decline and remove on a linked page with the page closed, and switch its central access, with the copy saying the host could read the page while it is on (`scripts/test/browser/home-access.test.mjs`).
 4. Open a private page with an open `reader` role in a fresh profile: the device gets the keys through central access (`server/test/central-access.public.test.ts`), and the page says that anyone with the link can read it.
 5. Turn paranoid mode on and check that every keyring is gone from Devices and access and that central access shows as unavailable.
+
+## Run the checkpoint-backed checks
+
+Run `npm run test:recipes -- choose-page-governance` against the pinned
+siblings. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes)
+for precisely what is exercised and what still needs a browser or deployed-host rehearsal.

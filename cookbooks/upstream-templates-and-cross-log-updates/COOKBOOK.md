@@ -4,16 +4,18 @@ title: Upstream templates, agent-free upgrades, and cross-log awareness
 summary: Follow a pinned home-bundle upstream with SHA-256-verified, agent-free fast-forward upgrades published on the page log, roll back from the log's own release history, review diverged updates on a preview branch, and learn of new releases through untrusted hints or direct polling.
 group: Keep work dependable
 tags: ["templates", "upstream", "cross-log", "paranoid", "git", "preview-branches", "releases"]
-choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge into a preview branch", "Untrusted host wake-up hints or Paranoid direct client polling", "Pinned home-bundle upstream, or a fork of an official template until Tendril-page upstreams are readable"]
+choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge into a preview branch", "Untrusted host wake-up hints or Paranoid direct client polling", "Pinned home bundle or a public Tendril page with explicitly trusted release signers"]
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
 evidence: exercised
-related: ["publish-coherent-updates", "boot-and-reconnect-private-pages", "run-a-peer-application"]
+related: ["boot-and-reconnect-private-pages", "run-a-peer-application"]
 sources: ["tendriller:session/log-public-source.mjs", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:session/publication.mjs", "tendriller:session/private-publication.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/upstream-merge.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:scripts/publish-official-templates.mjs", "tendriller:scripts/test/upstream-upgrades.test.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "chronolog:packages/peer-session/src/cross-log.ts", "tendriller:tools/cli/lib/runtime-bundle.mjs"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
 
-A page can track an upstream, learn that it published a newer release, and
+A template creates an instance, and a named fork creates a separate page/log. Neither
+automatically opts that page into upstream updates. A page can track an
+explicit upstream, learn that it published a newer release, and
 either adopt it in the browser or hand a merge to an agent. Every step that
 decides what to install is verified on the device. A host hint only tells the
 device to check sooner.
@@ -240,3 +242,9 @@ manifest that does not match its pin, an older manifest, an upgrade from a
 device without `bind`, a rollback after the host evicted the old files, a boot
 failure inside the watchdog window, and a paranoid page that must never contact
 the hint routes.
+
+## Run the checkpoint-backed checks
+
+Run `npm run test:recipes -- upstream-templates-and-cross-log-updates` against the pinned
+siblings. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes)
+for precisely what is exercised and what still needs a browser or deployed-host rehearsal.

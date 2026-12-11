@@ -6,7 +6,7 @@ group: Coordinate people and tools
 tags: ["collaboration", "agents", "claims", "finality", "participants"]
 choices: ["Shared local owner or independently enrolled signer", "One executor or frozen contribution slots", "Durable outcome or disposable progress"]
 capabilities: ["Chronolog application session"]
-related: ["run-a-peer-application", "share-live-signals", "connect-chatgpt", "coordinate-devices", "observe-long-running-process"]
+related: ["run-a-peer-application", "share-live-signals"]
 evidence: explained
 sources: ["tendriller:docs/MULTIPARTICIPANT.md", "tendriller:docs/STATE_MODELS.md", "chronolog:packages/materializer/src/std/programs/reducer.mjs", "chronolog:packages/materializer/src/std/programs/schema.mjs"]
 ---

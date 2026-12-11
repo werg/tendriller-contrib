@@ -25,6 +25,7 @@
     "check:content": "node distribution/check.mjs",
     "test": "node --test test/*.test.mjs cookbooks/*/checks/*.test.mjs",
     "check": "npm run check:generated && npm run check:content && npm test",
+    "test:recipes": "node distribution/test-recipes.mjs",
     "test:packed-peer": "node cookbooks/run-a-peer-application/checks/run-packed.mjs"
   }
 }

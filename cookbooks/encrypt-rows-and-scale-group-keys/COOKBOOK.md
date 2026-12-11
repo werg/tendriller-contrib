@@ -7,7 +7,7 @@ tags: ["encryption", "key-groups", "rls", "treekem", "post-quantum", "privacy"]
 choices: ["Separate private log vs envelope key group vs private group row boxes vs sealFor()", "Flat lockboxes (inline or CAS lockbox sets) vs Key-Tagged TreeKEM (distribution: 'tree')", "Mandatory ML-KEM-768 with optional padded anonymous envelopes"]
 capabilities: []
 evidence: "explained"
-related: ["choose-page-governance", "manage-sensitive-data", "collect-private-responses", "setup-social-recovery", "seal-rules-and-enforce-invariants"]
+related: ["choose-page-governance", "seal-rules-and-enforce-invariants"]
 sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/log-groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:packages/peer-session/src/group-policy.ts", "chronolog:packages/peer-session/src/topic-names.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/programs/groups.mjs", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md", "chronolog:docs/SHARING.md"]
 ---
 
@@ -344,9 +344,9 @@ replicas. Transport tickets establish connectivity. The receiving Chronolog devi
 
 An administrator of an owned private Tendril can start a Home connection in that page. Approve only the groups to share. Wait for the target installation and Home activation before showing the connection as ready.
 
-A maintained cross-log permission can disappear after keys were delivered. Sharing-enabled sessions retain independently authenticated key-exposure facts, derive rotation debt from current authorization, and repair affected groups before ordinary encrypted authoring. Rolling back a membership operation cannot erase an exposed key. Do not retain an unconditional recovery keyring as a hidden route to fresh epochs. See [share verified information](../share-verified-information/COOKBOOK.md).
+A maintained cross-log permission can disappear after keys were delivered. Sharing-enabled sessions retain independently authenticated key-exposure facts, derive rotation debt from current authorization, and repair affected groups before ordinary encrypted authoring. Rolling back a membership operation cannot erase an exposed key. Do not retain an unconditional recovery keyring as a hidden route to fresh epochs. See share verified information.
 
-Sequence proof witnesses hide data from the proof recipient, not from the prover. The initial programmable profiles reject encrypted operation contexts; they do not prove that supplied plaintext opens a source ciphertext. See [programmable sequence proofs](../share-verified-information/COOKBOOK.md#programmable-sequence-proofs).
+Sequence proof witnesses hide data from the proof recipient, not from the prover. The initial programmable profiles reject encrypted operation contexts; they do not prove that supplied plaintext opens a source ciphertext. See programmable sequence proofs.
 
 For private peerless invitations, `prepareInvitation` records the exact native source grant, recipient keys and committed group epochs, then persists exposure before returning ML-KEM capsules. `acceptInvitation` checks those bindings in the owner and self-admits before persisting normal boxes. `revokeInvitation` ends pending receipt permission; independently admitted membership remains source-governed. At most eight visible-history envelope groups are supported; from-join groups are rejected. No bearer-secret single-decryption guarantee is implied.
 
