@@ -8,7 +8,7 @@ choices: ["Private page or public page (and which access level)", "Admit signed-
 capabilities: []
 evidence: "explained"
 related: ["open-new-devices-with-a-passkey", "boot-and-reconnect-private-pages", "join-across-devices", "manage-sensitive-data", "encrypt-rows-and-scale-group-keys", "seal-rules-and-enforce-invariants"]
-sources: ["tendriller:docs/design/HOME_KEYRING.md", "tendriller:session/log-home-delegation.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-governance.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-central-access.mjs", "tendriller:server/src/central-access.ts", "tendriller:server/src/groups/org-groups.ts", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:docs/tutorial/shared/helpers/page-data.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/home-page-access.test.mjs", "tendriller:scripts/test/browser/home-access.test.mjs", "tendriller:scripts/test/browser/home-setup.test.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/OPERATIONS.md", "tendriller:server/test/central-access.public.test.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/datalog/src/presets.ts", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/accounts/access.ts"]
+sources: ["tendriller:docs/design/HOME_KEYRING.md", "tendriller:session/log-home-delegation.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-governance.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-central-access.mjs", "tendriller:server/src/central-access.ts", "tendriller:server/src/groups/org-groups.ts", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:docs/tutorial/shared/helpers/page-data.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/home-page-access.test.mjs", "tendriller:scripts/test/browser/home-access.test.mjs", "tendriller:scripts/test/browser/home-setup.test.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/OPERATIONS.md", "tendriller:server/test/central-access.public.test.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/datalog/src/presets.ts", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/accounts/access.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:session/page-compute.mjs"]
 ---
 
 # Choose who governs a page and say plainly who can get in
@@ -79,6 +79,26 @@ While a quorum is set, every change that needs the owner's `admin` capability be
 - Proposals lapse after a week by default (at most 30 days) and are bounded per log and per account like join requests. A change that would leave fewer eligible approvers than the threshold is refused.
 - Approver `roles` are `owner` or `admin` only. Making a device an approver is a proposal too: binding a key to an approver account directly is refused (`AUTHORITY_QUORUM_REQUIRED`). A device counts for an approver account when the sign-in service attests that account for it (its own sign-in, or an approved join request). The quorum therefore trusts the host's sign-in attestations; to trust no host for votes, name approvers by device key (`principals`). A delegated role makes an approver only of a device signed in with an account.
 - `describeAssertion` gives each proposal a plain sentence. Keep the exact assertions under a **Technical details** disclosure.
+
+## Decide who can supply a public build
+
+The [Wasm OS integration](https://github.com/werg/tendriller/pull/197) lets a
+public page bind a separate `$builders` policy. Choose the builder keys, the
+required number of distinct signatures and any independent auditors. Keep
+release approval with the page publisher. A worker can supply a result without
+gaining permission to publish it.
+
+1. On an administrator device, pass `builders: { builders: [keyA, keyB], threshold: 2 }` to `openNativePage` or `servePageWorker`. Supply distinct ML-DSA public keys. Add independent `verifiers` to resolve disputes, and `auditors` when requiring an audit.
+2. On participating devices, choose `compute: 'worker'` for deferred execution claims or `compute: 'audit'` for an independent replay. Keep credentials on the device. The page refuses these options for private logs.
+3. Inspect the policy and challenges with local MCP `page_builders`. Use `page_builder_decide` to simulate a challenge or relay signed votes. A live write needs `preview: false` and a stable `operationId`.
+
+For a governed release, use `publishSandboxBuild` with the claim evidence in `verification`. Test a disputed claim, a missing audit, a changed tree and a builder sanctioned during upload. All four should block the signature. Reopening a page must preserve the existing policy and sanctions.
+
+If an independent replay disagrees, review the signed claim and the step proof.
+The page checks proofs locally and requires independent verifier votes to
+impose a sanction. Confirm
+the challenged derivation is excluded from mirror reuse and check the settled
+policy again after a pardon.
 
 ## Paranoid mode
 

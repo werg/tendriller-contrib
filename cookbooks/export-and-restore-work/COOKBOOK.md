@@ -6,7 +6,7 @@ group: "Keep work dependable"
 tags: ["export", "restore", "provenance"]
 choices: ["Readable report versus restorable data versus portable page", "Complete evidence versus explicitly bounded export", "New copy versus guarded restore into existing work"]
 related: ["import-for-review", "publish-coherent-updates", "choose-data-model"]
-sources: ["tendriller:docs/PROTOCOL.md", "tendriller:docs/tools/CLI.md", "tendriller:session/log-page.mjs"]
+sources: ["tendriller:docs/PROTOCOL.md", "tendriller:docs/tools/CLI.md", "tendriller:session/log-page.mjs", "tendriller:tools/cli/lib/proc-timers.mjs"]
 capabilities: []
 evidence: "explained"
 ---
@@ -63,6 +63,13 @@ Portable content does not transfer owner credentials, device identities, authori
 A restored page may render while its agent receiver, optional trusted workflow, or source collector is unavailable. Show those readiness states separately and verify them before promising a working live experience. Reauthorize access to private evidence; a copied ID or digest is not a grant. Do not restart sensors, timers, or external actions merely because the source snapshot mentioned them.
 
 When a restored page has a new log ID or origin, enroll it as a new child in its owner’s personal Home. Keep recovery credentials out of directory exports. Preserve the authored favicon with the portable file graph and verify that Home shows it after publication; the creation/metadata `icon` is only a fallback, not an override for restored artwork.
+
+For a [page with resident processes](https://github.com/werg/tendriller/pull/197),
+record the source page, process topic, PID and last settled checkpoint. After a
+restore, inspect the destination process tree before assigning its managing
+agent. Keep `TENDRIL_PROC_TIMERS` unset until you have confirmed which page
+should run the job. Start one authorized installation, then check that a due
+process advances once. An imported schedule alone cannot start the agent.
 
 ## Close the restore with a receipt
 

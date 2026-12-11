@@ -8,7 +8,7 @@ choices: ["Hosted MCP tools or a local participant", "On-demand catch-up or a co
 capabilities: []
 evidence: "explained"
 related: ["run-a-peer-application", "manage-sensitive-data", "recover-outdated-work", "resume-across-sessions", "review-exact-proposal", "share-live-signals"]
-sources: ["tendriller:docs/CHATGPT_INTEGRATION.md", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/INTEGRATION_OAUTH.md", "tendriller:docs/CLOUDFLARE_ASSISTANT.md", "tendriller:server/src/mcp-participant.ts"]
+sources: ["tendriller:docs/CHATGPT_INTEGRATION.md", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:docs/SESSION_BOOTSTRAP.md", "tendriller:docs/INTEGRATION_OAUTH.md", "tendriller:docs/CLOUDFLARE_ASSISTANT.md", "tendriller:server/src/mcp-participant.ts", "tendriller:server/src/mcp-computer.ts", "tendriller:server/test/integration-oauth.public.test.ts"]
 ---
 
 # Connect an application to an assistant and choose a fallback
@@ -183,6 +183,21 @@ retained history when a call reports a replay limit or missing operations.
 cursor, treat each read as revision-scoped, and replace or retract by stable
 event identity when a later operation changes the history. There is no push:
 nothing reaches the chat unless it calls a tool.
+
+### Deliver a message to a page process
+
+With the [Wasm OS integration](https://github.com/werg/tendriller/pull/197), inspect
+`describe_application.computerRoutes` to find the process tools this page and
+grant allow. Use the listed topic and route with `page_proc_list`. Select a PID
+from the result. On Commons, simulate `page_proc_deliver` with the page's
+`applicationId`, route `proc_deliver` and an input such as
+`{"pid":"watcher","kind":"message","data":"ping","step":false}`.
+
+Review the simulation. Send the same request with `preview: false` and a stable
+`operationId` only when authorized. Check that one delivery appears after a
+retry. A queued message can wake a configured resident agent. If the operation
+is missing from the page's routes, ask the page owner which commands the
+application exposes.
 
 ## Worked example: a kitchen assistant
 

@@ -8,7 +8,7 @@ choices: ["Instant browser-local tryout before sign-in vs real 24h private ephem
 capabilities: []
 evidence: "explained"
 related: ["develop-self-hosted-tendrils-with-git", "remix-and-snapshot-apps", "choose-page-governance", "produce-pages-from-templates"]
-sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs", "tendriller:server/src/page-forks.ts", "tendriller:server/src/owner-pages.ts", "tendriller:server/src/lifetime.ts", "tendriller:session/log-forks.mjs", "tendriller:server/src/router.ts"]
+sources: ["tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/browser-forks.mjs", "tendriller:docs/tutorial/shared/ui/public-starter-bar.mjs", "tendriller:server/src/page-forks.ts", "tendriller:server/src/owner-pages.ts", "tendriller:server/src/lifetime.ts", "tendriller:session/log-forks.mjs", "tendriller:server/src/router.ts", "tendriller:tools/cli/lib/sandbox-build.mjs"]
 ---
 
 # Publish public starters with temporary forks
@@ -17,6 +17,13 @@ Instead of distributing starter apps only as static GitHub repos, host each star
 
 Publishing source on the starter's public log serves its built UI from the host. A standard
 source build on a private fork defaults to encrypted publication.
+
+With the [Wasm OS integration](https://github.com/werg/tendriller/pull/197),
+check an eligible public starter on a non-default preview branch first. Open
+the preview in a fresh browser, check that the page and Worker load the host's
+SDK modules, then test the fork as a new reader. Never put private fork content
+on the public starter's preview branch. A private fork keeps its encrypted build
+path and cannot opt into the public compute pool.
 
 ## Mount the starter bar
 

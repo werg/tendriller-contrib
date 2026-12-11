@@ -8,7 +8,7 @@ choices: ["Thin instance or copied source", "Variant or new template", "Sync eve
 capabilities: ["session-pages", "page-lifecycle"]
 evidence: "exercised"
 related: ["run-a-session-companion-page"]
-sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts", "tendriller:docs/BUILD_AN_APP.md"]
+sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts", "tendriller:docs/BUILD_AN_APP.md", "tendriller:tools/cli/lib/sandbox-build.mjs"]
 ---
 
 # Produce pages in volume from templates
@@ -80,6 +80,18 @@ release from the published source. Standard bundled builds are required for encr
 publication and restricted publication groups. A custom `buildPage` publishes a public,
 trust-only release. When publishing a specific source commit, the CLI runs that commit's
 build and publish scripts.
+
+With the [Wasm OS integration](https://github.com/werg/tendriller/pull/197),
+new Commons instances include a shell, the Oxc compiler and a Processes panel.
+Try the panel at phone width and confirm that the selected PID survives a live
+update. The owner must assign runnable descriptors before starting a process.
+Upgrading the UI alone preserves the existing process binding.
+
+A standalone public page with conventional entry points and no custom build
+or publish script defaults to Oxc and the hosted SDK. Test the generated import
+map on the destination host. To use the compatibility build, run
+`tendril page build <slug> --sandbox=false`. Keep the template's declared build for instances
+that depend on copied files, custom hooks or an encrypted release.
 
 ## Rolling out changes
 
