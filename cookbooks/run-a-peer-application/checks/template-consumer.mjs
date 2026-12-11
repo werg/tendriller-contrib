@@ -38,6 +38,7 @@ async function exercise(name, verify) {
     }
     const accepted = async (command, input) => {
       const route = definition.commands[command];
+      assert.ok(route, `${name} does not declare ${command}`);
       const operation = await session.command(`${route.topic}:${route.command}`, input);
       const result = await operation.materialized();
       assert.equal(result.outcome, 'accepted', `${name}.${command}: ${result.rejectionCode}`);
@@ -120,12 +121,14 @@ await exercise('knowledge', async ({ accepted, rejected, query }) => {
 });
 
 await exercise('call', async ({ accepted, rejected, query, session }) => {
-  await accepted('callProfileSet', { displayName: 'Ada' });
+  // Speaker names come from the page roster. The call log records each event's signer.
+  await rejected('call', 'callProfileSet', { displayName: 'Ada' });
   await accepted('callTranscriptAppend', { callId: 'review', utteranceId: 'first', seq: 1,
     text: 'Ready to review', startedAtMs: 100, endedAtMs: 200 });
   await accepted('callNoteAdd', { callId: 'review', kind: 'decision', text: 'Keep one owner' });
   const call = await query('callState', { callId: 'review' });
-  assert.equal(call.profiles[session.identity.publicKey].displayName, 'Ada');
+  assert.equal(call.utterances[0].author, session.identity.publicKey);
+  assert.equal(call.notes[0].author, session.identity.publicKey);
   assert.equal(call.utterances[0].text, 'Ready to review');
   assert.equal(call.notes[0].kind, 'decision');
   await rejected('call', 'callTranscriptAppend', { callId: 'review', utteranceId: 'bad', seq: 2,

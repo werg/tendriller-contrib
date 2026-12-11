@@ -8,7 +8,7 @@ choices: ["Follow Home's list or keep a page's own access only", "Cap what Home 
 capabilities: ["Chronolog application session", "Cross-log delegation views"]
 evidence: exercised
 related: ["upstream-templates-and-cross-log-updates", "coordinate-participants", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:session/log-home-delegation.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-page.mjs", "tendriller:server/src/home-delegation.ts", "tendriller:server/src/log-service.ts", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:scripts/test/home-delegation.test.mjs", "tendriller:server/test/home-delegation.public.test.ts", "tendriller:session/log-admission.mjs", "tendriller:server/src/teams.ts", "tendriller:server/src/team-roster.ts", "tendriller:scripts/bench/home-scale.mjs", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/verify/src/authority-delegation.property.test.ts"]
+sources: ["tendriller:session/log-home-delegation.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-page.mjs", "tendriller:server/src/home-delegation.ts", "tendriller:server/src/log-service.ts", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:scripts/test/home-delegation.test.mjs", "tendriller:server/test/home-delegation.public.test.ts", "tendriller:session/log-admission.mjs", "tendriller:server/src/teams.ts", "tendriller:server/src/team-roster.ts", "tendriller:scripts/bench/home-scale.mjs", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/verify/src/authority-delegation.property.test.ts", "tendriller:docs/WASM_OS_INTEGRATION.md"]
 ---
 
 # Teams and access through Home
@@ -192,6 +192,15 @@ follows Home:
 
 Revocation cannot recall what a device already downloaded. A page that does not follow Home has the
 account's devices removed one by one by Home, acting as the page's Home keyring.
+
+### Follow up on compute access
+
+For a public page using the [Wasm OS integration](https://github.com/werg/tendriller/pull/197),
+review the separate `$builders` policy when someone leaves a team. Check their
+builder, verifier and auditor keys with `page_builders`. A change to the Home
+roster does not edit those lists. Review the managing agent's grant and its
+assigned processes separately. After modifying access, verify the page's
+settled policy before accepting another build.
 
 ## Privacy
 

@@ -129,7 +129,8 @@
         "chronolog:packages/peer-session/src/log-application.ts",
         "chronolog:packages/peer-session/src/log-session.ts",
         "chronolog:packages/peer-session/src/log-session-store.ts",
-        "chronolog:packages/peer-session/src/log-service.ts"
+        "chronolog:packages/peer-session/src/log-service.ts",
+        "tendriller:tools/cli/lib/proc-timers.mjs"
       ],
       "related": [
         "join-across-devices",
@@ -405,7 +406,9 @@
         "chronolog:packages/peer-session/src/datalog-authority.ts",
         "chronolog:packages/datalog/src/presets.ts",
         "tendriller:server/src/home-account-api.ts",
-        "tendriller:server/src/accounts/access.ts"
+        "tendriller:server/src/accounts/access.ts",
+        "tendriller:docs/WASM_OS_INTEGRATION.md",
+        "tendriller:session/page-compute.mjs"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
       "runnable": false,
@@ -595,7 +598,9 @@
         "tendriller:docs/SESSION_BOOTSTRAP.md",
         "tendriller:docs/INTEGRATION_OAUTH.md",
         "tendriller:docs/CLOUDFLARE_ASSISTANT.md",
-        "tendriller:server/src/mcp-participant.ts"
+        "tendriller:server/src/mcp-participant.ts",
+        "tendriller:server/src/mcp-computer.ts",
+        "tendriller:server/test/integration-oauth.public.test.ts"
       ],
       "path": "cookbooks/connect-chatgpt/COOKBOOK.md",
       "runnable": false,
@@ -790,7 +795,9 @@
         "tendriller:server/src/mcp-participant.ts",
         "tendriller:contract/source-tools.mjs",
         "chronolog:packages/materializer/src/std/programs/source.mjs",
-        "chronolog:packages/records/src/git-source.ts"
+        "chronolog:packages/records/src/git-source.ts",
+        "tendriller:docs/WASM_OS_INTEGRATION.md",
+        "tendriller:tools/cli/lib/sandbox-build.mjs"
       ],
       "path": "cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md",
       "runnable": false,
@@ -1010,7 +1017,8 @@
       "sources": [
         "tendriller:docs/PROTOCOL.md",
         "tendriller:docs/tools/CLI.md",
-        "tendriller:session/log-page.mjs"
+        "tendriller:session/log-page.mjs",
+        "tendriller:tools/cli/lib/proc-timers.mjs"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -1715,7 +1723,8 @@
         "tendriller:docs/tutorial/templates/home/page.mjs",
         "tendriller:docs/tutorial/templates/home/first-run.mjs",
         "tendriller:server/src/steward.ts",
-        "tendriller:docs/BUILD_AN_APP.md"
+        "tendriller:docs/BUILD_AN_APP.md",
+        "tendriller:tools/cli/lib/sandbox-build.mjs"
       ],
       "path": "cookbooks/produce-pages-from-templates/COOKBOOK.md",
       "runnable": false,
@@ -1786,7 +1795,8 @@
         "tendriller:server/src/owner-pages.ts",
         "tendriller:server/src/lifetime.ts",
         "tendriller:session/log-forks.mjs",
-        "tendriller:server/src/router.ts"
+        "tendriller:server/src/router.ts",
+        "tendriller:tools/cli/lib/sandbox-build.mjs"
       ],
       "path": "cookbooks/publish-forkable-public-starters/COOKBOOK.md",
       "runnable": false,
@@ -2706,7 +2716,8 @@
         "chronolog:docs/ARCHITECTURE.md",
         "chronolog:packages/peer-session/src/datalog-authority.ts",
         "chronolog:packages/peer-session/src/log-application.ts",
-        "chronolog:packages/verify/src/authority-delegation.property.test.ts"
+        "chronolog:packages/verify/src/authority-delegation.property.test.ts",
+        "tendriller:docs/WASM_OS_INTEGRATION.md"
       ],
       "path": "cookbooks/teams-and-cross-log-delegation/COOKBOOK.md",
       "runnable": false,
@@ -2909,7 +2920,8 @@
         "tendriller:scripts/test/upstream-proof.test.mjs",
         "tendriller:server/test/upstream-hints.public.test.ts",
         "tendriller:docs/PAGE_FORKS.md",
-        "chronolog:packages/peer-session/src/cross-log.ts"
+        "chronolog:packages/peer-session/src/cross-log.ts",
+        "tendriller:tools/cli/lib/runtime-bundle.mjs"
       ],
       "path": "cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md",
       "runnable": false,

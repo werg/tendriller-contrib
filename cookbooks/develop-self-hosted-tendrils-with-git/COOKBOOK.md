@@ -8,7 +8,7 @@ choices: ["Local coding agent with git-remote-tendril or git-less MCP source too
 capabilities: []
 evidence: "explained"
 related: ["produce-pages-from-templates", "remix-and-snapshot-apps", "publish-coherent-updates", "evolve-live-schema-and-reducers"]
-sources: ["tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts"]
+sources: ["tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:tools/cli/lib/sandbox-build.mjs"]
 ---
 
 # Develop self-hosted Tendrils with Git, two-way GitHub mirror, or MCP source tools
@@ -57,6 +57,16 @@ tendril source publish notes --ref supervisor --branch supervisor --publication 
 - **Release provenance:** `tendril source publish` builds the verified Git commit (refusing dirty directories unless `--from-dir` is passed) and publishes it. On the page log a release does not name a derivation yet, so `source status` reports `publication.reason: 'no_derivation'` and no drift, and the CLI has no `tendril derive` or `tendril builders`; the provenance below returns with derivations on the log. Elsewhere it publishes with its signed derivation (salted on private pages). A standard build (declarative `tendril.json`, a `defineStandardBuild` template, or a static `index.html`) is pinned: the same commit gives the same release on every machine, and anyone re-derives it from the derivation reference. A custom `build.mjs` is trust-only, and `source status` says so. `tendril source status notes` reports `publication.drift: true` once the branch has moved past the served release.
 - **Who may push, and how much:** A push needs the page log's `writer` capability (writers, key couriers, admins and owners); only the first push, which binds the `source` topic, needs `bind` (owners and admins). Forcing the default branch needs `administrator`, and publishing a branch needs `bind`. One write stores at most 64 commits or tags, a bound that keeps it inside a page-log write's fuel, so `git push` sends longer histories in chunks of 64 and only the last chunk moves the ref.
 - **Offline concurrent pushes:** A push always stores its commits. If another writer's push to the same ref is ordered first, yours stays under `refs/conflicts/<branch>/<opId>` (auto-fetched into `origin/conflicts/*`); fetch it, merge, and push again. `--force-with-lease` never moves a ref past a stale lease: like a losing concurrent push, such a push keeps its commits under `refs/conflicts/<branch>/<opId>` (a lease that held when pushed can be broken by an earlier push that arrives later).
+
+## Review an exact public build before sharing it
+
+With the matching [Wasm OS and Tendriller updates](https://github.com/werg/tendriller/pull/197), a conventional public `page.mjs` entry and standard Worker build with Oxc Wasm and the SDK served by the page host. Keep your review tied to an immutable commit.
+
+1. On local MCP, call `page_build` with the page and the source ref. Keep its `commitSha` and `treeRoot`.
+2. Review that commit. To share it with collaborators, pass both pins and a non-default branch to `page_preview`. The publisher checks the output tree before signing. If it changes, review the new build.
+3. For a build created inside the shared OS, run `chronolog preview /mnt/app --branch review`. Inspect the file list and hashes with `page_os_preview` or the Commons review panel. Pass the reviewed tree root back to that tool or confirm publication in Commons. The shell only stages the request.
+
+Keep private pages on the encrypted publication path. A separate branch of a public page shares the log and may expose its assets publicly.
 
 ## Git-less / remote agent workflow (MCP `source_*` tools)
 
