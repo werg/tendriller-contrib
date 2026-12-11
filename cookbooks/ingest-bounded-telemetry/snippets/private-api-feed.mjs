@@ -1,12 +1,18 @@
 // Native private-API data feed poller over authenticated live signals.
-// Keeps API keys/local access on the native host, pauses polling when no browser
-// peers are connected, skips unchanged payloads, and writes zero durable records.
+// Keeps API keys/local access on the native host, pauses polling while the
+// session reaches no peer, skips unchanged payloads, and writes zero durable records.
+//
+// `session.status.connectedPeers` counts the peers the session reaches; a page-log
+// session counts the page's log service, which relays signals, as its one peer.
+// It says the feed can be delivered, not that a browser is watching. Pass
+// `watched` to pause on your own viewer-presence signal as well.
 
 export function createPrivateApiFeed(session, {
   name,
   fetchData,
   pollMs = 5_000,
   ttlMs = 30_000,
+  watched = () => true,
   signal,
 } = {}) {
   if (!session?.signals || typeof fetchData !== 'function' || !name) {
@@ -17,26 +23,43 @@ export function createPrivateApiFeed(session, {
   let lastSerialized = null;
   let revision = 0;
   let latest = null;
+  let inFlight = null;
 
-  const peersConnected = () => (session.participation?.status?.connectedPeers?.length ?? 0) > 0;
+  const peerCount = status => Number(status?.connectedPeers ?? 0);
+  const deliverable = () => peerCount(session.status) > 0;
+  const send = snapshot => session.signals.send(`feed/${name}`, snapshot, { ttlMs, signal: lifetime });
 
-  const pollOnce = async ({ force = false } = {}) => {
-    if (lifetime.aborted) return null;
-    if (!force && !peersConnected()) return null;
+  const poll = async force => {
     const data = await fetchData({ signal: lifetime });
+    if (lifetime.aborted) return null;
     const serialized = JSON.stringify(data);
     if (!force && serialized === lastSerialized) return latest;
     lastSerialized = serialized;
     latest = { feed: name, revision: ++revision, fetchedAtMs: Date.now(), data };
-    await session.signals.send(`feed/${name}`, latest, { ttlMs, signal: lifetime });
+    await send(latest);
     return latest;
   };
 
+  // One fetch at a time: a slow API must not overlap polls and reorder revisions.
+  const pollOnce = ({ force = false } = {}) => {
+    if (lifetime.aborted) return Promise.resolve(null);
+    if (!force && !(deliverable() && watched())) return Promise.resolve(null);
+    if (inFlight) return inFlight;
+    inFlight = poll(force).finally(() => { inFlight = null; });
+    return inFlight;
+  };
+
   const timer = pollMs > 0 ? setInterval(() => { void pollOnce().catch(() => {}); }, pollMs) : null;
-  const offStatus = session.participation?.onStatus?.(status => {
-    if ((status?.connectedPeers?.length ?? 0) > 0 && latest) {
-      void session.signals.send(`feed/${name}`, latest, { ttlMs, signal: lifetime }).catch(() => {});
-    }
+  // Status also changes for pending writes and materialization; resend the latest
+  // snapshot only when the session regains a peer or reconnects.
+  let lastPeers = peerCount(session.status);
+  let lastConnection = session.status?.connectionRevision;
+  const offStatus = session.onStatus?.(status => {
+    const peers = peerCount(status);
+    const reconnected = peers > 0 && (lastPeers === 0 || status?.connectionRevision !== lastConnection);
+    lastPeers = peers;
+    lastConnection = status?.connectionRevision;
+    if (reconnected && latest && !lifetime.aborted) void send(latest).catch(() => {});
   }) ?? (() => {});
 
   lifetime.addEventListener('abort', () => {
