@@ -35,3 +35,33 @@ test('diagnostic forwarder redacts secrets, buffers offline errors, flushes on c
   assert.equal(diag.list().length, 3);
   assert.equal(redactDiagnosticText('ok'), 'ok');
 });
+
+test('redaction covers prefixed secret parameters, fragments, JSON fields, URL credentials and page keys', () => {
+  const cases = [
+    ['GET https://api.test/cb?access_token=tok1&state=ok', 'tok1', /access_token=\[redacted\]&state=ok/],
+    ['redirect https://app.test/#id_token=tok2&scope=openid', 'tok2', /#id_token=\[redacted\]&scope=openid/],
+    ['fetch https://api.test/v1?api_key=tok3', 'tok3', /api_key=\[redacted\]/],
+    ['body {"client_secret":"tok4","ok":true}', 'tok4', /"client_secret":"\[redacted\]","ok":true/],
+    ['retry https://user:tok5@registry.test/pkg', 'tok5', /https:\/\/user:\[redacted\]@registry\.test/],
+    ['header Authorization: Basic dG9rNjp4', 'dG9rNjp4', /Authorization: Basic \[redacted\]/],
+    ['at https://p.example/s/abcdefghijklmnopqrstuvwxyz/app.mjs:12:4', 'abcdefghijklmnopqrstuvwxyz', /\/s\/\[redacted\]\/app\.mjs:12:4/],
+  ];
+  for (const [text, secret, expected] of cases) {
+    const redacted = redactDiagnosticText(text);
+    assert.ok(!redacted.includes(secret), `${text} kept ${secret}`);
+    assert.match(redacted, expected);
+  }
+  // Ordinary parameters and prose stay readable.
+  assert.equal(redactDiagnosticText('Basic setup failed at /list?page=2&sort=asc'), 'Basic setup failed at /list?page=2&sort=asc');
+  // A recorded entry's context is redacted too, before it is buffered or signalled.
+  const entry = createDiagnosticForwarder().record({ id: 'c1', message: 'x', context: 'https://p.example/s/abcdefghijklmnopqrstuvwxyz/' }, 1);
+  assert.equal(entry.context, 'https://p.example/s/[redacted]/');
+});
+
+test('redaction stays linear on long hostile input', () => {
+  for (const text of ['a.'.repeat(100_000), '?' + 'a'.repeat(200_000), '"' + 'token'.repeat(40_000)]) {
+    const started = performance.now();
+    redactDiagnosticText(text);
+    assert.ok(performance.now() - started < 1_000, 'redaction must not backtrack quadratically');
+  }
+});

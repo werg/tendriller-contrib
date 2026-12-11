@@ -1,10 +1,26 @@
 // Redacted bounded error buffer and rate-limited ephemeral telemetry forwarder.
 // Writes zero durable Chronolog records.
 
+// A parameter or field is secret when its name contains one of these words, so
+// access_token, id_token, api_key and client_secret are covered as well as token.
+const SECRET_NAME = String.raw`[\w.-]{0,64}?(?:token|code|secret|key|auth|session|sig|password|passwd|pwd|credential)[\w.-]{0,64}`;
+const REDACTIONS = [
+  // Query and fragment parameters (OAuth implicit flows return tokens after #).
+  [new RegExp(String.raw`([?&#;]${SECRET_NAME}=)[^&#\s]+`, 'gi'), '$1[redacted]'],
+  // JSON fields quoted in an error message, such as a failed response body.
+  [new RegExp(String.raw`("${SECRET_NAME}"\s*:\s*")(?:[^"\\]|\\.)*`, 'gi'), '$1[redacted]'],
+  // Credentials in a URL's user information: https://user:password@host/.
+  [/(\b[a-z][a-z0-9+.-]{0,31}:\/\/[^\s/:@]{0,256}:)[^\s/@]+@/gi, '$1[redacted]@'],
+  // Authorization headers of any scheme, and bare bearer tokens.
+  [/(Authorization\s*[:=]\s*["']?(?:Basic|Bearer|Digest)?\s*)[^\s"',;]+/gi, '$1[redacted]'],
+  [/(Bearer\s+)(?!\[redacted\])[A-Za-z0-9._~+/=-]+/gi, '$1[redacted]'],
+  // A Tendriller page URL carries its capability key in /s/<key>/; stack traces repeat it.
+  [/(\/s\/)[a-z0-9]{12,}(?![a-z0-9])/gi, '$1[redacted]'],
+];
+
 export function redactDiagnosticText(text, maxLength = 500) {
-  const cleaned = String(text ?? '')
-    .replace(/([?&](?:token|code|secret|key|auth|session|sig|password)=)[^&#\s]+/gi, '$1[redacted]')
-    .replace(/(Bearer\s+)[A-Za-z0-9._~+/=-]+/gi, '$1[redacted]');
+  let cleaned = String(text ?? '');
+  for (const [pattern, replacement] of REDACTIONS) cleaned = cleaned.replace(pattern, replacement);
   return cleaned.length > maxLength ? cleaned.slice(0, maxLength - 1) + '…' : cleaned;
 }
 
