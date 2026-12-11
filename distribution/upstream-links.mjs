@@ -26,20 +26,48 @@ export function upstreamLinkShapeProblem(link) {
   return null;
 }
 
-/** GitHub's heading anchors for a Markdown document (duplicates get -1, -2, ...). */
+/** GitHub's heading anchors for a Markdown document (duplicates get -1, -2, ..., skipping any in use). */
 export function markdownAnchors(markdown) {
   const anchors = new Set();
   const seen = new Map();
-  let fenced = false;
+  const add = text => {
+    const base = headingSlug(text);
+    let anchor = base;
+    while (anchors.has(anchor)) {
+      const count = (seen.get(base) ?? 0) + 1;
+      seen.set(base, count);
+      anchor = `${base}-${count}`;
+    }
+    anchors.add(anchor);
+  };
+  let fence = null;
+  let paragraph = [];
   for (const line of markdown.split('\n')) {
-    if (/^\s*(?:```|~~~)/u.test(line)) { fenced = !fenced; continue; }
-    const heading = fenced ? null : /^#{1,6}\s+(.+?)\s*#*\s*$/u.exec(line);
-    if (!heading) continue;
-    const text = heading[1].replace(/\[([^\]]*)\]\([^)]*\)/gu, '$1');
-    const base = text.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s/gu, '-');
-    const count = seen.get(base) ?? 0;
-    seen.set(base, count + 1);
-    anchors.add(count ? `${base}-${count}` : base);
+    if (fence) {
+      const close = /^ {0,3}(`+|~+)[ \t]*$/u.exec(line);
+      if (close && close[1][0] === fence[0] && close[1].length >= fence.length) fence = null;
+      continue;
+    }
+    const open = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/u.exec(line);
+    if (open) { fence = open[1]; paragraph = []; continue; }
+    const atx = /^ {0,3}#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/u.exec(line);
+    if (atx) { add(atx[1] ?? ''); paragraph = []; continue; }
+    if (paragraph.length && /^ {0,3}(?:=+|-+)[ \t]*$/u.test(line)) { add(paragraph.join(' ')); paragraph = []; continue; }
+    // Paragraph text is what a Setext underline turns into a heading: a blank line, a quote, a list
+    // item, a table row or a thematic break ends it, and indented code cannot start one
+    if (!line.trim() || /^ {0,3}(?:[>|]|[-*+](?:[ \t]|$)|\d{1,9}[.)](?:[ \t]|$)|(?:[*_][ \t]*){3,}$)/u.test(line)) paragraph = [];
+    else if (paragraph.length || !/^(?: {4}|\t)/u.test(line)) paragraph.push(line.trim());
   }
   return anchors;
+}
+
+/** GitHub's slug for a heading's text: rendered text, lower case, punctuation dropped, spaces to dashes. */
+function headingSlug(text) {
+  const rendered = text
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/gu, '$1')
+    .split(/(`+[^`]*?`+)/u)
+    // Outside code spans, an underscore run that opens or closes emphasis is markup, not text
+    .map((part, i) => i % 2 ? part : part.replace(/(^|[^\p{L}\p{N}_])_+(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}])_+(?=$|[^\p{L}\p{N}_])/gu, '$1'))
+    .join('');
+  return rendered.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s/gu, '-');
 }

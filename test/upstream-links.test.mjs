@@ -41,3 +41,38 @@ test('heading anchors follow GitHub slugs, skip code fences and number duplicate
   assert.ok(anchors.has('live-hot-swapping--url-addressable-facets'));
   assert.ok(!anchors.has('not-a-heading'));
 });
+
+test('heading anchors cover indented ATX and Setext headings, but not indented code', () => {
+  const anchors = markdownAnchors(['   ## Ready', '', 'Set up', '===', '', 'Two line', 'title', '---', '', '    ## Code sample', '', '- item', '---'].join('\n'));
+  assert.ok(anchors.has('ready'));
+  assert.ok(anchors.has('set-up'));
+  assert.ok(anchors.has('two-line-title'));
+  assert.ok(!anchors.has('code-sample'));
+  assert.ok(!anchors.has('item'));
+});
+
+test('a code fence closes only on a matching fence at least as long', () => {
+  const anchors = markdownAnchors(['````md', '```', '## Inside', '```', '````', '## Real', '~~~', '```', '## Tilde inside', '~~~ not a closer', '~~~'].join('\n'));
+  assert.ok(anchors.has('real'));
+  assert.ok(!anchors.has('inside'));
+  assert.ok(!anchors.has('tilde-inside'));
+});
+
+test('heading anchors drop emphasis markup but keep underscores in code and inside words', () => {
+  const anchors = markdownAnchors(['# _Ready_', '## __Bold__ and *more*', '## `snake_case` and snake_case'].join('\n'));
+  assert.ok(anchors.has('ready'));
+  assert.ok(anchors.has('bold-and-more'));
+  assert.ok(anchors.has('snake_case-and-snake_case'));
+});
+
+test('a numbered duplicate never reuses an anchor another heading already has', () => {
+  const anchors = [...markdownAnchors(['# Foo', '# Foo 1', '# Foo', '# Foo'].join('\n'))];
+  assert.deepEqual(anchors, ['foo', 'foo-1', 'foo-2', 'foo-3']);
+});
+
+test('a thematic break, quote or list ends the text a Setext underline would turn into a heading', () => {
+  const anchors = markdownAnchors(['Para', '***', '---', '', '> quoted', '---', '', 'Lead', '    indented continuation', '---'].join('\n'));
+  assert.ok(!anchors.has('para'));
+  assert.ok(!anchors.has('quoted'));
+  assert.ok(anchors.has('lead-indented-continuation'));
+});
