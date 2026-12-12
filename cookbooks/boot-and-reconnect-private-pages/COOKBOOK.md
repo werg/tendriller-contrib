@@ -1,13 +1,13 @@
 ---
 id: boot-and-reconnect-private-pages
 title: "Open a private page quickly and reconnect without losing work"
-summary: "Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify every pulled statement, wait for keys without blocking, and handle removal and an expired sign-in."
+summary: "Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify each timestamp receipt, wait for keys without blocking, and handle removal and an expired sign-in."
 group: Keep work dependable
 tags: ["offline", "admission", "encryption", "sync", "keys", "performance"]
 choices: ["Retained profile or fresh enrollment", "Attested join, invite or administrator approval", "Passkey, Home or invite keyring, or a member online, for keys", "Pushed change notices or timer sync"]
 capabilities: ["Chronolog application session", "Tendriller page log"]
 evidence: exercised
-sources: ["tendriller:session/log-page.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-groups.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-invite-keyring.mjs", "tendriller:session/page-session.mjs", "tendriller:session/browser.mjs", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs", "tendriller:docs/tutorial/shared/helpers/boot-fetch.mjs", "tendriller:runtime/src/device.ts", "tendriller:server/src/log-service.ts", "tendriller:server/node-service.mjs", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/MULTI_TAB.md", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/log-session.ts", "chronolog:packages/peer-session/src/log-session-store.ts", "chronolog:packages/peer-session/src/log-service.ts", "tendriller:tools/cli/lib/proc-timers.mjs"]
+sources: ["tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-groups.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-invite-keyring.mjs", "tendriller:session/page-session.mjs", "tendriller:session/browser.mjs", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs", "tendriller:docs/tutorial/shared/helpers/boot-fetch.mjs", "tendriller:runtime/src/device.ts", "tendriller:server/src/log-service.ts", "tendriller:server/node-service.mjs", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/MULTI_TAB.md", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/log-session.ts", "chronolog:packages/peer-session/src/log-session-store.ts", "chronolog:packages/peer-session/src/log-service.ts", "tendriller:tools/cli/lib/proc-timers.mjs", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/src/do-quotas.ts", "chronolog:packages/peer-session/src/log-notary-signatures.ts", "chronolog:packages/peer-session/src/log-session-checkpoints.ts"]
 related: ["encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -19,28 +19,28 @@ to it. The owner's laptop already holds a retained store, so it opens from disk
 and keeps editing while the phone waits. Once enrolled, the phone has the same
 offline path.
 
-Each page is one Chronolog log. The host serves it as a `LogService` under
-`/_tendril/log/<method>` (a Durable Object on the hosted service, `node:sqlite`
-in `server/node-service.mjs`). The host sequences and stores facts; every
-client verifies what it pulls and folds the authority itself. The page helper
-`openLogPage` and Chronolog's `LogApplicationSession` do all of it below, so use
-them rather than calling the routes yourself.
+Each page is one Chronolog log. On Cloudflare, ordinary `/_tendril/log/<method>`
+requests go to a stateless Worker. A conditional R2 manifest update commits log
+entries, signed receipts, indexes and content together. The page Durable Object
+relays ephemeral WebSocket signals; it is not the log store. The self-hosted Node
+service speaks the same protocol over `node:sqlite`. Use `openLogPage` rather
+than implementing sync against those routes yourself.
 
 ## What opening a page does
 
 1. **Ask the host which log the page is.** `GET _tendril/log/page` returns the
-   log id, the caller's account and role, the host's sequencer key and any
+   log id, the caller's account and role, the page's `notaryPublicKeyHex` and any
    invite the link carries. A page with no log yet is created by its owner's
    first device (or by an agent that may create it); anyone else gets
    `PAGE_LOG_MISSING`. Declared key groups are domains of the genesis and are
    fixed then: a log created without a group cannot gain it.
 2. **Fetch and check the genesis.** The log id is the hash of the genesis, so
    the host cannot substitute another log.
-3. **Boot from the host.** `bootFromHost` verifies the genesis id, the authority
-   binding and the principal's inclusion proof, then pulls entries after the
-   device's cursor. Pages carry at most 1024 entries with their settlement
-   statements, and a boot carries a bounded delta per domain; the session pulls
-   the rest page by page.
+3. **Boot from the host.** `bootFromHost` checks the genesis hash, pulls
+   receipted authority facts and opens this device’s lockboxes. For each readable
+   domain it can start from an eligible checkpoint and pull the remaining entries
+   in pages of up to 1024. The pull cursor is `(receivedAtMs, factId)`: keep the
+   id as well as the time so entries in the same millisecond are not skipped.
 4. **Join if the device is not a member yet.** A signed-in device asks
    `POST _tendril/log/attest` for a host attestation of its public key and
    calls `app.join`. A guest redeems an invite instead (`admission.redeem`);
@@ -55,6 +55,18 @@ them rather than calling the routes yourself.
 
 Agent accounts (`agent:<id>`) and hosted MCP accounts (`mcp:<grant>`) join
 through the same attestation path.
+
+Template builds use `compactWorker: true` to put the worker module graph in
+one download. The document keeps lazy chunks by default. Desktop opts into `compactPage: true` in `defineStandardBuild` because nearly all of its modules load at startup. This adds the remaining lazy JavaScript to the first response. App documents and Wasm assets still load separately. Check `workerModules` in
+`tendriller-boot.json` when diagnosing a slow cold start. Keep topics that
+must commit together in the same domain, including topics bound after the
+first open. Existing bindings keep their original domain.
+
+Desktop lists shared GUI windows before mounting their contents. An unopened
+background tab can wait until it becomes visible. A spectator can also wait
+for the first saved point before downloading the app. Keep mounted windows
+alive when switching tabs so an unfinished edit survives. Seat-based simulations
+need their controls even before the first save.
 
 Heavy builtins stay off the boot. SQLite-CAS and the Linux machine load the
 first time one of the page's programs needs them (the Worker's
@@ -74,29 +86,32 @@ failed load refuses nothing, and the next sync tries it again.
 
 ## Verification stays on the device
 
-Every pulled page carries settlement statements, and the session walks the
-statement chain before it folds an entry. A refusal is explicit:
+The session verifies each `NotaryReceipt` against the genesis `notaryPublicKeyHex`.
+The signature binds the log, domain, fact id and `receivedAtMs`. The session
+also checks the signed fact or envelope. A receipt authenticates that entry;
+it does **not** prove the host returned every entry or that the reducer accepted it.
 
 | Code | Meaning |
 | --- | --- |
-| `PULL_GAP` | The host skipped statements the device needs. |
-| `PULL_STATEMENT_INVALID` | A statement does not extend the verified chain. |
+| `NOTARY_RECEIPT_INVALID` | A pulled entry or its receipt fails verification. |
+| `NOTARY_PAGE_STALLED` | A pull promises more but supplies no advancing cursor. |
 | `PULL_UNAUTHORIZED` | The principal may not read that domain. |
-| `DOMAIN_DIVERGED` | Two settlements disagree at one height; the domain stops advancing and `status.diverged` is `true`. |
 
-A host cannot therefore reorder, drop or rewrite history without the client
-noticing, and the client never takes state from a snapshot the host supplies.
-When a log is handed to another service, the takeover names its successor and
-the session follows it (`LOG_HANDED_OVER`, `resolveService`).
+A fast open trusts the fold of an owner or admin, not a snapshot signed by the
+host. `NotaryCheckpointClaim` binds the domain state root and matching data and
+authority time cuts. The reader verifies the claim, signer’s role at that cut,
+authority watermark and referenced content. Without an acceptable checkpoint
+it replays the available history; Paranoid pages require replay.
 
 ## Write locally, deliver in order
 
 A write is durable in the device store (`ls/<logId>/` in `LogSessionStore`) and
 folded provisionally before any network call. `submit` resolves with the
-operation; its `finalized()` resolves once the service has settled it. While
-writes are pending, `revision.basis.state` is `provisional`; afterwards it is
-`settled`. Operation ids are idempotent, so a retry after an uncertain reply
-never creates a second operation.
+operation. Its `finalized()` waits for the local fold to apply it through both
+the data and authority watermarks (`watermarkOf(domain).throughMs`), not just for
+a receipt. While writes are pending, `revision.basis.state` is `provisional`;
+afterwards it is `settled`. That basis describes the outbox, not the watermark.
+Retry the original operation id after an uncertain reply to avoid duplicates.
 
 The outbox is flushed in order, in batches of at most 256 facts and about 2 MiB.
 The store is written in order too, so what is on disk is always a prefix of what
@@ -104,7 +119,7 @@ the session knew, and `flush()` rejects after a failed write instead of
 pretending it saved.
 
 - **Retryable refusals stay queued:** `RATE_LIMITED`, `INGRESS_RATE_LIMITED`,
-  `LOG_FROZEN_FOR_HANDOVER`, `LOG_HANDED_OVER` and `EPOCH_ROTATION_REQUIRED`.
+  and `EPOCH_ROTATION_REQUIRED`.
 - **A permanent refusal leaves the outbox and this device's state,** so no write
   exists only on one device. Its outcome stays readable by fact id
   (`refusalOf(factId)`); show it from there.
@@ -118,7 +133,7 @@ pretending it saved.
   does not write into the future.
 
 Read these from `session.status`: `phase`, `online`, `pendingOperations`,
-`lastSyncAtMs`, `syncError`, `canAuthor`, `awaitingKeys` and `diverged`.
+`lastSyncAtMs`, `syncError`, `canAuthor` and `awaitingKeys`.
 
 ## Wait for keys without blocking
 
@@ -151,15 +166,16 @@ By default a session syncs every 2 seconds. When the page's `signals` WebSocket
 (`chronolog-log-signals.v1`, receive-only) is up, the host pushes a `$log` change
 notice and the session syncs on it instead. A session that is still waiting
 (unsent writes, a missing key, a failed sync) keeps a timer that backs off
-toward 60 seconds. Pushed notices carry no content, only the log's settlement
-mark: the session pulls and verifies as usual, and its public pulls name the
-last mark it heard, so a cache in front of the host (the router keeps public
-pulls) answers with a page made after the notice. The signal stream can fail without affecting correctness.
+toward 60 seconds. A live listener lease in D1 lets the Worker notify the page’s
+signal room after an R2 commit. Notices carry a change mark, not a receipt or
+a watermark; the session still pulls and verifies the entries. If a DO-backed
+route returns `429 do_daily_quota_exceeded`, honor `Retry-After` rather than
+reopening the socket in a loop. A failed signal stream does not lose log history.
 
 ### Recover an overdue process
 
 In the [Wasm OS integration](https://github.com/werg/tendriller/pull/197), the
-page's Durable Object knows the earliest wake time registered by each managing
+host knows the earliest wake time registered by each managing
 agent, even for a private page. Consider whether that timing reveals activity
 you want to keep private. Automatic wakes are opt-in.
 
@@ -258,7 +274,7 @@ reload and a waiting device rather than guessing which phase is slow.
 - Open a page cold, then reload it with the host unreachable. Confirm it opens
   from the retained `{ page, genesis }`, shows `history: unknown`, and accepts a
   write that is delivered after reconnect.
-- Queue several writes offline, reconnect and confirm they settle in order, that
+- Queue several writes offline, reconnect and confirm their receipts survive reconnect, that
   `pendingOperations` returns to `0`, and that a retried operation id never
   creates a duplicate.
 - Rotate a group's key while a device is offline and has authored under the old
@@ -269,9 +285,10 @@ reload and a waiting device rather than guessing which phase is slow.
   a keyring or a member seals the keys, and that the view never reads as empty.
 - Join through an invite link, a passkey, an attestation and, in paranoid mode,
   an approval; confirm the admission state at each step.
-- Serve a gap, an invalid statement and a conflicting settlement from a test
-  host. Confirm `PULL_GAP`, `PULL_STATEMENT_INVALID` and `DOMAIN_DIVERGED` (with
-  `status.diverged`) stop the device instead of changing its state.
+- Alter a receipt’s time or domain on a test host: `NOTARY_RECEIPT_INVALID`
+  stops that pull. Page through two entries with the same receipt time and check
+  neither id is missed. A verified write newer than `throughMs` should not yet
+  report final; sync again when both watermarks reach it.
 - Open two same-profile tabs, edit in both, reload one and close the other;
   each reloaded tab reaches `history: current`.
 - Revoke a device and rotate keys. Once the removal is confirmed, check that the
@@ -298,3 +315,14 @@ it as a renamed local snapshot.
 Run `npm run test:recipes -- boot-and-reconnect-private-pages` against the pinned
 siblings. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes)
 for precisely what is exercised and what still needs a browser or deployed-host rehearsal.
+
+
+## Fast defaults for agents
+
+Start with Notes or Session for a trusted private team. Keep the existing membership and owner settings. Use normal attested admission, verified administrator checkpoints and the browser’s retained store. Publish the logged revision with `tendril source publish <slug> --ref main`. For an initialized private Notes or Session page, `tendril page publish <slug>` also selects encrypted publication automatically. Check the release reports `encrypted: true`. Custom Worker extensions need a compatibility check before choosing the generic encrypted shell.
+
+Let the authorized publisher build once. For shared machines with mutually trusted writers, use `derive: 'submitters'` on the Worker and the native owner. An uncontested false claim can be accepted. For independent verification use `derive: 'execute'` and no native jet. Keep Paranoid pages on their existing policy. Test a new browser and a retained offline reopen.
+
+## Identify the private bundle builder
+
+Inspect `tendriller-build.json` inside the unlocked encrypted application files. The release publisher identifies the compiler, version and output digests. Native esbuild can produce ordinary private releases when its version matches the pin. Paranoid builds use the pinned Wasm compiler. Reopening the signed release does not require the viewer to repeat compilation. Keep the receipt and its private paths out of public configuration.

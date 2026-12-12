@@ -1,14 +1,14 @@
 ---
 id: "run-a-peer-application"
 title: "Build a local-first peer application"
-summary: "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and identical LogService hosting across Workers and self-hosted Node."
+summary: "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and a common page-log protocol for Cloudflare Workers and self-hosted Node."
 group: "Keep work dependable"
 tags: ["peers", "events", "sql", "offline", "history-admission", "key-groups"]
 choices: ["Events or permissioned SQL", "Open history or a scheduled history admission policy", "Local durability and independent peer retention"]
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:docs/SHARING.md", "chronolog:examples/playground/peer.mjs", "chronolog:examples/playground/policies.mjs", "chronolog:packages/peer-session/src/request-scope.test.ts", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:packages/peer-session/src/blind-host.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/datalog/src/wasm-jet.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:docs/SHARING.md", "chronolog:examples/playground/peer.mjs", "chronolog:examples/playground/policies.mjs", "chronolog:packages/peer-session/src/request-scope.test.ts", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:packages/peer-session/src/blind-host.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/datalog/src/wasm-jet.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/node-service.mjs"]
 ---
 
 # Build a local-first peer application
@@ -104,12 +104,20 @@ Four cleanly factored engine packages sit beneath `@chronolog/peer-session`:
 
 - **`@chronolog/prolly`:** Content-defined, history-independent prolly trees for canonical sets, authority roots (`authorityRoot`), settlement deltas, exported lookup views, $O(\Delta)$ diffs, and pure-JS selective-disclosure inclusion/absence proofs.
 - **`@chronolog/datalog`:** One stratifiable Biscuit-style Datalog authority engine with three parity-tested evaluators—the Reference Interpreter, the incremental SQL/DBSP + DRed evaluator (for custom rulesets and recursive revocations), and the ahead-of-time Rust pure-WASM jet (**`authority-jet.wasm`**) for standard admission, settlement, publishing, and builder presets.
-- **`@chronolog/kernel`:** Fact/content codecs, flow-rule enforcement, height-stratified settlement verification, domain fold execution, deterministic fuel (`UsageVector` weighted by the one protocol `CostSchedule` in `SovereignFuelMeter`, identical on every replica), the crypto suite registry (ML-DSA-65, TreeKEM), and intrinsic-keyed Negentropy reconciliation. CRDTs live in the standard programs (`chronolog/crdt`, `chronolog/text`).
+- **`@chronolog/kernel`:** Fact/content codecs, flow-rule enforcement, verification of committee settlement contracts, domain fold execution, deterministic fuel (`UsageVector` weighted by the one protocol `CostSchedule` in `SovereignFuelMeter`, identical on every replica), the crypto suite registry (ML-DSA-65, TreeKEM), and intrinsic-keyed Negentropy reconciliation. CRDTs live in the standard programs (`chronolog/crdt`, `chronolog/text`).
 - **`@chronolog/derivations`:** Unified ML-DSA-65 signed derivation records, claims, challenges, sanctions, checkpoint ladders, rewraps, and disclosure-scoped clean-fork SQLite-CAS reconstruction.
 
 **Atomic in-app reducer upgrades:** To upgrade a topic's pinned program and migrate its state in one all-or-nothing step—without creating any cycle between fold execution and authority—submit the domain fold's built-in **`upgrade(topic, newProgramHash, migrationInput)`** command (authorized by `can(author, bind, topic)` and `NOT seal(bind, topic)`). The fold loads `newProgramHash`, runs its migration, and evaluates domain-local **`verify(before, after, ctx)`** postconditions inside a single fold transaction: binding activation and state migration commit or roll back together so no intervening command ever observes incompatible code and state.
 
-**Deterministic pure-WASM jets and identical `LogService` hosting across Workers & Node:** Pinned WASM modules (`authority-jet.wasm`, custom reducers) pass a build-time determinism gate (no SIMD, no threads, no unlisted imports, no randomly seeded hashers, automatic fuel metering and NaN canonicalization) and differential parity tests against the reference interpreter for results. Fuel boundaries are not identical across Datalog evaluators: the reference's from-scratch usage is the normative counter, the incremental engine matches it on its first apply, and the WASM jet runs the same semi-naive, hash-indexed algorithm and counts exactly the reference's `sqlSteps` component (not the whole vector, so it exhausts at a different `maxFuel`). On Cloudflare Workers, each page's Durable Object hosts Chronolog's `LogService` over native DO SQLite (plus static `quickjs-ng` and `sqlite-cas.wasm` for public JS/SQL checkpoints and opt-in hosted MCP even when user peers are offline), and `server/node-service.mjs` hosts the identical `LogService` over `node:sqlite` for self-hosted deployments. Application reducers, custom Datalog rulesets, predicate programs, and dynamic WASM crypto suites run on the participants so both service tiers enforce identical rules.
+**Deterministic pure-WASM jets:** Pinned WASM modules (`authority-jet.wasm`, custom reducers) pass a build-time determinism gate (no SIMD, no threads, no unlisted imports, no randomly seeded hashers, automatic fuel metering and NaN canonicalization) and differential parity tests against the reference interpreter for results. Fuel boundaries are not identical across Datalog evaluators: the reference's from-scratch usage is the normative counter, the incremental engine matches it on its first apply, and the WASM jet runs the same semi-naive, hash-indexed algorithm and counts exactly the reference's `sqlSteps` component (not the whole vector, so it exhausts at a different `maxFuel`).
+
+**Hosting Tendriller page logs:** A stateless Cloudflare Worker runs `LogService`
+against an R2 manifest; ordinary sync does not need a resident page object.
+Durable Objects handle ephemeral signal rooms and relay, not durable log storage.
+Self-hosted Node runs the same receipt protocol over `node:sqlite`. In either
+case readers verify receipts against the genesis key and fold their own data.
+See [private page boot and reconnect](../boot-and-reconnect-private-pages/COOKBOOK.md)
+for the page protocol, distinct from the application-session example above.
 
 `defineCommand({ topic, command, input })` names one owner and a pinned entry
 point. `defineQuery({ topic, query, input })` names the corresponding read
@@ -117,7 +125,7 @@ program. Client descriptors have no handwritten SQL or projection callbacks.
 The conversation, task-board and their public-package checks use these exact
 routes. Low-level participants are checked by the same pinned reducer as the UI.
 
-A receipt identifies a historical outcome; a current query identifies the
+An application outcome receipt (not the notary’s timestamp receipt) identifies a historical outcome; a current query identifies the
 present interpretation. A late fact or a changed authority cut can change current
 applicability without invalidating the old receipt. Explain both when the task
 requires a durable audit and a revisable current view.
@@ -194,4 +202,4 @@ Non-paranoid `createLiveView` and browser reads may use provisional snapshot dat
 immediately; native sessions opt in with `{ provisional: true }`. Owners can open
 saved snapshots with `backgroundReplay: true`. Keep drafts and original operation
 IDs until replay confirms or corrects the view; permissions and external effects
-still use verified reads. See [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).
+still use verified reads. See [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verification-stays-on-the-device).

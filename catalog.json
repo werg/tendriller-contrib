@@ -6,7 +6,7 @@
     {
       "id": "boot-and-reconnect-private-pages",
       "title": "Open a private page quickly and reconnect without losing work",
-      "summary": "Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify every pulled statement, wait for keys without blocking, and handle removal and an expired sign-in.",
+      "summary": "Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify each timestamp receipt, wait for keys without blocking, and handle removal and an expired sign-in.",
       "group": "Keep work dependable",
       "tags": [
         "offline",
@@ -28,6 +28,7 @@
       ],
       "evidence": "exercised",
       "sources": [
+        "tendriller:tools/cli/lib/page-derivation.mjs",
         "tendriller:session/log-page.mjs",
         "tendriller:session/log-admission.mjs",
         "tendriller:session/log-groups.mjs",
@@ -48,7 +49,12 @@
         "chronolog:packages/peer-session/src/log-session.ts",
         "chronolog:packages/peer-session/src/log-session-store.ts",
         "chronolog:packages/peer-session/src/log-service.ts",
-        "tendriller:tools/cli/lib/proc-timers.mjs"
+        "tendriller:tools/cli/lib/proc-timers.mjs",
+        "tendriller:server/src/notary-log.ts",
+        "tendriller:server/src/log-r2-store.ts",
+        "tendriller:server/src/do-quotas.ts",
+        "chronolog:packages/peer-session/src/log-notary-signatures.ts",
+        "chronolog:packages/peer-session/src/log-session-checkpoints.ts"
       ],
       "related": [
         "encrypt-rows-and-scale-group-keys",
@@ -57,7 +63,7 @@
       "path": "cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md. Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify every pulled statement, wait for keys without blocking, and handle removal and an expired sign-in. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md. Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify each timestamp receipt, wait for keys without blocking, and handle removal and an expired sign-in. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "build-local-hybrid-memory",
@@ -107,6 +113,23 @@
         "build-local-hybrid-memory"
       ],
       "sources": [
+        "tendriller:docs/tutorial/shared/helpers/native-rust.mjs",
+        "tendriller:docs/tutorial/shared/helpers/native-build.mjs",
+        "tendriller:docs/tutorial/shared/helpers/native-jets.mjs",
+        "tendriller:docs/tutorial/shared/helpers/gui-runtime.mjs",
+        "tendriller:docs/tutorial/shared/helpers/simulation-runtime.mjs",
+        "tendriller:docs/tutorial/shared/helpers/effect-runtime.mjs",
+        "tendriller:docs/tutorial/shared/helpers/process-scheduler.mjs",
+        "tendriller:docs/tutorial/shared/helpers/wasm-builder.mjs",
+        "tendriller:docs/tutorial/shared/helpers/build-plan.mjs",
+        "tendriller:docs/tutorial/shared/helpers/derived-command.mjs",
+        "tendriller:docs/tutorial/shared/helpers/derived-binding.mjs",
+        "tendriller:docs/tutorial/templates/desktop/step-program.mjs",
+        "tendriller:docs/tutorial/templates/desktop/gui-catalog.mjs",
+        "tendriller:docs/tutorial/templates/desktop/app-frame.mjs",
+        "tendriller:docs/tutorial/shared/helpers/execution-provider.mjs",
+        "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs",
+        "tendriller:docs/tutorial/shared/helpers/topic-affinity.mjs",
         "tendriller:docs/tutorial/templates/desktop/setup.mjs",
         "tendriller:docs/tutorial/templates/desktop/domain.mjs",
         "tendriller:session/os-bridge.mjs",
@@ -411,7 +434,8 @@
         "chronolog:packages/materializer/src/std/programs/source.mjs",
         "chronolog:packages/records/src/git-source.ts",
         "tendriller:docs/WASM_OS_INTEGRATION.md",
-        "tendriller:tools/cli/lib/sandbox-build.mjs"
+        "tendriller:tools/cli/lib/sandbox-build.mjs",
+        "tendriller:session/log-public-reader.mjs"
       ],
       "path": "cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md",
       "runnable": false,
@@ -558,7 +582,9 @@
         "tendriller:tools/cli/lib/cli.mjs",
         "tendriller:tools/cli/lib/page-export.mjs",
         "chronolog:packages/peer-session/src/log-history.test.ts",
-        "chronolog:packages/peer-session/src/log-restore.test.ts"
+        "chronolog:packages/peer-session/src/log-restore.test.ts",
+        "chronolog:packages/peer-session/src/log-session-recovery.ts",
+        "tendriller:server/src/notary-log.ts"
       ],
       "path": "cookbooks/export-and-restore-work/COOKBOOK.md",
       "runnable": false,
@@ -605,6 +631,9 @@
         "build-with-wasm-os"
       ],
       "sources": [
+        "tendriller:docs/tutorial/shared/helpers/execution-provider.mjs",
+        "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs",
+        "tendriller:docs/tutorial/shared/helpers/topic-affinity.mjs",
         "tendriller:docs/PAGE_FORKS.md",
         "tendriller:session/log-forks.mjs",
         "tendriller:docs/tutorial/templates/desktop/process-views.mjs",
@@ -640,7 +669,8 @@
         "chronolog:packages/peer-session/src/datalog-authority.ts",
         "chronolog:packages/peer-session/src/log-guest-writes.test.ts",
         "chronolog:packages/verify/src/derivation-deciders.test.ts",
-        "chronolog:packages/verify/src/guest-write-budget.test.ts"
+        "chronolog:packages/verify/src/guest-write-budget.test.ts",
+        "tendriller:server/src/notary-log.ts"
       ],
       "path": "cookbooks/govern-guests-and-derivations/COOKBOOK.md",
       "runnable": false,
@@ -705,7 +735,7 @@
     {
       "id": "make-results-final",
       "title": "Make bookings, checkouts and payouts final while editing stays offline",
-      "summary": "Settle contested bookings, checkouts and payouts with height-stratified settlement contracts, governed/timed takeover with monotonic recovery fences, committee finality protection, exact committed dependency links, multi-log joint facts and sagas, and offline allowances.",
+      "summary": "Distinguish a page’s timestamp receipt from its settled outcome; choose verified releases, checkpoints, consensus or offline allowances to match the decision.",
       "group": "Coordinate state",
       "tags": [
         "admission",
@@ -752,12 +782,14 @@
         "chronolog:packages/peer-session/src/effect-delivery.ts",
         "chronolog:packages/peer-session/src/effects-program.ts",
         "tendriller:docs/design/REDESIGN.md",
-        "chronolog:packages/kernel/src/consensus-state.ts"
+        "chronolog:packages/kernel/src/consensus-state.ts",
+        "chronolog:packages/peer-session/src/log-notary-signatures.ts",
+        "chronolog:packages/peer-session/src/log-notary.test.ts"
       ],
       "path": "cookbooks/make-results-final/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/make-results-final/COOKBOOK.md. Settle contested bookings, checkouts and payouts with height-stratified settlement contracts, governed/timed takeover with monotonic recovery fences, committee finality protection, exact committed dependency links, multi-log joint facts and sagas, and offline allowances. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/make-results-final/COOKBOOK.md. Distinguish a page’s timestamp receipt from its settled outcome; choose verified releases, checkpoints, consensus or offline allowances to match the decision. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "present-live-measurements",
@@ -812,6 +844,7 @@
       ],
       "evidence": "exercised",
       "sources": [
+        "tendriller:tools/cli/lib/page-derivation.mjs",
         "tendriller:docs/tutorial/templates/home/dashboard.mjs",
         "tendriller:scripts/test/browser/home-template.test.mjs",
         "tendriller:tools/cli/lib/templates.mjs",
@@ -852,7 +885,8 @@
         "tendriller:docs/tutorial/shared/helpers/forks-view.mjs",
         "tendriller:session/log-forks.mjs",
         "tendriller:scripts/test/desktop-domain.test.mjs",
-        "tendriller:tools/cli/test/page-forks.test.mjs"
+        "tendriller:tools/cli/test/page-forks.test.mjs",
+        "tendriller:session/log-public-reader.mjs"
       ],
       "path": "cookbooks/publish-forkable-public-starters/COOKBOOK.md",
       "runnable": false,
@@ -946,7 +980,7 @@
     {
       "id": "run-a-peer-application",
       "title": "Build a local-first peer application",
-      "summary": "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and identical LogService hosting across Workers and self-hosted Node.",
+      "summary": "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and a common page-log protocol for Cloudflare Workers and self-hosted Node.",
       "group": "Keep work dependable",
       "tags": [
         "peers",
@@ -985,7 +1019,10 @@
         "chronolog:packages/prolly/src/tree.ts",
         "chronolog:packages/datalog/src/wasm-jet.ts",
         "chronolog:packages/kernel/src/domain-fold.ts",
-        "chronolog:packages/derivations/src/derivations.ts"
+        "chronolog:packages/derivations/src/derivations.ts",
+        "tendriller:server/src/notary-log.ts",
+        "tendriller:server/src/log-r2-store.ts",
+        "tendriller:server/node-service.mjs"
       ],
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
       "runnable": true,
@@ -994,7 +1031,7 @@
         "cookbooks/run-a-peer-application/snippets/peer-query-witness.mjs",
         "cookbooks/run-a-peer-application/snippets/peer-task-board.mjs"
       ],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and identical LogService hosting across Workers and self-hosted Node. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and a common page-log protocol for Cloudflare Workers and self-hosted Node. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "run-mcp-agent-workflows",
@@ -1088,7 +1125,9 @@
       ],
       "sources": [
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
-        "chronolog:packages/signals/src/index.ts"
+        "chronolog:packages/signals/src/index.ts",
+        "tendriller:server/src/notary-signals.ts",
+        "tendriller:server/src/notary-log.ts"
       ],
       "path": "cookbooks/share-live-signals/COOKBOOK.md",
       "runnable": true,
@@ -1129,7 +1168,8 @@
         "tendriller:session/private-publication.mjs",
         "tendriller:session/publication-blobs.mjs",
         "chronolog:packages/peer-session/src/content.ts",
-        "chronolog:packages/materializer/src/std/programs/retention.mjs"
+        "chronolog:packages/materializer/src/std/programs/retention.mjs",
+        "tendriller:server/src/log-r2-store.ts"
       ],
       "path": "cookbooks/store-lazy-peer-media/COOKBOOK.md",
       "runnable": false,
@@ -1187,7 +1227,8 @@
         "chronolog:packages/peer-session/src/datalog-authority.ts",
         "chronolog:packages/peer-session/src/log-application.ts",
         "chronolog:packages/verify/src/authority-delegation.property.test.ts",
-        "tendriller:docs/WASM_OS_INTEGRATION.md"
+        "tendriller:docs/WASM_OS_INTEGRATION.md",
+        "chronolog:packages/peer-session/src/log-notary-signatures.ts"
       ],
       "path": "cookbooks/teams-and-cross-log-delegation/COOKBOOK.md",
       "runnable": false,
@@ -1266,7 +1307,8 @@
         "tendriller:server/test/upstream-hints.public.test.ts",
         "tendriller:docs/PAGE_FORKS.md",
         "chronolog:packages/peer-session/src/cross-log.ts",
-        "tendriller:tools/cli/lib/runtime-bundle.mjs"
+        "tendriller:tools/cli/lib/runtime-bundle.mjs",
+        "tendriller:session/log-public-reader.mjs"
       ],
       "path": "cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md",
       "runnable": false,

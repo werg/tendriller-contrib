@@ -8,7 +8,7 @@ choices: ["Live signal or durable event", "Every transient message or latest val
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "present-live-measurements", "run-a-peer-application"]
-sources: ["chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/signals/src/index.ts"]
+sources: ["chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/signals/src/index.ts", "tendriller:server/src/notary-signals.ts", "tendriller:server/src/notary-log.ts"]
 ---
 
 # Share live signals without recording history
@@ -62,7 +62,9 @@ does not change the channel into a durable log. The
 such stream per agent run for disposable progress, and keeps the durable result
 in the page log.
 
-Signals always travel through the page's log service. Media and custom `app:*`
+On hosted pages the log service relays signals through an ephemeral Durable Object
+room. Its socket cursor is only for live delivery; use the Worker's R2-backed log
+for facts that must survive a room restart. Media and custom `app:*`
 streams can instead go over a direct WebRTC link between two members, which both
 ask for (`attachment.rtc.connect(peerKey)` in a browser, `owner.rtc` in a native
 agent); its rendezvous is ML-DSA-65 signed and nonce-bound and is carried over the

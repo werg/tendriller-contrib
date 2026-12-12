@@ -146,9 +146,10 @@ a second UI state database. Ordinary Save waits only for durable local signing a
 storage, and a successful write receipt is not proof that a result was accepted:
 query the reducer's state.
 
-The page's log service sequences and settles every write, and `op.finalized()`
-resolves once it has. Wait for it before an irreversible external effect, give the
-provider a stable idempotency key, and reconcile an uncertain send instead of
+A page-log receipt timestamps the fact; `op.finalized()` waits for the fold
+through the domain and authority watermarks. Inspect its outcome and require
+the application's release decision before an irreversible external effect. Give
+the provider a stable idempotency key and reconcile an uncertain send instead of
 dispatching it again (see [Make results final](../make-results-final/COOKBOOK.md)).
 
 ## Separate shared work from local presentation

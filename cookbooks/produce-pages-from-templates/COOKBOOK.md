@@ -7,7 +7,7 @@ tags: ["templates", "pages", "volume", "upgrades"]
 choices: ["Thin instance or copied source", "Variant or new template", "Sync every instance or one"]
 capabilities: ["session-pages", "page-lifecycle"]
 evidence: "exercised"
-sources: ["tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts", "tendriller:docs/BUILD_AN_APP.md", "tendriller:tools/cli/lib/sandbox-build.mjs"]
+sources: ["tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/SHARING.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts", "tendriller:docs/BUILD_AN_APP.md", "tendriller:tools/cli/lib/sandbox-build.mjs"]
 ---
 
 # Produce pages in volume from templates
@@ -142,3 +142,8 @@ For applications that need private record predicates, Chronolog supplies a fixed
 New Home setup respects the account’s Paranoid default: it does not register upstream host watches when enabled. Reducer graph changes need a separately reviewed migration; file-only browser updates do not silently migrate application state.
 
 For a template with confidential branches, publish once for each change to its files. The group rotation wraps the retained release key, preserving the selected branch revision even when the publisher is offline.
+
+
+## Identify the private bundle builder
+
+Inspect `tendriller-build.json` inside the unlocked encrypted application files. The release publisher identifies the compiler, version and output digests. Native esbuild can produce ordinary private releases when its version matches the pin. Paranoid builds use the pinned Wasm compiler. Reopening the signed release does not require the viewer to repeat compilation. Keep the receipt and its private paths out of public configuration. This bundle receipt identifies the build; the page notary’s timestamp receipt authenticates a log entry, not its compiler or output.

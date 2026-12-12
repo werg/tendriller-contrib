@@ -6,7 +6,7 @@ group: "Build on the session"
 choices: ["Public named fork or private workspace copy", "Process checkpoint fork or ephemeral scratchpad"]
 evidence: "exercised"
 related: ["publish-forkable-public-starters", "remix-and-snapshot-apps", "build-with-wasm-os"]
-sources: ["tendriller:docs/PAGE_FORKS.md", "tendriller:session/log-forks.mjs", "tendriller:docs/tutorial/templates/desktop/process-views.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller:tools/cli/test/page-forks.test.mjs", "tendriller:tools/cli/test/page-forks-family.test.mjs", "chronolog:packages/peer-session/src/log-branch.ts"]
+sources: ["tendriller:docs/tutorial/shared/helpers/execution-provider.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/tutorial/shared/helpers/topic-affinity.mjs", "tendriller:docs/PAGE_FORKS.md", "tendriller:session/log-forks.mjs", "tendriller:docs/tutorial/templates/desktop/process-views.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller:tools/cli/test/page-forks.test.mjs", "tendriller:tools/cli/test/page-forks-family.test.mjs", "chronolog:packages/peer-session/src/log-branch.ts"]
 ---
 
 # Fork a workspace, split an app, or try it privately
@@ -19,7 +19,7 @@ sources: ["tendriller:docs/PAGE_FORKS.md", "tendriller:session/log-forks.mjs", "
 
 ## Publish a named fork deliberately
 
-Mount `mountPageForks` from `@tendriller/kit/helpers/forks-view` for the browser's two-tab handoff. Give the copy a name and short description; announce it only when you want it listed on the parent. For workspace copies use `tendril page fork <src> <new> --name "Experiment" --description "Try an alternative" --announce`. Keep the original and new tabs open through seeding. A public copy can advertise public read as a separate opt-in; a gallery entry is not a grant. For signed follow/merge, the receiver still evaluates the original signer's commands under its own authority.
+Mount `mountPageForks` from `@tendriller/kit/helpers/forks-view` for the browser's two-tab handoff. Give the copy a name and short description; announce it only when you want it listed on the parent. For workspace copies use `tendril page fork <src> <new> --name "Experiment" --description "Try an alternative" --announce`. Keep the original and new tabs open through seeding. A public copy can advertise public read as a separate opt-in; a gallery entry is not a grant. For signed follow/merge, the receiver still evaluates the original signer's commands under its own authority. A following copy records its parent’s public-domain watermarks when seeded and resumes by receipt time and fact id; this cursor is unrelated to a process checkpoint.
 
 Public OS CAS is pulled by hash and verified; it is copied only from **public domains**, not merely from a public-looking topic name or page. Empty public bindings (e.g. Mail) are still retained. Traversal is capped at 16,384 CAS nodes and 64 MiB of encoded bytes including cached nodes. Private references are refused; choose clean when they cannot be ported. Clean copies keep app/source but do not claim to provision every missing runtime asset.
 
@@ -30,6 +30,12 @@ Use the process timeline to select a retained step (up to 64 recorded steps), th
 ## Try before joining
 
 For an opened `LogApplicationSession`, use `app.branch({ domain: 'os', follow: false, scratchpad: true })`; submit or query on that branch, and close it in `finally`. Cold CAS faults populate the overlay, not the live parent. Desktop's Worker owns that branch for visitors and labels it **Private Sandbox**. Sharing one checkpoint is a separate authorized operation against the **Shared Workspace**: transfer the selected public CAS closure within bounds and spawn with its checkpoint/RAM/frame; do not replay clicks or publish the branch. A failed transfer must not create a shared window.
+
+## Keep live collaborators scoped to the fork
+
+Select a committed step before forking. Unfinished drafts, cursors and active links stay with the original process. Give the new process its own live topic using its new PID. In shared Desktop windows each person chooses **Join live preview** separately. In a saved simulation the fork starts from the selected input history and needs fresh players.
+
+For installed Wasm applications, **Fork** pins the original build and committed point. It leaves the provider and any pending command on the source window. A fork starts with local execution and can accept its own offer, even after the launcher has been uninstalled.
 
 ## Run the checks
 

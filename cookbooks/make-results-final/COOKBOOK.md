@@ -1,14 +1,14 @@
 ---
 id: "make-results-final"
 title: "Make bookings, checkouts and payouts final while editing stays offline"
-summary: "Settle contested bookings, checkouts and payouts with height-stratified settlement contracts, governed/timed takeover with monotonic recovery fences, committee finality protection, exact committed dependency links, multi-log joint facts and sagas, and offline allowances."
+summary: "Distinguish a page’s timestamp receipt from its settled outcome; choose verified releases, checkpoints, consensus or offline allowances to match the decision."
 group: "Coordinate state"
 tags: ["admission", "history", "checkpoints", "crdt", "ledger", "allowances", "agents", "consensus", "settlement", "settledReadView", "effects", "on-log", "raft", "bft"]
 choices: ["Open history vs scheduled checkpoints vs on-log source settlement consensus", "Which checkpoint evidence closes author time (signed-frontier, threshold-quorum, member-quorum, optimistic-challenge, merkle-anchor, pinned-checkpoint)", "Offline Escrow CRDT allowances via chronolog/ledger instead of consensus per spend", "Genesis consensus vs monotonic post-genesis activateConsensus()"]
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
-sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/peer-session/src/consensus-driver.ts", "chronolog:packages/peer-session/src/consensus-config.ts", "chronolog:packages/authority/src/settlement.ts", "chronolog:packages/peer-session/src/settled-view.ts", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:packages/peer-session/src/effects-program.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:packages/kernel/src/consensus-state.ts"]
+sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/peer-session/src/consensus-driver.ts", "chronolog:packages/peer-session/src/consensus-config.ts", "chronolog:packages/authority/src/settlement.ts", "chronolog:packages/peer-session/src/settled-view.ts", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:packages/peer-session/src/effects-program.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:packages/kernel/src/consensus-state.ts", "chronolog:packages/peer-session/src/log-notary-signatures.ts", "chronolog:packages/peer-session/src/log-notary.test.ts"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline
@@ -38,25 +38,28 @@ unsupported; it must not be presented as a business rejection or a confirmed
 result. Historical receipts remain valid for the revisions they identify even
 when a later interpretation changes present applicability.
 
-## Height-stratified settlement contracts, exact `links`, and takeover safety
+## Decide what a page receipt settles
 
-Every clock—whether the default single sequencer, a Raft/Tendermint committee, or an external notary—is an on-log **settlement contract** verified by ordinary Datalog authority rules (`@chronolog/kernel` `consensus-state.ts`):
+A Tendriller page uses a timestamp notary. The device verifies each `NotaryReceipt`
+with the `notaryPublicKeyHex` pinned in genesis. Receipts sort by
+`(receivedAtMs, factId)`; the tie-break matters when devices submit in the same millisecond.
+That is receipt order, not necessarily execution order: an authored-order domain
+still orders its eligible facts by author time and id.
 
-- **Height-stratified verification:** Because contracts, committees, thresholds, and rule-set bindings live in the authority domain, statement `h + 1` is always verified against the authority state settled strictly at height `h` (under the rule set pinned at `h`) before ingesting its prolly-tree `delta` into state `h + 1`. There is no circular fixpoint, and prolly-tree deltas remove fixed input-count/payload ceilings while keeping statements compact.
-- **Exact committed dependency `links`:** Every settlement statement commits `links` naming the exact dependency cut for its batch—the authority statement plus any activated local-domain view cuts and imported cross-log positions—subject to deterministic `maxLinkLagMs` freshness checks over signed clock times. Within a batch, facts apply in deterministic delta order; on replay, historical settled commands always run against the exact dependency cut committed at their height (staying pending if evidence is missing rather than substituting a different cut). Domains choose either **linked** authority (default for sequenced domains) or **co-settled** authority (default for committee domains, where the committee settles authority statements in its own deltas and refuses an equivocating authority clock, plus an opt-in censorship-resistant co-settled mode).
-- **Governed and timed takeover with monotonic recovery fences:** Every contract carries a `takeover` clause so a dead sequencer cannot permanently wedge a log:
-  - *Governed takeover:* M-of-N named administrators sign a successor epoch at their verified height.
-  - *Timed takeover (opt-in):* After a locally observed quiet period `T` (a signer policy, hours by default), a named standby may sign a successor epoch.
-  - *Monotonic recovery fences:* Revoking a recovery principal (standby or administrator) advances a monotonic **recovery fence** in the authority domain. Any verifier that has observed a statement advancing the fence or revoking signer `S` rejects takeovers signed by `S` anchored at earlier heights, preventing revoked recovery keys from self-resurrecting.
-  - *Competing-takeover halt:* Two valid conflicting takeover statements anchored from the same pre-takeover epoch halt advancement as an explicit **takeover conflict** (never silently resolved by arrival order), requiring a higher-threshold governed recovery or out-of-band pin.
-- **Committee finality protection:** Committee contracts (Raft or Tendermint) that release irreversible effects prohibit any weaker recovery path from superseding a certified prefix (`protectCertifiedPrefix`); governed recovery is allowed only if the committee is permanently dead and strictly at or above the highest certified height.
-- **Supersession vs. same-epoch equivocation:** Two conflicting statements signed by the **same epoch's committee** at the same height stop advancement as cryptographic **equivocation evidence** (which rules can auto-revoke). By contrast, when a valid takeover bumps the epoch, old-epoch statements above the takeover height are marked **superseded** and a returning partitioned primary must join the new epoch rather than being falsely framed and slashed for equivocation. Every `prefix` capture explicitly names its contract's fault model (BFT/Raft committee finality vs. single-sequencer finality conditional on sequencer honesty and non-takeover).
+`watermarkOf(domain).throughMs` reports the host’s receipt-time cutoff after a
+completed pull. The host subtracts the genesis `watermarkLagMs` from its clock,
+so even a verified receipt can be newer than that cutoff. A write is final locally only when the fold applies
+it at or before **both** the domain and authority watermarks. Check the folded
+outcome, not just receipt or outbox status, before confirming a booking. A receipt
+proves neither that the host disclosed every input nor that a payout was delivered.
+The application-session consensus and author-time admission policies below are
+separate profiles, not switches for the hosted page notary.
 
 ## Coordinate across logs
 
 Within one log, a fact's command parts write one domain only (`cross_domain_write`). Chronolog has no cross-log atomic commit: when an invariant spans two logs, have one log import the other's settled, verified view (a foreign import cut) and decide under its own rules, or release an effect from one log's accepted write and record the other log's outcome as a new write there. Each step is final in its own log; nothing claims atomicity across clocks.
 
-## Use the application's pinned settlement contract
+## Choose consensus in a separate application session
 
 Choose **`$admission.schedule`** when periodic author-time checkpoints are enough.
 Choose **`consensus` + `executionEnvironment: 'on-log'`** when you need continuous
@@ -224,7 +227,7 @@ await (await session.admission.schedulePolicy({
 | `merkle-anchor` | A Merkle inclusion proof under a root signed by `anchorSigners` or listed in `trustedRoots`. |
 | `pinned-checkpoint` | A fixed `{ closedThroughMs, stateRoot, historyDigest, includedOpIds }` written into the schedule. |
 
-On a page log the sequencer settles every write, and the CLI has no `admission schedule` command:
+A Tendriller page uses receipt-time watermarks instead; the CLI has no `admission schedule` command:
 read an operation's `finalized` state with `tendril operation <id>`.
 Seal `$admission.schedule` as `append-only` with `$seals` when nobody should be
 able to rewrite past policy (see [Seal rules](../seal-rules-and-enforce-invariants/COOKBOOK.md)).
@@ -253,9 +256,9 @@ const { evidence } = await session.admission.createCheckpoint({
 await session.admission.submitEvidence([evidence]);
 ```
 
-Hosted notarization is not available: the host signs no checkpoints on the page
-log, which does not take a `signed-frontier` history schedule yet. Whoever signs a
-checkpoint must replay the original admitted history first; previous inclusion evidence does not endorse computation. Every checkpoint
+On a page log the host signs timestamp receipts, not `signed-frontier` admission
+checkpoints. The following applies to application sessions with an admission policy.
+Whoever signs an admission checkpoint must replay the original admitted history first; previous inclusion evidence does not endorse computation. Every checkpoint
 signs a public CAS reference (`coverageRef`) to the exact
 covered operation IDs in the shared coverage format; there is no inline
 inclusion list. Original signed operation bodies remain available for independent replay;
@@ -269,8 +272,8 @@ receipt, revision, deduplication and epoch-counter maps. The derivation is
 not authorize a checkpoint. The exact signed history is a shared map keyed by
 operation hash, so successive manifests reuse unchanged subtrees. Every replica, and the blind host, evaluates
 it with the same `$admission.admit()`. On a page log, the CLI has no `admission close|notarize|submit`
-commands: the log's sequencer settles each write, and
-`tendril operation <id>` shows when it is final. A new device can start
+commands: `tendril operation <id>` reports the page operation’s final status. On the
+application-session admission path, a new device can start
 from a matching derivation-backed checkpoint with
 `session.admission.bootstrapFromCheckpoint(evidence, snapshot)` and replay only
 the suffix. This restores the actual committed output cache, including its

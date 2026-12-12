@@ -6,12 +6,19 @@ group: "Build on the session"
 choices: ["Use the Desktop template or provision a page-owned sandbox", "Use the shell for tools, named SQL routes for shared records"]
 evidence: "exercised"
 related: ["fork-workspaces-and-processes", "govern-guests-and-derivations", "build-local-hybrid-memory"]
-sources: ["tendriller:docs/tutorial/templates/desktop/setup.mjs", "tendriller:docs/tutorial/templates/desktop/domain.mjs", "tendriller:session/os-bridge.mjs", "tendriller:contract/view-protocol.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller-contrib:cookbooks/build-with-wasm-os/checks/os-consumer.mjs", "chronolog:packages/materializer/src/std/programs/vfs.mjs"]
+sources: ["tendriller:docs/tutorial/shared/helpers/native-rust.mjs", "tendriller:docs/tutorial/shared/helpers/native-build.mjs", "tendriller:docs/tutorial/shared/helpers/native-jets.mjs", "tendriller:docs/tutorial/shared/helpers/gui-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/simulation-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/effect-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/process-scheduler.mjs", "tendriller:docs/tutorial/shared/helpers/wasm-builder.mjs", "tendriller:docs/tutorial/shared/helpers/build-plan.mjs", "tendriller:docs/tutorial/shared/helpers/derived-command.mjs", "tendriller:docs/tutorial/shared/helpers/derived-binding.mjs", "tendriller:docs/tutorial/templates/desktop/step-program.mjs", "tendriller:docs/tutorial/templates/desktop/gui-catalog.mjs", "tendriller:docs/tutorial/templates/desktop/app-frame.mjs", "tendriller:docs/tutorial/shared/helpers/execution-provider.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/tutorial/shared/helpers/topic-affinity.mjs", "tendriller:docs/tutorial/templates/desktop/setup.mjs", "tendriller:docs/tutorial/templates/desktop/domain.mjs", "tendriller:session/os-bridge.mjs", "tendriller:contract/view-protocol.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller-contrib:cookbooks/build-with-wasm-os/checks/os-consumer.mjs", "chronolog:packages/materializer/src/std/programs/vfs.mjs"]
 ---
 
 # Build a shared Wasm OS workspace
 
-Start with `tendril page new my-desktop --template desktop` for a fresh workspace, or `--template commons --access write` for a signed-in public commons. The provisioner binds an OS topic, a drive and a process topic in the same domain; do not assume an older log already has those bindings. Keep the 0.6.0 core, tools and apps archives together in the dependency lock, not in an assumed common directory. A missing companion is an install error, not a reason to run an unpinned binary.
+Start with `tendril page new my-desktop --template desktop` for a fresh workspace, or `--template commons --access write` for a signed-in public commons. The provisioner binds an OS topic, a drive and a process topic in the same domain; do not assume an older log already has those bindings. Use the core, tools and apps archive versions from the dependency lock, not in an assumed common directory. A missing companion is an install error, not a reason to run an unpinned binary.
+
+Measure time to the first result separately from time to the prompt. A program
+may fault in many 64 KiB pages on first use. Chronolog can fetch adjacent
+public pages in bounded batches even on a scratch branch. Speculative reads
+stay in the branch's cache and a missing neighbour falls back to fetching the
+required page. Keep large files demand-paged. To measure this on a published
+Desktop, run `node scripts/bench/desktop.mjs https://YOUR-DESKTOP/` in Tendriller.
 
 ## Use the page session, not a shell RPC you invent
 
@@ -29,6 +36,40 @@ const text = await os.file('/shared/example.txt').readText();
 
 Auto mode simulates a shell request first. A read-only run signs no fact; mutations submit one atomic update with the staged drive edits, reusing the execution for a matching intent. Use direct `os.file` and `os.tree` calls for file access. Mount views using `createChronologView` from `@tendriller/kit/helpers/view-renderer`; accept validated `chronolog-view/v1` nodes from command output, not arbitrary HTML. Keep built HTML previews in an opaque-origin iframe. For a terminal show the proc-tree's ANSI output, not unsanitized DOM markup.
 
+Desktop uses commit mode for the shared shell, including reads such as `ls`.
+The OS operation, drive changes and `os/journals` entry share a transaction and
+a domain. Render the retained output by window and operation ID. Never execute
+a remote transcript. A stale working directory rejects the transaction. If a
+receipt is missing, check the operation ID in history before running it again.
+
+For a recoverable shared GUI save, keep a device copy until final acceptance.
+Desktop gives a progress notice at eight seconds, then continues waiting on
+the same operation until the 45-second deadline. Give the worker RPC enough
+time to outlive the UI deadline. A timeout leaves the outcome unknown.
+
+A shell command receives a finite input stream. For a live terminal, register a
+resumable process as a TUI app and open its window. The Python prompt runs a
+fresh interpreter per submission. Use `.block` and `.run` for several lines
+that share variables, `.cancel` to discard a draft and `.exit` to leave.
+
+For an editor, keep the version and page root from the same read as the text.
+
+```js
+const file = os.file('/shared/example.txt');
+const { text, ...base } = await file.readSnapshot();
+await file.writeText((text ?? '') + 'another line\n', base);
+```
+
+A missing file returns null text with version zero. Read failures propagate.
+On a conflict keep the draft, reload the current text and reconcile the edits.
+Each batch of a large write can settle separately. Publish a manifest only
+after all its files have succeeded.
+
+If another device must build from newly staged files, use a signed session and
+`os.writeFiles(entries, { settle: true, signal })`. The bridge waits for each
+batch’s `finalized()` outcome instead of just its local materialization. A notary
+receipt alone does not say the VFS accepted the write.
+
 ## Enforce policy at the binding
 
 Native `chronolog/vfs` `config.policy` supports `accountsTopic`, `homePrefix`, `adminPaths`, `lockedPaths` (prefix + topic + flag) and `maxFileBytes`. Grant `chronolog:blob` with the pinned `blob-stat@1` provider for size checks on `casRef` writes. Desktop uses `/home/<user>` ownership, admin-only `/system`, a shared-app demo lock, and a 256 KiB cap. Test direct writes and `vfs.applyFrom`; never rely on shell wrappers to enforce either. When adopting an existing drive, inspect its binding rather than assuming provisioning replaced it.
@@ -38,6 +79,26 @@ Bind signed `mail` and `sudo` topics with `bindOsServices` (`bindOsServicesFromB
 ## Put shared queries on the shared database
 
 Desktop SQLite Studio uses a `chronolog/sql` topic backed by `chronolog-db` (FTS5 and the `chronolog_tx` view). Use bounded named commands and queries declared by the topic, with write RLS and authorization in the reducer. Test two independent peers inserting and reading after sync. `/pkg/sqlite3` is useful for opening a file in the drive; opening such a file does not create a synchronized SQL topic.
+
+## Share previews with active collaborators
+
+On a shared process window, two admitted devices can select **Join live preview**. Canvas Paint sends unfinished strokes and cursor positions directly. Terminal and structured-view processes use the same path for provisional input. Joining can share keystrokes with other participants. Closing the window or leaving the preview stops that link.
+
+For another application, use `liveTopicSignals` from `@tendriller/kit/helpers/topic-affinity` with a resource topic, a tab identifier and a list of allowed subtopics. Call `join()` on explicit opt-in and `close()` on teardown. Keep the durable operation on the process or document topic. Previews may be lost.
+
+## Share a browser editor
+
+Choose **Shared** and open **Vector Studio**. Make a change to the SVG in CodeMirror, wait for the other browser to see it, then use **Fork here** at a previous point. Shared checkpoints capture source text. The local cursor and scroll position belong to each browser. Use **Private** for edits that should stay in this browser. Published document apps load on demand in sandboxed frames. Pi can use the in-browser demo responder or WebGPU without a separate endpoint.
+
+## Delegate a pure application step
+
+In an updated Desktop with a public OS domain, an administrator can install a trusted `chronolog/rgba-wasm/v1` package under **Shared → Room apps**. The room stores the bytes and registry entry. Each window pins its build. A writer can launch it in another browser and run actions locally.
+
+To move computation to another participant, choose **Offer this device** there and have the window owner accept. An authorized Node page agent can also offer by setting `CHRONOLOG_PROVIDER` to the copied target before startup. The reducer accepts one pending operation per window. It checks the provider identity, epoch, request and base point before advancing. Use **Verify action** to replay the latest step independently. Use **Return to local** to abandon a pending request and resume from the last committed point after a disconnect. Only delegate pure work to a trusted participant.
+
+For another application, pair the kit helper `executionDriver` with `executionPolicySource` in the reducer. Grant the pinned WASI program with `grantWasiProgram` on a dedicated topic. Use `derivedCommandSource` to validate the request and construct deterministic stdin from the committed predecessor. Pair that computation with the application update using `submitDerivedCommand`. Check the intent and predecessor again before consuming the receipt. Replay with `auditWasiCommand` to compare output bytes by digest and check metered usage independently of trusted claims. The Build Studio consumes a metered C or WAT compiler result with the VFS updates in one intent. Publishing checks the raw artifact and package hashes. An opted-in agent with a pinned Rust sysroot can publish a single no_std source file using an isolated native toolchain. A native publisher label records trust in the signer. It carries no metered compiler usage.
+
+Use `dispatchLatest` for repeated observations of a pending request and `processScheduler` to resume suspended continuations. Keep HTTP requests under the signed egress policy and operator allowlist. The native `createEffectRuntime` supervisor retains delivery receipts. Only retry an ambiguous external write if the recipient deduplicates by operation ID. Use `gui-runtime` for observed commands with checkpoint recovery and `simulation-runtime` for fixed-clock input replay.
 
 ## Run the checks
 

@@ -6,16 +6,31 @@ group: "Build on the session"
 choices: ["Portable named-query snapshot or same-log repair", "Manual data import or true restore with a full replica"]
 evidence: "exercised"
 related: ["remix-and-snapshot-apps", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/page-export.mjs", "chronolog:packages/peer-session/src/log-history.test.ts", "chronolog:packages/peer-session/src/log-restore.test.ts"]
+sources: ["tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/page-export.mjs", "chronolog:packages/peer-session/src/log-history.test.ts", "chronolog:packages/peer-session/src/log-restore.test.ts", "chronolog:packages/peer-session/src/log-session-recovery.ts", "tendriller:server/src/notary-log.ts"]
 ---
 
 # Export readable work or restore a lost log
 
 First ask what must work after import. A portable offline JSON export (`tendril page export <slug>`) contains readable named queries that can run with their default input. Inspect its omissions and counts. Keep it private; readable rows are already unsealed. It is not a restore point, and importing it should use normal guarded commands with explicit identity/link mappings and a review of duplicates and unsafe overwrites.
 
-For audit use the application's `exportHistory` bounded range or fact request, and retain the exact signed evidence for an independent verifier. A signed pending fact is not a settled outcome. Verify the statements and linked authority and reject a changed body; figures derived from an incomplete export must be labelled. Verify which group keys are needed before promising that a recipient can read the original data.
+For audit, `exportHistory({ domain, fromMs, throughMs })` selects locally held
+entries by receipt time. `exportHistory({ factIds })` instead names specific
+facts and can disclose plaintext from a sealed domain. Handle that file as
+private. `verifyLogHistory` checks the expected genesis, each presented
+`NotaryReceipt` and the signed facts or envelopes. It does not prove a time
+range is complete. A signed pending fact is not a notarized or accepted outcome.
 
-For loss of the same host's state, a complete authorized replica can restore with the application's `restoreHost()`: it restores the same log history on a service with the sequencer identity. It neither creates a different log nor grants anyone new keys. Check that the replica has a full verified prefix (old history can be pruned), that the expected host really lost it, and that your requester still holds administrative authority. A missing statement, changed entry, unauthorized restorer or different sequencer must fail. After a successful repair, reopen a second participant and verify a new write, not just the restore response. For a different page use a reviewed remix instead.
+For loss of the same host's state, use `restoreHost()` on an authorized full
+replica. Verify that the expected page lost this log (not that it was deleted),
+that `canRestoreHost` is true and that the service still holds the signing identity
+for the genesis `notaryPublicKeyHex`. A device that booted from a checkpoint is
+not a full replica. Compare with independent records if completeness matters:
+receipts cannot detect an omitted write. The restore sends the
+original receipted entries and can reseal the restoring device's own lockboxes;
+it does not reconstruct checkpoints, exported views or other devices' lockboxes.
+Reject a changed entry, unauthorized restorer or different notary. After repair,
+reopen a second participant and verify a new write. For a different page use a
+reviewed remix instead.
 
 ## Run the checks
 

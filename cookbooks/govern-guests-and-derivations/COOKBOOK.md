@@ -6,7 +6,7 @@ group: "Keep work dependable"
 choices: ["Members only, signed-in guests, or anonymous guests", "Writer-plus deciders or a narrower rule"]
 evidence: "exercised"
 related: ["choose-page-governance", "teams-and-cross-log-delegation", "build-with-wasm-os"]
-sources: ["tendriller:docs/tutorial/templates/desktop/setup.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-guest-writes.test.ts", "chronolog:packages/verify/src/derivation-deciders.test.ts", "chronolog:packages/verify/src/guest-write-budget.test.ts"]
+sources: ["tendriller:docs/tutorial/templates/desktop/setup.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-guest-writes.test.ts", "chronolog:packages/verify/src/derivation-deciders.test.ts", "chronolog:packages/verify/src/guest-write-budget.test.ts", "tendriller:server/src/notary-log.ts"]
 ---
 
 # Govern guest writes and execution claims separately
@@ -19,7 +19,7 @@ Decide first whether strangers should contribute at all. For a public page, `--a
 | Signed-in guest | Visitor key plus host sign-in attestation in the fact | Guest standing on opted-in topics; account bans, ingress limits and reducer policy apply. |
 | Anonymous guest | Visitor signature with no attested account | Only where `anyone` is configured; key/log limits still apply. |
 
-A guest is **not** a member, a `writer` or an administrator. A standard VFS, SQL or proc-tree command can accept kernel-admitted `tx.guest` writes while RLS, path ACLs and explicit admin checks still apply. A caller-provided `account`, role or display name is not a credential. Let a signed-in visitor hide their display name without treating that as anonymous admission. Start with one public topic and separate per-key, per-account and whole-log budgets; fact and content uploads share the budget. A ban stops future guest writes; a withdrawal refolds selected existing work and does not erase every cached copy.
+A guest is **not** a member, a `writer` or an administrator. A standard VFS, SQL or proc-tree command can accept kernel-admitted `tx.guest` writes while RLS, path ACLs and explicit admin checks still apply. A caller-provided `account`, role or display name is not a credential. Let a signed-in visitor hide their display name without treating that as anonymous admission. Start with one public topic and separate per-key, per-account and whole-log budgets; fact and content uploads share the budget. On the hosted Worker, the R2 transaction charges newly notarized guest facts and non-empty authenticated guest uploads. Retrying an already receipted fact does not consume another fact allowance. A ban stops future guest writes; a withdrawal refolds selected existing work and does not erase every cached copy.
 
 ## Choose who counts as a decider
 
