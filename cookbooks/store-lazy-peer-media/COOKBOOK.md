@@ -8,12 +8,12 @@ choices: ["Private or public media", "Who can decrypt the selected key group", "
 capabilities: []
 evidence: "explained"
 related: ["capture-reviewed-evidence", "choose-data-model"]
-sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.mjs", "tendriller:session/log-admission.mjs", "tendriller:scripts/test/lazy-media.test.mjs", "tendriller:session/private-publication.mjs", "tendriller:session/publication-blobs.mjs", "chronolog:packages/peer-session/src/content.ts", "chronolog:packages/materializer/src/std/programs/retention.mjs"]
+sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.mjs", "tendriller:session/log-admission.mjs", "tendriller:scripts/test/lazy-media.test.mjs", "tendriller:session/private-publication.mjs", "tendriller:session/publication-blobs.mjs", "chronolog:packages/peer-session/src/content.ts", "chronolog:packages/materializer/src/std/programs/retention.mjs", "tendriller:server/src/log-r2-store.ts"]
 ---
 
 # Keep attachments available across devices
 
-Put the compact content reference in your row or note. Keep the actual bytes as the page log's content and fetch them when someone opens the attachment. A put lands on this device at once and on the page's log service at the next sync, so an admitted browser does not need another device or an agent online to read it later. Private media is encrypted under the selected key group: reading it still needs that group's keys, and the log service holds only ciphertext.
+Put the compact content reference in your row or note. Keep the actual bytes as the page log's content and fetch them when someone opens the attachment. A put lands on this device at once and on the page's log service at the next sync, so an admitted browser does not need another device or an agent online to read it later. On Cloudflare the Worker commits log and content-store changes through an R2 manifest, so media availability does not depend on a live WebSocket room. Private media is encrypted under the selected key group: reading it still needs that group's keys, and the log service holds only ciphertext.
 
 ## Save and display media
 

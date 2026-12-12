@@ -8,7 +8,7 @@ choices: ["Local coding agent with git-remote-tendril or git-less MCP source too
 capabilities: []
 evidence: "explained"
 related: ["produce-pages-from-templates", "remix-and-snapshot-apps", "evolve-live-schema-and-reducers"]
-sources: ["tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:tools/cli/lib/sandbox-build.mjs"]
+sources: ["tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:tools/cli/lib/sandbox-build.mjs", "tendriller:session/log-public-reader.mjs"]
 ---
 
 # Develop self-hosted Tendrils with Git, two-way GitHub mirror, or MCP source tools
@@ -39,7 +39,7 @@ If `worker.mjs` is omitted, the declarative build generates the standard 1-line 
 ```sh
 git clone tendril://notes ./work/notes         # or: tendril source checkout notes ./work/notes
 # A public page (--access read or higher) also clones read-only without signing in: the helper
-# reads its page log as a visitor (from the latest checkpoint, verifying the sequencer's statements):
+# reads its page log as a visitor, verifying receipts after an eligible owner/admin checkpoint:
 # git clone tendril::https://abc.pages.tendriller.dev/ ./public-copy
 
 cd ./work/notes

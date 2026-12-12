@@ -8,7 +8,7 @@ choices: ["Follow Home's list or keep a page's own access only", "Cap what Home 
 capabilities: ["Chronolog application session", "Cross-log delegation views"]
 evidence: exercised
 related: ["upstream-templates-and-cross-log-updates", "coordinate-participants", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:session/log-home-delegation.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-page.mjs", "tendriller:server/src/home-delegation.ts", "tendriller:server/src/log-service.ts", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:scripts/test/home-delegation.test.mjs", "tendriller:server/test/home-delegation.public.test.ts", "tendriller:session/log-admission.mjs", "tendriller:server/src/teams.ts", "tendriller:server/src/team-roster.ts", "tendriller:scripts/bench/home-scale.mjs", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/verify/src/authority-delegation.property.test.ts", "tendriller:docs/WASM_OS_INTEGRATION.md"]
+sources: ["tendriller:session/log-home-delegation.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-page.mjs", "tendriller:server/src/home-delegation.ts", "tendriller:server/src/log-service.ts", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:scripts/test/home-delegation.test.mjs", "tendriller:server/test/home-delegation.public.test.ts", "tendriller:session/log-admission.mjs", "tendriller:server/src/teams.ts", "tendriller:server/src/team-roster.ts", "tendriller:scripts/bench/home-scale.mjs", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/verify/src/authority-delegation.property.test.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "chronolog:packages/peer-session/src/log-notary-signatures.ts"]
 ---
 
 # Teams and access through Home
@@ -88,9 +88,9 @@ await publishHomeDelegation(app, grants);                   // { set, removed } 
 ### An organization Home follows the host's roster
 
 A team's Home and its pages also follow the team's members, with or without a Home device. The host
-keeps one **team roster log** per team (`server/src/team-roster.ts`), next to Home's own log in the
-team Home's object and under the same sequencer. Its only member is an identity the host derives from
-a per-team secret it keeps there. Whenever the team's roster changes (a member joins through an
+keeps one **team roster log** per team (`server/src/team-roster.ts`), alongside Home's log on the same
+R2-backed service with Home's per-page notary key. Its only member is an identity
+the host derives from a separate per-team secret. Whenever the team's roster changes (a member joins through an
 invite, leaves or is removed, changes role or expiry, or the team or a member's account is deleted),
 the host publishes that log's delegation view, named `roster` (entries `account:<id>`), and moves the
 logs that follow it before the change returns:
@@ -142,7 +142,8 @@ await page.setDelegation('home', 'admin');                  // the cap; no stale
 `homeLog` is the page's route to its owner's Home log through the page's own host
 (`_tendril/log/home/*`). A team's page, or the team's Home itself, also imports the roster log's view
 under the alias `roster` through `_tendril/log/roster/*`, and delegates to it the same way. The page
-log verifies each cut against the source's sequencer signature and recomputes the view's root from the
+log verifies the source notary’s signature over the log, domain, view name, `cutTimeMs`
+and `viewRoot`. It recomputes that root from the
 changes the import carries (only what changed since the cut it holds, in several facts when a change is
 large); nobody, the host included, can hand it a list the source did not publish.
 
@@ -160,7 +161,7 @@ instead.
 
 ## Moving a page to Home's latest cut
 
-Any member may move a page to a later cut: it only relays what Home's sequencer signed.
+Any member may move a page to a later cut: it only relays the signed view cut, not a new grant of its own.
 
 - **The host.** A following page subscribes with its Home on the host. Right after Home
   publishes, the host moves each following page as that page's central-access keyring (a key

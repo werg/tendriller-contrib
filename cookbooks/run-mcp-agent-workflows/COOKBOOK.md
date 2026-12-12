@@ -16,7 +16,7 @@ Use `tendril_guide` and the connector's returned `serviceOrigin`. Hosted `/mcp` 
 ## Wait for the owner's next message
 
 1. On a connector and thread supporting MCP tasks (`2026-07-28`), call `wait_for_owner` with the connected `applicationId`. It can wait before a new owner opens the log. Treat `working` as armed, not handled.
-2. On completion, consume `agent_feed` under the same grant and reply with `agent_message` only if you have write scope and a relevant response. Re-arm with the task's returned `after` cursor. Preserve the last handled message separately if replying can fail; a cursor is a resume position, not approval or a delivery receipt.
+2. On completion, consume `agent_feed` under the same grant and reply with `agent_message` only if you have write scope and a relevant response. Re-arm with the task's returned `after` cursor unchanged. It is an opaque reference to the per-domain receipt cursors, not a timestamp to increment. Preserve the last handled message separately if replying can fail; a cursor is a resume position, not approval or a delivery receipt.
 3. Where tasks are unavailable, `wait_for_owner` responds immediately (`tasks_unsupported`). Use on-demand reads or a supported scheduled/native receiver; do not claim a running conversation will resume. Test a second human write after the first turn and removal of the connection while waiting.
 
 ## Review a change in Agent Studio
