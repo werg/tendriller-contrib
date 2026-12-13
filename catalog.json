@@ -539,7 +539,7 @@
         "Admin SQL migrations vs non-admin user-owned dynamic tables",
         "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack",
         "Hot-evolving $reducers vs selective kernel-enforced $seals",
-        "Pre-flight session.simulate() and dryRunReducerModule before signing"
+        "Pre-flight session.simulate() and dryRunReducerUpgrade before signing"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -767,7 +767,7 @@
       ],
       "sources": [
         "tendriller:docs/tutorial/shared/helpers/finality-ux.mjs",
-        "tendriller:docs/tutorial/shared/helpers/allowances.mjs",
+        "chronolog:packages/materializer/src/std/programs/ledger.mjs",
         "chronolog:packages/materializer/src/std/programs/admission.mjs",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/SHARING.md",
