@@ -113,12 +113,9 @@
         "build-local-hybrid-memory"
       ],
       "sources": [
-        "tendriller:docs/tutorial/shared/helpers/native-rust.mjs",
-        "tendriller:docs/tutorial/shared/helpers/native-build.mjs",
         "tendriller:docs/tutorial/shared/helpers/native-jets.mjs",
         "tendriller:docs/tutorial/shared/helpers/gui-runtime.mjs",
         "tendriller:docs/tutorial/shared/helpers/simulation-runtime.mjs",
-        "tendriller:docs/tutorial/shared/helpers/effect-runtime.mjs",
         "tendriller:docs/tutorial/shared/helpers/process-scheduler.mjs",
         "tendriller:docs/tutorial/shared/helpers/wasm-builder.mjs",
         "tendriller:docs/tutorial/shared/helpers/build-plan.mjs",
@@ -127,11 +124,12 @@
         "tendriller:docs/tutorial/templates/desktop/step-program.mjs",
         "tendriller:docs/tutorial/templates/desktop/gui-catalog.mjs",
         "tendriller:docs/tutorial/templates/desktop/app-frame.mjs",
-        "tendriller:docs/tutorial/shared/helpers/execution-provider.mjs",
         "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs",
         "tendriller:docs/tutorial/shared/helpers/topic-affinity.mjs",
         "tendriller:docs/tutorial/templates/desktop/setup.mjs",
         "tendriller:docs/tutorial/templates/desktop/domain.mjs",
+        "tendriller:docs/tutorial/templates/desktop/package-view.mjs",
+        "tendriller:docs/tutorial/shared/helpers/room-events.mjs",
         "tendriller:session/os-bridge.mjs",
         "tendriller:contract/view-protocol.mjs",
         "tendriller:scripts/test/desktop-domain.test.mjs",
@@ -631,7 +629,8 @@
         "build-with-wasm-os"
       ],
       "sources": [
-        "tendriller:docs/tutorial/shared/helpers/execution-provider.mjs",
+        "tendriller:docs/tutorial/templates/desktop/app-timeline.mjs",
+        "tendriller:docs/tutorial/templates/desktop/package-view.mjs",
         "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs",
         "tendriller:docs/tutorial/shared/helpers/topic-affinity.mjs",
         "tendriller:docs/PAGE_FORKS.md",
@@ -1036,7 +1035,7 @@
     {
       "id": "run-mcp-agent-workflows",
       "title": "Run MCP agent workflows with a review and wake boundary",
-      "summary": "Use a real grant, an owner-write task or an explicit fallback, and proposal-based Studio changes rather than giving an agent publication rights.",
+      "summary": "Use a real grant, an owner-write task or an explicit fallback, and previewed writes reviewed by an authorized publisher rather than giving an agent publication rights.",
       "group": "Coordinate participants",
       "choices": [
         "Hosted MCP with opt-in or a blind native participant",
@@ -1053,14 +1052,12 @@
         "tendriller:docs/CONVERSATION_DELIVERY.md",
         "tendriller:server/test/integration-oauth.public.test.ts",
         "tendriller:tools/cli/lib/studio-tools.mjs",
-        "tendriller:docs/tutorial/templates/desktop/agent-studio.mjs",
-        "tendriller:server/src/mcp-wait.ts",
-        "tendriller-contrib:cookbooks/run-mcp-agent-workflows/checks/studio-proposal.check.mjs"
+        "tendriller:server/src/mcp-wait.ts"
       ],
       "path": "cookbooks/run-mcp-agent-workflows/COOKBOOK.md",
-      "runnable": true,
+      "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-mcp-agent-workflows/COOKBOOK.md. Use a real grant, an owner-write task or an explicit fallback, and proposal-based Studio changes rather than giving an agent publication rights. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-mcp-agent-workflows/COOKBOOK.md. Use a real grant, an owner-write task or an explicit fallback, and previewed writes reviewed by an authorized publisher rather than giving an agent publication rights. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "seal-rules-and-enforce-invariants",

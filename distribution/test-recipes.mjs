@@ -22,7 +22,7 @@ const cases = {
   'build-with-wasm-os': ['desktopOs'],
   'fork-workspaces-and-processes': ['desktopForks', 'forkWorker', 'forkBounds', 'forkFamily'],
   'govern-guests-and-derivations': ['guestWrites', 'guestProofs'],
-  'run-mcp-agent-workflows': ['mcpServer', 'studioVfs', 'studioProposal'],
+  'run-mcp-agent-workflows': ['mcpServer', 'studioVfs'],
 };
 // Selected cases exclude upstream unit doubles where an integration case tests the live boundary.
 const suites = {
@@ -43,7 +43,6 @@ const suites = {
   guestProofs: { chronolog: true, files: ['packages/peer-session/src/log-guest-writes.test.ts', 'packages/verify/src/guest-write-budget.test.ts', 'packages/verify/src/derivation-deciders.test.ts'] },
   mcpServer: { worker: true, files: ['server/test/integration-oauth.public.test.ts'] },
   studioVfs: { files: ['tools/cli/test/studio-tools.test.mjs'], pattern: 'against a real chronolog/vfs reducer' },
-  studioProposal: { files: ['cookbooks/run-mcp-agent-workflows/checks/studio-proposal.check.mjs'], contrib: true },
 };
 
 const selection = positionals.length === 0 ? Object.keys(cases) : positionals;
