@@ -204,8 +204,10 @@ wires that to `inspectUpstream`:
   only for a same-host upstream (its own home-bundle manifest, or a public
   page on the same host); other upstreams produce none, so rely on a check at
   open or the poll. A hint carries `latestRev`, `commitSha`, `treeRoot`,
-  `bundleHash` and `version`, and a session may also deliver `upstream_hint`
-  extension messages. All are wake-ups only.
+  `bundleHash` and `version`. The host caches the latest hint per watch (Home's
+  overview reads it too) and no longer pushes hints to open pages, so a page
+  learns of one when it reads `hints` on attach or at its next check. Hints are
+  wake-ups only.
 - **Paranoid:** `poll` (every 5 minutes by default, `pollIntervalMs`). The host
   rejects watches (`403 paranoid_mode_no_host_watches`), `hints` answers
   `paranoid: true` with nothing, and the client checks the upstream directly.
