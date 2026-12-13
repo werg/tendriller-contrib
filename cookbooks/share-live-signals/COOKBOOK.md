@@ -8,7 +8,7 @@ choices: ["Live signal or durable event", "Every transient message or latest val
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "present-live-measurements", "run-a-peer-application"]
-sources: ["chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/signals/src/index.ts", "tendriller:server/src/notary-signals.ts", "tendriller:server/src/notary-log.ts"]
+sources: ["chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/signals/src/index.ts", "tendriller:server/src/notary-signals.ts", "tendriller:server/src/notary-log.ts", "tendriller:docs/APPLICATION_SIGNALS.md", "tendriller:docs/PEER_CONNECTIONS.md"]
 ---
 
 # Share live signals without recording history
@@ -21,13 +21,13 @@ observation disappears.
 
 The public signal channel is independent of durable application storage. Tendriller
 pages and native participants use the same owned Chronolog session's `signals`
-port, with its authenticated peer transport and topic policy. The browser runtime
-exposes that explicitly installed port through `tendril.signals`. Installation is
-independent of durable application readiness: `available` reports installation,
-not connectivity or delivery, and an unconfigured send fails immediately.
-Signal-only applications do not need to open a SQL database. The host handles
-control, publication and introductions; it does not supply a separate live-data
-channel through the page's control socket.
+port and its topic policy. The browser runtime exposes that explicitly installed
+port through `tendril.signals`. Installation is independent of durable
+application readiness: `available` reports installation, not connectivity or
+delivery, and an unconfigured send fails immediately. Signal-only applications do
+not need to open a SQL database. The host keeps no peer directory, introduction
+or invitation service and no separate packet relay; a page's signals travel
+through its log service, described below.
 
 Each authenticated signal uses the current ML-DSA-65 signing contract. Budget
 for its 1,952-byte signer and 3,309-byte signature as well as payload bytes;
@@ -55,20 +55,25 @@ after the newest value has been consumed. Give independent runs distinct
 `streamId` values and select `streams` in the subscription: selection happens
 before coalescing. A payload's `runId` alone cannot establish this identity.
 
-The default peer signal policy reaches connected neighbors. A bootstrap may
-explicitly select bounded application delivery for multi-hop peers; that policy
-does not change the channel into a durable log. The
-[multi-participant reference](../coordinate-participants/COOKBOOK.md) uses one
-such stream per agent run for disposable progress, and keeps the durable result
-in the page log.
+On a page log, a device signs each frame and sends it to the page's log
+service, which relays it over the `_tendril/log/signals` WebSocket to the other
+members listening on the page (`session.signals.delivery` is `'relay'`). On a
+private log the frame is sealed under the page's key group, so the service relays
+ciphertext. On hosted pages that relay is an ephemeral Durable Object room that
+keeps recent signals in memory for at most two minutes and never stores them.
+Its socket cursor is only for live delivery; use the Worker's R2-backed log for
+facts that must survive a room restart. A topic is not a read grant: every member
+listening on the page can see its signals, and `to` (a device key) addresses one
+member. The [multi-participant reference](../coordinate-participants/COOKBOOK.md)
+uses one stream per agent run for disposable progress, and keeps the durable
+result in the page log.
 
-On hosted pages the log service relays signals through an ephemeral Durable Object
-room. Its socket cursor is only for live delivery; use the Worker's R2-backed log
-for facts that must survive a room restart. Media and custom `app:*`
-streams can instead go over a direct WebRTC link between two members, which both
-ask for (`attachment.rtc.connect(peerKey)` in a browser, `owner.rtc` in a native
-agent); its rendezvous is ML-DSA-65 signed and nonce-bound and is carried over the
-log's signals.
+Signals and facts do not travel over direct links today. Media and custom
+`app:*` streams can go over a direct WebRTC link between two members
+(Chronolog's `connectLogPeer`), which both ask for (`attachment.rtc.connect(peerKey)`
+in a browser, `owner.rtc` in a native agent); its rendezvous is ML-DSA-65 signed
+and nonce-bound and is carried over the log's signals. A member without a link
+stays on the log service, which carries its signals but no media.
 
 For chunked previews, a missing chunk means the preview is incomplete. Include a
 stream/request ID and chunk index, detect gaps, and replace the preview from the
@@ -199,12 +204,10 @@ and install that archive into the consuming application. Construct
 can create a fresh standalone identity. Keeping an identity across restarts is
 an explicit application choice.
 
-The application session owns routes for browser and native participants.
-Applications attach a transport with `session.connectPeer(...)`; the same owned
-session carries commands, replication, content and live signals according to the
-participant's verified permissions. A control host has a separate transport
-policy and does not receive live typing or progress frames.
-Expired frames and valid signed frames denied by current writer/topic policy
+The application session owns routes for browser and native participants. On a
+Tendriller page that route is the page's log service, which relays signal frames
+it cannot read on a private log; there is no second peer route for signals or
+facts. Expired frames and valid signed frames denied by current writer/topic policy
 are dropped without closing a still-authorized reader's durable peer connection.
 Reader admission is checked separately; invalid signatures, malformed frames
 and physical failures still end the owning session.
@@ -316,7 +319,7 @@ nor a permission. The session or standalone channel establishes the sender throu
 a verified signature and enforces its topic policy, session/sequence bounds and
 expiry. A payload cannot replace that identity.
 The transport must provide the required confidentiality and connection access.
-Do not assume a signed signal is encrypted or a successful introduction grants
+Do not assume a signed signal is encrypted or that a direct link grants
 permission to read a database.
 
 In a governed Chronolog group, a signal-only writer grant explicitly declares
@@ -326,12 +329,9 @@ peer link independently requires reader admission; a standalone channel
 instead uses its own configured authorization. No membership or
 schema administration role is required to send live information.
 
-The peer RTC adapter uses an independent unordered live channel, separate from
-reliable history and detached-body transfer. Both channels share one authenticated
-connection but have separate queues. Saturated history credit cannot hold a
-progress update behind a large replay. A congested live send rejects; a slow live
-receiver may drop queued datagrams. Network bandwidth is still shared, so no
-latency or guaranteed delivery is implied. There is no reconnect outbox or
+The log service refuses a payload larger than 64 KiB (`SIGNAL_TOO_LARGE`). A
+resolved send means the service took the frame, not that a member received it.
+No latency or guaranteed delivery is implied. There is no reconnect outbox or
 fallback that turns a signal into a durable frame.
 
 Choose a TTL from the actual interaction: a few seconds can suit typing while a
@@ -391,7 +391,7 @@ ephemeral typing with retained messages through the same session API.
 
 | Scenario | Expected observation |
 | --- | --- |
-| Send signals while the host is unavailable | An established authorized signal path still works without new durable records. |
+| Send signals while the page's log service is unreachable | The send fails or reaches no one; local work and durable writes continue, and no signal is queued for later. |
 | Stop sending without a goodbye packet | The UI expires the sender's indication on time. |
 | Two senders type; one stops or expires first | Only that sender's indication disappears. |
 | End or abort the subscription | The live view clears and no timer repaints it. |
@@ -401,7 +401,7 @@ ephemeral typing with retained messages through the same session API.
 | Retry after reconnect | Only fresh live observations are sent; no old signal outbox replays. |
 | A sender lacks topic authorization | Delivery fails; connection access or another topic grant does not widen its rights. |
 | A signed, authorized frame exceeds clock tolerance or expires | The receiver counts and drops it; a reliable command/read on that connection still works. |
-| Diagnostic counters are absent or a link carries relayed authors | Absence remains unknown; link counts do not become an invented author clock offset. |
+| Diagnostic counters are absent for relayed signals | Absence remains unknown; it does not become an invented author clock offset. |
 
 These are adaptation checks. The standalone and integrated channel tests belong
 to Chronolog.

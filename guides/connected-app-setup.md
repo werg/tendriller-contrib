@@ -208,11 +208,11 @@ guide does not establish deployment.
 ### Run the workspace agent when the chosen route needs it
 
 `npm run agent` (`tendril agent run`) is the workspace's one optional long-running
-native session owner. It keeps one control-only hub connection for setup notices,
-discovery, invitations and WebRTC rendezvous (and the optional assistant adapter
-stream) of every granted page, and opens one Chronolog session per page it has
+native session owner. It keeps one control-only hub connection for the setup
+notices of every granted page (`setup/watch`; the host has no discovery,
+invitation or rendezvous stream), and opens one Chronolog session per page it has
 been provisioned for, each with its own log store (`.tendriller/pages/<page-id>/log.sqlite`) signed by the shared key.
-Application sync data keeps direct per-page connections. Other commands are short
+Each page session syncs with that page's own log service, never through the hub. Other commands are short
 invocations that attach to it: `tendril --page <slug> <command>`. Start it for a native receive
 route when the installed release requires it. Other receive routes may not
 need it. Browser Save, reload and offline work never need it. A separate assistant worker or
@@ -418,6 +418,6 @@ sibling clients; stopping the program closes every page owner. Optional event
 forwarding is an explicit reviewed choice, separate from ordinary queries and
 commands. It creates neither a subscription nor a future chat turn.
 
-## Keep application traffic direct when possible
+## Route application traffic through the page log
 
-Use the selected host's `/docs/PEER_CONNECTIONS.md` and the maintained native and browser owner helpers. They share one direct-first policy and automatic encrypted relay fallback. Native RTC is part of the standard session package; browser RTC runs in an attached page with the protocol owner retained in its Worker. Do not add a second discovery/retry loop or silently disable the direct opener. Verify real traffic and actual direct traffic; retain relay fallback for devices or networks that cannot connect directly. Qualify this protocol against the exact release graph.
+Use the selected host's `/docs/PEER_CONNECTIONS.md` and the maintained native and browser owner helpers. Facts and live signals go through the page's log service; no device relays facts for another, and the host keeps no peer directory, invitation service or packet relay. A direct link (Chronolog's `connectLogPeer`, kept per member by `createLogPeerLinks` from `@tendriller/core/log-peers`) carries only media tracks and custom `app:*` streams between two members who both ask for it. Native RTC is part of the standard session package; browser RTC runs in an attached page with the protocol owner retained in its Worker. Do not add a discovery or retry loop of your own. `POST _tendril/peers/ice` is the host's one ICE source. A selected `direct` or `relay` state is diagnostic metadata, not evidence that bytes moved; verify actual transfer, and qualify this protocol against the exact release graph.

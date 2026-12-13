@@ -1124,7 +1124,9 @@
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:packages/signals/src/index.ts",
         "tendriller:server/src/notary-signals.ts",
-        "tendriller:server/src/notary-log.ts"
+        "tendriller:server/src/notary-log.ts",
+        "tendriller:docs/APPLICATION_SIGNALS.md",
+        "tendriller:docs/PEER_CONNECTIONS.md"
       ],
       "path": "cookbooks/share-live-signals/COOKBOOK.md",
       "runnable": true,

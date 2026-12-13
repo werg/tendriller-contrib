@@ -4,7 +4,7 @@ A local-first, end-to-end encrypted AI knowledge base and memory store powered b
 
 ## What it demonstrates
 
-- **Zero external vector database:** Both `memories_fts` (`fts5`) and `memories_vec` (`vec0(embedding float[64])`) live directly inside Merkle-paged 4 KiB CAS pages synced peer-to-peer across browsers, local agents, and opt-in Hosted MCP.
+- **Zero external vector database:** Both `memories_fts` (`fts5`) and `memories_vec` (`vec0(embedding float[64])`) live directly inside Merkle-paged 4 KiB CAS pages synced through the page's log service across browsers, local agents, and opt-in Hosted MCP.
 - **100% offline hybrid search:** Built-in deterministic local feature-hashing embeddings (`embedTextLocal`) + Reciprocal Rank Fusion (RRF) combine BM25 lexical hits and vector nearest neighbors with zero API keys.
 - **Pluggable agent embeddings:** An online local or hosted MCP agent can enrich any note with higher-quality embeddings via `upsertEmbedding`.
 - **Write RLS:** Only the author (or explicitly granted peers in `memory_grants`) can update or delete a memory row.
