@@ -57,7 +57,12 @@ Agent accounts (`agent:<id>`) and hosted MCP accounts (`mcp:<grant>`) join
 through the same attestation path.
 
 Template builds use `compactWorker: true` to put the worker module graph in
-one download. The document keeps lazy chunks by default. Desktop opts into `compactPage: true` in `defineStandardBuild` because nearly all of its modules load at startup. This adds the remaining lazy JavaScript to the first response. App documents and Wasm assets still load separately. Check `workerModules` in
+one download. Desktop opts into `sharedRuntime: true` in `defineStandardBuild`
+instead, so its worker and the deferred session module can reuse
+content-addressed chunks (`sharedRuntime` cannot be combined with
+`compactPage`). Keep independent controls and local apps in the first module.
+Wait for a non-provisional view before enabling shared actions. Previous window
+labels are navigation hints only. Check `workerModules` in
 `tendriller-boot.json` when diagnosing a slow cold start. Keep topics that
 must commit together in the same domain, including topics bound after the
 first open. Existing bindings keep their original domain.
@@ -75,10 +80,9 @@ machines passes `derive: 'submitters'` to `servePageWorker` so each tab runs
 and signs the commands it submits while taking other submitters' signed results
 (and re-running unclaimed or disputed ones). A cold builtin or CAS fault is retryable; it is not a reducer rejection. An authenticated
 reconnect does not promote a visitor’s scratchpad or sign any shared intent. See
-[Private Sandbox and named forks](../fork-workspaces-and-processes/COOKBOOK.md). For a page whose
-programs use SQL, the host names `chronolog:sqlite` in the boot answer and
-the entry document preloads the build's content-hashed `sqlite-cas-<hash>.wasm`,
-so it loads beside the boot. A page without SQL never fetches it. While a fold
+[Private Sandbox and named forks](../fork-workspaces-and-processes/COOKBOOK.md). A log with SQL bindings can suggest a worker prefetch.
+Pass `prefetch: false` to `servePageWorker` to load only on demand.
+While a fold
 waits on one (the page's state stops at that fact until it is ready), the
 page shows "Preparing SQL…" or "Loading the Linux machine · 34 of 52 MB" at
 the top. If the download failed, it shows "Try again" (`builtins.retry`). A
@@ -162,6 +166,8 @@ and say who holds it in `tendril.json` `groups`.
 
 ## Sync: pushed notices, with a timer behind them
 
+A write can arrive before the notary can finalize it. Follow the signed operation with `finalized()` while showing the local result. Check the original ID again after an interruption. Repeated local inspections alone cannot advance the replica.
+
 By default a session syncs every 2 seconds. When the page's `signals` WebSocket
 (`chronolog-log-signals.v1`, receive-only) is up, the host pushes a `$log` change
 notice and the session syncs on it instead. A session that is still waiting
@@ -180,10 +186,13 @@ agent, even for a private page. Consider whether that timing reveals activity
 you want to keep private. Automatic wakes are opt-in.
 
 Test with a disconnected agent. Let a deadline pass, reconnect, and inspect the
-settled checkpoint and inbox. The agent synchronizes and checks whether the
-process still needs an input or timeout before signing a step. Repeating the
-wake should leave the consumed step unchanged. Keep private work off public
-compute pools and build mirrors.
+settled checkpoint and the process state. The agent synchronizes and checks
+whether the process still needs an input or timeout before signing a step.
+Repeating the wake should leave the consumed step unchanged. Timer steps run
+only for the exact `pageId:topic:pid` triples listed in `TENDRIL_PROC_TIMERS`.
+The Desktop template's own agent program only admits devices; it starts no
+process driver, compute provider or build server, and each browser runs its own
+operations.
 
 ## Open from the device, whatever the network does
 
