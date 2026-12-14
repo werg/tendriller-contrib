@@ -8,7 +8,7 @@ choices: ["Open history vs scheduled checkpoints vs on-log source settlement con
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
-sources: ["tendriller:docs/tutorial/shared/helpers/finality-ux.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/peer-session/src/consensus-driver.ts", "chronolog:packages/peer-session/src/consensus-config.ts", "chronolog:packages/authority/src/settlement.ts", "chronolog:packages/peer-session/src/settled-view.ts", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:packages/peer-session/src/effects-program.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:packages/kernel/src/consensus-state.ts", "chronolog:packages/peer-session/src/log-notary-signatures.ts", "chronolog:packages/peer-session/src/log-notary.test.ts"]
+sources: ["tendriller:docs/tutorial/shared/ui/finality.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/peer-session/src/consensus-driver.ts", "chronolog:packages/peer-session/src/consensus-config.ts", "chronolog:packages/authority/src/settlement.ts", "chronolog:packages/peer-session/src/settled-view.ts", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:packages/peer-session/src/effects-program.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:packages/kernel/src/consensus-state.ts", "chronolog:packages/peer-session/src/log-notary-signatures.ts", "chronolog:packages/peer-session/src/log-notary.test.ts"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline
@@ -307,12 +307,14 @@ admission frontier the page agreed on (`$admission.schedule`) lets archived byte
 
 ## Show each operation's status calmly
 
-`session.admission.opStatus(opId)` returns one of five values. The starter's
-`describeOpSettlement(session, opId)` (`shared/helpers/finality-ux.mjs`) maps them to UI copy:
+`session.admission.opStatus(opId)` returns one of five values. Label them with the
+one finality vocabulary the page chat also uses: the starter's `FINALITY`,
+`finalityOf(status, inspection)` and `mountFinality(container, state)`
+(`@tendriller/kit/ui/finality`) cover an operation's status from saving to settled:
 
 | Status | Meaning | Suggested label |
 | --- | --- | --- |
-| `local` | Authored and stored on this device only. | Saved locally |
+| `local` | Authored and stored on this device only. | Saved here |
 | `synced` | Retained by another peer; not yet behind a closed frontier. | Pending confirmation |
 | `finalized` | Included by verified checkpoint evidence. | Confirmed |
 | `excluded` | Authored before a closed frontier but not included in it. | Needs attention |
