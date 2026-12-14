@@ -56,8 +56,12 @@ than implementing sync against those routes yourself.
 Agent accounts (`agent:<id>`) and hosted MCP accounts (`mcp:<grant>`) join
 through the same attestation path.
 
-Template builds use `compactWorker: true` to put the worker module graph in
-one download. The document keeps lazy chunks by default. Desktop opts into `compactPage: true` in `defineStandardBuild` because nearly all of its modules load at startup. This adds the remaining lazy JavaScript to the first response. App documents and Wasm assets still load separately. Check `workerModules` in
+Template builds normally bundle the worker separately. Desktop opts into
+`sharedRuntime: true` in `defineStandardBuild` so its worker and the deferred
+session module can reuse content-addressed chunks. Keep independent controls
+and local apps in the first module. Wait for a non-provisional view before
+enabling shared actions. Previous window labels are navigation hints only.
+Check `workerModules` in
 `tendriller-boot.json` when diagnosing a slow cold start. Keep topics that
 must commit together in the same domain, including topics bound after the
 first open. Existing bindings keep their original domain.
@@ -75,10 +79,9 @@ machines passes `derive: 'submitters'` to `servePageWorker` so each tab runs
 and signs the commands it submits while taking other submitters' signed results
 (and re-running unclaimed or disputed ones). A cold builtin or CAS fault is retryable; it is not a reducer rejection. An authenticated
 reconnect does not promote a visitor’s scratchpad or sign any shared intent. See
-[Private Sandbox and named forks](../fork-workspaces-and-processes/COOKBOOK.md). For a page whose
-programs use SQL, the host names `chronolog:sqlite` in the boot answer and
-the entry document preloads the build's content-hashed `sqlite-cas-<hash>.wasm`,
-so it loads beside the boot. A page without SQL never fetches it. While a fold
+[Private Sandbox and named forks](../fork-workspaces-and-processes/COOKBOOK.md). A log with SQL bindings can suggest a worker prefetch.
+Pass `prefetch: false` to `servePageWorker` to load only on demand.
+While a fold
 waits on one (the page's state stops at that fact until it is ready), the
 page shows "Preparing SQL…" or "Loading the Linux machine · 34 of 52 MB" at
 the top. If the download failed, it shows "Try again" (`builtins.retry`). A
@@ -161,6 +164,9 @@ topics in their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md
 and say who holds it in `tendril.json` `groups`.
 
 ## Sync: pushed notices, with a timer behind them
+
+A write can arrive before the notary can finalize it. Follow the signed operation with `finalized()` while showing the local result. Check the original ID again after an interruption. Repeated local inspections alone cannot advance the replica. The standard browser worker groups notice-keyed public pulls in one-second intervals so a quiet room can fetch a fresh watermark even if the last notice has not changed.
+
 
 By default a session syncs every 2 seconds. When the page's `signals` WebSocket
 (`chronolog-log-signals.v1`, receive-only) is up, the host pushes a `$log` change

@@ -85,9 +85,9 @@ const banner = mountUpstreamUpdateBanner(bannerSlot, {
   pageBaseUrl: location.href,
   slug: 'my-app',
   paranoid: Boolean(admissionState?.paranoid),
-  onAskAgent: async ({ cliCmd, versionLabel }) => {
-    // Hand the maintainer the merge command through the page's own request channel.
-  },
+  // ask: true (default) opens the page chat with the update attached as the message's context
+  // ({ label, data: { versionLabel, command, previewBranch } }); false hides the button;
+  // a function ({ label, data, cliCmd, versionLabel }) => … routes it through your own channel.
 });
 ```
 
@@ -102,8 +102,8 @@ const banner = mountUpstreamUpdateBanner(bannerSlot, {
     the log settles it. A release published this way carries no provenance claim.
   - A private page seals the files as its key group's private content
     (`privatePub.publish`); only group members read that release record.
-- **Diverged.** **Ask agent to prepare update** (or copying a plain request to the
-  maintainer) hands off to a 3-way Git merge.
+- **Diverged.** **Ask agent to prepare update** opens the page chat about the update
+  (or copying a plain request to the maintainer) and hands off to a 3-way Git merge.
 - **Manual pin.** Under developer settings the owner can paste the manifest's
   SHA-256, obtained independently, to verify and apply an unpinned upstream.
 

@@ -11,6 +11,8 @@ sources: ["tendriller:docs/tutorial/shared/helpers/execution-provider.mjs", "ten
 
 # Fork a workspace, split an app, or try it privately
 
+Run `npm run test:desktop-peers -- direct life calc` in Tendriller after building the archives to check that leaving live preview preserves shared saves and reconnecting restores the canvas. A quiet cursor expires even while the canvas is idle.
+
 | Choice | Boundary | What is retained |
 | --- | --- | --- |
 | **Remix Workspace / Named Forks Gallery** | Another page, with its own log, access and storage | Existing public state when requested, or clean app/source. Listing (`announce`) and public readability (`publicRead`) are separate choices. |
@@ -41,3 +43,5 @@ For installed Wasm applications, **Fork** pins the original build and committed 
 
 From a checkout with the pinned sibling dependencies installed, run
 `npm run test:recipes -- fork-workspaces-and-processes`. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes) for the exact coverage and prerequisites.
+
+For a new interactive Desktop window, `roomProcessPermissions` includes guests in input and computation when admission allows them to write the process topic. Signal and fork access stay separate. A private window keeps its source rules unless explicitly shared with the room. Previously spawned processes retain their recorded permissions.
