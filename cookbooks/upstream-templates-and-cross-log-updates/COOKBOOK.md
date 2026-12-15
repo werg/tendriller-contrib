@@ -22,6 +22,8 @@ device to check sooner.
 
 Read `releaseChannel.active` in `tendril broadcasts` for signed advisories. A notice can prompt inspection. Publishing still requires the verified template and its file checks.
 
+The distribution channel signs the workspace kit as `shell/tendriller-kit/universal`. This does not authorize an application template. Verify its template entry separately.
+
 ## What an upstream is today
 
 A page records its upstream in `tendril.json` (`name`, `kind`, `url`, `branch`,
