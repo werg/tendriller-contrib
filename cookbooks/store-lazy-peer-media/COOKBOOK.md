@@ -3,7 +3,7 @@ id: "store-lazy-peer-media"
 title: "Keep attachments available across devices"
 summary: "Store compact references in the log, keep the bytes as the page log's content, and fetch verified media only when someone opens it."
 group: "Collect evidence"
-tags: ["media", "content", "p2p", "blobs", "publications"]
+tags: ["media", "content", "blobs", "publications"]
 choices: ["Private or public media", "Who can decrypt the selected key group", "Deduplication or randomized encryption", "Pin on this device or fetch on open"]
 capabilities: []
 evidence: "explained"

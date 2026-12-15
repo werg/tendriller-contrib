@@ -49,16 +49,17 @@ attribution and third-party notices; do not infer or grant a new license.
 
 An agent observes changes and reads coherent events through its owned Chronolog
 application session, using the same contract as browser and native peers. The
-session owns the operation journal, retained history and peer connections. A
+session owns the operation journal, retained history and its log-service link. A
 receiver adapter may turn a pending-work notice into a wake for the intended
 conversation; cookbooks must explain that receiver and keep delivered and
 handled checkpoints separate.
 
 Tendriller hosts the page and supplies explicit lifecycle operations,
-publication, discovery and invitations. Facts reach the host over one Chronolog
-HTTP sync-v3 link per session: public control facts and opaque encrypted
-mailbox envelopes. Ordinary application events and live signals travel through
-the peer session. Agent wake adapters consume that session without adding another
+publication and the page's log service. Every write is a signed fact that the
+device stores, folds provisionally and sends to the log service, which
+timestamps it. Devices can also exchange facts, live signals and presence over
+Chronolog’s direct peer links. The log service remains the durable record and
+catch-up path for devices without a link. Agent wake adapters consume that session without adding another
 application event log, cursor HTTP service or WebSocket command protocol.
 
 The host stays blind on every path except opt-in hosted MCP. Hosted MCP is

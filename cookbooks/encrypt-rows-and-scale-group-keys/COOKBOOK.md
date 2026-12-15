@@ -8,7 +8,7 @@ choices: ["Separate private log vs envelope key group vs private group row boxes
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "seal-rules-and-enforce-invariants"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/log-groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:packages/peer-session/src/group-policy.ts", "chronolog:packages/peer-session/src/topic-names.ts", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/programs/groups.mjs", "chronolog:packages/peer-session/src/key-groups.test.ts", "chronolog:packages/peer-session/src/lockbox-set.ts", "chronolog:packages/peer-session/src/large-groups.test.ts", "chronolog:docs/PERFORMANCE.md", "chronolog:docs/SHARING.md"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/log-groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/programs/groups.mjs", "chronolog:docs/PERFORMANCE.md", "chronolog:docs/VERIFIED_SHARING.md", "chronolog:packages/peer-session/src/wrap-keys.ts"]
 ---
 
 # Encrypt topics and rows with key groups, and scale group rotation

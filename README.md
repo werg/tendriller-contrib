@@ -1,6 +1,6 @@
 # Tendriller cookbooks
 
-Practical guides for building local-first, offline-capable web apps with Tendriller and Chronolog — from encrypted AI memory and live schema evolution to zero-login public pages, M-of-N multisig, lazy P2P media, portable blueprints, and multi-agent workspaces.
+Practical guides for building local-first, offline-capable web apps with Tendriller and Chronolog — from encrypted AI memory and live schema evolution to zero-login public pages, M-of-N multisig, lazy media, portable blueprints, and multi-agent workspaces.
 
 Find an approach for what you want to build, understand the consequential choices,
 and adapt it to the person and task. This collection contributes reasoning—not a
@@ -14,7 +14,7 @@ component library, complete starter catalog, or application schema.
 - **[Seal immutable rules, enforce topic invariants, and preview edits with `simulate()`](cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md)** — `defineReducer`, `ctx.can()`/`ctx.reject()`, `$admission.verify()`, kernel-enforced monotonic `$seals`, `session.simulate()`, and WebAuthn P-256 (`crypto@5`).
 - **[Encrypt topics and rows with key groups](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md)** — envelope key groups bound to topics, private-group row boxes enforced by `groupBoxPolicy`, `session.sealFor()`, pure PQ ML-KEM-768, anonymous padded envelopes, O(log N) Key-Tagged TreeKEM and per-partition roots.
 - **[Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md)** — height-stratified settlement contracts, governed/timed takeover with monotonic recovery fences and committee finality protection, exact committed dependency `links`, multi-log joint facts (admission-atomic, coupled fold, deterministic 2PC) and sagas, plus offline allowances.
-- **[Store rich media lazily over P2P without bloating host storage](cookbooks/store-lazy-peer-media/COOKBOOK.md)** — streaming encrypted/public blobs, LRU cache pinning, agent auto-pinning, and Service Worker P2P recovery of pruned releases.
+- **[Keep attachments available across devices](cookbooks/store-lazy-peer-media/COOKBOOK.md)** — compact references in the log, encrypted or public bytes as the page log's content, pinning on a device, and verified fetch when someone opens the attachment.
 - **[Evolve SQL schemas and ES Module reducers live](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md)** — dry-run and hot-publish reducers, atomic in-app `upgrade(topic, newProgramHash, migrationInput)` + `verify(before, after)`, `@chronolog/pack` packages and DDL migrations without redeploying, stay inside deterministic fuel, then seal finished rules with `$seals`.
 - **[Build a shared Wasm OS workspace](cookbooks/build-with-wasm-os/COOKBOOK.md)** — run shell tools and resumable processes, check native VFS ACLs, use signed Mail and Sudo, and query shared SQLite with FTS5.
 - **[Fork a workspace, split an app, or try it privately](cookbooks/fork-workspaces-and-processes/COOKBOOK.md)** — choose a named page copy, O(1) checkpoint root sharing, or a local scratchpad that cannot publish.
@@ -192,7 +192,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 ### Coordinate participants
 
-- [Run MCP agent workflows with a review and wake boundary](cookbooks/run-mcp-agent-workflows/COOKBOOK.md) *(runnable snippets)* — Use a real grant, an owner-write task or an explicit fallback, and proposal-based Studio changes rather than giving an agent publication rights.
+- [Run MCP agent workflows with a review and wake boundary](cookbooks/run-mcp-agent-workflows/COOKBOOK.md) — Use a real grant, an owner-write task or an explicit fallback, and previewed writes reviewed by an authorized publisher rather than giving an agent publication rights.
 - [Teams, directory URLs, and access through Home](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md) — Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. Removals reach pages before the removal request returns, the host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.
 
 ### Coordinate people and tools

@@ -13,7 +13,7 @@ sources: ["tendriller:docs/STATE_MODELS.md"]
 
 # Build local-first encrypted AI memory and hybrid search
 
-With Chronolog's `chronolog-db` (`sqlite-cas.wasm` compiled with both **FTS5** and **`sqlite-vec`**), an application or AI assistant does not need a hosted vector database or separate search cluster. Full-text indexes (`CREATE VIRTUAL TABLE ... USING fts5(...)`) and vector indexes (`CREATE VIRTUAL TABLE ... USING vec0(embedding float[D])`) live inside the exact same encrypted, 4 KiB Merkle-paged CAS database that syncs peer-to-peer across browsers, local agents, and opt-in Hosted MCP.
+With Chronolog's `chronolog-db` (`sqlite-cas.wasm` compiled with both **FTS5** and **`sqlite-vec`**), an application or AI assistant does not need a hosted vector database or separate search cluster. Full-text indexes (`CREATE VIRTUAL TABLE ... USING fts5(...)`) and vector indexes (`CREATE VIRTUAL TABLE ... USING vec0(embedding float[D])`) live inside the exact same encrypted, 4 KiB Merkle-paged CAS database that browsers, local agents and opt-in Hosted MCP sync through the page's log service and replay to the same state.
 
 ## Choose an embedding strategy honestly
 

@@ -53,8 +53,9 @@
         "tendriller:server/src/notary-log.ts",
         "tendriller:server/src/log-r2-store.ts",
         "tendriller:server/src/do-quotas.ts",
-        "chronolog:packages/peer-session/src/log-notary-signatures.ts",
-        "chronolog:packages/peer-session/src/log-session-checkpoints.ts"
+        "chronolog:packages/peer-session/src/log-session-checkpoints.ts",
+        "chronolog:packages/peer-session/src/log-anchors.ts",
+        "chronolog:packages/peer-session/src/log-session-sync.ts"
       ],
       "related": [
         "encrypt-rows-and-scale-group-keys",
@@ -113,12 +114,9 @@
         "build-local-hybrid-memory"
       ],
       "sources": [
-        "tendriller:docs/tutorial/shared/helpers/native-rust.mjs",
-        "tendriller:docs/tutorial/shared/helpers/native-build.mjs",
         "tendriller:docs/tutorial/shared/helpers/native-jets.mjs",
         "tendriller:docs/tutorial/shared/helpers/gui-runtime.mjs",
         "tendriller:docs/tutorial/shared/helpers/simulation-runtime.mjs",
-        "tendriller:docs/tutorial/shared/helpers/effect-runtime.mjs",
         "tendriller:docs/tutorial/shared/helpers/process-scheduler.mjs",
         "tendriller:docs/tutorial/shared/helpers/wasm-builder.mjs",
         "tendriller:docs/tutorial/shared/helpers/build-plan.mjs",
@@ -127,16 +125,16 @@
         "tendriller:docs/tutorial/templates/desktop/step-program.mjs",
         "tendriller:docs/tutorial/templates/desktop/gui-catalog.mjs",
         "tendriller:docs/tutorial/templates/desktop/app-frame.mjs",
-        "tendriller:docs/tutorial/shared/helpers/execution-provider.mjs",
         "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs",
-        "tendriller:docs/tutorial/shared/helpers/topic-affinity.mjs",
         "tendriller:docs/tutorial/templates/desktop/setup.mjs",
         "tendriller:docs/tutorial/templates/desktop/domain.mjs",
+        "tendriller:docs/tutorial/templates/desktop/package-view.mjs",
         "tendriller:session/os-bridge.mjs",
         "tendriller:contract/view-protocol.mjs",
         "tendriller:scripts/test/desktop-domain.test.mjs",
         "tendriller-contrib:cookbooks/build-with-wasm-os/checks/os-consumer.mjs",
-        "chronolog:packages/materializer/src/std/programs/vfs.mjs"
+        "chronolog:packages/materializer/src/std/programs/vfs.mjs",
+        "tendriller:docs/APPLICATION_SIGNALS.md"
       ],
       "path": "cookbooks/build-with-wasm-os/COOKBOOK.md",
       "runnable": true,
@@ -209,11 +207,9 @@
         "chronolog:docs/CRDT_CONTRACT.md",
         "tendriller:docs/BROWSER_API.md",
         "tendriller:docs/PROTOCOL.md",
-        "chronolog:docs/SHARING.md",
         "chronolog:docs/ARCHITECTURE.md",
         "chronolog:examples/seat-log.mjs",
-        "chronolog:packages/peer-session/src/space-definition.ts",
-        "chronolog:packages/peer-session/src/space.ts"
+        "chronolog:docs/VERIFIED_SHARING.md"
       ],
       "path": "cookbooks/choose-data-model/COOKBOOK.md",
       "runnable": false,
@@ -269,11 +265,11 @@
         "tendriller:server/test/central-access.public.test.ts",
         "chronolog:packages/peer-session/src/log-application.ts",
         "chronolog:packages/peer-session/src/datalog-authority.ts",
-        "chronolog:packages/datalog/src/presets.ts",
         "tendriller:server/src/home-account-api.ts",
         "tendriller:server/src/accounts/access.ts",
         "tendriller:docs/WASM_OS_INTEGRATION.md",
-        "tendriller:session/page-compute.mjs"
+        "tendriller:session/page-compute.mjs",
+        "chronolog:docs/AUTHORITY_MODEL.md"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
       "runnable": false,
@@ -503,17 +499,13 @@
         "tendriller:docs/MEMBERSHIP.md",
         "tendriller:session/log-groups.mjs",
         "tendriller:docs/tutorial/shared/helpers/visibility.mjs",
-        "chronolog:packages/peer-session/src/group-policy.ts",
-        "chronolog:packages/peer-session/src/topic-names.ts",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md",
         "chronolog:packages/materializer/src/std/programs/groups.mjs",
-        "chronolog:packages/peer-session/src/key-groups.test.ts",
-        "chronolog:packages/peer-session/src/lockbox-set.ts",
-        "chronolog:packages/peer-session/src/large-groups.test.ts",
         "chronolog:docs/PERFORMANCE.md",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/VERIFIED_SHARING.md",
+        "chronolog:packages/peer-session/src/wrap-keys.ts"
       ],
       "path": "cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md",
       "runnable": false,
@@ -541,7 +533,7 @@
         "Admin SQL migrations vs non-admin user-owned dynamic tables",
         "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack",
         "Hot-evolving $reducers vs selective kernel-enforced $seals",
-        "Pre-flight session.simulate() and dryRunReducerModule before signing"
+        "Pre-flight session.simulate() and dryRunReducerUpgrade before signing"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -631,16 +623,17 @@
         "build-with-wasm-os"
       ],
       "sources": [
-        "tendriller:docs/tutorial/shared/helpers/execution-provider.mjs",
+        "tendriller:docs/tutorial/templates/desktop/app-timeline.mjs",
+        "tendriller:docs/tutorial/templates/desktop/package-view.mjs",
         "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs",
-        "tendriller:docs/tutorial/shared/helpers/topic-affinity.mjs",
         "tendriller:docs/PAGE_FORKS.md",
         "tendriller:session/log-forks.mjs",
         "tendriller:docs/tutorial/templates/desktop/process-views.mjs",
         "tendriller:scripts/test/desktop-domain.test.mjs",
         "tendriller:tools/cli/test/page-forks.test.mjs",
         "tendriller:tools/cli/test/page-forks-family.test.mjs",
-        "chronolog:packages/peer-session/src/log-branch.ts"
+        "chronolog:packages/peer-session/src/log-branch.ts",
+        "tendriller:docs/APPLICATION_SIGNALS.md"
       ],
       "path": "cookbooks/fork-workspaces-and-processes/COOKBOOK.md",
       "runnable": false,
@@ -767,24 +760,16 @@
         "remix-and-snapshot-apps"
       ],
       "sources": [
-        "tendriller:docs/tutorial/shared/helpers/finality-ux.mjs",
-        "tendriller:docs/tutorial/shared/helpers/allowances.mjs",
-        "chronolog:packages/materializer/src/std/programs/admission.mjs",
+        "tendriller:docs/tutorial/shared/ui/finality.mjs",
+        "chronolog:packages/materializer/src/std/programs/ledger.mjs",
         "chronolog:docs/CRDT_CONTRACT.md",
-        "chronolog:docs/SHARING.md",
         "chronolog:protocols/README.md",
-        "chronolog:packages/peer-session/src/session.ts",
-        "chronolog:packages/peer-session/src/consensus-driver.ts",
-        "chronolog:packages/peer-session/src/consensus-config.ts",
-        "chronolog:packages/authority/src/settlement.ts",
-        "chronolog:packages/peer-session/src/settled-view.ts",
         "chronolog:packages/peer-session/src/effect-release.ts",
         "chronolog:packages/peer-session/src/effect-delivery.ts",
-        "chronolog:packages/peer-session/src/effects-program.ts",
         "tendriller:docs/design/REDESIGN.md",
-        "chronolog:packages/kernel/src/consensus-state.ts",
-        "chronolog:packages/peer-session/src/log-notary-signatures.ts",
-        "chronolog:packages/peer-session/src/log-notary.test.ts"
+        "chronolog:docs/FINALITY.md",
+        "chronolog:packages/peer-session/src/log-anchors.ts",
+        "chronolog:packages/peer-session/src/log-anchors.test.ts"
       ],
       "path": "cookbooks/make-results-final/COOKBOOK.md",
       "runnable": false,
@@ -851,14 +836,14 @@
         "tendriller:docs/tutorial/shared/page-build.mjs",
         "tendriller:docs/SESSION_PAGES.md",
         "chronolog:docs/TEMPLATES.md",
-        "chronolog:docs/SHARING.md",
         "tendriller:docs/tutorial/templates/home/tendril.json",
         "tendriller:docs/tutorial/templates/home/domain.mjs",
         "tendriller:docs/tutorial/templates/home/page.mjs",
         "tendriller:docs/tutorial/templates/home/first-run.mjs",
         "tendriller:server/src/steward.ts",
         "tendriller:docs/BUILD_AN_APP.md",
-        "tendriller:tools/cli/lib/sandbox-build.mjs"
+        "tendriller:tools/cli/lib/sandbox-build.mjs",
+        "tendriller:docs/MEMBERSHIP.md"
       ],
       "path": "cookbooks/produce-pages-from-templates/COOKBOOK.md",
       "runnable": false,
@@ -1004,25 +989,21 @@
       ],
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
-        "chronolog:packages/peer-session/src/fact-store.ts",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:packages/peer-session/src/wrap-keys.ts",
-        "chronolog:docs/SHARING.md",
         "chronolog:examples/playground/peer.mjs",
         "chronolog:examples/playground/policies.mjs",
-        "chronolog:packages/peer-session/src/request-scope.test.ts",
         "chronolog:packages/peer-session/src/runtime.ts",
-        "chronolog:packages/peer-session/src/blind-host.ts",
         "tendriller:docs/design/REDESIGN.md",
         "chronolog:docs/ARCHITECTURE.md",
         "chronolog:docs/DATALOG_SPEC.md",
         "chronolog:packages/prolly/src/tree.ts",
-        "chronolog:packages/datalog/src/wasm-jet.ts",
         "chronolog:packages/kernel/src/domain-fold.ts",
         "chronolog:packages/derivations/src/derivations.ts",
         "tendriller:server/src/notary-log.ts",
         "tendriller:server/src/log-r2-store.ts",
-        "tendriller:server/node-service.mjs"
+        "tendriller:server/node-service.mjs",
+        "chronolog:packages/peer-session/src/log-application.test.ts"
       ],
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
       "runnable": true,
@@ -1036,7 +1017,7 @@
     {
       "id": "run-mcp-agent-workflows",
       "title": "Run MCP agent workflows with a review and wake boundary",
-      "summary": "Use a real grant, an owner-write task or an explicit fallback, and proposal-based Studio changes rather than giving an agent publication rights.",
+      "summary": "Use a real grant, an owner-write task or an explicit fallback, and previewed writes reviewed by an authorized publisher rather than giving an agent publication rights.",
       "group": "Coordinate participants",
       "choices": [
         "Hosted MCP with opt-in or a blind native participant",
@@ -1053,14 +1034,12 @@
         "tendriller:docs/CONVERSATION_DELIVERY.md",
         "tendriller:server/test/integration-oauth.public.test.ts",
         "tendriller:tools/cli/lib/studio-tools.mjs",
-        "tendriller:docs/tutorial/templates/desktop/agent-studio.mjs",
-        "tendriller:server/src/mcp-wait.ts",
-        "tendriller-contrib:cookbooks/run-mcp-agent-workflows/checks/studio-proposal.check.mjs"
+        "tendriller:server/src/mcp-wait.ts"
       ],
       "path": "cookbooks/run-mcp-agent-workflows/COOKBOOK.md",
-      "runnable": true,
+      "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-mcp-agent-workflows/COOKBOOK.md. Use a real grant, an owner-write task or an explicit fallback, and proposal-based Studio changes rather than giving an agent publication rights. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-mcp-agent-workflows/COOKBOOK.md. Use a real grant, an owner-write task or an explicit fallback, and previewed writes reviewed by an authorized publisher rather than giving an agent publication rights. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "seal-rules-and-enforce-invariants",
@@ -1090,10 +1069,10 @@
       ],
       "sources": [
         "chronolog:docs/CRDT_CONTRACT.md",
-        "chronolog:packages/materializer/src/std/programs/seals.mjs",
         "chronolog:packages/materializer/src/quickjs-sandbox.ts",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
-        "chronolog:docs/SHARING.md"
+        "chronolog:docs/AUTHORITY_MODEL.md",
+        "chronolog:packages/peer-session/src/datalog-authority.ts"
       ],
       "path": "cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md",
       "runnable": false,
@@ -1125,9 +1104,11 @@
       ],
       "sources": [
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
-        "chronolog:packages/signals/src/index.ts",
         "tendriller:server/src/notary-signals.ts",
-        "tendriller:server/src/notary-log.ts"
+        "tendriller:server/src/notary-log.ts",
+        "tendriller:docs/APPLICATION_SIGNALS.md",
+        "tendriller:docs/PEER_CONNECTIONS.md",
+        "chronolog:packages/peer-session/src/log-signals.ts"
       ],
       "path": "cookbooks/share-live-signals/COOKBOOK.md",
       "runnable": true,
@@ -1145,7 +1126,6 @@
       "tags": [
         "media",
         "content",
-        "p2p",
         "blobs",
         "publications"
       ],
@@ -1228,7 +1208,7 @@
         "chronolog:packages/peer-session/src/log-application.ts",
         "chronolog:packages/verify/src/authority-delegation.property.test.ts",
         "tendriller:docs/WASM_OS_INTEGRATION.md",
-        "chronolog:packages/peer-session/src/log-notary-signatures.ts"
+        "chronolog:packages/peer-session/src/log-anchors.ts"
       ],
       "path": "cookbooks/teams-and-cross-log-delegation/COOKBOOK.md",
       "runnable": false,
@@ -1306,9 +1286,9 @@
         "tendriller:scripts/test/upstream-proof.test.mjs",
         "tendriller:server/test/upstream-hints.public.test.ts",
         "tendriller:docs/PAGE_FORKS.md",
-        "chronolog:packages/peer-session/src/cross-log.ts",
         "tendriller:tools/cli/lib/runtime-bundle.mjs",
-        "tendriller:session/log-public-reader.mjs"
+        "tendriller:session/log-public-reader.mjs",
+        "chronolog:docs/PAGE_OBSERVATIONS.md"
       ],
       "path": "cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md",
       "runnable": false,

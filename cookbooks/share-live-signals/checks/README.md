@@ -1,6 +1,7 @@
 # Run a signal-only composition
 
-This check uses the built public `@chronolog/signals` entry with two independent
+This legacy check takes the built public `@chronolog/signals` entry from an earlier
+Chronolog checkout and uses it with two independent
 signing identities, an explicit author/topic policy and a small in-process frame
 route. It opens no database, reads no group history and runs no finality service.
 

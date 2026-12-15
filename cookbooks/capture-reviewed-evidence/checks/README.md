@@ -106,5 +106,5 @@ Headless synthetic audio and injected geolocation test actual Web APIs and
 public session execution. Screen choosers, iOS motion permission UI, Bluetooth,
 Serial hardware, accuracy under movement, background policies and practical
 usability still need deliberate testing on each supported device. The loopback
-bridge is a test transport; network topology, relay fallback, host deployment and
+bridge is a test transport; the page log service, network topology, host deployment and
 production credentials are outside this gate.
