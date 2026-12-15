@@ -26,6 +26,10 @@ relays ephemeral WebSocket signals; it is not the log store. The self-hosted Nod
 service speaks the same protocol over `node:sqlite`. Use `openLogPage` rather
 than implementing sync against those routes yourself.
 
+On reconnect, reuse the page’s signed tracking rule. A new `track` option only
+takes effect at creation. A follower targeting a private domain needs its current
+group epoch before it can apply releases.
+
 ## What opening a page does
 
 1. **Ask the host which log the page is.** `GET _tendril/log/page` returns the

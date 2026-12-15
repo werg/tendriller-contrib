@@ -13,6 +13,10 @@ sources: ["tendriller:session/log-home-delegation.mjs", "tendriller:session/log-
 
 # Teams and access through Home
 
+Keep the Home delegation roster private across every read path. Test anonymous
+whole-view reads, single-key proofs and range proofs. Each should be refused
+even when the page itself is public.
+
 ## When to use this pattern
 
 Use it when one place should decide who may open many pages: a person's Personal Home for their own

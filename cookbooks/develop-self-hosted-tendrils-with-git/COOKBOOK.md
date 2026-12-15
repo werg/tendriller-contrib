@@ -15,6 +15,12 @@ sources: ["tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOST
 
 Any Tendril can keep a Git source repository (`chronolog/source:sourceRepo`): commits on the log, trees and files in `session.content`. The first write (or `tendril source init`) binds the `source` topic; from then on the page's replicas load SQLite. Use `createSourceRepo(session)` (`@tendriller/core/source`) for every read and write. On private Tendrils, the source is encrypted. Public commits and their files are readable. The source tools check known sensitive filenames such as `.env*`, `.tendriller/`, `wrap-key.json`, `*.pem` and `*.key` before pushing. Review public diffs for secrets in ordinary files too.
 
+For review, `git push -o propose origin main` writes `refs/proposals/main`.
+On a release log, `git push -o stage=staging origin main` reads the committed
+`.chronolog/release.json` (`chronolog-release-manifest/v1` with an array of
+`entries`). Production requires approvals. Keep page publication separate.
+The Git helper rejects `-o ci` when it has no runner.
+
 ## Keep the repo minimal with `tendril.json` and `@tendriller/kit`
 
 Avoid copying `shared/` or writing relative `../../shared/*` imports. Import helpers from `@tendriller/kit` and declare the page in `tendril.json` (`format: "tendriller-page/v1"`):

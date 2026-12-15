@@ -32,6 +32,11 @@ Reject a changed entry, unauthorized restorer or different notary. After repair,
 reopen a second participant and verify a new write. For a different page use a
 reviewed remix instead.
 
+Record the trusted release log ID alongside your restore instructions.
+After restoring a workspace, compare it with the configured pin before running
+`tendril upgrade --check`. The workspace kit and standalone binary have
+separate upgrade paths.
+
 ## Run the checks
 
 From a checkout with the pinned sibling dependencies installed, run

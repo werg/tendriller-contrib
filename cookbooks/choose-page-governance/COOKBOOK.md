@@ -15,6 +15,11 @@ sources: ["tendriller:docs/design/HOME_KEYRING.md", "tendriller:session/log-home
 
 Every Tendriller page runs on one Chronolog page log, and that log's authority decides who is in and what they may do. The defaults suit most pages: the page is private (its app data is encrypted under the page's key group), a signed-in device of a member account joins on the host's sign-in attestation, and an owner's device changes access alone. This cookbook covers the choices on top of that and how to explain them to people.
 
+Choose the release authority before creating a page. For example,
+`openLogPage` accepts `track: { sourceLogId, keys: ['std/notes'] }`.
+It records a quorum rule named `main`. Connecting a follower uses the recorded
+rule, and reopening the page with a different source cannot redirect it.
+
 ## Know the five roles
 
 Each role holds every weaker one (`owner > admin > key-courier > writer > reader`):
