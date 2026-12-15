@@ -21,6 +21,8 @@ On a release log, `git push -o stage=staging origin main` reads the committed
 `entries`). Production requires approvals. Keep page publication separate.
 The Git helper rejects `-o ci` when it has no runner.
 
+For a generated service release, use the reviewed manifest bytes and the original source commit. The resulting candidate is a separate artifact. Committing it back to the source would change the commit it names.
+
 ## Keep the repo minimal with `tendril.json` and `@tendriller/kit`
 
 Avoid copying `shared/` or writing relative `../../shared/*` imports. Import helpers from `@tendriller/kit` and declare the page in `tendril.json` (`format: "tendriller-page/v1"`):

@@ -28,6 +28,8 @@ When provisioning Home from a bundle, set both `OFFICIAL_RELEASE_CHANNEL_LOG_ID`
 and `OFFICIAL_RELEASE_CHANNEL_LOG_URL` to pin subsequent updates of `template/home` to a
 release log. Initial assets come from the host. Obtain the log ID independently. A partial configuration stops provisioning.
 
+Before updating a workspace online, pin the release log independently. A new kit does not change a page’s template or authorize a reducer upgrade.
+
 ## Instance or copy
 
 | | Thin instance (`tendril page new --template`) | Copied source (`npm run page:new`) |
