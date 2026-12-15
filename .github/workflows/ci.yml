@@ -90,7 +90,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
           cache-dependency-path: tendriller/package-lock.json
-      - run: npm ci --ignore-scripts
+      - run: node scripts/fetch-artifacts.mjs && npm ci --ignore-scripts
         working-directory: tendriller
       - run: npm run build
         working-directory: tendriller
@@ -119,9 +119,12 @@ jobs:
           const pin = json(resolve(root, 'package.json')).devDependencies['@chronolog/peer-session'];
           assert.ok(pin.startsWith('file:test/artifacts/'));
           assert.equal(json(resolve(root, 'node_modules/@chronolog/peer-session/provenance.json')).source, process.env.CHRONOLOG_SOURCE);
+          const os = json(resolve(root, 'test/artifacts/external.json')).find(entry => entry.name === '@chronolog/wasm-os-nixpkgs');
+          assert.ok(os);
           execFileSync(process.execPath, [
             'tendriller-contrib/cookbooks/run-a-peer-application/checks/run-packed.mjs',
             '--artifact', resolve(root, pin.slice(5)), '--sdk', sdkPath, '--kit', kitPath,
+            '--log-service', '--os-image', resolve(root, 'test/artifacts/external', os.file), '--os-image-sha256', os.sha256,
             '--composition', resolve(root, 'dist/provenance.json'),
             '--output', resolve(process.env.RUNNER_TEMP, 'packed-peer'),
           ], { stdio: 'inherit' });

@@ -57,7 +57,7 @@ input: { type: 'null' }
   },
   schema: {
 description: 'Inspect SQLite-CAS tables, columns, user-owned objects, and active write RLS policies.',
-input: { type: 'object', properties: {} }
+input: { type: 'object', properties: {}, additionalProperties: false }
   },
   sql: {
 description: 'Execute a read-only SQL query against the deterministic SQLite-CAS inventory state.',

@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { captureContribSource, verifyContribSource, verifyPackedComposition } from './packed-composition.mjs';
 
-const { values } = parseArgs({ options: { artifact: { type: 'string' }, sdk: { type: 'string' }, kit: { type: 'string' }, composition: { type: 'string' }, output: { type: 'string' }, development: { type: 'boolean', default: false } } });
+const { values } = parseArgs({ options: { artifact: { type: 'string' }, sdk: { type: 'string' }, kit: { type: 'string' }, composition: { type: 'string' }, output: { type: 'string' }, development: { type: 'boolean', default: false },
+  'log-service': { type: 'boolean', default: false }, 'os-image': { type: 'string' }, 'os-image-sha256': { type: 'string' },
+} });
 assert.ok(values.artifact && values.output, 'Supply --artifact /exact/chronolog-peer-session.tgz --output /new/directory');
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const sourceOptions = { development: values.development };
@@ -18,6 +20,10 @@ if (!values.development) assert.ok(outputRelative.startsWith('..' + sep) || isAb
 const archive = join(output, 'session.tgz');
 const sdk = values.sdk === undefined ? null : join(output, 'sdk.tgz');
 const kit = values.kit === undefined ? null : join(output, 'kit.tgz');
+const logService = values['log-service'];
+const image = values['os-image'] === undefined ? null : join(output, 'os-image.tgz');
+if (logService && kit !== null) assert.ok(image, 'The current Wasm OS check requires the pinned --os-image archive');
+if (image !== null) assert.match(values['os-image-sha256'] ?? '', /^[a-f0-9]{64}$/u);
 assert.ok(kit === null || sdk !== null, '--kit requires the matching --sdk archive');
 assert.ok(values.composition === undefined || sdk !== null, '--composition requires --sdk');
 assert.ok(values.development || sdk === null || values.composition !== undefined, 'Release qualification with --sdk requires --composition /exact/dist/provenance.json');
@@ -29,12 +35,16 @@ await mkdir(output);
 await copyFile(resolve(values.artifact), archive);
 if (sdk !== null) await copyFile(resolve(values.sdk), sdk);
 if (kit !== null) await copyFile(resolve(values.kit), kit);
+if (image !== null) {
+  await copyFile(resolve(values['os-image']), image);
+  assert.equal(await digest(image), values['os-image-sha256'], 'OS image must match the pinned upstream hash');
+}
 if (compositionFile !== null) await copyFile(resolve(values.composition), compositionFile);
 const archiveSha256 = await digest(archive);
 const sdkSha256 = sdk === null ? null : await digest(sdk);
 const kitSha256 = kit === null ? null : await digest(kit);
 await writeFile(join(output, 'package.json'), '{"name":"packed-peer-cookbook","private":true,"type":"module"}\n');
-execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', archive, ...(sdk === null ? [] : [sdk]), ...(kit === null ? [] : [kit])], { cwd: output, stdio: 'inherit' });
+execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', archive, ...[sdk, kit, image].filter(Boolean)], { cwd: output, stdio: 'inherit' });
 const installed = join(output, 'node_modules/@chronolog/peer-session');
 const provenance = JSON.parse(await readFile(join(installed, 'provenance.json'), 'utf8'));
 assert.equal(provenance.format, 'chronolog-peer-session-package/v3');
@@ -54,13 +64,13 @@ for (const [name, sha256] of [['@tendriller/core', sdkSha256], ['@tendriller/kit
 }
 const composition = verifyPackedComposition(compositionFile === null ? null : JSON.parse(await readFile(compositionFile, 'utf8')), suppliedPackages, { development: values.development });
 const files = [
-  ['./peer-consumer.mjs', 'peer-consumer.mjs'],
+  [logService ? './log-peer-consumer.mjs' : './peer-consumer.mjs', 'peer-consumer.mjs'],
   ['../snippets/peer-conversation.mjs', 'peer-conversation.mjs'],
   ['../snippets/peer-task-board.mjs', 'peer-task-board.mjs'],
-  ['../snippets/peer-query-witness.mjs', 'peer-query-witness.mjs'],
 ];
+if (!logService) files.push(['../snippets/peer-query-witness.mjs', 'peer-query-witness.mjs']);
 if (kit !== null) {
-  files.push(['./template-consumer.mjs', 'template-consumer.mjs']);
+  files.push([logService ? './log-template-consumer.mjs' : './template-consumer.mjs', 'template-consumer.mjs']);
   files.push(['../../build-with-wasm-os/checks/os-consumer.mjs', 'os-consumer.mjs']);
   for (const name of ['inventory', 'decision-log', 'habit-tracker', 'knowledge', 'call']) {
     const directory = new URL('../../../templates/' + name + '/', import.meta.url);
@@ -72,12 +82,12 @@ if (kit !== null) {
 for (const [source, name] of files) await copyFile(new URL(source, import.meta.url), join(output, name));
 const fixtures = Object.fromEntries(await Promise.all(files.map(async ([, name]) => [name, await digest(join(output, name))])));
 
-const run = entry => JSON.parse(execFileSync(process.execPath, [join(output, entry), output], {
+const run = (entry, args = []) => JSON.parse(execFileSync(process.execPath, [join(output, entry), output, ...args], {
   cwd: output, encoding: 'utf8', timeout: 120_000,
 }));
 const result = run('peer-consumer.mjs');
 const templates = kit === null ? null : run('template-consumer.mjs');
-const wasmOs = kit === null ? null : run('os-consumer.mjs');
+const wasmOs = kit === null ? null : run('os-consumer.mjs', logService ? ['--log-service'] : []);
 for (const [, name] of files) assert.equal(await digest(join(output, name)), fixtures[name], 'Tested fixture changed during qualification: ' + name);
 for (const name of policyNames) assert.equal(await digest(new URL(name, import.meta.url)), qualificationPolicy[name], 'Qualification policy changed during execution: ' + name);
 const sourcePath = source => relative(root, fileURLToPath(new URL(source, import.meta.url))).split(sep).join('/');
@@ -90,6 +100,7 @@ const report = {
   runtime: { node: process.versions.node, openssl: process.versions.openssl, platform: process.platform, arch: process.arch },
   qualified: !values.development && contrib.dirty === false && provenance.dirty === false && (sdk === null || composition?.dirty === false),
   mode: values.development ? 'development' : 'release',
+  consumer: logService ? 'log-service' : 'legacy-peer',
   contrib,
   sourceDirty: provenance.dirty,
   source: provenance.source, sourceTree: provenance.sourceTree, archiveSha256,
@@ -99,6 +110,7 @@ const report = {
   fixtures,
   result,
   ...(sdk === null ? {} : { sdkSha256 }),
+  ...(image === null ? {} : { osImageSha256: values['os-image-sha256'] }),
   ...(kit === null ? {} : { kitSha256, templates, wasmOs }),
 };
 await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });

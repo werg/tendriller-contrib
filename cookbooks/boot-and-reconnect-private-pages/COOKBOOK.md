@@ -168,6 +168,10 @@ and say who holds it in `tendril.json` `groups`.
 
 A write can arrive before the notary can finalize it. Follow the signed operation with `finalized()` while showing the local result. Check the original ID again after an interruption. Repeated local inspections alone cannot advance the replica.
 
+On services that support inline authority catch-up, an authority-write reply
+can include the next verified authority entry and page of anchor statements.
+Older replies and a changed cursor use a normal pull to catch up.
+
 By default a session syncs every 2 seconds. When the page's `signals` WebSocket
 (`chronolog-log-signals.v1`, receive-only) is up, the host pushes a `$log` change
 notice and the session syncs on it instead. A session that is still waiting
