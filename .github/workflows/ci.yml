@@ -7,8 +7,8 @@ permissions:
   contents: read
 # Immutable integration checkpoints; update these together when source contracts change.
 env:
-  TENDRILLER_SOURCE: a01e56ba680a6e346d8a688089915787d23a33d8
-  CHRONOLOG_SOURCE: f233630cf9fc667bc42c79eac9cc7baf29ed00b0
+  TENDRILLER_SOURCE: 6c4a17c85142788d8e616b7c0e89517b26ba4c67
+  CHRONOLOG_SOURCE: 99b68db5fa696070ef1764918a1abba64ca2c80a
 jobs:
   content:
     runs-on: ubuntu-latest
@@ -63,7 +63,7 @@ jobs:
           package_json_file: chronolog/package.json
       - run: pnpm install --frozen-lockfile
         working-directory: chronolog
-      - run: npm ci --ignore-scripts && npm run build && npm run build:tools
+      - run: node scripts/fetch-artifacts.mjs && npm ci --ignore-scripts && npm run build && npm run build:tools
         working-directory: tendriller
       - run: npm run test:recipes
         working-directory: tendriller-contrib
