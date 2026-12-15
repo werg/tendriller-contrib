@@ -130,6 +130,12 @@ Tell the owner what they give up: no instant opening on new devices, no central 
 
 ## Manage pages from Home
 
+Team Home can show a release report for a pinned project. Open Releases
+and pair the local maintainer console on the enrolled device. Enter the
+pairing code only in the loopback window. Team membership alone grants
+no release votes. An offline source recovery signature and a release
+quorum rotation cover separate keys.
+
 Home is the owner's control room for every private page linked to it. Home's keyring is an owner of each linked page's log, so Home's **Access to connected pages** sheet (`mountConnectedPageAccess`, `homePages.*`) works with the page closed. From it the owner can see who holds access, approve or decline join requests, remove a device, create invite links that carry the keys (email-bound when an address is given), and turn central access on or off. Accounts that are members of Home are managed in Home's **Devices & access**. Home publishes its `homeRoster` as a delegation view, and each linked page follows it: the page imports Home's view and lets it give roles up to a cap (administrator by default), checking every cut on its own log. Removing a device there (`admission.removeHomeDevice`) removes it from Home; once the account has no device left on Home, Home's next cut drops it and every page that follows Home takes its roles away (the host moves pages at once, members as they open). The sheet shows whether each page follows Home's list and turns following on or off. A page that follows Home has no default join role, so an account Home does not list asks to join, and the sheet shows the request as not on Home's list; approving a listed account's device inherits Home's role (`tendril page approve <slug> <key> --inherit`). See [Teams and access through Home](../teams-and-cross-log-delegation/COOKBOOK.md).
 
 Under a quorum, Home's actions on a page become proposals too. Home cannot manage a paranoid page.

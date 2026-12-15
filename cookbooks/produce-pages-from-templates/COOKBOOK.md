@@ -106,6 +106,12 @@ that depend on copied files, custom hooks or an encrypted release.
 
 ## Rolling out changes
 
+For the official Home template, the staging and production cuts each
+bind `template/home` to an exact tree and manifest hash. The service builds
+and publishes the tree alongside the host candidate. Check the environment
+and verified cut before applying it. Publishing a template library to Git
+alone gives no channel approval. Review customized instances separately.
+
 Page genesis and publication reducer upgrades bind the host’s reserved URL roots on `$publications`. Keep the template’s custom publication module and configuration when extending those reservations. A standard-module rollout installs the routing policy and updated publication code together.
 
 `tendril page sync-template --dry-run` lists instances whose template digest changed;
