@@ -8,7 +8,7 @@ choices: ["Open history vs scheduled checkpoints vs on-log source settlement con
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
-sources: ["tendriller:docs/tutorial/shared/ui/finality.mjs", "tendriller:docs/tutorial/shared/helpers/allowances.mjs", "chronolog:packages/materializer/src/std/programs/admission.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/SHARING.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/session.ts", "chronolog:packages/peer-session/src/consensus-driver.ts", "chronolog:packages/peer-session/src/consensus-config.ts", "chronolog:packages/authority/src/settlement.ts", "chronolog:packages/peer-session/src/settled-view.ts", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:packages/peer-session/src/effects-program.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:packages/kernel/src/consensus-state.ts", "chronolog:packages/peer-session/src/log-notary-signatures.ts", "chronolog:packages/peer-session/src/log-notary.test.ts"]
+sources: ["tendriller:docs/tutorial/shared/ui/finality.mjs", "chronolog:packages/materializer/src/std/programs/ledger.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:protocols/README.md", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:docs/FINALITY.md", "chronolog:packages/peer-session/src/log-anchors.ts", "chronolog:packages/peer-session/src/log-anchors.test.ts"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline
@@ -321,11 +321,16 @@ one finality vocabulary the page chat also uses: the starter's `FINALITY`,
 | `equivocated` | A signer produced conflicting checkpoints; `session.admission.equivocations()` holds the self-evidencing proof. | Witness conflict detected |
 
 `session.admission.status()` returns `closedThroughMs`, the schedule, included
-and excluded ids, equivocations and any locally pinned frontier. The starter's
-`mountHistoryAdmission({ root, session })` (`shared/helpers/admission-view.mjs`)
-renders a plain-language status, a consent-gated schedule control and a checkpoint form that picks the time with presets or a date (the exact milliseconds stay in a collapsed field, `[data-finality=through]`). Pair
-`excluded` with the SQL conflicts table so a person or agent can offer an
-alternative (`listUnresolvedConflicts`, `resolveConflictEntry`).
+and excluded ids, equivocations and any locally pinned frontier. Render a
+plain-language status from it, and keep any schedule change behind explicit
+consent. Pair `excluded` with the SQL conflicts table so a person or agent can
+offer an alternative (`listUnresolvedConflicts`, `resolveConflictEntry` from
+`@tendriller/kit/helpers/finality-ux`).
+
+A Tendriller page log has no history-admission schedule. Its log service
+settles every write, and `op.finalized()` resolves with the settled outcome
+(`accepted`, or `rejected` with a `rejectionCode`). Show "Saved locally" until
+then; a pending write is not a rejection.
 
 `session.admission.pinFrontier(frontier)` pins a non-rewinding frontier on one
 replica only, for surgical local descent; `pinCheckpoint` writes a
@@ -333,24 +338,30 @@ replica only, for surgical local descent; `pinCheckpoint` writes a
 
 ## Give agents offline allowances instead of consensus
 
-When several agents or kiosks draw from one budget or stock pool, reserve an
-allowance with `chronolog/ledger` through `shared/helpers/allowances.mjs`. Each
-holder spends offline without a checkpoint per spend and cannot overspend its
-reservation.
+When several agents or kiosks draw from one budget or stock pool, bind a topic
+to Chronolog's `chronolog/ledger` program and reserve an allowance for each
+holder. A holder spends offline without a checkpoint per spend and cannot
+overspend its reservation. Tendriller ships no helper for this; call the
+program's commands directly:
 
 ```js
-import { grantAgentAllowance, spendAgentAllowance } from '@tendriller/kit/helpers/allowances';
+const ledger = (session, command, args) =>
+  session.write('ledger', command, { command, arguments: args });
 
-const { allowanceId } = await grantAgentAllowance(adminSession, {
-  fromAccount: 'treasury', grantee: agentPublicKey, amount: 2000,
+const allowanceId = crypto.randomUUID();
+const grant = await ledger(adminSession, 'grantAllowance', {
+  allowanceId, fromAccount: 'treasury', grantee: agentPublicKey, amount: 2000,
 });
+if ((await grant.materialized()).outcome !== 'accepted') throw Error('Allowance not granted');
 
-await spendAgentAllowance(agentSession, {
+const spend = await ledger(agentSession, 'spendFromAllowance', {
   allowanceId, toAccount: 'api-vendor', amount: 450, memo: 'Search batch',
 });
+const { outcome, rejectionCode } = await spend.materialized();
 ```
 
-Reclaim an unused remainder with `reclaimAgentAllowance`. An external payment
+List a holder's allowances with the `allowances` query (`{ grantee }`) and
+reclaim an unused remainder with `reclaimAllowance`. An external payment
 still needs a confirmed (`finalized`) prerequisite and an idempotent effect
 protocol; an allowance bounds the amount, not the delivery.
 

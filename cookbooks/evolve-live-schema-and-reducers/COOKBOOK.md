@@ -4,7 +4,7 @@ title: "Evolve live schemas, RLS rules, and ES Module reducers without redeploys
 summary: "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, hot-publish to $reducers, and lock finished rules with $seals."
 group: "Keep work dependable"
 tags: ["schema", "reducers", "sql", "rls", "evolution", "seals", "simulate", "packages", "determinism", "wasm"]
-choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack", "Hot-evolving $reducers vs selective kernel-enforced $seals", "Pre-flight session.simulate() and dryRunReducerModule before signing"]
+choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack", "Hot-evolving $reducers vs selective kernel-enforced $seals", "Pre-flight session.simulate() and dryRunReducerUpgrade before signing"]
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "run-a-peer-application", "seal-rules-and-enforce-invariants"]
@@ -82,7 +82,7 @@ LIMIT ?`) and a separate count, as the notes template's `notes` query does
 
 ## Always dry-run candidate reducers and simulate edits first
 
-- **Dry-run module upgrades:** Before publishing any custom ES Module to `$reducers`, run `dryRunReducerModule` (from `shared/helpers/live-evolution.mjs`) or `dryRunReducerUpgrade` (`@chronolog/peer-session/kernel`) in an ephemeral in-memory QuickJS-NG + SQLite-CAS sandbox to verify syntax, exports, imports, and sample execution.
+- **Dry-run module upgrades:** Before publishing any custom ES Module to `$reducers`, run `dryRunReducerUpgrade` (`@chronolog/peer-session/kernel`) in an ephemeral in-memory QuickJS-NG + SQLite-CAS sandbox to verify syntax, exports, imports, and sample execution.
 - **Simulate live transactions:** Use `session.simulate({ updates })` (`tendril simulate <topic> <json>` does the same on a page log) to preview any command, migration, or RLS policy change against live state—including `$seals` and `$admission.verify()`—without signing or mutating the log.
 
 ## Lock finished rules selectively with kernel-enforced `$seals`
@@ -96,8 +96,8 @@ Instead of freezing all of `$reducers` forever at genesis, you can iterate freel
 
 ## Separate admin migrations from personal user tables
 
-- **Admin migrations (`evolveSqlSchema` / `tendril sql migrate-file`):** Use `session.command('db:migrate', arguments)` with optimistic `expectedSchemaVersion` checks and atomic `policies` updates so tables and their write-RLS triggers change together.
-- **User-owned dynamic tables (`runPersonalDdl`):** When `allowUserDdl` is enabled on a `chronolog/sql` topic, any authorized writer can create, index, alter, and drop their own scratch or tracking tables—automatically tracked in `_rls_table_owners` so they can never alter or drop another party's table.
+- **Admin migrations (the topic's `migrate` command / `tendril sql migrate-file`):** Use `session.command('db:migrate', arguments)` with optimistic `expectedSchemaVersion` checks and atomic `policies` updates so tables and their write-RLS triggers change together.
+- **User-owned dynamic tables (the topic's `exec` command in user mode):** When `allowUserDdl` is enabled on a `chronolog/sql` topic, any authorized writer can create, index, alter, and drop their own scratch or tracking tables—automatically tracked in `_rls_table_owners` so they can never alter or drop another party's table.
 
 ## Surface live schema changes reactively
 
@@ -105,8 +105,8 @@ Never hard-code assumptions that a table's columns are immutable forever. Subscr
 
 ## Verify
 
-1. Pass syntactically broken reducer JS into `dryRunReducerModule` and verify it throws `REDUCER_DRYRUN_FAILED` without touching the live log.
-2. Publish a valid new ES Module topic reducer live via `publishReducerModule` (or `tendril reducers publish`), preview a write with `session.simulate()`, submit an operation to the new topic, and verify a second peer converges on the exact same state without any UI redeploy.
-3. Run a live `ALTER TABLE` + RLS update via `evolveSqlSchema`, then have a non-admin writer create a personal table and confirm they cannot drop an admin-owned table.
+1. Pass syntactically broken reducer JS into `dryRunReducerUpgrade` and verify it reports `ok: false` with an `error` without touching the live log.
+2. Publish a valid new ES Module topic reducer live with `tendril reducers publish <specifier> <file>`, preview a write with `session.simulate()`, submit an operation to the new topic, and verify a second peer converges on the exact same state without any UI redeploy.
+3. Run a live `ALTER TABLE` + RLS update through the `migrate` command, then have a non-admin writer create a personal table and confirm they cannot drop an admin-owned table.
 4. Pack a reducer with an npm dependency, install it, and confirm a second peer replays it to the same state root. Rebuild it from its derivation and compare the package hash.
 5. Submit an operation that loops without bound and confirm every replica rejects it with `vm:fuel_exhausted`; `session.simulate()` reports the same code first.

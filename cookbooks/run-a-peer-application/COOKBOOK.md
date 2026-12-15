@@ -8,7 +8,7 @@ choices: ["Events or permissioned SQL", "Open history or a scheduled history adm
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/fact-store.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:docs/SHARING.md", "chronolog:examples/playground/peer.mjs", "chronolog:examples/playground/policies.mjs", "chronolog:packages/peer-session/src/request-scope.test.ts", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:packages/peer-session/src/blind-host.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/datalog/src/wasm-jet.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/node-service.mjs"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:examples/playground/peer.mjs", "chronolog:examples/playground/policies.mjs", "chronolog:packages/peer-session/src/runtime.ts", "tendriller:docs/design/REDESIGN.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/node-service.mjs", "chronolog:packages/peer-session/src/log-application.test.ts"]
 ---
 
 # Build a local-first peer application
@@ -82,7 +82,7 @@ is required. See [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
 1. Create or resume the retained device store. Use `identity.publicKey` as the signing identity.
 2. Pin the exact `LogGenesis` with the reducer imports, topic bindings, initial rights and history policy.
 3. On a private log, an administrator creates the initial epoch with `rotateEpoch()` or by admitting a reader (`admitMember`). An enrolled device opens its lockbox in `$keys.groups.default` locally (the session does this; code that reads a box itself uses `resolveGrantedBox` / `readLockboxFromSet`, because a large group keeps its boxes in public CAS). Topics that need a narrower audience get their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md). Use the selected service’s admission helper for hosted pages.
-4. Reopen the retained identity, genesis, keys and facts before starting remote discovery. An offline browser reload also needs the immutable application assets cached.
+4. Reopen the retained identity, genesis, keys and facts before contacting the host or any peer. An offline browser reload also needs the immutable application assets cached.
 
 Use `createApplicationSession({ device, definition, genesis, casNodes })` for initial open and the retained log ID for reopening. The task program is pinned as `app/tasks` and invokes `chronolog/sql` inside its owner. Apply `initializeTaskBoard` as an ordinary signed command. Its migration installs write predicates that bind task claims to `actor()`. After a disconnected claim race the earlier eligible operation wins by authored time, and the other intent remains inspectable.
 
@@ -113,7 +113,7 @@ Four cleanly factored engine packages sit beneath `@chronolog/peer-session`:
 
 **Hosting Tendriller page logs:** A stateless Cloudflare Worker runs `LogService`
 against an R2 manifest; ordinary sync does not need a resident page object.
-Durable Objects handle ephemeral signal rooms and relay, not durable log storage.
+Durable Objects relay ephemeral signals; they are not durable log storage.
 Self-hosted Node runs the same receipt protocol over `node:sqlite`. In either
 case readers verify receipts against the genesis key and fold their own data.
 See [private page boot and reconnect](../boot-and-reconnect-private-pages/COOKBOOK.md)
@@ -172,10 +172,12 @@ and links while earlier facts revise the view. Unsent text and keyboard focus
 remain local. Schema invalidation exposes an explicit view error without
 corrupting state or disabling unrelated offline authoring.
 
-Production host discovery, RTC and relay retry use the public
-`participateApplication` composition. Facts reach the host over one HTTP sync-v3
-link per session (`connectHttpSync`). The independent package check merges signed
-facts directly to exercise the authored operation set and local storage.
+Chronolog’s page mesh exchanges facts and live signals over direct links when
+available. The log service remains the durable catch-up path and carries live
+signals for devices without a link. See
+[private page boot and reconnect](../boot-and-reconnect-private-pages/COOKBOOK.md).
+The independent package check merges signed facts directly to exercise the
+authored operation set and local storage.
 
 ## Qualify the exact artifact graph
 

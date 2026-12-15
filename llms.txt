@@ -48,7 +48,7 @@
 
 ## Coordinate participants
 
-- [Run MCP agent workflows with a review and wake boundary](cookbooks/run-mcp-agent-workflows/COOKBOOK.md): Use a real grant, an owner-write task or an explicit fallback, and proposal-based Studio changes rather than giving an agent publication rights.
+- [Run MCP agent workflows with a review and wake boundary](cookbooks/run-mcp-agent-workflows/COOKBOOK.md): Use a real grant, an owner-write task or an explicit fallback, and previewed writes reviewed by an authorized publisher rather than giving an agent publication rights.
 - [Teams, directory URLs, and access through Home](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md): Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. Removals reach pages before the removal request returns, the host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.
 
 ## Coordinate people and tools

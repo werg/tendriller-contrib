@@ -6,7 +6,7 @@ group: "Build on the session"
 choices: ["Public named fork or private workspace copy", "Process checkpoint fork or ephemeral scratchpad"]
 evidence: "exercised"
 related: ["publish-forkable-public-starters", "remix-and-snapshot-apps", "build-with-wasm-os"]
-sources: ["tendriller:docs/tutorial/shared/helpers/execution-provider.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/tutorial/shared/helpers/topic-affinity.mjs", "tendriller:docs/PAGE_FORKS.md", "tendriller:session/log-forks.mjs", "tendriller:docs/tutorial/templates/desktop/process-views.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller:tools/cli/test/page-forks.test.mjs", "tendriller:tools/cli/test/page-forks-family.test.mjs", "chronolog:packages/peer-session/src/log-branch.ts"]
+sources: ["tendriller:docs/tutorial/templates/desktop/app-timeline.mjs", "tendriller:docs/tutorial/templates/desktop/package-view.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/PAGE_FORKS.md", "tendriller:session/log-forks.mjs", "tendriller:docs/tutorial/templates/desktop/process-views.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller:tools/cli/test/page-forks.test.mjs", "tendriller:tools/cli/test/page-forks-family.test.mjs", "chronolog:packages/peer-session/src/log-branch.ts", "tendriller:docs/APPLICATION_SIGNALS.md"]
 ---
 
 # Fork a workspace, split an app, or try it privately
@@ -27,7 +27,7 @@ Public OS CAS is pulled by hash and verified; it is copied only from **public do
 
 ## Split without replay
 
-Use the process timeline to select a retained step (up to 64 recorded steps), then **Fork Here**. `os.job.fork(pid, newPid, { fromStep })` selects it; provide `fromCheckpointRoot` instead to select the exact retained root. Scrubbing is a read. Forking uses the root in one command without replaying prior inputs; it does not restore spent fuel. O(1) describes root sharing, not decoding a frame, transferring missing CAS nodes or the cost of the new process's next step.
+Use the window's process timeline to select a retained step (up to 64 recorded steps), then **Fork step N** (**Fork** at the head). `os.job.fork(pid, newPid, { fromStep })` selects it; provide `fromCheckpointRoot` instead to select the exact retained root. Scrubbing is a read. Forking uses the root in one command without replaying prior inputs; it does not restore spent fuel. O(1) describes root sharing, not decoding a frame, transferring missing CAS nodes or the cost of the new process's next step.
 
 ## Try before joining
 
@@ -37,7 +37,9 @@ For an opened `LogApplicationSession`, use `app.branch({ domain: 'os', follow: f
 
 Select a committed step before forking. Unfinished drafts, cursors and active links stay with the original process. Give the new process its own live topic using its new PID. In shared Desktop windows each person chooses **Join live preview** separately. In a saved simulation the fork starts from the selected input history and needs fresh players.
 
-For installed Wasm applications, **Fork** pins the original build and committed point. It leaves the provider and any pending command on the source window. A fork starts with local execution and can accept its own offer, even after the launcher has been uninstalled.
+For installed Wasm applications, **Fork** pins the original build and committed point. The new window carries no pending run of the source window, and each writer runs its steps in their own browser, even after the launcher has been uninstalled.
+
+For a new interactive Desktop window, `roomProcessPermissions` includes guests in input and computation when admission allows them to write the process topic. Signal and fork access stay separate. A private window keeps its source rules unless explicitly shared with the room. Previously spawned processes retain their recorded permissions.
 
 ## Run the checks
 
@@ -45,3 +47,5 @@ From a checkout with the pinned sibling dependencies installed, run
 `npm run test:recipes -- fork-workspaces-and-processes`. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes) for the exact coverage and prerequisites.
 
 For a new interactive Desktop window, `roomProcessPermissions` includes guests in input and computation when admission allows them to write the process topic. Signal and fork access stay separate. A private window keeps its source rules unless explicitly shared with the room. Previously spawned processes retain their recorded permissions.
+
+Run `npm run test:desktop-peers -- direct life calc` in Tendriller after building the archives to check that leaving live preview preserves shared saves and reconnecting restores the canvas. A quiet cursor expires even while the canvas is idle.

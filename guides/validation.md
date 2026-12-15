@@ -8,7 +8,7 @@ The catalog contains design guides. The checks below exercise shared capabilitie
 | Export and restore | Chronolog verification of retained signed history; same-log repair and refusal on tampering or incorrect authority. Verify a portable CLI export separately with the actual queries and identities. |
 | Desktop, named forks and scratchpads | Real `LogApplicationSession` for signed mail/Sudo, VFS ACLs, FTS5 and cold CAS; Worker route for named forks, and CLI family follow/merge. |
 | Guest standing and claim deciders | Member, signed-in and anonymous access through a Tendriller page; ingress, shared budgets and cached quorum revalidation in Chronolog. |
-| Owner wait tasks and Agent Studio | Hosted MCP OAuth test Worker dispatches and revokes actual grants; local CLI exercises Studio against a real VFS topic. No promise of a deployed connector waking an unsupported client. |
+| Owner wait tasks and staged VFS writes | Hosted MCP OAuth test Worker dispatches and revokes actual grants; local CLI exercises the VFS tools against a real VFS topic. No promise of a deployed connector waking an unsupported client. |
 | Measurements, evidence and ephemeral signals | Portable checks exercise bounds, coalescing and expiry. Qualify actual input rates, mobile permissions and foreground/background behavior on devices. |
 
 Run the independent native and SDK consumer described in [peer application checks](../cookbooks/run-a-peer-application/checks/README.md) for exact source qualification. For deployed staging coverage, see the [core operations guide](https://github.com/werg/tendriller/blob/HEAD/docs/OPERATIONS.md). Package and staging checks cover different failure modes.

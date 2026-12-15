@@ -161,6 +161,6 @@ proof profiles, browser/Worker execution, network transports or deployment.
 
 The [Tendriller development guide](https://github.com/werg/tendriller/blob/HEAD/docs/DEVELOPMENT.md)
 documents the maintained host, browser, native transport and first-app gates.
-Run those against the same archive graph to qualify RTC, relay, actual Worker
+Run those against the same archive graph to qualify direct links, actual Worker
 storage, publication and live failover. This cookbook's fact transfer is direct,
 so its report covers replica behavior and native disk reopen.

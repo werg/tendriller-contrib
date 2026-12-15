@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "sync", "keys", "performance"]
 choices: ["Retained profile or fresh enrollment", "Attested join, invite or administrator approval", "Passkey, Home or invite keyring, or a member online, for keys", "Pushed change notices or timer sync"]
 capabilities: ["Chronolog application session", "Tendriller page log"]
 evidence: exercised
-sources: ["tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-groups.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-invite-keyring.mjs", "tendriller:session/page-session.mjs", "tendriller:session/browser.mjs", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs", "tendriller:docs/tutorial/shared/helpers/boot-fetch.mjs", "tendriller:runtime/src/device.ts", "tendriller:server/src/log-service.ts", "tendriller:server/node-service.mjs", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/MULTI_TAB.md", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/log-session.ts", "chronolog:packages/peer-session/src/log-session-store.ts", "chronolog:packages/peer-session/src/log-service.ts", "tendriller:tools/cli/lib/proc-timers.mjs", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/src/do-quotas.ts", "chronolog:packages/peer-session/src/log-notary-signatures.ts", "chronolog:packages/peer-session/src/log-session-checkpoints.ts"]
+sources: ["tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-groups.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-invite-keyring.mjs", "tendriller:session/page-session.mjs", "tendriller:session/browser.mjs", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs", "tendriller:docs/tutorial/shared/helpers/boot-fetch.mjs", "tendriller:runtime/src/device.ts", "tendriller:server/src/log-service.ts", "tendriller:server/node-service.mjs", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/MULTI_TAB.md", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/log-session.ts", "chronolog:packages/peer-session/src/log-session-store.ts", "chronolog:packages/peer-session/src/log-service.ts", "tendriller:tools/cli/lib/proc-timers.mjs", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/src/do-quotas.ts", "chronolog:packages/peer-session/src/log-session-checkpoints.ts", "chronolog:packages/peer-session/src/log-anchors.ts", "chronolog:packages/peer-session/src/log-session-sync.ts"]
 related: ["encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -56,12 +56,13 @@ than implementing sync against those routes yourself.
 Agent accounts (`agent:<id>`) and hosted MCP accounts (`mcp:<grant>`) join
 through the same attestation path.
 
-Template builds normally bundle the worker separately. Desktop opts into
-`sharedRuntime: true` in `defineStandardBuild` so its worker and the deferred
-session module can reuse content-addressed chunks. Keep independent controls
-and local apps in the first module. Wait for a non-provisional view before
-enabling shared actions. Previous window labels are navigation hints only.
-Check `workerModules` in
+Template builds use `compactWorker: true` to put the worker module graph in
+one download. Desktop opts into `sharedRuntime: true` in `defineStandardBuild`
+instead, so its worker and the deferred session module can reuse
+content-addressed chunks (`sharedRuntime` cannot be combined with
+`compactPage`). Keep independent controls and local apps in the first module.
+Wait for a non-provisional view before enabling shared actions. Previous window
+labels are navigation hints only. Check `workerModules` in
 `tendriller-boot.json` when diagnosing a slow cold start. Keep topics that
 must commit together in the same domain, including topics bound after the
 first open. Existing bindings keep their original domain.
@@ -165,8 +166,7 @@ and say who holds it in `tendril.json` `groups`.
 
 ## Sync: pushed notices, with a timer behind them
 
-A write can arrive before the notary can finalize it. Follow the signed operation with `finalized()` while showing the local result. Check the original ID again after an interruption. Repeated local inspections alone cannot advance the replica. The standard browser worker groups notice-keyed public pulls in one-second intervals so a quiet room can fetch a fresh watermark even if the last notice has not changed.
-
+A write can arrive before the notary can finalize it. Follow the signed operation with `finalized()` while showing the local result. Check the original ID again after an interruption. Repeated local inspections alone cannot advance the replica.
 
 By default a session syncs every 2 seconds. When the page's `signals` WebSocket
 (`chronolog-log-signals.v1`, receive-only) is up, the host pushes a `$log` change
@@ -186,10 +186,13 @@ agent, even for a private page. Consider whether that timing reveals activity
 you want to keep private. Automatic wakes are opt-in.
 
 Test with a disconnected agent. Let a deadline pass, reconnect, and inspect the
-settled checkpoint and inbox. The agent synchronizes and checks whether the
-process still needs an input or timeout before signing a step. Repeating the
-wake should leave the consumed step unchanged. Keep private work off public
-compute pools and build mirrors.
+settled checkpoint and the process state. The agent synchronizes and checks
+whether the process still needs an input or timeout before signing a step.
+Repeating the wake should leave the consumed step unchanged. Timer steps run
+only for the exact `pageId:topic:pid` triples listed in `TENDRIL_PROC_TIMERS`.
+The Desktop template's own agent program only admits devices; it starts no
+process driver, compute provider or build server, and each browser runs its own
+operations.
 
 ## Open from the device, whatever the network does
 

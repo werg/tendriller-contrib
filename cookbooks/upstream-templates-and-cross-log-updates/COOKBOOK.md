@@ -8,7 +8,7 @@ choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
 evidence: exercised
 related: ["boot-and-reconnect-private-pages", "run-a-peer-application"]
-sources: ["tendriller:session/log-public-source.mjs", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:session/publication.mjs", "tendriller:session/private-publication.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/upstream-merge.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:scripts/publish-official-templates.mjs", "tendriller:scripts/test/upstream-upgrades.test.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "chronolog:packages/peer-session/src/cross-log.ts", "tendriller:tools/cli/lib/runtime-bundle.mjs", "tendriller:session/log-public-reader.mjs"]
+sources: ["tendriller:session/log-public-source.mjs", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:session/publication.mjs", "tendriller:session/private-publication.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/upstream-merge.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:scripts/publish-official-templates.mjs", "tendriller:scripts/test/upstream-upgrades.test.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "tendriller:tools/cli/lib/runtime-bundle.mjs", "tendriller:session/log-public-reader.mjs", "chronolog:docs/PAGE_OBSERVATIONS.md"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
@@ -204,8 +204,10 @@ wires that to `inspectUpstream`:
   only for a same-host upstream (its own home-bundle manifest, or a public
   page on the same host); other upstreams produce none, so rely on a check at
   open or the poll. A hint carries `latestRev`, `commitSha`, `treeRoot`,
-  `bundleHash` and `version`, and a session may also deliver `upstream_hint`
-  extension messages. All are wake-ups only.
+  `bundleHash` and `version`. The host caches the latest hint per watch (Home's
+  overview reads it too) and no longer pushes hints to open pages, so a page
+  learns of one when it reads `hints` on attach or at its next check. Hints are
+  wake-ups only.
 - **Paranoid:** `poll` (every 5 minutes by default, `pollIntervalMs`). The host
   rejects watches (`403 paranoid_mode_no_host_watches`), `hints` answers
   `paranoid: true` with nothing, and the client checks the upstream directly.

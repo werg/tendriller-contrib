@@ -8,7 +8,7 @@ choices: ["Current value versus ordered history", "Authority, privacy, and recor
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "run-a-peer-application", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/SHARING.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:examples/seat-log.mjs", "chronolog:packages/peer-session/src/space-definition.ts", "chronolog:packages/peer-session/src/space.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:examples/seat-log.mjs", "chronolog:docs/VERIFIED_SHARING.md"]
 ---
 
 # Choose the right home for application data
@@ -29,10 +29,10 @@ Keep display choices such as filters and expanded panels separate from shared do
 | Typing, cursor or replaceable live reading | Session live signals with bounded expiry. | No durable replay, history or completion guarantee. |
 | Commands, conversation and retained events | One application definition and owned session journal. | Applied outcomes belong to selected recoverable history. |
 | Relational guards, FTS5 and vector search | `chronolog-db` (`chronolog/sql` Merkle-paged SQLite-CAS + `chronolog/rls` write triggers) pinned in `$reducers`. | Deterministic, fuel-metered replay across browser, Node 22.15+ and hosted MCP. |
-| Immutable application bytes | Unified lazy `session.content` (`put`/`get` with `public` or encrypted `private` visibility and optional dedup). | A reference in JSON/SQL does not itself retain another usable copy; peers pull chunks on demand. |
+| Immutable application bytes | Unified lazy `session.content` (`put`/`get` with `public` or encrypted `private` visibility and optional dedup). | A reference in JSON/SQL does not itself retain another usable copy; a read comes from this device first, then the page's log service. |
 | Membership, governance, seals, and keys | Public `$*` control topics (`$admission`, `$seals`, `$keys`, `$reducers`, `$publications`, `$mounts`, `$builders`, `$branches`) replayed by the blind host. | Choose `attestedAdmission`, `openAdmission`, `multisigAdmission`, or custom `createAdmission` a-la-carte; lock rules irreversibly with `$seals`. |
 | Confidential topics, rows or subgroups | Key groups: an envelope group bound to topics (`session.groups.create({ topics })`), private group row boxes (`chronolog/groups` `privateGroups`), or `session.sealFor()`. | The kernel scopes each group's topics to its key holders; private groups stay inside the encrypted partition. Enforce row boxes at write time with `chronolog/rls` (`groupBoxPolicy`, `sealRecipientsPolicy`). |
-| Authored page code | Signed `$publications` control-topic release with exact SHA-256 file hashes. | Independent from application data; pruned host R2 cache versions remain P2P-recoverable by hash. |
+| Authored page code | Signed `$publications` control-topic release with exact SHA-256 file hashes. | Independent from application data; a release's files recover by SHA-256 from the log's content when the host no longer serves them. |
 | Irreversible external action | An explicit protected checkpoint or durable action capability. | Ordinary applied/shared outcomes cannot authorize irreversible replay. |
 | Partition-scoped consensus inside one log | `consensus: { scope: { kind: 'topics', topics: [...] } }` (public log) or `{ scope: { kind: 'group', group } }` (private log), at genesis or post-genesis via `session.admission.activateConsensus()`. | Keep collaborative topics (`notes`, `chat`) open and eventually consistent while one or more disjoint committees settle sensitive partitions (`ledger`, `effects`) with kernel-enforced read/write isolation. |
 | Multiple independent owners over shared storage | `defineApplicationSpace` / `ApplicationSpace` (`@chronolog/peer-session/space`) with a sovereign on-log directory (`SPACE_DIRECTORY_SOURCE`). | Each owner keeps its own log, authority, keys, private CAS grants, requests and execution over shared storage. |
