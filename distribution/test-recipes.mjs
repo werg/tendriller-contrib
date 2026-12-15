@@ -37,9 +37,9 @@ const suites = {
   familyClaims: { chronolog: true, files: ['packages/peer-session/src/log-application-derive.test.ts'] },
   homeDelegation: { files: ['scripts/test/home-delegation.test.mjs'] },
   upgrades: { files: ['scripts/test/upstream-upgrades.test.mjs', 'scripts/test/upstream-proof.test.mjs'] },
-  publicUpstream: { files: ['scripts/test/log-page.test.mjs'], pattern: 'public page is another page.s upstream' },
+  publicUpstream: { files: ['scripts/test/log-page-copies.test.mjs'], pattern: 'public page is another page.s upstream' },
   desktopOs: { files: ['scripts/test/desktop-domain.test.mjs'], pattern: 'desktop native VFS|desktop chronolog-db|desktop signed mail' },
-  guestWrites: { files: ['scripts/test/log-page.test.mjs'], pattern: 'page access:|signed-in visitor of a write page' },
+  guestWrites: { files: ['scripts/test/log-page-copies.test.mjs'], pattern: 'page access:|signed-in visitor of a write page' },
   guestProofs: { chronolog: true, files: ['packages/peer-session/src/log-guest-writes.test.ts', 'packages/verify/src/guest-write-budget.test.ts', 'packages/verify/src/derivation-deciders.test.ts'] },
   mcpServer: { worker: true, files: ['server/test/integration-oauth.public.test.ts'] },
   studioVfs: { files: ['tools/cli/test/studio-tools.test.mjs'], pattern: 'against a real chronolog/vfs reducer' },
@@ -99,6 +99,8 @@ try {
       const output = test.stdout;
       console.log(output.trim());
       assert.equal(test.status, 0, `${id}: test process failed`);
+      // With an unmatched filter, Node can report a passing file wrapper around an empty TAP plan.
+      assert.doesNotMatch(output, /^\s*1\.\.0\s*$/mu, `${id}: empty test plan`);
       const passed = Number(output.match(/^# pass (\d+)$/mu)?.[1]);
       assert.ok(passed > 0, `${id}: no tests passed`);
       assert.match(output, /^# skipped 0$/mu, `${id}: unexpected skips`);
