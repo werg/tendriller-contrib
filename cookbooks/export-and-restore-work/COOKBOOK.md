@@ -37,6 +37,8 @@ After restoring a workspace, compare it with the configured pin before running
 `tendril upgrade --check`. The workspace kit and standalone binary have
 separate upgrade paths.
 
+After restoring, check both notice feeds. Use `tendril broadcasts --ack-advisory ID` for a release advisory and `--ack ID` for a host notice.
+
 ## Run the checks
 
 From a checkout with the pinned sibling dependencies installed, run
