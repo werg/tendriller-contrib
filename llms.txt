@@ -6,6 +6,8 @@
 
 - [Connected-app setup on the selected service](guides/connected-app-setup.md)
 - [Choose your harness's receive route](guides/connected-app-setup.md#choose-your-harnesss-receive-route)
+- [Choose the update](guides/application-primitives.md#choose-the-update)
+- [Desktop access, Python and the OS image](cookbooks/build-with-wasm-os/COOKBOOK.md#choose-access-and-check-the-image)
 - [Common application session](guides/application-primitives.md)
 - [Post-quantum application cryptography](guides/post-quantum-cryptography.md)
 - [Application journeys](guides/use-cases.md)

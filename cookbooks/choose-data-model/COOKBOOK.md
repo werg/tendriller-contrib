@@ -27,37 +27,28 @@ Keep display choices such as filters and expanded panels separate from shared do
 | --- | --- | --- |
 | Unsubmitted draft | Page-owned state with an explicit local persistence policy. | Storage failure and shared-device privacy remain visible. |
 | Typing, cursor or replaceable live reading | Session live signals with bounded expiry. | No durable replay, history or completion guarantee. |
-| Commands, conversation and retained events | One application definition and owned session journal. | Applied outcomes belong to selected recoverable history. |
-| Relational guards, FTS5 and vector search | `chronolog-db` (`chronolog/sql` Merkle-paged SQLite-CAS + `chronolog/rls` write triggers) pinned in `$reducers`. | Deterministic, fuel-metered replay across browser, Node 22.15+ and hosted MCP. |
-| Immutable application bytes | Unified lazy `session.content` (`put`/`get` with `public` or encrypted `private` visibility and optional dedup). | A reference in JSON/SQL does not itself retain another usable copy; a read comes from this device first, then the page's log service. |
-| Membership, governance, seals, and keys | Public `$*` control topics (`$admission`, `$seals`, `$keys`, `$reducers`, `$publications`, `$mounts`, `$builders`, `$branches`) replayed by the blind host. | Choose `attestedAdmission`, `openAdmission`, `multisigAdmission`, or custom `createAdmission` a-la-carte; lock rules irreversibly with `$seals`. |
-| Confidential topics, rows or subgroups | Key groups: an envelope group bound to topics (`session.groups.create({ topics })`), private group row boxes (`chronolog/groups` `privateGroups`), or `session.sealFor()`. | The kernel scopes each group's topics to its key holders; private groups stay inside the encrypted partition. Enforce row boxes at write time with `chronolog/rls` (`groupBoxPolicy`, `sealRecipientsPolicy`). |
-| Authored page code | Signed `$publications` control-topic release with exact SHA-256 file hashes. | Independent from application data; a release's files recover by SHA-256 from the log's content when the host no longer serves them. |
-| Irreversible external action | An explicit protected checkpoint or durable action capability. | Ordinary applied/shared outcomes cannot authorize irreversible replay. |
-| Partition-scoped consensus inside one log | `consensus: { scope: { kind: 'topics', topics: [...] } }` (public log) or `{ scope: { kind: 'group', group } }` (private log), at genesis or post-genesis via `session.admission.activateConsensus()`. | Keep collaborative topics (`notes`, `chat`) open and eventually consistent while one or more disjoint committees settle sensitive partitions (`ledger`, `effects`) with kernel-enforced read/write isolation. |
-| Multiple independent owners over shared storage | `defineApplicationSpace` / `ApplicationSpace` (`@chronolog/peer-session/space`) with a sovereign on-log directory (`SPACE_DIRECTORY_SOURCE`). | Each owner keeps its own log, authority, keys, private CAS grants, requests and execution over shared storage. |
+| Commands, conversation and retained events | Signed updates to the page log. | Keep an explicit application record when the event must survive history pruning. |
+| Relational guards, FTS5 and vector search | A bound `chronolog/sql` topic or a reducer using `chronolog:sqlite`. | Check preconditions and policies in the same transaction as the change. |
+| Immutable application bytes | Content addressed by hash with a deliberate visibility and retention policy. | A hash in JSON alone does not ensure the bytes remain available. |
+| Membership, governance, seals and keys | Page authority facts, domain policies and device keys. | Check the device's rights on this log before a change. |
+| Confidential topics, rows or subgroups | Declare a page key group for a whole topic at initialization. | Use a separate private log for independent membership. Check client support before relying on row encryption. |
+| Authored page code | The page's release and referenced files. | A Git merge or a workspace upgrade alone does not publish the page. |
+| Irreversible external action | A final accepted decision and a durable effect identity. | A local materialized result can change. Deduplicate retries at the external service. |
+| Independent owners | Separate logs with explicit sharing. | A new topic alone does not create independent governance. |
 
 Event-only applications avoid an unnecessary SQL engine. SQL adds transactional guards and relational projections without adding another command API, retry queue or backend selection. Browser and native transports own different storage and networking resources; they expose the same commands, queries, events and operation inspection. The host is a participant with narrower rules, not a second hosted data implementation.
 
-Structured CAS objects encode their bytes canonically and declare child hashes
-in `CasNode.links`; links are explicit dependencies, not references inferred from
-arbitrary JSON strings. Execution state (`chronolog-exec/v4`) and exact replay
-history (`chronolog-history/v4`) use deterministic 256-bucket maps and share
-unchanged buckets. Guards load the requested execution bucket lazily, while
-`chronolog-db` remains the choice for indexed relational queries. Storage sharing
-does not grant read or write authority.
+Declare child hashes in `CasNode.links` when storing a content graph.
+A replica follows explicit links. It cannot infer dependencies from
+arbitrary strings. Sharing storage does not grant access to a log.
 
-Keep a page fork distinct from an application blueprint. Every fork derives
-state from one exact source history and commits an unrestricted origin rewrite.
-Its destination target policy selects which foreign operations can enter;
-incoming operations always use branch rules, independently of importer roles.
-An origin template can select new reducers and controls while copying only named
-source topics. See
-[Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
+A Git preview can still share live data. For an isolated change, verify the
+destination log ID, copied topics, membership and keys before writing.
+See [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
 
 ## Declare the transaction in the definition
 
-Use a coherent `session.query` or captured read view for review. Retain its application revision and any domain versions or values that influenced the decision. Submit a stable operation ID that assumes the last write of each topic the decision read (on a page log, `assumes: [{ topic, lastOpId }]` with `lastOpId` from the view's `topicLastOpId(topic)`; the write is refused whole with `ASSUMPTION_FAILED:<topic>` once that topic moved) or carries SQL `preconditions` (`based_on_row`, `row_matches`) for the application ordering prerequisite. To draft SQL changes for review, open a branch (`session.forkSql(topic)`): its `toProposal()` gives the statements, the row diff and the row guards, and `merge()` applies exactly the branch's state while the topic has not moved. The definition must still check the authenticated author, domain predicates and allowed transition inside actual execution.
+Use a coherent `session.query` or captured read view for review. Retain its application revision and any domain versions or values that influenced the decision. Submit a stable operation ID that assumes the last write of each topic the decision read (on a page log, `assumes: [{ topic, lastOpId }]` with `lastOpId` from the view's `topicLastOpId(topic)`; the write is refused whole with `ASSUMPTION_FAILED:<topic>` once that topic moved) or carries SQL `preconditions` (`based_on_row`, `row_matches`) for the application ordering prerequisite. To draft SQL changes for review, use `const branch = await session.forkSql(topic)` on a compatible session and a topic importing `chronolog/sql`. Await `branch.toProposal()` to inspect statements, row changes and guards. An authorized `branch.merge({ operationId })` submits a guarded write. Check the returned operation’s materialized outcome and close the branch in `finally`. The definition must still check the authenticated author, domain predicates and allowed transition inside actual execution.
 
 Under the standard chronological interpretation, this is guarded optimistic concurrency. A write names the row state it was based on. If a late earlier operation changed that row, replay rejects the write, or self-heals it when the precondition still holds, at its signed position. Nothing is locked while the person reviews. A successful conflict handler commits an accepted alternative with `conflictRecorded: true` and a row in the `chronolog/sql` conflicts table; present that alternative for explicit review.
 
@@ -66,12 +57,12 @@ SQL write predicates and preconditions can read the operation context determinis
 | Function or table | Returns |
 | --- | --- |
 | `actor()`, `op_id()`, `op_time()` | The signing key, stable `opId` and signed author time of the executing operation |
-| `chronolog_can('writer')`, `chronolog_can('scope:review')` | Whether the actor holds that `$admission` capability in the interpreted authorization context. A page log answers only `reader`, `member`, `writer`, `publisher`, `administrator` and `agent`; `guardian` and `scope:<name>` fail as `capability:unknown` |
+| `chronolog_can('writer')` | Whether the actor has the specified capability. Inspect which capability names the page runtime supports before relying on a custom scope. |
 | `chronolog_topic(name)`, `chronolog_topic_last_op(name)`, `chronolog_topic_query(name, input)` | Another visible component's state, last committed operation ID or pure query result |
 | `chronolog_op(opId)`, `chronolog_author_last_op(author)` | A committed outcome receipt or author-head register from explicit execution state |
 | `chronolog_tx`, `chronolog_topics` (read-only), `chronolog_history` (local top-level queries only) | The executing operation, the topic list, and separate history diagnostics |
 
-These reads see only `$*` topics and the executing operation's own key group. They never depend on arrival order. `random()` is disabled and `datetime('now')` is pinned to `op_time()`.
+Check which context functions the bound program supports. A page log limits reads to the executing domain. `random()` is disabled and `datetime('now')` is pinned to the operation time.
 
 Receipt and revision lookups fetch only the selected path in their shared-CAS
 state. They do not fetch signed history or let nested queries inspect an event
@@ -94,9 +85,9 @@ New typing remains a different draft. A delayed result updates its original subm
 ## Keep privacy in the reader boundary
 
 All readers of a topic in the default key group can obtain its replicated plaintext. Query filters and hidden panels are not private collections. Choose a real cryptographic boundary:
-1. **A separate private log (`privateLog: true`):** Independent membership and keys when audience and metadata isolation must be complete.
-2. **An envelope key group:** Bind sensitive topics to their own group when you create them (`session.groups.create({ members, topics })`). The kernel scopes writes and reads to that group, and `$keys` names only an opaque group id.
-3. **Row or field encryption inside one log:** Seal values to a private group (`session.groups.seal(groupId, value, { registry })`) or to named recipients (`session.sealFor()`), and enforce the shape at write time with `chronolog/rls` (`groupBoxPolicy`, `sealRecipientsPolicy`). See [Encrypt topics and rows with key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md) and private responses.
+1. **A separate private log** gives each audience independent membership and keys. Check the service's key recovery settings.
+2. **A declared group** limits a topic to its intended readers. Configure `groups` before initializing the page. Verify a member can reopen the topic and an excluded device cannot read it. See [page key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md#declare-groups-by-person-and-role).
+3. **Row or field encryption inside one log.** Check the selected client's supported encryption APIs before designing the schema. For ordinary page logs use a separate encrypted topic or private log when the content has a different audience. SQL write rules and hidden views do not provide confidentiality. See [key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
 
 Verified authorship, permission to submit, history-admission signing, publication authority, page ownership and external-tool credentials are separate roles. A payload field called `owner` cannot grant authority. Preserve verified requester provenance through agent work and recheck required rights at the actual action boundary. Revocation limits future authorized access; it cannot erase plaintext already obtained.
 
@@ -121,4 +112,4 @@ The first programmable ZK snapshot profile uses bounded flat scalar records with
 State/SQL views can render provisional snapshot data while original history
 verifies in the background. Covered historical events still need their originals.
 Keep this data presentation separate from drafts, operation receipts and verified
-permissions; [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations) describes the boundary.
+permissions; [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verification-stays-on-the-device) describes the boundary.

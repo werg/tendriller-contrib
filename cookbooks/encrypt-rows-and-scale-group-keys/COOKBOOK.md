@@ -13,12 +13,16 @@ sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/log-groups.mjs", 
 
 # Encrypt topics and rows with key groups, and scale group rotation
 
-A private page (`privateLog: true`) keeps the host out of its data. Many
-workspaces also need boundaries inside one page: HR notes only two people may
-read, a confidential deal room, facilitator-only survey answers, or a large team
-whose key rotations should stay small. Chronolog uses one model for all of
-these: the **key group**. Every distributed key belongs to a group, and the
-standard module `chronolog/groups` validates every rotation, grant and lockbox.
+A private page encrypts data for its members. Check who can recover the keys.
+With central access enabled, the service holds a keyring secret. Hosted MCP
+also requires trust in the host. An access label alone cannot establish
+that the host is blind. Check the chosen service's admission, backup and
+connector settings before putting confidential data on a page.
+
+For a normal Tendriller page use a declared key group for a whole topic,
+or a separate private log for an independent audience. The row-level
+registry examples below require additional session APIs. Verify their
+availability before choosing that design.
 
 ## Use the application cryptography contract
 
@@ -104,47 +108,31 @@ the groups whose topics use them. A module required by default topics remains
 readable to the default group. Earlier releases of reducer code remain in the
 immutable history of the group that received them.
 
-For `history: 'from-join'`, an administrator rotates the group to an unlinked epoch
-when admitting a newcomer. The encrypted metadata update carries the group's current reducer
-bindings and private package DAGs, so newcomers can replay post-join writes from the blind mailbox
-with their new epoch key.
+## Verify the page boundary
 
-The kernel enforces the boundary. An encrypted op of group `g` may write only
-topics bound to `g` (`group:mismatch`) and sees only `$*` topics plus its own
-group's state. A replica without the key keeps the topic as `null` and cannot
-author to it. Assumptions cannot reach into another group
-(`group:foreign_assumption`).
+Test the declared group with an admitted member and a device outside
+the group. Write a distinctive value, close the member's session and
+reopen it. Verify the member reads the value. The other device should
+still open its own topics and must be unable to read the value or write
+to the restricted topic. Check the group policy before treating a missing
+value as an empty collection.
 
-## Give a topic its own envelope group
+On an existing page, inspect the declared groups and current membership.
+Use the page's group administration commands for membership changes.
+Creating a new domain requires a new log. Changing who can receive
+future keys cannot erase plaintext already read by a former member.
 
-```js
-// Alice creates a group with Bob and binds a new topic to it in one operation.
-const { groupId, operation } = await session.groups.create({
-  members: [bobPublicKey],
-  topics: { payroll: { module: 'chronolog/crdt', export: 'lwwMap' } },
-});
-await operation.materialized();
-
-session.resolveTopic('payroll');        // `g.${groupId}.payroll` on holders
-session.groups.groupOf('payroll');      // groupId
-session.groups.hasKey(groupId);         // true on Alice and Bob, false elsewhere
-await (await session.command('payroll:set', { key: 'alice', value: 100 })).materialized();
-
-// O(1) grant of every held epoch, then a forward-secret removal.
-await (await session.groups.addMember(groupId, carolPublicKey)).materialized();
-const { epoch } = await session.groups.removeMember(groupId, carolPublicKey);
-```
-
-`removeMember` rotates the group: the new epoch is sealed only to the remaining
-members. Removing someone from the page itself (`session.removeMember(pk)`)
-always rotates every group whose latest epoch they hold. `$admission` rejects a
-reader removal that skips that rotation (`rotation_required`).
+The following registry, envelope and rotation examples describe
+lower-level clients with those capabilities. Ordinary Tendriller page
+sessions use the declared groups above. Check the installed client before
+using any of the additional methods below.
 
 ## Seal rows to private groups and enforce it in SQL
 
-Bind a private registry topic beside your SQL topic. Because the registry is an
-ordinary encrypted topic, the host learns no group ids, members or project
-structure.
+This example assumes a client with the private registry and row sealing
+APIs. Ordinary page sessions do not expose `session.groups.seal`. Use an
+encrypted topic per audience there. For a supporting client, bind a private
+registry topic beside the SQL topic and verify which devices hold its keys.
 
 ```js
 const topics = {
@@ -316,6 +304,8 @@ and matches every replica there. Compare `partitionRoots()`, not the combined
 
 ## Verify
 
+For a lower-level client that implements these APIs, also run the following checks.
+
 1. Create an envelope group with a bound topic. A non-member replica reports
    `hasKey(groupId) === false`, sees the topic as `null`, cannot author to it,
    and `$keys` never contains the topic name.
@@ -364,4 +354,4 @@ those measurements cover replay and persistence and exclude key distribution.
 
 Provisional snapshot data never releases keys or changes membership. Private UI
 previews require independently verified reader access and the current epoch key;
-see [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).
+see [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verification-stays-on-the-device).

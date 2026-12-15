@@ -80,19 +80,26 @@ with a keyset cursor (`WHERE (ts, id) < (?, ?) ORDER BY ts DESC, id DESC
 LIMIT ?`) and a separate count, as the notes template's `notes` query does
 (`{ limit, before }`, `{ count: true }`).
 
-## Always dry-run candidate reducers and simulate edits first
+## Review a change on the page log
 
-- **Dry-run module upgrades:** Before publishing any custom ES Module to `$reducers`, run `dryRunReducerUpgrade` (`@chronolog/peer-session/kernel`) in an ephemeral in-memory QuickJS-NG + SQLite-CAS sandbox to verify syntax, exports, imports, and sample execution.
-- **Simulate live transactions:** Use `session.simulate({ updates })` (`tendril simulate <topic> <json>` does the same on a page log) to preview any command, migration, or RLS policy change against live state—including `$seals` and `$admission.verify()`—without signing or mutating the log.
+1. Inspect `tendril --page <slug> reducers inspect` and record the current
+   module, imports, program hash and schema. Confirm the writer has bind or
+   migration authority for the change. Inspect any binding seals before editing.
+2. On a template instance inspect `tendril page sync-template <slug> --dry-run`.
+   Add `--std-modules` to that review if it includes pinned standard modules.
+   For a custom program use the CLI's `reducers publish` workflow with its
+   candidate checks enabled. Use an isolated copy for incompatible changes.
+3. Preview command effects with `session.simulate({ updates })` on a client
+   exposing simulation. Exercise an invalid input too. A simulation is a
+   local candidate and can go stale. Verify the actual operation after signing.
+4. Bindings, schema writes and UI publication can complete independently.
+   Keep the old client working between steps. Compare the resulting state
+   after reopening and confirm the same outcome on another device.
 
-## Lock finished rules selectively with kernel-enforced `$seals`
-
-Instead of freezing all of `$reducers` forever at genesis, you can iterate freely during early rollout and then lock individual topics or subtrees permanently via `$seals` (`session.seal({ reducers: ['ledger'], paths: [{ topic: '$admission', path: 'schedule', mode: 'append-only' }] })`). Sealing a topic's reducer freezes the whole import map it resolves through, so a sealed topic keeps its exact code. To keep upgrading other topics after that, bind them to direct `cas:sha256-…` refs in `$reducers.topics`. For authority-only upgrades where not even local administrators can install unsigned code on selected topics, configure `$builders.topicPolicies` (`allowAdminBypass: false`) and seal `$reducers` + `$builders.topicPolicies`. See [Seal immutable rules, verify cross-topic invariants, and preview edits with `simulate()`](../seal-rules-and-enforce-invariants/COOKBOOK.md).
-
-## Track outer-shell SemVer vs. deterministic core & standard modules
-
-- **Outer shell vs. deterministic core:** Inspect `CHRONOLOG_RUNTIME_INFO` (`{ version, protocol, runtime }`). An outer-shell version does not establish semantic compatibility. Executable programs and their deterministic runtime are explicitly pinned; if a log declares an unsupported `$reducers.runtime` manifest, `TopicKernel` fails fast with `UNSUPPORTED_REDUCER_RUNTIME` instead of diverging.
-- **Standard-module & seal-aware diffs:** `planReducerSync({ current, seals, includeStandardModules: true, ... })` (and `tendril page sync-template --std-modules`) reports the seals that block planned changes in `blockedBySeals`. An ordinary reducer seal pins the whole ambient import map. A `closedImports: true` binding or recognized builtin-only standard module leaves unrelated imports editable.
+A sealed binding can permanently prevent program replacement. Do not assume
+that kernel path seals or a generic `session.seal()` method are available
+on a page. Check the [update scope](../../guides/application-primitives.md#choose-the-update)
+and the installed CLI's capabilities before taking an irreversible action.
 
 ## Separate admin migrations from personal user tables
 

@@ -15,6 +15,8 @@ sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/materializer/sr
 
 In an evolving local-first app, you want freedom to iterate early—and ironclad guarantees once rules, payout curves, or audit trails are finalized. Chronolog pairs five deterministic VM primitives so you never have to choose between an all-or-nothing frozen log and fragile ad-hoc checks.
 
+**Page log scope.** Use `tendril --page <slug> seals inspect` to inspect page bindings. The path-seal examples below require a runtime exposing those kernel controls. Ordinary page sessions do not provide a generic `session.seal()` command. For a protected source topic, use [repository review](../develop-self-hosted-tendrils-with-git/COOKBOOK.md) and check the specific binding separately. A permanent seal can prevent future fixes.
+
 ## 1. Author self-describing reducers with `defineReducer`, `ctx.can()`, and `ctx.reject()`
 
 Use `defineReducer` from `chronolog/reducer` to get automatic JSON-schema validation, monotonic capability/scope checks on top of fail-closed `$admission.authorize()`, and auto-generated `describe()` schemas for MCP and CLI tools. Inputs (`state`, `tx`, `ctx.config`, `ctx.topic()`) are deep-frozen per invocation, and `ctx.reject(code, detail)` cleanly separates intentional domain rejections from unexpected `reducer:crash` exceptions:
@@ -146,4 +148,4 @@ Lost-device removal records any outstanding group rotation in signed key state. 
 
 Provisional snapshot presentation never replaces the authoritative kernel used to
 enforce seals and postconditions. A preview is not a successful-operation receipt;
-see [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verify-snapshots-against-original-operations).
+see [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verification-stays-on-the-device).

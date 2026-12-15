@@ -55,9 +55,11 @@ tendril template sources [--repo .]
 tendril template search [query] [--from global|account|org:<name>]
 tendril template install <name> [--from global|account|org:<name>|tendril://<slug>] [--repo .]
 tendril template update [<name>]
-tendril home init [--org <scope>] --handle home-keeper
+tendril home show
 tendril template publish <name> --to account   # or --to org:<name>
 ```
+
+For **Personal Home setup**, send the owner `https://tendriller.dev/home` (use the workspace service’s `/home` on other hosts). The service opens the signed-in account’s Home or guides the owner through setup. A page built from the Home template lacks the service reservation. Never use a template owner link, change the Home pointer or suggest replacement to fix a missing configuration file.
 
 Each installed template records a `.template-source.json` lockfile so `tendril template update` never clobbers local edits unless `--force` is passed.
 
@@ -112,14 +114,12 @@ and publishes the tree alongside the host candidate. Check the environment
 and verified cut before applying it. Publishing a template library to Git
 alone gives no channel approval. Review customized instances separately.
 
-Page genesis and publication reducer upgrades bind the host’s reserved URL roots on `$publications`. Keep the template’s custom publication module and configuration when extending those reservations. A standard-module rollout installs the routing policy and updated publication code together.
-
-`tendril page sync-template --dry-run` lists instances whose template digest changed;
-without `--dry-run` it rebuilds and republishes them and, through the running agent
-program, upgrades unsealed `$reducers` imports whose CAS hash changed after a dry run
-(skipping topics and pinned imports locked by `$seals` and reporting them in
-`blockedBySeals`; pass `--std-modules` to also diff and upgrade pinned `chronolog/*`
-standard modules). Pin the new executable code and declare its data migration
+Inspect `tendril page sync-template <slug> --dry-run` for one instance.
+Omit the slug only to review the whole workspace. Include `--std-modules`
+in both review and application if the change includes pinned standard
+modules. Running without `--dry-run` can rebind topics and republish the
+instance. Check the current binding seals first. An ejected copy needs
+its own source changes. Pin the new executable code and declare its data migration
 explicitly. Review the simulation against the exact captured state and confirm
 that independent replay produces the intended result. No compatibility alias is
 needed for a deliberately replaced command interface.

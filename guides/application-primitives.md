@@ -99,16 +99,26 @@ using that tool. An interface description digest identifies a public interface;
 an executable definition identity also binds runtime and program references.
 Changing behavior requires a new executable identity even if the UI is unchanged.
 
-For **atomic in-app reducer upgrades and schema migrations**, use the domain
-fold's built-in **`upgrade(topic, newProgramHash, migrationInput)`** command
-(authorized by `can(author, bind, topic)` and `NOT seal(bind, topic)`). It loads
-the new program, runs its migration, and checks domain-local
-**`verify(before, after, ctx)`** postconditions inside one all-or-nothing
-fold transaction so binding activation and state migration commit or roll back
-together without any cycle with authority. Every domain also exports a built-in
-**`outcome(FactId, PartIdx, Status, Usage)`** lookup view recording acceptance,
-rejection, and deterministic `UsageVector` (even on `vm:fuel_exhausted`
-rollback) for outcome-gated rules at verified cuts.
+## Choose the update
+
+Check the installed CLI, workspace origin, service readiness, application
+ID and current bindings. A checkout can be ahead of the live service.
+Use `tendril status` and `tendril broadcasts` to identify the affected layer.
+
+| Change | First check | What changes |
+| --- | --- | --- |
+| Standalone executable | `tendril upgrade --check` with an independently pinned release log on signed-channel builds | The binary and embedded kit. Restart the retained agent after updating. |
+| npm kit | `tendril workspace upgrade --plan` | Managed workspace files and dependencies. Review conflicts and preserve a backup. |
+| Template instance | `tendril page sync-template <slug> --dry-run` | Can change bindings and publish a UI. Include `--std-modules` only when reviewing those programs too. |
+| Page source | [Review the target ref and policy](../cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md) | A proposal branch or an approved fast-forward. Publication is a separate choice. |
+| Existing OS | [Inspect the image and job bindings](../cookbooks/build-with-wasm-os/COOKBOOK.md#choose-access-and-check-the-image) | New commands use the bound image. Running processes retain their descriptors. |
+| Host deployment | [Release administration](https://github.com/werg/tendriller/blob/main/docs/RELEASE_ADMINISTRATION.md) | An approved candidate for a specific environment. Check the actual served build. |
+
+The low-level Chronolog kernel can interpret an upgrade part and verify a
+migration in one domain fold. The page CLI's binding, SQL migration and
+publication commands are distinct operations. Verify each step and keep
+both old and new clients usable between them. Test with an isolated copy
+before changing shared data. See [schema evolution](../cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md).
 
 ## Keep local work usable
 
@@ -187,6 +197,18 @@ Use the session's durable operation journal and `session.operations.retry()`;
 do not build another signed-command outbox inside a page. An aborted waiter does
 not imply that the original request disappeared. Never silently change its time
 or allocate a replacement ID to make an excluded command eligible.
+
+## Read after opening a page
+
+With a direct online `LogApplicationSession`, `await app.caughtUp()`
+includes a sync, any background checkpoint installs and subsequent pulls.
+Use it before deciding a topic, file or setup record is absent. A single
+`sync()` can finish while checkpoints load. Check keys and membership for
+unreadable domains. A scoped application client may expose a named query
+and revision instead. Render the saved view while connecting and refresh
+it when current data arrives. For your own write inspect `op.materialized()`
+and handle refusal. Use `op.finalized()` only for a decision requiring a
+settled outcome.
 
 ## Read one explicit cut
 

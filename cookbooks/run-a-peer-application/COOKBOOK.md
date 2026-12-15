@@ -42,6 +42,8 @@ When implementing a log service, route `proveExportedViewRange` as a read.
 Apply the same view permissions as for `proveExportedViewLookup`, including
 the private Home delegation roster.
 
+For an existing log, [choose a first-read boundary](../../guides/application-primitives.md#read-after-opening-a-page). In a direct session, `await app.caughtUp()` includes the checkpoint work a single `sync()` can leave running. Use the local materialized outcome to render your own write.
+
 ## Choose the data model and history policy
 
 | Need | Starting point | Important boundary |
@@ -111,7 +113,7 @@ Four cleanly factored engine packages sit beneath `@chronolog/peer-session`:
 - **`@chronolog/kernel`:** Fact/content codecs, flow-rule enforcement, verification of committee settlement contracts, domain fold execution, deterministic fuel (`UsageVector` weighted by the one protocol `CostSchedule` in `SovereignFuelMeter`, identical on every replica), the crypto suite registry (ML-DSA-65, TreeKEM), and intrinsic-keyed Negentropy reconciliation. CRDTs live in the standard programs (`chronolog/crdt`, `chronolog/text`).
 - **`@chronolog/derivations`:** Unified ML-DSA-65 signed derivation records, claims, challenges, sanctions, checkpoint ladders, rewraps, and disclosure-scoped clean-fork SQLite-CAS reconstruction.
 
-**Atomic in-app reducer upgrades:** To upgrade a topic's pinned program and migrate its state in one all-or-nothing step—without creating any cycle between fold execution and authority—submit the domain fold's built-in **`upgrade(topic, newProgramHash, migrationInput)`** command (authorized by `can(author, bind, topic)` and `NOT seal(bind, topic)`). The fold loads `newProgramHash`, runs its migration, and evaluates domain-local **`verify(before, after, ctx)`** postconditions inside a single fold transaction: binding activation and state migration commit or roll back together so no intervening command ever observes incompatible code and state.
+**Page upgrades.** An atomic upgrade part belongs to the lower-level kernel. A page client should use the declared migration routes and binding tools, verify each result and test with an older client. See [choose the update](../../guides/application-primitives.md#choose-the-update).
 
 **Deterministic pure-WASM jets:** Pinned WASM modules (`authority-jet.wasm`, custom reducers) pass a build-time determinism gate (no SIMD, no threads, no unlisted imports, no randomly seeded hashers, automatic fuel metering and NaN canonicalization) and differential parity tests against the reference interpreter for results. Fuel boundaries are not identical across Datalog evaluators: the reference's from-scratch usage is the normative counter, the incremental engine matches it on its first apply, and the WASM jet runs the same semi-naive, hash-indexed algorithm and counts exactly the reference's `sqlSteps` component (not the whole vector, so it exhausts at a different `maxFuel`).
 
