@@ -11,7 +11,28 @@ sources: ["tendriller:docs/tutorial/shared/helpers/native-jets.mjs", "tendriller
 
 # Build a shared Wasm OS workspace
 
-Start with `tendril page new my-desktop --template desktop` for a fresh workspace, or `--template commons --access write` for a signed-in public commons. The provisioner binds an OS topic, a drive and a process topic in the same domain; do not assume an older log already has those bindings. Use the core, tools and apps archive versions from the dependency lock, not in an assumed common directory. A missing companion is an install error, not a reason to run an unpinned binary.
+## Choose access and check the image
+
+From a registered workspace, `tendril page new my-desktop --template desktop --access read`
+publishes a publicly readable Desktop with restricted writing. Use
+`--template commons --access write` for a public Commons that signed-in visitors
+can write to. Use these options only when sharing the content publicly is intended.
+A private window runs locally. Shared shell and Python execution on an encrypted
+domain is refused with `DERIVE_PRIVATE_DOMAIN_UNSUPPORTED` because results and
+checkpoints would be unencrypted. Never make a private page public to retry.
+
+For an existing page inspect `tendril --page <slug> reducers inspect`.
+The standard Desktop uses `os/desktop`, `vfs` and `procs` in the same domain.
+Check the bound image and the jobs it grants. An image update may need to
+add descriptors to the process tree. Verify a fresh job as well as a resumed
+one. Running processes keep their original descriptor. A page UI publication
+alone leaves the image unchanged.
+
+For a custom page, the `sandbox` block in `tendril.json` takes `name`, `domain`,
+`drive`, `topics`, `tools` and `apps`. Use records such as `{ "name": "jq" }`
+in `tools` and `{ "name": "pi", "kind": "tui" }` in `apps`. Resolve the
+OS companions from the installed kit. Check the [update scope](../../guides/application-primitives.md#choose-the-update)
+before changing the kit or an existing template.
 
 On CLI releases with combined provisioning, Desktop can build its files during
 initialization and publish them through the owner session that prepared the log.
@@ -37,7 +58,8 @@ import { createOsBridge } from '@tendriller/core/os-bridge';
 const os = createOsBridge(session, {
   domain: 'os', topic: 'os/desktop', vfsTopic: 'vfs', procTopic: 'procs',
 });
-const listing = await os.run('ls /mnt/shared');
+const listing = await os.run('ls /mnt/shared', { mode: 'ephemeral' });
+if (!listing.ok) throw Error(listing.stderr || 'Drive listing failed');
 await os.file('/shared/example.txt').writeText('hello\n');
 const text = await os.file('/shared/example.txt').readText();
 ```
@@ -55,10 +77,13 @@ Desktop gives a progress notice at eight seconds, then continues waiting on
 the same operation until the 45-second deadline. Give the worker RPC enough
 time to outlive the UI deadline. A timeout leaves the outcome unknown.
 
-A shell command receives a finite input stream. For a live terminal, register a
-resumable process as a TUI app and open its window. The Python prompt runs a
-fresh interpreter per submission. Use `.block` and `.run` for several lines
-that share variables, `.cancel` to discard a draft and `.exit` to leave.
+A one-shot shell command receives a finite input stream. To verify CPython
+on the full OS image, run `python3 -c 'print(6 * 7)'` and expect `42`.
+Start `python` or `ipython` in a terminal to keep variables across prompts.
+These foreground jobs use the bound CPython image. Separate one-shot calls
+start fresh interpreters. Check that the job accepts input and that Ctrl-C
+returns control. For C and C++ check for the image's Clang with `cc --version`.
+A fork uses copy-on-write memory. Later writes diverge between processes.
 
 For an editor, keep the version and page root from the same read as the text.
 

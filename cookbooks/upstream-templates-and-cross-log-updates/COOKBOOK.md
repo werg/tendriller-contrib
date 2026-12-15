@@ -20,9 +20,14 @@ either adopt it in the browser or hand a merge to an agent. Every step that
 decides what to install is verified on the device. A host hint only tells the
 device to check sooner.
 
-Read `releaseChannel.active` in `tendril broadcasts` for signed advisories. A notice can prompt inspection. Publishing still requires the verified template and its file checks.
-
-The distribution channel signs the workspace kit as `shell/tendriller-kit/universal`. This does not authorize an application template. Verify its template entry separately.
+On builds with a pinned release channel, check `releaseChannel.stale`
+before acting on `releaseChannel.active` in `tendril broadcasts`. A signed
+advisory can prompt inspection. The kit entry
+`shell/tendriller-kit/universal` covers the workspace tools. Check the
+template's own upstream and pins separately. A matching file digest
+alone cannot authorize publication to a page. Use a device with the
+required rights on the destination log and verify the resulting release
+there.
 
 ## What an upstream is today
 

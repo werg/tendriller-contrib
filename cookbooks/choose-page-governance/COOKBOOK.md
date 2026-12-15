@@ -27,6 +27,10 @@ When withdrawing an invite during a reopen, wait for the removal receipt. Backgr
 Repository rights and merge approval are separate decisions. For a sensitive
 repository use dual control to require both the enrolled device and a passkey
 approval attested by a separate server. Its binding can be sealed permanently.
+Check the installed Home panel and source program together. Only use
+the following recovery procedure on versions that support offline
+enrollment and rotation. If the panel lacks those controls, leave the
+binding unsealed until you have a tested recovery path.
 Enroll an independent offline recovery public key and keep a second
 administrator device. Test recovery before sealing. A current administrator
 and that offline key can rotate the owner, service and recovery keys without
@@ -70,7 +74,16 @@ A browser-first page refuses `--paranoid`, `--owner-grant` and `--access` at ini
 
 A public page (`--access read` or higher) keeps its data in plaintext on the log. Anyone with its address reads it, and the host serves its assets to signed-out visitors. At `write` any signed-in visitor may also write, and at `write-anonymous` anyone may. Show this on the page itself, for example **Public · anyone with the link can read** or **Public · anyone can contribute**, and never let a visitor type something confidential into it thinking it is private. Pair open writing with per-author rules in your reducers or SQL (`chronolog/rls`, `OLD.author = actor()`; a guest changes only its own rows), narrow guests to the topics they need, and keep moderation one command away for administrators: `tendril page ban <slug> account:<id>` stops an account, and `tendril page withdraw <slug> --by account:<id>` makes its writes never have happened (every device refolds, the agent program publishes a checkpoint without them, and the service deletes their content; an edge cache may still serve that content for up to 5 minutes).
 
-A page's history retention is also an administrator's setting, and a quorum can gate it. By default (`auto`), on `arrival`-ordered domains the service drops the content of old writes a checkpoint covers once the page is large: writes older than 30 days in a page past 10,000 writes (`authored`-ordered domains retain all non-withdrawn bodies so late offline authored edits can invalidate checkpoints and replay from genesis). Unless Paranoid, a new device may trust an owner/admin `NotaryCheckpointClaim` after verifying the signer’s authority at `authorityThroughMs`, the matching `throughMs` and the bundle root. This trusts the signer’s fold, not the host’s computation. Choose `tendril page retention <slug> all` (MCP `page_retention`) when the page's full history is itself the record people rely on. Paranoid pages always keep everything.
+An administrator sets history retention, and a quorum can gate it. Under
+`auto`, the service may discard settled fact bodies covered by the
+second-newest domain checkpoint once both thresholds are met. The defaults
+are 30 days of age and 10,000 entries in the domain. Authority history and
+family facts are retained. Devices trusting a checkpoint verify its claim,
+cut and owner or administrator signature. They trust that signer to have
+computed the state correctly. If the whole history is required, set
+`tendril page retention <slug> all` (MCP `page_retention`) before any pruning.
+Changing the policy cannot recreate discarded bodies. Paranoid pages keep
+full history for replay.
 
 A private page with an open role is a subtler case. Central access is on by default, so the host seals the page keys to every device that joins with the open role. Anyone with the link can read the page, and the host holds a key to it. Say both. If that is not what the owner wants, close the role or use invites.
 

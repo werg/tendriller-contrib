@@ -13,6 +13,8 @@ sources: ["tendriller:docs/MCP_AGENT_GUIDE.md", "tendriller:docs/CONVERSATION_DE
 
 Use `tendril_guide` and the connector's returned `serviceOrigin`. Hosted `/mcp` is opt-in and host-trusted; OAuth scope alone does not grant an application role. Have the owner connect that page and check `describe_application`. A paranoid page requires a local agent participant instead. Distinguish tool availability, permission, and the outcome folded on the log.
 
+For [Desktop or Python](../build-with-wasm-os/COOKBOOK.md#choose-access-and-check-the-image), inspect the page's actual domain and image first. Local MCP accepts a workspace page slug and provides scratch branch handles and `page_os_preview`. Hosted MCP uses `applicationId` and approved `computerRoutes`. Review the simulated VFS or process command before setting `preview: false` with a stable `operationId`. A process fork does not grant a scratch branch or permission to publish.
+
 ## Wait for the owner's next message
 
 1. On a connector and thread supporting MCP tasks (`2026-07-28`), call `wait_for_owner` with the connected `applicationId`. It can wait before a new owner opens the log. Treat `working` as armed, not handled.

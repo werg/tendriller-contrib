@@ -25,6 +25,11 @@ git remote add review tendril://work/repo.admin
 git push review HEAD:refs/heads/proposal
 ```
 
+Check that the installed Home panel and the bound source program both
+support offline recovery enrollment. Older installations can lack this
+workflow. Before sealing a repository, verify recovery on a disposable
+repository using the same versions.
+
 Enroll the approval server, owner device and a separate offline recovery
 public key in Home → Repositories before opening the repository to writers.
 Keep the offline private key away from the workspace. To rotate keys, use
@@ -38,7 +43,7 @@ separately. Repositories in one domain share its membership.
 On an unprotected branch, `git push -o propose origin main` additionally
 writes `refs/proposals/main`. That option advances the branch before creating
 the proposal ref, so use a separate branch for pre-merge review.
-On a release log, `git push -o stage=staging origin main` reads the committed
+On an unprotected release log, `git push -o stage=staging origin main` reads the committed
 `.chronolog/release.json` (`chronolog-release-manifest/v1` with an array of
 `entries`). Production requires approvals. Keep page publication separate.
 The Git helper rejects `-o ci` when it has no runner.
@@ -74,6 +79,8 @@ git clone tendril://notes ./work/notes         # or: tendril source checkout not
 
 cd ./work/notes
 git commit -am "Refine search layout"
+# Only for unprotected main and an authorized publication.
+# For protected main push HEAD:refs/heads/proposal and request Home review.
 git push --dry-run origin main
 git push -o publish origin main                # push and publish in one step
 # Or publish a verified commit explicitly (default branch or named Published Branch View):

@@ -40,7 +40,7 @@ including production. A missing pin stops the command before any download.
 
 After restoring, check both notice feeds. Use `tendril broadcasts --ack-advisory ID` for a release advisory and `--ack ID` for a host notice.
 
-For a kit workspace, run `tendril workspace upgrade --plan` to verify the live channel. The local `--check` only checks the installed composition. An online upgrade verifies the signed kit digest and source commit.
+For a kit workspace, run `tendril workspace upgrade --plan` to verify the live channel. The npm CLI’s `workspace upgrade --check` checks the local composition. A standalone executable also checks its signed binary channel unless `--no-binary` is set. An online upgrade verifies the signed kit digest and source commit.
 
 ## Run the checks
 

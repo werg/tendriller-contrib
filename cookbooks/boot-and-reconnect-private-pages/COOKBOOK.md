@@ -94,6 +94,16 @@ page shows "Preparing SQL…" or "Loading the Linux machine · 34 of 52 MB" at
 the top. If the download failed, it shows "Try again" (`builtins.retry`). A
 failed load refuses nothing, and the next sync tries it again.
 
+### When to trust a first read
+
+Render the retained local view immediately. On a direct
+`LogApplicationSession`, await `app.caughtUp()` before using a missing
+binding or an empty query to decide to initialize, migrate or overwrite
+state. One `sync()` can return while the device is still catching up.
+If offline, keep the decision pending. On reconnect, check access and
+read again. Catching up does not give the device a missing group key or
+make a transaction final.
+
 ## Verification stays on the device
 
 The session verifies each `NotaryReceipt` against the genesis `notaryPublicKeyHex`.
