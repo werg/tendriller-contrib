@@ -20,6 +20,8 @@ Choose the release authority before creating a page. For example,
 It records a quorum rule named `main`. Connecting a follower uses the recorded
 rule, and reopening the page with a different source cannot redirect it.
 
+When withdrawing an invite during a reopen, wait for the removal receipt. Background cleanup and explicit withdrawal on the same device share a queue so they cannot rotate the same epoch twice.
+
 ## Know the five roles
 
 Each role holds every weaker one (`owner > admin > key-courier > writer > reader`):

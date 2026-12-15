@@ -15,6 +15,8 @@ sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.mjs", "tendriller:
 
 Put the compact content reference in your row or note. Keep the actual bytes as the page log's content and fetch them when someone opens the attachment. A put lands on this device at once and on the page's log service at the next sync, so an admitted browser does not need another device or an agent online to read it later. On Cloudflare the Worker commits log and content-store changes through an R2 manifest, so media availability does not depend on a live WebSocket room. Private media is encrypted under the selected key group: reading it still needs that group's keys, and the log service holds only ciphertext.
 
+Withdrawing a private invite rotates keys for subsequent writes. Someone who already received media can still retain a local copy. Check this distinction when explaining removal to page owners.
+
 ## Save and display media
 
 Use `putMedia` and `mountMediaGallery` from `@tendriller/kit/helpers/lazy-media`. `putMedia` stores the bytes with `session.content.put` and returns a small, JSON-serializable `MediaRef` to save in a reducer input or SQL row.

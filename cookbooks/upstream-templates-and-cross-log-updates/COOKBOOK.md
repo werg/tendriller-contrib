@@ -20,6 +20,8 @@ either adopt it in the browser or hand a merge to an agent. Every step that
 decides what to install is verified on the device. A host hint only tells the
 device to check sooner.
 
+Read `releaseChannel.active` in `tendril broadcasts` for signed advisories. A notice can prompt inspection. Publishing still requires the verified template and its file checks.
+
 ## What an upstream is today
 
 A page records its upstream in `tendril.json` (`name`, `kind`, `url`, `branch`,

@@ -17,6 +17,8 @@ Keep the Home delegation roster private across every read path. Test anonymous
 whole-view reads, single-key proofs and range proofs. Each should be refused
 even when the page itself is public.
 
+A release advisory never grants a team role. Hosted MCP reads cached channel notices and host notices separately, even when both concern the same page.
+
 ## When to use this pattern
 
 Use it when one place should decide who may open many pages: a person's Personal Home for their own
