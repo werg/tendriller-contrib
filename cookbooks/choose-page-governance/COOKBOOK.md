@@ -8,7 +8,7 @@ choices: ["Private page or public page (and which access level)", "Admit signed-
 capabilities: []
 evidence: exercised
 related: ["boot-and-reconnect-private-pages", "encrypt-rows-and-scale-group-keys", "seal-rules-and-enforce-invariants"]
-sources: ["tendriller:docs/design/HOME_KEYRING.md", "tendriller:session/log-home-delegation.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-governance.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-central-access.mjs", "tendriller:server/src/central-access.ts", "tendriller:server/src/groups/org-groups.ts", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:docs/tutorial/shared/helpers/page-data.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/home-page-access.test.mjs", "tendriller:scripts/test/browser/home-access.test.mjs", "tendriller:scripts/test/browser/home-setup.test.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/OPERATIONS.md", "tendriller:server/test/central-access.public.test.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/datalog-authority.ts", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/accounts/access.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:session/page-compute.mjs", "chronolog:docs/AUTHORITY_MODEL.md"]
+sources: ["tendriller:docs/PROTECTED_MERGES.md", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:session/log-home-delegation.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-governance.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-central-access.mjs", "tendriller:server/src/central-access.ts", "tendriller:server/src/groups/org-groups.ts", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:docs/tutorial/shared/helpers/page-data.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/home-page-access.test.mjs", "tendriller:scripts/test/browser/home-access.test.mjs", "tendriller:scripts/test/browser/home-setup.test.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/OPERATIONS.md", "tendriller:server/test/central-access.public.test.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/datalog-authority.ts", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/accounts/access.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:session/page-compute.mjs", "chronolog:docs/AUTHORITY_MODEL.md"]
 ---
 
 # Choose who governs a page and say plainly who can get in
@@ -21,6 +21,14 @@ It records a quorum rule named `main`. Connecting a follower uses the recorded
 rule, and reopening the page with a different source cannot redirect it.
 
 When withdrawing an invite during a reopen, wait for the removal receipt. Background cleanup and explicit withdrawal on the same device share a queue so they cannot rotate the same epoch twice.
+
+## Protect repository merges
+
+Repository rights and merge approval are separate decisions. For a sensitive
+repository use dual control to require both the enrolled device and a passkey
+approval attested by a separate server. Its binding can be sealed permanently.
+Test recovery before sealing. This policy applies to the Git main branch.
+Device admission, page publication and deployment keep their own rules.
 
 ## Know the five roles
 
