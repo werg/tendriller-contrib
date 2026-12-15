@@ -53,8 +53,8 @@ kinds exist:
   installed baseline is not a pin. Without a channel or `manifestHash`, inspection still works
   but returns `status: 'blocked'` with `blockedReason: 'artifact_pin_required'`,
   and nothing applies automatically.
-- **Verify every file.** Each manifest file names its SHA-256. A missing hash is
-  `UPSTREAM_FILE_HASH_REQUIRED` and a wrong one `UPSTREAM_FILE_HASH_MISMATCH`;
+- **Verify every file.** Each manifest file names its SHA-256. A missing manifest hash for a file is
+  `UPSTREAM_MANIFEST_INVALID` and a wrong one `UPSTREAM_FILE_HASH_MISMATCH`;
   both stop the upgrade before anything is published. The manifest is capped at
   1 MiB.
 - **Never go backwards.** A manifest older than the recorded `baseReleaseRev` is

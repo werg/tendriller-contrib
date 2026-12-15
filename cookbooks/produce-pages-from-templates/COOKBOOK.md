@@ -25,8 +25,8 @@ page in one call. Open the returned `open_url` and use the owning workspace's ag
 for first-time device admission.
 
 When provisioning Home from a bundle, set both `OFFICIAL_RELEASE_CHANNEL_LOG_ID`
-and `OFFICIAL_RELEASE_CHANNEL_LOG_URL` to verify `template/home` against a
-release log. Obtain the log ID independently. A partial configuration stops provisioning.
+and `OFFICIAL_RELEASE_CHANNEL_LOG_URL` to pin subsequent updates of `template/home` to a
+release log. Initial assets come from the host. Obtain the log ID independently. A partial configuration stops provisioning.
 
 ## Instance or copy
 
