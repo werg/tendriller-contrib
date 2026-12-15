@@ -243,6 +243,7 @@
         "seal-rules-and-enforce-invariants"
       ],
       "sources": [
+        "tendriller:docs/PROTECTED_MERGES.md",
         "tendriller:docs/design/HOME_KEYRING.md",
         "tendriller:session/log-home-delegation.mjs",
         "tendriller:session/log-admission.mjs",
@@ -420,6 +421,7 @@
         "evolve-live-schema-and-reducers"
       ],
       "sources": [
+        "tendriller:docs/PROTECTED_MERGES.md",
         "tendriller:session/log-public-source.mjs",
         "tendriller:docs/SELF_HOSTED_SOURCE.md",
         "tendriller:contract/source.mjs",

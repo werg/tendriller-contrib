@@ -8,14 +8,33 @@ choices: ["Local coding agent with git-remote-tendril or git-less MCP source too
 capabilities: []
 evidence: "explained"
 related: ["produce-pages-from-templates", "remix-and-snapshot-apps", "evolve-live-schema-and-reducers"]
-sources: ["tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:tools/cli/lib/sandbox-build.mjs", "tendriller:session/log-public-reader.mjs"]
+sources: ["tendriller:docs/PROTECTED_MERGES.md", "tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:tools/cli/lib/sandbox-build.mjs", "tendriller:session/log-public-reader.mjs"]
 ---
 
 # Develop self-hosted Tendrils with Git, two-way GitHub mirror, or MCP source tools
 
 Any Tendril can keep a Git source repository (`chronolog/source:sourceRepo`): commits on the log, trees and files in `session.content`. The first write (or `tendril source init`) binds the `source` topic; from then on the page's replicas load SQLite. Use `createSourceRepo(session)` (`@tendriller/core/source`) for every read and write. On private Tendrils, the source is encrypted. Public commits and their files are readable. The source tools check known sensitive filenames such as `.env*`, `.tendriller/`, `wrap-key.json`, `*.pem` and `*.key` before pushing. Review public diffs for secrets in ordinary files too.
 
-For review, `git push -o propose origin main` writes `refs/proposals/main`.
+For a protected main branch, push a separate branch first. For example, on a
+Home page named `work`, an administrator can give the administration interface
+its own repository alongside the page's ordinary `source` repository.
+
+```sh
+tendril source init work --repo repo.admin
+git remote add review tendril://work/repo.admin
+git push review HEAD:refs/heads/proposal
+```
+
+Enroll the approval server and owner device in Home → Repositories before
+opening the repository to writers. Select the proposal, inspect its changes
+and confirm the fast-forward with a passkey. Direct pushes and force pushes
+to a protected main fail. A different repository, a changed proposal or a
+changed target needs a new review. The log still controls page publication
+separately. Repositories in one domain share its membership.
+
+On an unprotected branch, `git push -o propose origin main` additionally
+writes `refs/proposals/main`. That option advances the branch before creating
+the proposal ref, so use a separate branch for pre-merge review.
 On a release log, `git push -o stage=staging origin main` reads the committed
 `.chronolog/release.json` (`chronolog-release-manifest/v1` with an array of
 `entries`). Production requires approvals. Keep page publication separate.
