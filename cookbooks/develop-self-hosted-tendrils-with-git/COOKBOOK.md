@@ -25,8 +25,11 @@ git remote add review tendril://work/repo.admin
 git push review HEAD:refs/heads/proposal
 ```
 
-Enroll the approval server and owner device in Home → Repositories before
-opening the repository to writers. Select the proposal, inspect its changes
+Enroll the approval server, owner device and a separate offline recovery
+public key in Home → Repositories before opening the repository to writers.
+Keep the offline private key away from the workspace. To rotate keys, use
+**Recover or rotate keys** on an admitted administrator device and verify
+the request on the offline signer. Select the proposal, inspect its changes
 and confirm the fast-forward with a passkey. Direct pushes and force pushes
 to a protected main fail. A different repository, a changed proposal or a
 changed target needs a new review. The log still controls page publication

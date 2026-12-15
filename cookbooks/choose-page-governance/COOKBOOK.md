@@ -27,7 +27,10 @@ When withdrawing an invite during a reopen, wait for the removal receipt. Backgr
 Repository rights and merge approval are separate decisions. For a sensitive
 repository use dual control to require both the enrolled device and a passkey
 approval attested by a separate server. Its binding can be sealed permanently.
-Test recovery before sealing. This policy applies to the Git main branch.
+Enroll an independent offline recovery public key and keep a second
+administrator device. Test recovery before sealing. A current administrator
+and that offline key can rotate the owner, service and recovery keys without
+changing the refs, mode or seal. This policy applies to the Git main branch.
 Device admission, page publication and deployment keep their own rules.
 
 ## Know the five roles
