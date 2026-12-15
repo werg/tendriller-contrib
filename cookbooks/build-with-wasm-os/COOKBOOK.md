@@ -13,6 +13,12 @@ sources: ["tendriller:docs/tutorial/shared/helpers/native-jets.mjs", "tendriller
 
 Start with `tendril page new my-desktop --template desktop` for a fresh workspace, or `--template commons --access write` for a signed-in public commons. The provisioner binds an OS topic, a drive and a process topic in the same domain; do not assume an older log already has those bindings. Use the core, tools and apps archive versions from the dependency lock, not in an assumed common directory. A missing companion is an install error, not a reason to run an unpinned binary.
 
+On CLI releases with combined provisioning, Desktop can build its files during
+initialization and publish them through the owner session that prepared the log.
+For copied source, use
+[the combined initialize and publish command](../produce-pages-from-templates/COOKBOOK.md#instance-or-copy)
+when the installed CLI advertises it.
+
 Let private tools start while the shared replica loads. Use the cached window list only for display and queue shared launches until the verified view arrives. For a small, self-contained app like Fifteen, set `prestart: true` in the GUI catalog only after checking that startup has no effects. An idle frame must receive no room data or commands before adoption. Test a launch both with and without a prepared frame.
 
 Measure time to the first result separately from time to the prompt. A program

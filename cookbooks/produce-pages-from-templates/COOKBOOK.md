@@ -34,6 +34,12 @@ for first-time device admission.
 
 `tendril page eject <slug>` turns an instance into copied source when one page must diverge.
 
+After copying source in the tutorial workspace, use
+`npm run deploy -- <slug> --init --access private` if the installed CLI lists
+`page publish --init`. It initializes the page and publishes its configured
+main build through the same owner session. Select the access setting for your
+application. Inspect the prepared URL before handing it to the owner.
+
 ## Template libraries (global, personal & org)
 
 Install verified templates from the official global catalog (`tendriller-contrib`, advertised in `/.well-known/tendriller.json`) or from an E2EE Personal or Org Home Tendril (`chronolog/source`):
