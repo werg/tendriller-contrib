@@ -176,16 +176,17 @@ Chronolog’s page mesh exchanges facts and live signals over direct links when
 available. The log service remains the durable catch-up path and carries live
 signals for devices without a link. See
 [private page boot and reconnect](../boot-and-reconnect-private-pages/COOKBOOK.md).
-The independent package check merges signed facts directly to exercise the
-authored operation set and local storage.
+The independent log-service package check uses two native devices and an
+in-process log service. Each device materializes its own verified view and
+keeps its own SQLite store.
 
 ## Qualify the exact artifact graph
 
 Run the [packed peer check](checks/README.md) with the candidate archive. Its
-native scenario covers SQL, ML-KEM-768 lockboxes, anonymous envelopes, exact retry,
-`simulate()`, `member-quorum` control checkpoints and continued acceptance of late encrypted work, an envelope key
-group, private-group removal, partition roots, blind control replay and durable
-reopen. Use the selected Tendriller
+native scenario covers competing SQL claims, ML-KEM-768 lockboxes, signed retry,
+`simulate()`, independent query replay, group rotation and durable reopen.
+The historical peer archive has a separate fixture for history-admission
+checkpoints and blind control replay. Use the selected Tendriller
 composition’s first-app and browser gates for physical transports and host
 publication. Record the actual artifact identities with the observed results.
 

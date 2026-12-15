@@ -14,12 +14,32 @@ this evidence.
 
 ```sh
 npm run test:packed-peer -- \
+  --log-service \
   --artifact /exact/chronolog-peer-session.tgz \
   --sdk /exact/tendriller-sdk.tgz \
   --kit /exact/tendriller-kit.tgz \
+  --os-image /exact/chronolog-wasm-os-nixpkgs.tgz \
+  --os-image-sha256 SHA256_FROM_THE_PINNED_EXTERNAL_MANIFEST \
   --composition /exact/dist/provenance.json \
   --output /new/peer-check
 ```
+
+The log-service consumer uses the native device store, private log and
+settlement APIs from the supplied archive. It requires exactly one accepted
+claim for two competing writers, compares the retained signed fact and its
+encrypted service entry across retry, and verifies a page replay certificate
+against an independently captured reader cut. It also checks rejected SQL
+operations, hidden-sender signatures, wrong-recipient lockboxes, access after a
+group rotation, and an offline reopen from the original SQLite file. The
+template consumers inspect the schemas of the on-log bound programs and
+execute the original success and rejection cases. The Wasm OS check uses the
+image named by the pinned Tendriller checkout's `test/artifacts/external.json`.
+
+The legacy peer consumer is still available without `--log-service` for
+archives that expose the old application session, witness, and blind-control
+APIs. Its separate assertions cover the old history-admission schedule,
+anonymous envelope padding, row-box registry, and blind-host partition roots.
+The current report records its consumer as `log-service`.
 
 For local implementation work, add `--development`. This accepts a dirty
 Chronolog archive while still checking every file digest and records
@@ -44,7 +64,11 @@ plus observed results. The `contrib` record binds the tested implementation
 commit, tree and repository-relative payload hashes. The runner verifies that
 its checkout and copied inputs stay unchanged throughout the run. Composition metadata is checked
 against the observed build record; it is not an independent reproducible-build
-proof. The scenario opens two native stores, checks the
+proof.
+
+## Legacy session checks
+
+The legacy scenario opens two native stores, checks the
 ML-DSA-65 signer/signature and ML-KEM-768 recipient sizes, distributes
 epoch keys in signed ML-KEM-768 lockboxes, checks ML-DSA-65 mailbox proofs and padded anonymous envelopes, races
 disconnected SQL claims, and merges the signed facts in both directions. It
