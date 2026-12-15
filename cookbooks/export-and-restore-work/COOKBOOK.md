@@ -35,7 +35,8 @@ reviewed remix instead.
 Record the trusted release log ID alongside your restore instructions.
 After restoring a workspace, compare it with the configured pin before running
 `tendril upgrade --check`. The workspace kit and standalone binary have
-separate upgrade paths.
+separate upgrade paths. Every standalone binary channel requires a pin,
+including production. A missing pin stops the command before any download.
 
 After restoring, check both notice feeds. Use `tendril broadcasts --ack-advisory ID` for a release advisory and `--ack ID` for a host notice.
 
