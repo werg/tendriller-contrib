@@ -34,6 +34,10 @@ coalesce high-frequency presence or cursor updates and re-measure the actual
 browser/native transport. A pre-change Ed25519 throughput figure is not a
 qualification of the current lane.
 
+Treat presence as a hint about which peers are online. A peer announcing
+an updated view still needs permission to read that view, including when
+requesting a proof for a range of keys.
+
 ## Choose what may be lost
 
 | Use case | Delivery policy | Durable companion, when needed |

@@ -43,9 +43,14 @@ kinds exist:
 
 ## Verification boundary
 
-- **Pin the manifest.** `manifestHash` is the SHA-256 of the exact manifest bytes,
+- **Pin the release log.** Set `releaseChannel: { logId, logUrl }` on the
+  Home upstream. Obtain the log ID independently and use the full HTTPS log
+  endpoint. The watcher checks the manifest hash and content tree against
+  `template/home` on `channel/production`. An invalid configured channel stops
+  the update. A signed release still goes through local migration checks.
+- **Pin the manifest directly.** `manifestHash` is the SHA-256 of the exact manifest bytes,
   obtained independently of the host. A claimed `bundleHash`, a service URL or an
-  installed baseline is not a pin. Without `manifestHash`, inspection still works
+  installed baseline is not a pin. Without a channel or `manifestHash`, inspection still works
   but returns `status: 'blocked'` with `blockedReason: 'artifact_pin_required'`,
   and nothing applies automatically.
 - **Verify every file.** Each manifest file names its SHA-256. A missing hash is

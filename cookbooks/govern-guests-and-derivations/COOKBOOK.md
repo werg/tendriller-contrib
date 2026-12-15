@@ -21,6 +21,9 @@ Decide first whether strangers should contribute at all. For a public page, `--a
 
 A guest is **not** a member, a `writer` or an administrator. A standard VFS, SQL or proc-tree command can accept kernel-admitted `tx.guest` writes while RLS, path ACLs and explicit admin checks still apply. A caller-provided `account`, role or display name is not a credential. Let a signed-in visitor hide their display name without treating that as anonymous admission. Start with one public topic and separate per-key, per-account and whole-log budgets; fact and content uploads share the budget. On the hosted Worker, the R2 transaction charges newly notarized guest facts and non-empty authenticated guest uploads. Retrying an already receipted fact does not consume another fact allowance. A ban stops future guest writes; a withdrawal refolds selected existing work and does not erase every cached copy.
 
+Keep guest access to exported views consistent. If a guest cannot read a
+delegation roster, a request to prove a range of roster keys must also fail.
+
 ## Choose who counts as a decider
 
 A replica's derive policy and the log's `derivation_deciders` rule are different. The former chooses execute/verify/trust behavior and quorum; the latter constrains which signatures can satisfy it. The default allows writer-plus members and no guests, including in wildcard-trust mode. Make guest deciders an explicit choice on a limited demo, not an accidental side effect of open writing.
