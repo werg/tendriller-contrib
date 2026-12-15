@@ -45,6 +45,11 @@ kinds exist:
 
 ## Verification boundary
 
+The standalone CLI has its own trust requirement. Set both
+`TENDRIL_RELEASE_CHANNEL_LOG_ID` and `TENDRIL_RELEASE_CHANNEL_URL` or configure
+`releaseChannel` in the workspace before running `tendril upgrade`. Even production
+requires a quorum-signed platform entry. The manifest pin below applies only to page bundles.
+
 - **Pin the release log.** Set `releaseChannel: { logId, logUrl }` on the
   Home upstream. Obtain the log ID independently and use the full HTTPS log
   endpoint. The watcher checks the manifest hash and content tree against
