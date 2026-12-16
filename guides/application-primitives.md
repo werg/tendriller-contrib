@@ -114,6 +114,18 @@ Use `tendril status` and `tendril broadcasts` to identify the affected layer.
 | Existing OS | [Inspect the image and job bindings](../cookbooks/build-with-wasm-os/COOKBOOK.md#choose-access-and-check-the-image) | New commands use the bound image. Running processes retain their descriptors. |
 | Host deployment | [Release administration](https://github.com/werg/tendriller/blob/main/docs/RELEASE_ADMINISTRATION.md) | An approved candidate for a specific environment. Check the actual served build. |
 
+For an official deployment, compare the live source and composition with
+the signed host manifest. The Chronolog log records each npm archive by
+name and digest under a coordinated version. A host-only change can keep
+the same package set. The host manifest's `os` section lists separately
+versioned OS archives, their integrity hashes and the image roots. Check
+the page's bound image separately before assuming a command is available.
+
+On an owner-delegated release log, the owner controls source approval
+and the protected CI jobs sign and promote the tested combination. A
+maintainer-run log requires its own independent votes. Check the actual
+policy before asking a person to sign.
+
 The low-level Chronolog kernel can interpret an upgrade part and verify a
 migration in one domain fold. The page CLI's binding, SQL migration and
 publication commands are distinct operations. Verify each step and keep
