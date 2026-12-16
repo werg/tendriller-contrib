@@ -15,6 +15,10 @@ Use **Remix Workspace** to make a new page with its own log and authorities. **S
 
 The source Worker seals the capture to the new device's ML-KEM key. The new page verifies and seeds it with a command under its own authority, not as plaintext in an authority fact. SQLite transfers schema and logical rows, not free pages; an FTS5 external-content index is rebuilt. Public OS CAS is allowed only from public domains and bounded by unique nodes and encoded bytes. Private attachment references are refused; a clean copy is the alternative. An interrupted handoff can resume; verify that the target retains an empty public binding such as `mail` as well as populated data.
 
+When reading family history from a checkpoint, use `fetchFamilyFacts` to
+page through earlier facts. A page may advance only the settlement cursor.
+Continue to the end and check the returned fact IDs for duplicates.
+
 For public family logs, use `tendril page fork <source> <child> --follow-parent`, then `tendril page follow <child> --dry-run` or `tendril page merge <child> <source> --dry-run` before moving signed commands. A follow cursor keeps `{ receivedAtMs, factId }` per public domain. Preserve both fields so a page boundary inside one millisecond skips no facts. Each destination checks the original signer, and neither seed state nor subject keys are merged. A signature is necessary but not sufficient: an unauthorized signer must fail under target policy. Family-targeted commands that emit execution claims keep their original family target; eligible claims use a separate log-targeted fact.
 
 ## Run the checks

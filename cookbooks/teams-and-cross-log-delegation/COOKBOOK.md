@@ -245,6 +245,10 @@ out of anything public.
   (`scripts/bench/home-scale.mjs`).
 - Read Home's view anonymously on Home's origin and confirm the refusal.
 
+Include a reconnect in the removal test. Wait for `caughtUp()` on each log
+before comparing the roster and the page. A socket notification alone does
+not establish which delegation cut the page has applied.
+
 ## Limits
 
 Team-owned pages follow their team's Home, and personal pages their owner's Personal Home. An agent

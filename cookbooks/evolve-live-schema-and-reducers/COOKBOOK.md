@@ -8,7 +8,7 @@ choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "run-a-peer-application", "seal-rules-and-enforce-invariants"]
-sources: ["tendriller:docs/STATE_MODELS.md", "chronolog:docs/PACKAGES_AND_DERIVATIONS.md", "chronolog:packages/materializer/src/wasm-sandbox.ts", "chronolog:AGENTS.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/VERIFICATION.md", "chronolog:packages/peer-session/src/definition.ts"]
+sources: ["tendriller:docs/STATE_MODELS.md", "chronolog:docs/PACKAGES_AND_DERIVATIONS.md", "chronolog:packages/materializer/src/wasm-sandbox.ts", "chronolog:AGENTS.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/WASI_PROCESSES.md", "chronolog:packages/peer-session/src/definition.ts"]
 ---
 
 # Evolve live schemas, RLS rules, and ES Module reducers without redeploys
@@ -46,6 +46,10 @@ the topic directly to its content-addressed package with `closedImports: true`.
   Modules are instrumented for fuel with a call depth cap of 1024, must declare a
   maximum memory, have NaNs canonicalized, and may not use SIMD, threads or
   non-`chronolog` imports. Rejected modules fail with `vm:module_rejected`.
+
+Test an unclaimed operation with a fresh reader. With `derive.attest` set to
+`'own'`, a reader that executes the operation on replay should issue no claim
+for it. Compare the resulting state with the original writer's state.
 
 Replay checkpoints use the same derivation abstraction as builds:
 `chronolog-drv/v2` with profile `chronolog-replay-v1`, exact signed history, genesis
@@ -95,6 +99,13 @@ LIMIT ?`) and a separate count, as the notes template's `notes` query does
 4. Bindings, schema writes and UI publication can complete independently.
    Keep the old client working between steps. Compare the resulting state
    after reopening and confirm the same outcome on another device.
+
+For example, before relying on process input guards, query the bound
+`chronolog/proc-tree` with `{ query: 'describe', arguments: {} }`. Check for
+`supportsExpectedProcess: true`. Require this capability before sending input.
+Simulate a signal with `expectedProcess` containing
+the observed `stateRoot` and `incarnation`. Repeat after the targeted PID
+advances. The old observation should now produce `proc:state_moved`.
 
 A sealed binding can permanently prevent program replacement. Do not assume
 that kernel path seals or a generic `session.seal()` method are available
