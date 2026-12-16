@@ -21,10 +21,22 @@ Decide first whether strangers should contribute at all. For a public page, `--a
 
 A guest is **not** a member, a `writer` or an administrator. A standard VFS, SQL or proc-tree command can accept kernel-admitted `tx.guest` writes while RLS, path ACLs and explicit admin checks still apply. A caller-provided `account`, role or display name is not a credential. Let a signed-in visitor hide their display name without treating that as anonymous admission. Start with one public topic and separate per-key, per-account and whole-log budgets; fact and content uploads share the budget. On the hosted Worker, the R2 transaction charges newly notarized guest facts and non-empty authenticated guest uploads. Retrying an already receipted fact does not consume another fact allowance. A ban stops future guest writes; a withdrawal refolds selected existing work and does not erase every cached copy.
 
+For example, the Desktop demo preset lets guests with write access close
+someone else's ordinary shared window for everyone. The initial window
+manager state enables this in newly provisioned demo rooms. Pinned windows
+still require an administrator and guests cannot close watch-only app windows.
+Closing another person's window leaves their process running. The process
+tree enforces signal permissions independently.
+
 Keep guest access to exported views consistent. If a guest cannot read a
 delegation roster, a request to prove a range of roster keys must also fail.
 
 ## Choose who counts as a decider
+
+Use `derive: 'submitters'` on a page to sign each device's own submissions
+without turning readers into publishers. In Chronolog the corresponding
+publication setting is `derive.attest: 'own'`. Configure verification separately.
+Reserve `attest: true` at session scope for devices that also publish replay results.
 
 A replica's derive policy and the log's `derivation_deciders` rule are different. The former chooses execute/verify/trust behavior and quorum; the latter constrains which signatures can satisfy it. The default allows writer-plus members and no guests, including in wildcard-trust mode. Make guest deciders an explicit choice on a limited demo, not an accidental side effect of open writing.
 

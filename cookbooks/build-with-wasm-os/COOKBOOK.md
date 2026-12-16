@@ -68,7 +68,9 @@ Auto mode simulates a shell request first. A read-only run signs no fact; mutati
 
 Desktop uses commit mode for the shared shell, including reads such as `ls`.
 The OS operation, drive changes and `os/journals` entry share a transaction and
-a domain. Render the retained output by window and operation ID. Never execute
+a domain. After local materialization the bridge queries the OS result by
+operation ID, avoiding a copy of every topic from the worker. Render the
+retained output by window and operation ID. Never execute
 a remote transcript. A stale working directory rejects the transaction. If a
 receipt is missing, check the operation ID in history before running it again.
 
@@ -85,7 +87,7 @@ start fresh interpreters. Check that the job accepts input and that Ctrl-C
 returns control. For C and C++ check for the image's Clang with `cc --version`.
 A fork uses copy-on-write memory. Later writes diverge between processes.
 
-For an editor, keep the version and page root from the same read as the text.
+For an editor, keep the version, writing intent ID and page root from the same read as the text. Pass that snapshot to a guarded save or delete. A delete followed by recreation can reuse a version number. After saving, check the new revision before editing further. A signed fact ID can differ from the writing intent ID.
 
 ```js
 const file = os.file('/shared/example.txt');
@@ -102,6 +104,13 @@ If another device must build from newly staged files, use a signed session and
 `os.writeFiles(entries, { settle: true, signal })`. The bridge waits for each
 batch’s `finalized()` outcome instead of just its local materialization. A notary
 receipt alone does not say the VFS accepted the write.
+
+For a dependent write, require `assertReads` on the source drive and include it
+in the same atomic submission as the write. Pass `basedOnReads` with absolute paths
+mapped to the original `stat` values for `opId` and `version`, or to `null` for
+a missing path. Unrelated edits can proceed. On `vfs:stale_read`, retain the
+draft and refresh the source before retrying. If the binding lacks the guard,
+upgrade it before accepting dependent writes.
 
 ## Enforce policy at the binding
 
@@ -134,6 +143,8 @@ Every browser runs and signs its own steps; nothing runs on another participant'
 For another application, grant the pinned WASI program with `grantWasiProgram` on a dedicated topic. Use `derivedCommandSource` to validate the request and construct deterministic stdin from the committed predecessor. Pair that computation with the application update using `submitDerivedCommand`. Check the intent and predecessor again before consuming the receipt. Replay with `auditWasiCommand` to compare output bytes by digest and check metered usage independently of trusted claims.
 
 Use `dispatchLatest` for repeated observations of a pending request and `processScheduler` to resume suspended continuations. Desktop guest processes have no outbound HTTP: the template binds no HTTP topic, effects program or egress policy, so an `await_http` wait stays pending. An application that needs an external request must bind its own effects program and release it from an accepted write. Only retry an ambiguous external write if the recipient deduplicates by operation ID. Use `gui-runtime` for observed commands with checkpoint recovery and `simulation-runtime` for fixed-clock input replay.
+
+Desktop offers **Settings → Shared edits → Preview until Done** for newly opened checkpoint apps and process jobs. Keep preview state on the device until a completion action. Check the original window head or process input position and the affected files before publishing. On conflict, restore committed state and retain the draft for review. Keep real-time simulations on their input protocol. See the local preview section of the Wasm OS integration guide for legacy binding limits.
 
 ## Run the checks
 

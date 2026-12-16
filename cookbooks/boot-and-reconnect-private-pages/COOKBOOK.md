@@ -19,6 +19,15 @@ to it. The owner's laptop already holds a retained store, so it opens from disk
 and keeps editing while the phone waits. Once enrolled, the phone has the same
 offline path.
 
+Use `await session.caughtUp()` before checking an online result after reopening.
+A sync can finish while a checkpoint is still installing. Public content GETs
+can use the browser cache. A fresh request checks the mutable log tail.
+
+A checkpoint can refer to data the device has yet to download. A query
+through a captured read view can fetch those blocks as needed. Its answer
+still belongs to the revision at which you opened the view. Release that
+view before opening another one to see newer edits.
+
 Each page is one Chronolog log. On Cloudflare, ordinary `/_tendril/log/<method>`
 requests go to a stateless Worker. A conditional R2 manifest update commits log
 entries, signed receipts, indexes and content together. The page Durable Object

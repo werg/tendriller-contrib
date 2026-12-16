@@ -13,6 +13,10 @@ sources: ["tendriller:docs/PROTECTED_MERGES.md", "tendriller:docs/design/HOME_KE
 
 # Choose who governs a page and say plainly who can get in
 
+For a busy room, check access changes with several connected visitors. Each
+push checks all recipients against one authority snapshot and filters the
+notice for each recipient. Test again after revoking one member.
+
 Every Tendriller page runs on one Chronolog page log, and that log's authority decides who is in and what they may do. The defaults suit most pages: the page is private (its app data is encrypted under the page's key group), a signed-in device of a member account joins on the host's sign-in attestation, and an owner's device changes access alone. This cookbook covers the choices on top of that and how to explain them to people.
 
 Choose the release authority before creating a page. For example,

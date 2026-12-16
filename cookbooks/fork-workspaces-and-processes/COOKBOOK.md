@@ -19,6 +19,23 @@ Run `npm run test:desktop-peers -- direct life calc` in Tendriller after buildin
 | **Split App / Fork Here** | New process ID in the selected workspace | The chosen retained step or checkpoint root. Checkpoint and RAM nodes are shared by content hash, not replayed or copied byte for byte. |
 | **Private Sandbox** | This device only | A read cut and an isolated writable CAS overlay, discarded on close/reset; it never publishes itself. |
 
+For a foreground terminal program such as Nano, inspect the visible terminal grid at the chosen step. Preserve the program’s raw escape sequences when displaying a fork. Resize the window and check that the question and both choices fit before answering a save prompt. The text transcript can include earlier prompts that the program has erased.
+
+The CLI and browser prepare the same launch and input operations. For a
+named Nano file, a recognized save flow commits the answers, file write
+and clean exit together. A local prompt is safe to cancel. A pending
+shell lets you type ahead while it checks the exit. Wait for the saved file
+to appear on the device taking the fork before choosing a checkpoint.
+An edit to another file in the same folder can proceed independently.
+
+In a line-oriented terminal such as Python or `bc`, ordinary typing can appear
+before the guest sees input. Press Enter to submit the line before taking a
+checkpoint. Selecting history hides the unfinished line and returning to Live
+restores it while the prompt is unchanged. If a peer changes the prompt,
+discard the old draft and review the current prompt before entering more text.
+“Local draft” means the current line is still on this device. “Shared · Confirming”
+means the session has saved input here and the shared log can still revise it.
+
 ## Publish a named fork deliberately
 
 Mount `mountPageForks` from `@tendriller/kit/helpers/forks-view` for the browser's two-tab handoff. Give the copy a name and short description; announce it only when you want it listed on the parent. For workspace copies use `tendril page fork <src> <new> --name "Experiment" --description "Try an alternative" --announce`. Keep the original and new tabs open through seeding. A public copy can advertise public read as a separate opt-in; a gallery entry is not a grant. For signed follow/merge, the receiver still evaluates the original signer's commands under its own authority. A following copy records its parent’s public-domain watermarks when seeded and resumes by receipt time and fact id; this cursor is unrelated to a process checkpoint.

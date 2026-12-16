@@ -551,6 +551,7 @@
         "chronolog:AGENTS.md",
         "chronolog:docs/TEMPLATES.md",
         "chronolog:docs/VERIFICATION.md",
+        "chronolog:docs/WASI_PROCESSES.md",
         "chronolog:packages/peer-session/src/definition.ts"
       ],
       "path": "cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md",
