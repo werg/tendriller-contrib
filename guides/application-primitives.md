@@ -118,8 +118,11 @@ For an official deployment, compare the live source and composition with
 the signed host manifest. The Chronolog log records each npm archive by
 name and digest under a coordinated version. A host-only change can keep
 the same package set. The host manifest's `os` section lists separately
-versioned OS archives, their integrity hashes and the image roots. Check
-the page's bound image separately before assuming a command is available.
+versioned OS archives, their integrity hashes and the image roots. Both
+host environments require the exact four package pins on the independent
+[OS production channel](https://github.com/werg/chronolog-os/blob/main/packages/core/README.md#publish-a-package-set).
+An older approved set remains usable after a new publication unless revoked.
+Check the page's bound image separately before assuming a command is available.
 
 On an owner-delegated release log, the owner controls source approval
 and the protected CI jobs sign and promote the tested combination. A
