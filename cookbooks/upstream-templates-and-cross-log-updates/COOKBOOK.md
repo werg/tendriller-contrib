@@ -196,7 +196,9 @@ requires an independent audit.
 `createCrossLogWatcher` (`@chronolog/peer-session/browser`) follows any
 release-head or observation source in one of three modes: `hint-driven`, `poll`
 or `manual`. A hint never supplies accepted truth. It only triggers a verified
-check whose result must advance monotonically.
+check whose result must advance monotonically. A direct peer delivery can
+supply the signed fact and its content before publication. Keep the release
+verification step even when all referenced bytes are already local.
 
 ```js
 import { createCrossLogWatcher } from '@chronolog/peer-session/browser';

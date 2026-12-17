@@ -118,7 +118,9 @@ Four cleanly factored engine packages sit beneath `@chronolog/peer-session`:
 **Deterministic pure-WASM jets:** Pinned WASM modules (`authority-jet.wasm`, custom reducers) pass a build-time determinism gate (no SIMD, no threads, no unlisted imports, no randomly seeded hashers, automatic fuel metering and NaN canonicalization) and differential parity tests against the reference interpreter for results. Fuel boundaries are not identical across Datalog evaluators: the reference's from-scratch usage is the normative counter, the incremental engine matches it on its first apply, and the WASM jet runs the same semi-naive, hash-indexed algorithm and counts exactly the reference's `sqlSteps` component (not the whole vector, so it exhausts at a different `maxFuel`).
 
 **Hosting Tendriller page logs:** A stateless Cloudflare Worker runs `LogService`
-against an R2 manifest; ordinary sync does not need a resident page object.
+against an R2 manifest. A single conditional write publishes the new index
+ranges together. Several ranges can share an immutable pack, so count
+physical writes separately from the number of logical rows changed.
 Durable Objects relay ephemeral signals; they are not durable log storage.
 Self-hosted Node runs the same receipt protocol over `node:sqlite`. In either
 case readers verify receipts against the genesis key and fold their own data.
@@ -179,8 +181,13 @@ remain local. Schema invalidation exposes an explicit view error without
 corrupting state or disabling unrelated offline authoring.
 
 Chronolog’s page mesh exchanges facts and live signals over direct links when
-available. The log service remains the durable catch-up path and carries live
-signals for devices without a link. See
+available. Pass `topicAffinity: { mode: 'focused', always: [...] }` on
+`LogApplicationSession.open` and join active resource topics via
+`session.interests.join(topic)` or `createTopicGroup` (`@chronolog/peer-session/browser`,
+with `createOrderedSignalLane` for reliable signal lanes) so windows and CLI clients
+prioritize peers, fast-exchange, and eager folding for open topics while keeping
+background updates sparing for inactive ones. The log service remains the durable
+catch-up path and carries live signals for devices without a link. See
 [private page boot and reconnect](../boot-and-reconnect-private-pages/COOKBOOK.md).
 The independent log-service package check uses two native devices and an
 in-process log service. Each device materializes its own verified view and

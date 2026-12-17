@@ -20,6 +20,10 @@ private. `verifyLogHistory` checks the expected genesis, each presented
 `NotaryReceipt` and the signed facts or envelopes. It does not prove a time
 range is complete. A signed pending fact is not a notarized or accepted outcome.
 
+After a direct peer delivery, check the operation's receipt before relying on
+a history export. A second device can display the result while the write is
+still provisional.
+
 For loss of the same host's state, use `restoreHost()` on an authorized full
 replica. Verify that the expected page lost this log (not that it was deleted),
 that `canRestoreHost` is true and that the service still holds the signing identity

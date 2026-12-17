@@ -23,5 +23,7 @@ For public family logs, use `tendril page fork <source> <child> --follow-parent`
 
 ## Run the checks
 
+If a snapshot includes a process window, check the tree topic and PID together after restoring it. Two different trees can each have a child with the same PID.
+
 From a checkout with the pinned sibling dependencies installed, run
 `npm run test:recipes -- remix-and-snapshot-apps`. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes) for the exact coverage and prerequisites.

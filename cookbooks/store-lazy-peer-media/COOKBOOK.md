@@ -56,6 +56,8 @@ Private releases keep their files as private content on the page log, one tree p
 
 ## Verify
 
+After replacing one item, read its neighbors from a new session. Several index ranges can share one immutable R2 object. Replacing a range must preserve any others that still refer to that object.
+
 1. Save a private file offline, restart, reconnect and verify the status moves from **upload pending** to **Ready for your other devices**, and a second admitted device reads identical bytes.
 2. Force a quota failure; verify the local copy stays readable, **Page storage is full** is shown, and **Retry upload** succeeds once space is available.
 3. Remove an item and verify its reference leaves the domain state before the bytes are unpinned here.

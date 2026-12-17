@@ -128,7 +128,7 @@ Desktop SQLite Studio uses a `chronolog/sql` topic backed by `chronolog-db` (FTS
 
 On a shared process window, two admitted devices can select **Join live preview**. Canvas Paint sends unfinished strokes and cursor positions directly. Terminal and structured-view processes use the same path for provisional input. Joining can share keystrokes with other participants. Closing the window or leaving the preview stops that link.
 
-For another application, follow [Live application signals](https://github.com/werg/tendriller/blob/HEAD/docs/APPLICATION_SIGNALS.md). Join the resource’s signal topic on explicit opt-in and leave on teardown. Keep durable operations on the process or document topic. Previews may be lost.
+For another application, follow [Live application signals](https://github.com/werg/tendriller/blob/HEAD/docs/APPLICATION_SIGNALS.md). Join the resource’s topic group (`createTopicGroup` from `@chronolog/peer-session/browser`) on open and leave on hide/teardown so both live signals and peer topic-affinity fast-exchange follow active windows and CLI jobs. Use `@chronolog/wasm-os/jobs` for process-tree addressing (`processTreeTopic`, `isProcessTreeTopic`, `processTreeRoot`, `processGroupRoot`), `@chronolog/wasm-os/proc-interactions` for guarded process submissions and checked interactions, and `ensureWarmNotebookKernel` from `@chronolog/wasm-os/notebook-kernel` to pre-warm CPython templates. Keep durable operations on the process or document topic. Previews may be lost.
 
 ## Share a browser editor
 
@@ -147,6 +147,8 @@ Use `dispatchLatest` for repeated observations of a pending request and `process
 Desktop offers **Settings → Shared edits → Preview until Done** for newly opened checkpoint apps and process jobs. Keep preview state on the device until a completion action. Check the original window head or process input position and the affected files before publishing. On conflict, restore committed state and retain the draft for review. Keep real-time simulations on their input protocol. See the local preview section of the Wasm OS integration guide for legacy binding limits.
 
 ## Run the checks
+
+When testing a multi-step save, send one `interact` update with ordered `steps` and the matching drive update. Verify that changing the destination refuses the whole operation and leaves the editor open.
 
 From a checkout with the pinned sibling dependencies installed, run
 `npm run test:recipes -- build-with-wasm-os`. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes) for the exact coverage and prerequisites.
