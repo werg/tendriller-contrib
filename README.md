@@ -205,6 +205,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 ### Guide and coordinate work
 
+- [Edit page copy inline as the page owner](cookbooks/edit-page-copy-inline/COOKBOOK.md) *(runnable snippets)* — Let page owners and administrators edit headlines, descriptions, and cards directly in place while enforcing admin-only writes in Chronolog and syncing changes live to every visitor.
 - [Publish the smallest useful page](cookbooks/publish-smallest-page/COOKBOOK.md) — Start with ordinary authored files and one useful event/reply loop, then add structure only when the task needs it.
 - [Share live signals without recording history](cookbooks/share-live-signals/COOKBOOK.md) *(runnable snippets)* — Send typing, presence, cursors, progress and transient messages through a bounded live channel with explicit expiry and delivery policy.
 
