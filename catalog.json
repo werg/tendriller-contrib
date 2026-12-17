@@ -474,6 +474,43 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/discover-capabilities/COOKBOOK.md. Distinguish API presence from usable permission and offer a task-completing alternative before requesting access. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "edit-page-copy-inline",
+      "title": "Edit page copy inline as the page owner",
+      "summary": "Let page owners and administrators edit headlines, descriptions, and cards directly in place while enforcing admin-only writes in Chronolog and syncing changes live to every visitor.",
+      "group": "Guide and coordinate work",
+      "tags": [
+        "copy",
+        "cms",
+        "inline-edit",
+        "admin",
+        "vfs",
+        "welcome"
+      ],
+      "choices": [
+        "Admin-only VFS file or dedicated copy topic",
+        "Live instant publish or export back to source",
+        "Plain text or bounded inline formatting"
+      ],
+      "capabilities": [],
+      "evidence": "exercised",
+      "related": [
+        "choose-data-model",
+        "choose-page-governance",
+        "seal-rules-and-enforce-invariants",
+        "build-with-wasm-os"
+      ],
+      "sources": [
+        "tendriller:docs/tutorial/shared/helpers/inline-copy.mjs",
+        "tendriller:docs/tutorial/templates/desktop/page.mjs",
+        "tendriller:docs/tutorial/templates/desktop/index.html",
+        "tendriller:scripts/copy-editor-app/page.mjs"
+      ],
+      "path": "cookbooks/edit-page-copy-inline/COOKBOOK.md",
+      "runnable": true,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/edit-page-copy-inline/COOKBOOK.md. Let page owners and administrators edit headlines, descriptions, and cards directly in place while enforcing admin-only writes in Chronolog and syncing changes live to every visitor. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "encrypt-rows-and-scale-group-keys",
       "title": "Encrypt topics and rows with key groups, and scale group rotation",
       "summary": "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require ML-KEM-768 key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets.",
