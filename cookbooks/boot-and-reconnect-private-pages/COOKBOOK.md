@@ -350,6 +350,8 @@ it as a renamed local snapshot.
 
 ## Run the checkpoint-backed checks
 
+Compare a warm public content read with a cold read after reconnecting. The short in-memory cache for small immutable responses separates page links and encodings. Private responses must never be reused across readers.
+
 Run `npm run test:recipes -- boot-and-reconnect-private-pages` against the pinned
 siblings. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes)
 for precisely what is exercised and what still needs a browser or deployed-host rehearsal.
