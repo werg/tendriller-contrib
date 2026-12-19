@@ -24,7 +24,7 @@ recipes](guides/validation.md#run-the-checkpoint-backed-recipes) against those t
 
 The packed-consumer job builds the pinned Tendriller checkpoint, checks its clean
 artifact identity, and exercises native peers and all five Contrib template
-domains against that same Chronolog archive on Node 22 and 24. It checks pinned
+domains against that same Chronolog archive on Node 24. It checks pinned
 command and query descriptions without a client-supplied definition, named
 execution and malformed-input rejection, and the exported OS bridge with the
 kit's real Wasm shell. A source pointer alone

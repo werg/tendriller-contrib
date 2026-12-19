@@ -129,11 +129,13 @@
         "tendriller:docs/tutorial/templates/desktop/setup.mjs",
         "tendriller:docs/tutorial/templates/desktop/domain.mjs",
         "tendriller:docs/tutorial/templates/desktop/package-view.mjs",
+        "tendriller:docs/tutorial/templates/desktop/workspace-apps.mjs",
         "tendriller:session/os-bridge.mjs",
         "tendriller:contract/view-protocol.mjs",
         "tendriller:scripts/test/desktop-domain.test.mjs",
         "tendriller-contrib:cookbooks/build-with-wasm-os/checks/os-consumer.mjs",
         "chronolog:packages/materializer/src/std/programs/vfs.mjs",
+        "chronolog:packages/materializer/src/wasi-chronolog-fs.ts",
         "tendriller:docs/APPLICATION_SIGNALS.md"
       ],
       "path": "cookbooks/build-with-wasm-os/COOKBOOK.md",
@@ -431,6 +433,7 @@
         "tendriller:contract/source-tools.mjs",
         "chronolog:packages/materializer/src/std/programs/source.mjs",
         "chronolog:packages/records/src/git-source.ts",
+        "chronolog:packages/materializer/src/wasi-chronolog-fs.ts",
         "tendriller:docs/WASM_OS_INTEGRATION.md",
         "tendriller:tools/cli/lib/sandbox-build.mjs",
         "tendriller:session/log-public-reader.mjs"
@@ -666,6 +669,7 @@
         "tendriller:docs/tutorial/templates/desktop/app-timeline.mjs",
         "tendriller:docs/tutorial/templates/desktop/package-view.mjs",
         "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs",
+        "tendriller:docs/tutorial/templates/desktop/shared-rooms.mjs",
         "tendriller:docs/PAGE_FORKS.md",
         "tendriller:session/log-forks.mjs",
         "tendriller:docs/tutorial/templates/desktop/process-views.mjs",
@@ -1074,7 +1078,8 @@
         "tendriller:docs/CONVERSATION_DELIVERY.md",
         "tendriller:server/test/integration-oauth.public.test.ts",
         "tendriller:tools/cli/lib/studio-tools.mjs",
-        "tendriller:server/src/mcp-wait.ts"
+        "tendriller:server/src/mcp-wait.ts",
+        "tendriller:docs/tutorial/shared/helpers/agent-connect.mjs"
       ],
       "path": "cookbooks/run-mcp-agent-workflows/COOKBOOK.md",
       "runnable": false,

@@ -6,7 +6,7 @@ group: "Build on the session"
 choices: ["Use the Desktop template or provision a page-owned sandbox", "Use the shell for tools, named SQL routes for shared records"]
 evidence: "exercised"
 related: ["fork-workspaces-and-processes", "govern-guests-and-derivations", "build-local-hybrid-memory"]
-sources: ["tendriller:docs/tutorial/shared/helpers/native-jets.mjs", "tendriller:docs/tutorial/shared/helpers/gui-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/simulation-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/process-scheduler.mjs", "tendriller:docs/tutorial/shared/helpers/wasm-builder.mjs", "tendriller:docs/tutorial/shared/helpers/build-plan.mjs", "tendriller:docs/tutorial/shared/helpers/derived-command.mjs", "tendriller:docs/tutorial/shared/helpers/derived-binding.mjs", "tendriller:docs/tutorial/templates/desktop/step-program.mjs", "tendriller:docs/tutorial/templates/desktop/gui-catalog.mjs", "tendriller:docs/tutorial/templates/desktop/app-frame.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/tutorial/templates/desktop/setup.mjs", "tendriller:docs/tutorial/templates/desktop/domain.mjs", "tendriller:docs/tutorial/templates/desktop/package-view.mjs", "tendriller:session/os-bridge.mjs", "tendriller:contract/view-protocol.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller-contrib:cookbooks/build-with-wasm-os/checks/os-consumer.mjs", "chronolog:packages/materializer/src/std/programs/vfs.mjs", "tendriller:docs/APPLICATION_SIGNALS.md"]
+sources: ["tendriller:docs/tutorial/shared/helpers/native-jets.mjs", "tendriller:docs/tutorial/shared/helpers/gui-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/simulation-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/process-scheduler.mjs", "tendriller:docs/tutorial/shared/helpers/wasm-builder.mjs", "tendriller:docs/tutorial/shared/helpers/build-plan.mjs", "tendriller:docs/tutorial/shared/helpers/derived-command.mjs", "tendriller:docs/tutorial/shared/helpers/derived-binding.mjs", "tendriller:docs/tutorial/templates/desktop/step-program.mjs", "tendriller:docs/tutorial/templates/desktop/gui-catalog.mjs", "tendriller:docs/tutorial/templates/desktop/app-frame.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/tutorial/templates/desktop/setup.mjs", "tendriller:docs/tutorial/templates/desktop/domain.mjs", "tendriller:docs/tutorial/templates/desktop/package-view.mjs", "tendriller:docs/tutorial/templates/desktop/workspace-apps.mjs", "tendriller:session/os-bridge.mjs", "tendriller:contract/view-protocol.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller-contrib:cookbooks/build-with-wasm-os/checks/os-consumer.mjs", "chronolog:packages/materializer/src/std/programs/vfs.mjs", "chronolog:packages/materializer/src/wasi-chronolog-fs.ts", "tendriller:docs/APPLICATION_SIGNALS.md"]
 ---
 
 # Build a shared Wasm OS workspace
@@ -22,7 +22,14 @@ domain is refused with `DERIVE_PRIVATE_DOMAIN_UNSUPPORTED` because results and
 checkpoints would be unencrypted. Never make a private page public to retry.
 
 For an existing page inspect `tendril --page <slug> reducers inspect`.
-The standard Desktop uses `os/desktop`, `vfs` and `procs` in the same domain.
+New Desktop pages unify `os/desktop`, `vfs`, `procs`, `wm`, `db`, `source`,
+and `mail` into one `app` domain (per-topic parallel folding keeps unrelated
+topics from stalling each other); older split-domain Desktops place `os/desktop`,
+`vfs`, and `procs` in `os`. Inspect the actual bound domain rather than assuming
+`os`. On first visit, Desktop starts in a **Private Persisted Workspace** that
+saves local VFS edits, theme/name customization, and private windows across
+reloads with zero shared log writes, and offers one-click **Shared VMs**,
+**Claim permanent VM**, and **Connect your Agent** controls.
 Check the bound image and the jobs it grants. An image update may need to
 add descriptors to the process tree. Verify a fresh job as well as a resumed
 one. Running processes keep their original descriptor. A page UI publication
@@ -120,13 +127,20 @@ Bind signed `mail` and `sudo` topics with `bindOsServices` (`bindOsServicesFromB
 
 Desktop has no personal Mail and Sudo inbox. Its Room Chat folds the signed `mail` topic and keeps only `tendril-room/v1` room events; plain mail from another client is not part of the room. Encode room posts with the kit's room helpers (`@tendriller/kit/helpers/room-chat`) rather than writing plain mail and expecting it to appear.
 
-## Put shared queries on the shared database
+## Put shared queries on the shared database & unified POSIX namespace
 
-Desktop SQLite Studio uses a `chronolog/sql` topic backed by `chronolog-db` (FTS5 and the `chronolog_tx` view). Use bounded named commands and queries declared by the topic, with write RLS and authorization in the reducer. Test two independent peers inserting and reading after sync. `/pkg/sqlite3` is useful for opening a file in the drive; opening such a file does not create a synchronized SQL topic.
+Inside both ephemeral shell commands and resident `chronolog/proc-tree` jobs, Chronolog's WASI filesystem (`wasi-chronolog-fs`) projects live replicated topics onto POSIX mounts alongside `/mnt` (`chronolog/vfs`):
 
-## Share previews with active collaborators
+- **`/src`** → `chronolog/source`: the page's Git source repository (edits commit atomically back to `source`; also browseable in File Explorer and Live Preview).
+- **`/db`** → `chronolog/sql`: `/db/schema.sql`, `/db/tables/*.csv`, `/db/exec`, and `/db/main.sqlite`. Running `/pkg/sqlite3 /db/main.sqlite` (or writing to `/db/exec`) forwards committed transactions directly to the bound `chronolog/sql` topic while discarding rolled-back transactions; opening ordinary `.sqlite` files under `/mnt` still operates on local drive files separately.
+- **`/www`** → `$publications`: read-only published release assets.
+- **`/proc`** → `chronolog/proc-tree` and **`/sys/topics/<topic>`** → structured topic state and control files (such as `/sys/topics/wm/ctl`).
 
-On a shared process window, two admitted devices can select **Join live preview**. Canvas Paint sends unfinished strokes and cursor positions directly. Terminal and structured-view processes use the same path for provisional input. Joining can share keystrokes with other participants. Closing the window or leaving the preview stops that link.
+Desktop SQLite Studio uses the same `chronolog/sql` topic backed by `chronolog-db` (FTS5 and the `chronolog_tx` view). Use bounded named commands and queries declared by the topic, with write RLS and authorization in the reducer. Test two independent peers inserting and reading after sync.
+
+## Share previews & ephemeral real-time streams with active collaborators
+
+On a shared process window, two admitted devices can select **Join live preview**. Canvas Paint sends unfinished strokes and cursor positions directly. Terminal and structured-view processes use the same path for provisional input. High-frequency interactive apps (such as Freedoom and Game of Life) auto-assign seats and exchange real-time inputs over Chronolog's ephemeral peer links rather than saturating the durable log. Joining can share keystrokes with other participants. Closing the window or leaving the preview stops that link.
 
 For another application, follow [Live application signals](https://github.com/werg/tendriller/blob/HEAD/docs/APPLICATION_SIGNALS.md). Join the resource’s topic group (`createTopicGroup` from `@chronolog/peer-session/browser`) on open and leave on hide/teardown so both live signals and peer topic-affinity fast-exchange follow active windows and CLI jobs. Use `@chronolog/wasm-os/jobs` for process-tree addressing (`processTreeTopic`, `isProcessTreeTopic`, `processTreeRoot`, `processGroupRoot`), `@chronolog/wasm-os/proc-interactions` for guarded process submissions and checked interactions, and `ensureWarmNotebookKernel` from `@chronolog/wasm-os/notebook-kernel` to pre-warm CPython templates. Keep durable operations on the process or document topic. Previews may be lost.
 

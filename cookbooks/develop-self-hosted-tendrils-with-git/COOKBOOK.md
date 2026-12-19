@@ -8,7 +8,7 @@ choices: ["Local coding agent with git-remote-tendril or git-less MCP source too
 capabilities: []
 evidence: "explained"
 related: ["produce-pages-from-templates", "remix-and-snapshot-apps", "evolve-live-schema-and-reducers"]
-sources: ["tendriller:docs/PROTECTED_MERGES.md", "tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:tools/cli/lib/sandbox-build.mjs", "tendriller:session/log-public-reader.mjs"]
+sources: ["tendriller:docs/PROTECTED_MERGES.md", "tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts", "chronolog:packages/materializer/src/wasi-chronolog-fs.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:tools/cli/lib/sandbox-build.mjs", "tendriller:session/log-public-reader.mjs"]
 ---
 
 # Develop self-hosted Tendrils with Git, two-way GitHub mirror, or MCP source tools
@@ -104,6 +104,10 @@ With the matching [Wasm OS and Tendriller updates](https://github.com/werg/tendr
 3. For a build created inside the shared OS, run `chronolog preview /mnt/app --branch review`. Inspect the file list and hashes with `page_os_preview` or the Commons review panel. Pass the reviewed tree root back to that tool or confirm publication in Commons. The shell only stages the request.
 
 Keep private pages on the encrypted publication path. A separate branch of a public page shares the log and may expose its assets publicly.
+
+## Edit page source directly inside Chronolog OS (`/src`)
+
+On pages running Chronolog OS (such as Desktop), `wasi-chronolog-fs` mounts the `source` repository live at `/src` alongside `/mnt`, `/db`, `/www`, `/proc`, and `/sys`. People and agents can search (`/pkg/rg`), edit, and inspect the page's own source in the shell, File Explorer (`/src` mount), or Live Preview (`/src` mode), committing changes atomically back into `chronolog/source` (no-op commits with unchanged trees are skipped). Multi-file pushes via `tendril source push` or `createSourceRepo(session).commit({ files })` preload unchanged base subtrees and upload new blobs/trees with bounded concurrency so full Desktop UI updates sync in seconds.
 
 ## Git-less / remote agent workflow (MCP `source_*` tools)
 

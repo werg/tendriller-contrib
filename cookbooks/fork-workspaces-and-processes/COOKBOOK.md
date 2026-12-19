@@ -6,7 +6,7 @@ group: "Build on the session"
 choices: ["Public named fork or private workspace copy", "Process checkpoint fork or ephemeral scratchpad"]
 evidence: "exercised"
 related: ["publish-forkable-public-starters", "remix-and-snapshot-apps", "build-with-wasm-os"]
-sources: ["tendriller:docs/tutorial/templates/desktop/app-timeline.mjs", "tendriller:docs/tutorial/templates/desktop/package-view.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/PAGE_FORKS.md", "tendriller:session/log-forks.mjs", "tendriller:docs/tutorial/templates/desktop/process-views.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller:tools/cli/test/page-forks.test.mjs", "tendriller:tools/cli/test/page-forks-family.test.mjs", "chronolog:packages/peer-session/src/log-branch.ts", "tendriller:docs/APPLICATION_SIGNALS.md"]
+sources: ["tendriller:docs/tutorial/templates/desktop/app-timeline.mjs", "tendriller:docs/tutorial/templates/desktop/package-view.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/tutorial/templates/desktop/shared-rooms.mjs", "tendriller:docs/PAGE_FORKS.md", "tendriller:session/log-forks.mjs", "tendriller:docs/tutorial/templates/desktop/process-views.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller:tools/cli/test/page-forks.test.mjs", "tendriller:tools/cli/test/page-forks-family.test.mjs", "chronolog:packages/peer-session/src/log-branch.ts", "tendriller:docs/APPLICATION_SIGNALS.md"]
 ---
 
 # Fork a workspace, split an app, or try it privately
@@ -15,9 +15,10 @@ Run `npm run test:desktop-peers -- direct life calc` in Tendriller after buildin
 
 | Choice | Boundary | What is retained |
 | --- | --- | --- |
-| **Remix Workspace / Named Forks Gallery** | Another page, with its own log, access and storage | Existing public state when requested, or clean app/source. Listing (`announce`) and public readability (`publicRead`) are separate choices. |
+| **Shared VMs / Named Forks Gallery** | Another page, with its own log, access and storage | Existing public state when requested, or clean app/source. Supports public or invite-only Shared VMs (soft 10-participant cap) with live name, description, and theme metadata. Listing (`announce`) and public readability (`publicRead`) are separate choices. |
 | **Split App / Fork Here** | New process ID in the selected workspace | The chosen retained step or checkpoint root. Checkpoint and RAM nodes are shared by content hash, not replayed or copied byte for byte. |
-| **Private Sandbox** | This device only | A read cut and an isolated writable CAS overlay, discarded on close/reset; it never publishes itself. |
+| **Private Persisted Workspace** | This device only (persisted across reloads) | Local read cut, writable CAS overlay, private VFS diff, customization metadata, and restorable private windows; never publishes itself until you **Claim permanent VM** or spin up a Shared VM. |
+| **Ephemeral Scratch Branch** | Single tab / call only | `app.branch({ domain, follow: false, scratchpad: true })` read cut and in-memory CAS overlay, discarded on close/reset. |
 
 For a foreground terminal program such as Nano, inspect the visible terminal grid at the chosen step. Preserve the program’s raw escape sequences when displaying a fork. Resize the window and check that the question and both choices fit before answering a save prompt. The text transcript can include earlier prompts that the program has erased.
 
@@ -48,7 +49,7 @@ Use the window's process timeline to select a retained step (up to 64 recorded s
 
 ## Try before joining
 
-For an opened `LogApplicationSession`, use `app.branch({ domain: 'os', follow: false, scratchpad: true })`; submit or query on that branch, and close it in `finally`. Cold CAS faults populate the overlay, not the live parent. Desktop's Worker owns that branch for visitors and labels it **Private Sandbox**. Sharing one checkpoint is a separate authorized operation against the **Shared Workspace**: transfer the selected public CAS closure within bounds and spawn with its checkpoint/RAM/frame; do not replay clicks or publish the branch. A failed transfer must not create a shared window.
+For an opened `LogApplicationSession`, use `app.branch({ domain, follow: false, scratchpad: true })` (passing the page's resolved domain—`'app'` on unified Desktop, `'os'` on legacy split pages); submit or query on that branch, and close it in `finally`. Cold CAS faults populate the overlay, not the live parent. Desktop's Worker owns that branch for visitors and layers local persistence (`localSandboxExtensions`) for private VFS diffs, theme/name customization, and private windows so visitors get a **Private Persisted Workspace** out of the box. Promoting a Private workspace to a **Shared VM** or **Claim permanent VM** captures the local VFS diff and customization metadata via `captureForkSeed` / `exportPrivateTopics` without publishing the scratch branch to the parent. Sharing a single process checkpoint into a Shared Workspace transfers only the selected public CAS closure within bounds and spawns from its checkpoint/RAM/frame; a failed transfer must not create a shared window.
 
 ## Keep live collaborators scoped to the fork
 
@@ -64,7 +65,3 @@ Use `tendril ps --all` to find the qualified `ROOT/PID` of a process on a separa
 
 From a checkout with the pinned sibling dependencies installed, run
 `npm run test:recipes -- fork-workspaces-and-processes`. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes) for the exact coverage and prerequisites.
-
-For a new interactive Desktop window, `roomProcessPermissions` includes guests in input and computation when admission allows them to write the process topic. Signal and fork access stay separate. A private window keeps its source rules unless explicitly shared with the room. Previously spawned processes retain their recorded permissions.
-
-Run `npm run test:desktop-peers -- direct life calc` in Tendriller after building the archives to check that leaving live preview preserves shared saves and reconnecting restores the canvas. A quiet cursor expires even while the canvas is idle.

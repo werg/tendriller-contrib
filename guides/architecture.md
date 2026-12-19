@@ -66,3 +66,16 @@ The host stays blind on every path except opt-in hosted MCP. Hosted MCP is
 host-trusted: the server generates each grant's wrap key and seals it under its
 own OAuth signing key, so the host operator could unwrap a connected page's
 keys. Guides must say so wherever they offer it.
+
+## Unified workspace namespace and execution modes
+
+For pages with a Chronolog OS sandbox, `wasi-chronolog-fs` mounts live replicated
+topics directly into the guest POSIX filesystem (`/mnt` for `chronolog/vfs`,
+`/src` for `chronolog/source`, `/db` for `chronolog/sql`, `/www` for
+`$publications`, `/proc` for `chronolog/proc-tree`, and `/sys/topics/*`) so
+shell tools, browsers, and agents share one coherent namespace. Alongside
+durable shared logs, applications distinguish **Private Persisted** local
+workspaces (retained across reloads on one device until explicitly claimed or
+forked) from **Ephemeral Shared** real-time streams (peer-to-peer signals for
+cursors, live previews, and high-frequency games that never bloat the durable
+log).
