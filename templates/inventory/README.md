@@ -13,4 +13,4 @@ Create with `npm run page:new -- stock --template inventory`, initialize with `n
 
 ## Local durability & revisable snapshots
 
-Canonical order is solely `(authorTimestampMs, author, opId)`. Local Save resolves immediately after durable local storage, offline, without waiting for peers or history admission (the default schedule is `open`; `finalized()` waits need an explicit closing schedule). Late earlier operations can revise transfer outcomes, rows, and schema; `deriveInventory(view)` rederives from one coherent snapshot while local drafts, selection, and focus stay independent.
+Canonical order is solely `(authorTimestampMs, author, opId)`. Local Save resolves immediately after durable local storage, offline, without waiting for peers or finality (`finalized()` resolves only once the log's anchors listed the write). Late earlier operations can revise transfer outcomes, rows, and schema; `deriveInventory(view)` rederives from one coherent snapshot while local drafts, selection, and focus stay independent.

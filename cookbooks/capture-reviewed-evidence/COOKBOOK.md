@@ -75,9 +75,7 @@ Before dispatch, discarded stages use `upload.discard()` when available.
 Call `lifetime.abort()` and `card?.dispose()` on route teardown. Keep a rejected or
 uncertain dispatched operation available for exact retry and inspection; do not
 automatically send a new identity. The [checks](checks/README.md) include
-deterministic cancellation/bounds cases and an actual Chromium-to-native public
-session run with synthetic microphone audio, encrypted content, correlated
-response and an explicitly declared retention command.
+deterministic cancellation, bounds and review-integrity cases.
 
 Use this when a camera, microphone, file, sketch, or location adds evidence to a task. First ask what the agent needs to know and whether typed input or a file is enough. Opening a sensor, capturing a candidate, uploading bytes, and sending a command are separate decisions. A single button may coordinate them, but the person still needs an intelligible opportunity to review or discard sensitive material.
 

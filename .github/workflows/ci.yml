@@ -124,7 +124,7 @@ jobs:
           execFileSync(process.execPath, [
             'tendriller-contrib/cookbooks/run-a-peer-application/checks/run-packed.mjs',
             '--artifact', resolve(root, pin.slice(5)), '--sdk', sdkPath, '--kit', kitPath,
-            '--log-service', '--os-image', resolve(root, 'test/artifacts/external', os.file), '--os-image-sha256', os.sha256,
+            '--os-image', resolve(root, 'test/artifacts/external', os.file), '--os-image-sha256', os.sha256,
             '--composition', resolve(root, 'dist/provenance.json'),
             '--output', resolve(process.env.RUNNER_TEMP, 'packed-peer'),
           ], { stdio: 'inherit' });

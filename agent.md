@@ -62,7 +62,7 @@ Start from an [application journey](guides/use-cases.md) when the user names an 
 
 ### Coordinate state
 
-- [Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md) — Distinguish a page’s timestamp receipt from its settled outcome; choose verified releases, checkpoints, consensus or offline allowances to match the decision.
+- [Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md) — Distinguish a write that shows locally from one the log's anchors made final; release irreversible effects from the final prefix or give agents offline allowances to match the decision.
 
 ### Guide and coordinate work
 

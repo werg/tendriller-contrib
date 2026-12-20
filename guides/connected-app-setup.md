@@ -68,7 +68,7 @@ profile; they do not replace first-visit enrollment. Retained profiles reopen lo
 state before background host access; a cold browser needs real enrollment and key
 provisioning.
 
-Choose an event (`defineReducer`), declarative `chronolog/sql` (`chronolog-db`), or local hybrid FTS5 + `sqlite-vec` memory state model (`templates/knowledge/`), a unified `$admission` authority model (default private OAuth E2EE `attestedAdmission` + on-log `groupPolicy`, zero-OAuth public `openAdmission`, or M-of-N `multisigAdmission`), optional `$seals` locks, optional key groups with per-group policy (pure PQ ML-KEM-768 `minSuite`, `distribution: 'tree'` Key-Tagged TreeKEM, `hideEnvelopeAuthor` + `paddingBucketBytes`), and an explicit history admission policy (default `open`). Engine manifests pin execution semantics, not the application schema. Initial application DDL, write RLS rules (including `groupBoxPolicy` / `sealRecipientsPolicy`), and `$reducers` ES Module or `chronolog-pkg/v1` package updates are ordinary authored transactions; later authorized DDL and grants use that same flow. Owners can also remix existing pages or import a portable `PageBlueprint` directly from `/dashboard`.
+Choose an event (`defineReducer`), declarative `chronolog/sql` (`chronolog-db`), or local hybrid FTS5 + `sqlite-vec` memory state model (`templates/knowledge/`), a log authority model (default private OAuth E2EE attested admission, zero-OAuth public open admission, or approval admission), optional key groups with per-group policy (pure PQ ML-KEM-768 `minSuite`, `distribution: 'tree'` Key-Tagged TreeKEM, `hideEnvelopeAuthor` + `paddingBucketBytes`). Engine manifests pin execution semantics, not the application schema. Initial application DDL, write RLS rules (including `groupBoxPolicy` / `sealRecipientsPolicy`), and `$reducers` ES Module or `chronolog-pkg/v1` package updates are ordinary authored transactions; later authorized DDL and grants use that same flow. Owners can also remix existing pages or import a portable `PageBlueprint` directly from `/dashboard`.
 
 Read [private-page bootstrap and reconnect](../cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md)
 when adding enrollment, offline readiness or cross-tab diagnostics. The starter
@@ -125,7 +125,7 @@ credentials its own workspace (`workspace init` in a separate folder) instead of
 adding it to a shared one.
 
 Keep preparing without waiting for a "claimed" reply: initialize with
-`npm run init -- <slug>`, configure the application and history admission policy, build and
+`npm run init -- <slug>`, configure the application, build and
 publish the first signed UI with `npm run deploy -- <slug>` (or
 `npx tendril --page <slug> publish pages/<slug>/dist`), and prepare any optional
 tool-access proposal. The agent program is not needed for any of this. Then give
@@ -388,7 +388,7 @@ observation.
 ## State actual lifetimes and limits
 
 State which browser tabs, Workers and optional processes must stay open for live
-synchronization, an assistant or history-admission progress, where `.tendriller/` persists
+synchronization, an assistant or anchor-statement progress, where `.tendriller/` persists
 and how it is resumed. They are not required to save local work. A page does not
 host a resident native participant or reasoning process, and browser suspension
 does not promise future execution. On-demand MCP tools can work without automatic

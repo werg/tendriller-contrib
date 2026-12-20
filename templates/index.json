@@ -149,9 +149,9 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "5d88aac8ab5e1e3394747fdcb82bfd7b1e8cce40ad423b6bd6e0316448ac1c9f",
+      "digest": "3a543e0a9fb1e933e5f0ce90c1f1498a4d862f71f0846ec0770f2bc478b996ac",
       "files": {
-        "README.md": "4d3f8f4b9fb5c1a9d54962bf421f81229a6efdfcc9100d4a6aa82bdbc0308277",
+        "README.md": "9805cb94c905452b8ca2bda4cc7dc4f2c5915e05e43385942cd2a6ef7b86500d",
         "demo.mjs": "0bc177c29dff1b8a02614b591fa2ab8535bd2a23b38e1afe2a71e2e23e258b87",
         "domain.mjs": "98d3fda66e622c7d5d88aa4fe045ecd6101f7ea7506bf7540d3233886ddb6509",
         "engine.mjs": "ff9ea3ce9b15f9a15c2b99cb6d66f8509915a127ceab55874b5d22e08093bce8",

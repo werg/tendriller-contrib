@@ -88,11 +88,10 @@ A guide teaches one protocol. Application order is the signed author timestamp,
 signing key and stable `opId`; no coordinator, selected history, generation,
 recovery transition, migration path or compatibility reader exists to describe.
 Name the four independent facts (stored, materialized and revisable, peer-retained,
-finalized) rather than "saved" or "synced", treat `open` as the default `$admission`
-history policy, and describe schema, `$seals`, and `$admission` changes as ordinary
-authorized transactions. Explain that a late earlier operation can revise outcomes and that
-a closed history-admission frontier can exclude late-delivered original intent without
-retimestamping it. Preserve operation ID, author time and signed bytes on retry.
+finalized) rather than "saved" or "synced", treat open history (no finality) as the
+default, and describe schema and grant changes as ordinary authorized transactions.
+Explain that a late earlier operation can revise outcomes and that a fact the log's
+anchors did not list in time is refused as `late` without being retimestamped. Preserve operation ID, author time and signed bytes on retry.
 Call every distributed key a key group: `default` is the log key, other envelope
 groups have opaque ids and bound topics, and private groups live in an encrypted
 registry topic. One account-level agent (one credential, one ML-DSA-65 signer and

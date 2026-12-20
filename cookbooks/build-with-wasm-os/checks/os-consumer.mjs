@@ -9,9 +9,8 @@ import {
 
 const identity = createLogIdentity();
 const host = new LogService({ identity: createLogIdentity(), store: new MemoryBytesStore() });
-const legacyDomainOptions = process.argv.includes('--log-service') ? {} : { label: 'public', order: 'arrival' };
 const genesis = await createLog(host, { creator: identity, domains: [
-  { domain: 'os', isDefaultDomain: true, topics: ['os/desktop', 'vfs'], ...legacyDomainOptions },
+  { domain: 'os', isDefaultDomain: true, topics: ['os/desktop', 'vfs'] },
 ] });
 const app = await LogApplicationSession.open({ host, genesis, identity, store: new MemoryBytesStore(), syncIntervalMs: 0,
   derive: { policy: { mode: 'execute' }, attest: true },

@@ -249,10 +249,10 @@ supported closure policy can establish a stable region under a specific successo
 contract. Closing input selection or author time does not close an outcome that
 still depends on a changing retrospective authority view.
 
-The supplied chronological history-admission helpers remain useful when their
-specific contract matches the task. State which inputs and authority are covered,
-which late work is excluded, and what execution evidence is required. Public
-control evidence on a private log does not establish private application state.
+A log's anchor statements remain useful when their specific contract matches the
+task. State which inputs and authority are covered, which late work is refused as
+`late`, and what execution evidence is required. Public control evidence on a
+private log does not establish private application state.
 See [make results final](../cookbooks/make-results-final/COOKBOOK.md).
 
 An accepted external release is a durable obligation. Reinterpreting application

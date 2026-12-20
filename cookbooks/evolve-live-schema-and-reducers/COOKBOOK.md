@@ -29,9 +29,8 @@ multi-file code, npm dependencies or WASM, build a `chronolog-pkg/v1` package
 with `@chronolog/pack` (`packReducers()`, `packNpmTarball()`). It bundles with
 esbuild, runs a determinism linter, detects the minimal `builtins`, and emits
 the package, a `chronolog-drv/v2` build derivation and `chronolog.lock.json`.
-Pass the result to `createLogGenesis({ bundle })` or `packages`, or install it
-live with `session.installPackage(...)`. From the CLI,
-`tendril reducers publish <spec> <file> --pack` does the same; add `--verify` to
+Install the result on a page from the CLI with
+`tendril reducers publish <spec> <file> --pack`; add `--verify` to
 run Tier-0 bounded QuickJS property/fuzz checks (`packReducers({ verify: true })`)
 before publishing (failing immediately on crashes or determinism violations and
 uploading the verification derivation into CAS), and `--closed-imports` to bind

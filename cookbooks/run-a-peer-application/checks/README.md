@@ -14,7 +14,6 @@ this evidence.
 
 ```sh
 npm run test:packed-peer -- \
-  --log-service \
   --artifact /exact/chronolog-peer-session.tgz \
   --sdk /exact/tendriller-sdk.tgz \
   --kit /exact/tendriller-kit.tgz \
@@ -34,12 +33,6 @@ group rotation, and an offline reopen from the original SQLite file. The
 template consumers inspect the schemas of the on-log bound programs and
 execute the original success and rejection cases. The Wasm OS check uses the
 image named by the pinned Tendriller checkout's `test/artifacts/external.json`.
-
-The legacy peer consumer is still available without `--log-service` for
-archives that expose the old application session, witness, and blind-control
-APIs. Its separate assertions cover the old history-admission schedule,
-anonymous envelope padding, row-box registry, and blind-host partition roots.
-The current report records its consumer as `log-service`.
 
 For local implementation work, add `--development`. This accepts a dirty
 Chronolog archive while still checking every file digest and records
@@ -66,49 +59,6 @@ its checkout and copied inputs stay unchanged throughout the run. Composition me
 against the observed build record; it is not an independent reproducible-build
 proof.
 
-## Legacy session checks
-
-The legacy scenario opens two native stores, checks the
-ML-DSA-65 signer/signature and ML-KEM-768 recipient sizes, distributes
-epoch keys in signed ML-KEM-768 lockboxes, checks ML-DSA-65 mailbox proofs and padded anonymous envelopes, races
-disconnected SQL claims, and merges the signed facts in both directions. It
-checks the revised losing claim, byte-for-byte retention of the encrypted
-signed intent on retry, a `session.simulate()` dry run
-that stores nothing, the rejected completion by the wrong signer, and the
-chronological conversation.
-
-Negative checks reject a signing seed paired with another valid identity,
-incorrect seed sizes, noncanonical/classical-sized identities, an ML-KEM-768 box
-opened by the wrong recipient, a classical-sized recipient, and mutated or
-classical-sized operation signatures. Observation-request tests separately
-reject recipients and authenticated authors that differ after the first
-32 bytes, so a shared key prefix cannot stand in for the complete identity.
-
-The scenario then schedules `member-quorum` history admission
-(`{ threshold: 1 }`, so one administrator signature closes a control range) and
-signs a checkpoint with `session.admission.createCheckpoint()`. This private
-log's checkpoint does not finalize encrypted application operations. A late
-disconnected encrypted operation remains accepted after merge, even when its
-timestamp precedes the public control frontier. Its signed intent stays
-inspectable, and `equivocations()` stays empty. The blind control replay reaches
-the same `closedThroughMs`.
-
-Finally the scenario creates an envelope key group bound to a new topic and a
-private group in a `chronolog/groups` `privateGroups` registry. The second
-replica sees the topic's group binding but holds no key for it, and `$keys`
-does not name the topic. It unseals a group box sealed before its removal but
-not one sealed after. Both replicas report identical `public` and `default`
-partition roots. The original signer then reopens offline with the same
-projection and identical ML-KEM-768 recipient key.
-
-The scenario needs a clean post-quantum Chronolog archive with scoped key groups
-(`session.groups`, `chronolog/groups`). Devices expose one ML-KEM-768 `wrapKey`;
-ML-DSA-65 public keys are 1,952 bytes and signatures are 3,309 bytes.
-The runner never treats participant keys as 32-byte content hashes. ML-KEM-768 is
-mandatory even when `minSuite` is omitted; the scenario exercises that default and
-checks the private-group epoch's explicit suite and original log scope through
-ordinary group creation, unsealing and removal.
-
 When retaining reports in this repository, first commit the implementation and
 final upstream pins, then qualify that clean commit. Keep every runtime's report
 outside the checkout until all runs finish. Add the reports and their explanation
@@ -124,6 +74,9 @@ cryptographic format. Earlier reports and size/performance figures do not
 qualify the revised signer and recipient encodings.
 
 ## Qualified native composition, 6 December 2026
+
+These December reports were produced by the application-session consumer, which
+this collection no longer carries; they qualify only the archives named here.
 
 Both fresh archive consumers passed from clean Contrib implementation commit
 `6574ab69d09556669e679bb03bdfb5b3c93509f8` (tree

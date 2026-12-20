@@ -13,7 +13,7 @@ component library, complete starter catalog, or application schema.
 - **[Choose who governs a page and say plainly who can get in](cookbooks/choose-page-governance/COOKBOOK.md)** — the page log's five roles, sign-in, approval, invite, open-role and org-group admission, an optional M-of-N quorum for access changes (`setQuorum`, `propose`, `endorse`), paranoid mode, and managing linked pages from Home.
 - **[Seal immutable rules, enforce topic invariants, and preview edits with `simulate()`](cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md)** — `defineReducer`, `ctx.can()`/`ctx.reject()`, `$admission.verify()`, kernel-enforced monotonic `$seals`, `session.simulate()`, and WebAuthn P-256 (`crypto@5`).
 - **[Encrypt topics and rows with key groups](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md)** — envelope key groups bound to topics, private-group row boxes enforced by `groupBoxPolicy`, `session.sealFor()`, pure PQ ML-KEM-768, anonymous padded envelopes, O(log N) Key-Tagged TreeKEM and per-partition roots.
-- **[Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md)** — height-stratified settlement contracts, governed/timed takeover with monotonic recovery fences and committee finality protection, exact committed dependency `links`, multi-log joint facts (admission-atomic, coupled fold, deterministic 2PC) and sagas, plus offline allowances.
+- **[Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md)** — anchor-statement finality, releasing irreversible effects from the final prefix, and offline allowances.
 - **[Keep attachments available across devices](cookbooks/store-lazy-peer-media/COOKBOOK.md)** — compact references in the log, encrypted or public bytes as the page log's content, pinning on a device, and verified fetch when someone opens the attachment.
 - **[Evolve SQL schemas and ES Module reducers live](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md)** — dry-run and hot-publish reducers, atomic in-app `upgrade(topic, newProgramHash, migrationInput)` + `verify(before, after)`, `@chronolog/pack` packages and DDL migrations without redeploying, stay inside deterministic fuel, then seal finished rules with `$seals`.
 - **[Build a shared Wasm OS workspace](cookbooks/build-with-wasm-os/COOKBOOK.md)** — run shell tools and resumable processes, check native VFS ACLs, use signed Mail and Sudo, and query shared SQLite with FTS5.
@@ -59,7 +59,7 @@ Deliver the hosted page with a verified signed publication, browser-local durabl
 and materialized work, independent offline authoring, automatic peer convergence
 and persistence after reload. A native process is optional, not a Save prerequisite.
 State which browsers and optional processes remain open for synchronization or
-history-admission checkpoints and how to resume them. By default, connect a
+anchor statements and how to resume them. By default, connect a
 receive route for meaningful page updates and explicit requests, unless the
 person opts out or the application clearly has no agent-facing interaction.
 Browser-first data enrollment does not remove this step. Follow the
@@ -115,14 +115,14 @@ changes are ordinary authored transactions, not fixed setup metadata. Prefer
 reactively derived snapshots plus separate local draft/view state, and use
 `session.simulate()` to preview mutations safely before signing.
 
-Ordinary applications default to `open` history admission in `$admission.schedule`. A
-configured browser/native/host provider (or `signed-frontier`, `threshold-quorum`,
-`member-quorum`, `optimistic-challenge`, `merkle-anchor`, `pinned-checkpoint`) may prove
-admission and close an explicitly scoped author-time region. They do not by
-themselves prove execution or close an outcome with evolving authority inputs. Irreversible rule locks live
-in kernel-enforced `$seals`. Explain that unseen offline work first delivered behind a
-sealed frontier can be excluded, and retain its original intent visibly. Irreversible
-external work needs verified final prerequisites and an idempotent effect protocol.
+Ordinary applications fold every fact in authored order and need no finality. The
+signers a log names (by default the page's host, or the owner and admin devices on an
+`owners` page) publish anchor statements that make a fact final once they move past
+its author time with it listed; a fact no signer listed in time is refused as `late`.
+Anchors do not by themselves prove execution or close an outcome with evolving
+authority inputs. Irreversible rule locks (seals) are not on the page log yet. Retain
+a refused fact's original intent visibly. Irreversible external work needs verified
+final prerequisites and an idempotent effect protocol.
 
 The [peer application cookbook](cookbooks/run-a-peer-application/COOKBOOK.md)
 uses the public API directly; its [checks guide](cookbooks/run-a-peer-application/checks/README.md)
@@ -201,7 +201,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 ### Coordinate state
 
-- [Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md) — Distinguish a page’s timestamp receipt from its settled outcome; choose verified releases, checkpoints, consensus or offline allowances to match the decision.
+- [Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md) — Distinguish a write that shows locally from one the log's anchors made final; release irreversible effects from the final prefix or give agents offline allowances to match the decision.
 
 ### Guide and coordinate work
 

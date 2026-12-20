@@ -78,7 +78,7 @@ A command can assert prerequisites, change SQL and emit its domain event atomica
 
 Distinguish a local draft, a stored signed intent, a revisable materialized accepted/rejected result, peer retention and a separately completed effect. Inspect original operations after reopening. Exact retry preserves the signed attempt; a new decision needs new reviewed input. Do not build another mutation outbox merely to display pending work.
 
-Merge authenticated operation sets and derive one coherent snapshot. Late earlier operations can change current results, events and schema. Keep signed `opId` identities and original intent inspectable while rederiving views. Stored, materialized and retained do not imply finality; history admission that closes author time is a separate explicit `$admission.schedule` policy with visible original intent. Preview a consequential write with `session.simulate()`, which runs the same authorization, reducer, RLS, `$seals` and `verify()` pipeline without signing or storing anything.
+Merge authenticated operation sets and derive one coherent snapshot. Late earlier operations can change current results, events and schema. Keep signed `opId` identities and original intent inspectable while rederiving views. Stored, materialized and retained do not imply finality; finality is a separate opt-in: the log's anchor statements make a fact final, and a fact no signer listed in time is refused as `late` with its original intent visible. Preview a consequential write with `session.simulate()`, which runs the same authorization, reducer and RLS pipeline without signing or storing anything.
 
 New typing remains a different draft. A delayed result updates its original submitted snapshot and cannot clear newer work. A view replacement should preserve useful focus, selection and explanatory context while removing claims that no longer hold at the current materialized revision.
 
@@ -89,7 +89,7 @@ All readers of a topic in the default key group can obtain its replicated plaint
 2. **A declared group** limits a topic to its intended readers. Configure `groups` before initializing the page. Verify a member can reopen the topic and an excluded device cannot read it. See [page key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md#declare-groups-by-person-and-role).
 3. **Row or field encryption inside one log.** Check the selected client's supported encryption APIs before designing the schema. For ordinary page logs use a separate encrypted topic or private log when the content has a different audience. SQL write rules and hidden views do not provide confidentiality. See [key groups](../encrypt-rows-and-scale-group-keys/COOKBOOK.md).
 
-Verified authorship, permission to submit, history-admission signing, publication authority, page ownership and external-tool credentials are separate roles. A payload field called `owner` cannot grant authority. Preserve verified requester provenance through agent work and recheck required rights at the actual action boundary. Revocation limits future authorized access; it cannot erase plaintext already obtained.
+Verified authorship, permission to submit, anchor signing, publication authority, page ownership and external-tool credentials are separate roles. A payload field called `owner` cannot grant authority. Preserve verified requester provenance through agent work and recheck required rights at the actual action boundary. Revocation limits future authorized access; it cannot erase plaintext already obtained.
 
 ## Preserve content and cursor identity
 

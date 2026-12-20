@@ -195,7 +195,7 @@ all routes refuse. This transport contract needs no Chronolog error class.
 Set `relay: true` only when the channel should forward verified
 original frames to its other routes; standalone relay is disabled by default.
 No group history, reader grant,
-SQL engine, durable proposal or history admission policy is required by the standalone
+SQL engine or durable proposal is required by the standalone
 channel. A Chronolog integration can supply a membership-backed policy instead
 of implementing capability checks in application code.
 

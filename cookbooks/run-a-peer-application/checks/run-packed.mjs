@@ -8,7 +8,7 @@ import { parseArgs } from 'node:util';
 import { captureContribSource, verifyContribSource, verifyPackedComposition } from './packed-composition.mjs';
 
 const { values } = parseArgs({ options: { artifact: { type: 'string' }, sdk: { type: 'string' }, kit: { type: 'string' }, composition: { type: 'string' }, output: { type: 'string' }, development: { type: 'boolean', default: false },
-  'log-service': { type: 'boolean', default: false }, 'os-image': { type: 'string' }, 'os-image-sha256': { type: 'string' },
+  'os-image': { type: 'string' }, 'os-image-sha256': { type: 'string' },
 } });
 assert.ok(values.artifact && values.output, 'Supply --artifact /exact/chronolog-peer-session.tgz --output /new/directory');
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -20,9 +20,8 @@ if (!values.development) assert.ok(outputRelative.startsWith('..' + sep) || isAb
 const archive = join(output, 'session.tgz');
 const sdk = values.sdk === undefined ? null : join(output, 'sdk.tgz');
 const kit = values.kit === undefined ? null : join(output, 'kit.tgz');
-const logService = values['log-service'];
 const image = values['os-image'] === undefined ? null : join(output, 'os-image.tgz');
-if (logService && kit !== null) assert.ok(image, 'The current Wasm OS check requires the pinned --os-image archive');
+if (kit !== null) assert.ok(image, 'The Wasm OS check requires the pinned --os-image archive');
 if (image !== null) assert.match(values['os-image-sha256'] ?? '', /^[a-f0-9]{64}$/u);
 assert.ok(kit === null || sdk !== null, '--kit requires the matching --sdk archive');
 assert.ok(values.composition === undefined || sdk !== null, '--composition requires --sdk');
@@ -64,13 +63,12 @@ for (const [name, sha256] of [['@tendriller/core', sdkSha256], ['@tendriller/kit
 }
 const composition = verifyPackedComposition(compositionFile === null ? null : JSON.parse(await readFile(compositionFile, 'utf8')), suppliedPackages, { development: values.development });
 const files = [
-  [logService ? './log-peer-consumer.mjs' : './peer-consumer.mjs', 'peer-consumer.mjs'],
+  ['./log-peer-consumer.mjs', 'peer-consumer.mjs'],
   ['../snippets/peer-conversation.mjs', 'peer-conversation.mjs'],
   ['../snippets/peer-task-board.mjs', 'peer-task-board.mjs'],
 ];
-if (!logService) files.push(['../snippets/peer-query-witness.mjs', 'peer-query-witness.mjs']);
 if (kit !== null) {
-  files.push([logService ? './log-template-consumer.mjs' : './template-consumer.mjs', 'template-consumer.mjs']);
+  files.push(['./log-template-consumer.mjs', 'template-consumer.mjs']);
   files.push(['../../build-with-wasm-os/checks/os-consumer.mjs', 'os-consumer.mjs']);
   for (const name of ['inventory', 'decision-log', 'habit-tracker', 'knowledge', 'call']) {
     const directory = new URL('../../../templates/' + name + '/', import.meta.url);
@@ -87,7 +85,7 @@ const run = (entry, args = []) => JSON.parse(execFileSync(process.execPath, [joi
 }));
 const result = run('peer-consumer.mjs');
 const templates = kit === null ? null : run('template-consumer.mjs');
-const wasmOs = kit === null ? null : run('os-consumer.mjs', logService ? ['--log-service'] : []);
+const wasmOs = kit === null ? null : run('os-consumer.mjs');
 for (const [, name] of files) assert.equal(await digest(join(output, name)), fixtures[name], 'Tested fixture changed during qualification: ' + name);
 for (const name of policyNames) assert.equal(await digest(new URL(name, import.meta.url)), qualificationPolicy[name], 'Qualification policy changed during execution: ' + name);
 const sourcePath = source => relative(root, fileURLToPath(new URL(source, import.meta.url))).split(sep).join('/');
@@ -100,7 +98,7 @@ const report = {
   runtime: { node: process.versions.node, openssl: process.versions.openssl, platform: process.platform, arch: process.arch },
   qualified: !values.development && contrib.dirty === false && provenance.dirty === false && (sdk === null || composition?.dirty === false),
   mode: values.development ? 'development' : 'release',
-  consumer: logService ? 'log-service' : 'legacy-peer',
+  consumer: 'log-service',
   contrib,
   sourceDirty: provenance.dirty,
   source: provenance.source, sourceTree: provenance.sourceTree, archiveSha256,
