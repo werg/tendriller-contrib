@@ -25,7 +25,7 @@ so every replica derives the same requests, claims and results from the same sig
 writes. Tendriller ships no task-coordination module or client for this
 (`@tendriller/core/collaboration` is gone); this cookbook adds the review policy
 and a reducer to adapt. Chronolog owns every signed write, coherent projection and
-replica, and the page's `$admission` roles decide who may write. The cookbook adds
+replica, and the page log's roles decide who may write. The cookbook adds
 no session owner or retry queue.
 
 ## Choose identities deliberately

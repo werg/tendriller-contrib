@@ -140,7 +140,7 @@ Inside both ephemeral shell commands and resident `chronolog/proc-tree` jobs, Ch
 
 - **`/src`** → `chronolog/source`: the page's Git source repository (edits commit atomically back to `source`; also browseable in File Explorer and Live Preview).
 - **`/db`** → `chronolog/sql`: `/db/schema.sql`, `/db/tables/*.csv`, `/db/exec`, and `/db/main.sqlite`. Running `/pkg/sqlite3 /db/main.sqlite` (or writing to `/db/exec`) forwards committed transactions directly to the bound `chronolog/sql` topic while discarding rolled-back transactions; opening ordinary `.sqlite` files under `/mnt` still operates on local drive files separately.
-- **`/www`** → `$publications`: read-only published release assets.
+- **`/www`** → the page's published release: read-only assets.
 - **`/proc`** → `chronolog/proc-tree` and **`/sys/topics/<topic>`** → structured topic state and control files (such as `/sys/topics/wm/ctl`).
 
 Desktop SQLite Studio uses the same `chronolog/sql` topic backed by `chronolog-db` (FTS5 and the `chronolog_tx` view). Use bounded named commands and queries declared by the topic, with write RLS and authorization in the reducer. Test two independent peers inserting and reading after sync.

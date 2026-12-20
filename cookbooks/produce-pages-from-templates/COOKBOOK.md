@@ -120,7 +120,7 @@ Inspect `tendril page sync-template <slug> --dry-run` for one instance.
 Omit the slug only to review the whole workspace. Include `--std-modules`
 in both review and application if the change includes pinned standard
 modules. Running without `--dry-run` can rebind topics and republish the
-instance. Check the current binding seals first. An ejected copy needs
+instance. Check the current bindings first (`tendril reducers inspect`). An ejected copy needs
 its own source changes. Pin the new executable code and declare its data migration
 explicitly. Review the simulation against the exact captured state and confirm
 that independent replay produces the intended result. No compatibility alias is
@@ -130,9 +130,7 @@ For declared key groups, sync also compares the reducer modules and bindings of
 existing topics inside each group. When the agent lacks a group's key, a sealed
 request carries the changes for a group administrator to apply.
 
-An ordinary reducer seal blocks edits to the whole ambient import map. A sealed
-`closedImports: true` binding or recognized builtin-only standard module allows unrelated
-import edits. Template sync works within the log's pinned runtime. The current
+Template sync works within the log's pinned runtime. The current
 host semantics are `quickjs-ng@0.32.0-chronolog.4`; changing that manifest is a
 semantic migration, not an ordinary import update. Use an explicitly supported
 runtime migration or a reviewed new-log transfer, with matching hosts and peers.
@@ -145,7 +143,7 @@ Unit tests: `tools/cli/test/templates.test.mjs`.
 
 ## Verified cross-log sharing
 
-Templates that connect independent logs should configure explicit source exports and target observation relationships. Keep source disclosure separate from target roles. Home uses native device grants and target-approved group receive bridges; no per-page bearer secret supplies authority. Development roots from the retired Home custody format must be recreated and explicitly relinked. See share verified information.
+Templates that connect independent logs should configure explicit source exports and target observation relationships. Keep source disclosure separate from target roles. Home uses native device grants and target-approved group receive bridges; no per-page bearer secret supplies authority. Development roots from the retired Home custody format must be recreated and explicitly relinked. See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
 
 An agent can deliver the prepared page link directly. When a new user opens it, first-run setup offers Personal Home or independent page access and returns them to the delivered page. Home loads the first-run screen from its published files. A normal Home visit loads the dashboard module into the same page. Returning to the agent’s link skips that download. An eligible owner can connect the delivered private Tendril from its own page.
@@ -154,7 +152,7 @@ When adapting the Home dashboard, keep the account deletion disclosure, typed co
 
 For new Home instances, the host prepares a setup shell and the owner browser creates the authority genesis. Organization setup requires explicit controller keys and threshold. Keep the template's private `homeAccess` directory in an agents-excluded access group; use owner membership for personal Home and administrator membership for organization Home. Store target bridge descriptors, never child secrets. Connecting a new target requires its administrator's approval and a separate explicit device grant before peerless admission.
 
-For applications that need private record predicates, Chronolog supplies a fixed `createSequenceRecordsGenesis` profile with programmable queries. Its writer set, reducer semantics and empty initial state are pinned; changing that template requires a new qualified proof profile. See programmable sequence proofs.
+For applications that need private record predicates, Chronolog supplies a fixed `createSequenceRecordsGenesis` profile with programmable queries. Its writer set, reducer semantics and empty initial state are pinned; changing that template requires a new qualified proof profile. See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
 
 
 ## Review invariants

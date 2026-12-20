@@ -81,13 +81,12 @@ requires a quorum-signed platform entry. The manifest pin below applies only to 
 - **Never go backwards.** A manifest older than the recorded `baseReleaseRev` is
   `UPSTREAM_DOWNGRADE_REFUSED`.
 - **Files only.** A home-bundle lists files. A fast-forward replaces released
-  files and does not migrate topics. When a descriptor declares reducers, the page
-  compares them with its own and escalates any difference (`diverged` with
-  `reducer_migration_required`, or `blocked_by_seals`) instead of applying it as a
-  file update.
+  files and never migrates topics: the page binds its programs on its own log.
+  Change a reducer through the reviewed migration in
+  [evolve live schemas and reducers](../evolve-live-schema-and-reducers/COOKBOOK.md).
 
 `inspectUpstream` reports one of `none`, `up-to-date`, `fast-forward`, `diverged`
-(local source commits exist, or a reducer migration is needed) or `blocked`.
+(local source commits exist) or `blocked`.
 Only `fast-forward` offers the in-browser upgrade.
 
 ## 1. Track an upstream in `tendril.json`

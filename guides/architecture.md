@@ -72,7 +72,7 @@ keys. Guides must say so wherever they offer it.
 For pages with a Chronolog OS sandbox, `wasi-chronolog-fs` mounts live replicated
 topics directly into the guest POSIX filesystem (`/mnt` for `chronolog/vfs`,
 `/src` for `chronolog/source`, `/db` for `chronolog/sql`, `/www` for
-`$publications`, `/proc` for `chronolog/proc-tree`, and `/sys/topics/*`) so
+the published release, `/proc` for `chronolog/proc-tree`, and `/sys/topics/*`) so
 shell tools, browsers, and agents share one coherent namespace. Alongside
 durable shared logs, applications distinguish **Private Persisted** local
 workspaces (retained across reloads on one device until explicitly claimed or

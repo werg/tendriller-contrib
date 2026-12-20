@@ -4,7 +4,7 @@ title: "Safeguard topic invariants and preview edits with simulate()"
 summary: "Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate()."
 group: "Keep work dependable"
 tags: ["invariants", "admission", "reducers", "simulate", "webauthn"]
-choices: ["Topic authorization and candidate postconditions vs explicit workflows between independent owners", "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@4) proofs"]
+choices: ["Topic authorization and candidate postconditions vs explicit workflows between independent owners", "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@5) proofs"]
 capabilities: []
 evidence: "explained"
 related: ["evolve-live-schema-and-reducers", "choose-page-governance", "make-results-final"]
@@ -15,11 +15,11 @@ sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/materializer/sr
 
 In an evolving local-first app, you want freedom to iterate early and firm guarantees once rules, payout curves or audit trails matter. Chronolog pairs deterministic VM primitives so you never have to choose between an all-or-nothing frozen log and fragile ad-hoc checks: self-describing reducers, one application owner for shared invariants, deterministic proof verification and a dry run before signing.
 
-**Page log scope.** Irreversible rule locks (kernel-enforced `$seals`, `session.seal()`) are not on the page log. A binding names its module by content address and only a holder of `bind` changes it, but nothing freezes it irreversibly. Review changes to a protected topic: a protected source topic uses [repository review](../develop-self-hosted-tendrils-with-git/COOKBOOK.md) and its binding is checked separately.
+**Page log scope.** Path seals (frozen or append-only JSON subtrees) are not on the page log. A binding names its module by content address and only a holder of `bind` changes it, and `tendril reducers inspect` shows its program hash and any sealed action. Only a protected repository's program binding and an effects program (`bindLogEffects`) are sealed. Review changes to a protected topic: a protected source topic uses [repository review](../develop-self-hosted-tendrils-with-git/COOKBOOK.md) and its binding is checked separately.
 
 ## 1. Author self-describing reducers with `defineReducer`, `ctx.can()`, and `ctx.reject()`
 
-Use `defineReducer` from `chronolog/reducer` to get automatic JSON-schema validation, monotonic capability/scope checks on top of fail-closed `$admission.authorize()`, and auto-generated `describe()` schemas for MCP and CLI tools. Inputs (`state`, `tx`, `ctx.config`, `ctx.topic()`) are deep-frozen per invocation, and `ctx.reject(code, detail)` cleanly separates intentional domain rejections from unexpected `reducer:crash` exceptions:
+Use `defineReducer` from `chronolog/reducer` to get automatic JSON-schema validation, monotonic capability checks (the log's authority has already refused any author who may not write), and auto-generated `describe()` schemas for MCP and CLI tools. Inputs (`state`, `tx`, `ctx.config`, `ctx.topic()`) are deep-frozen per invocation, and `ctx.reject(code, detail)` cleanly separates intentional domain rejections from unexpected `reducer:crash` exceptions:
 
 ```js
 import { defineReducer } from 'chronolog/reducer';
@@ -36,8 +36,8 @@ export default defineReducer({
         additionalProperties: false,
       },
       run(state, input, tx, ctx) {
-        if (!ctx.can('scope:journal:write', tx.author) && !ctx.can('administrator')) {
-          ctx.reject('scope_required', 'journal:write scope is required');
+        if (input.note.length > 500 && !ctx.can('administrator')) {
+          ctx.reject('note_too_long', 'only an administrator appends a note over 500 characters');
         }
         return {
           state: { entries: [...state.entries, { id: tx.opId, note: input.note, at: tx.authorTimestampMs }] },
@@ -52,7 +52,7 @@ export default defineReducer({
 });
 ```
 
-The `scope:journal:write` check needs a log whose `$admission` grants scopes. A page log has none, so there `ctx.can('scope:...')` fails as `capability:unknown`: gate on the roles instead.
+`ctx.can('scope:...')` is not a capability on a page log and fails as `capability:unknown`: gate on the roles (`writer`, `administrator`) as above, and keep finer rights in the program's own state.
 
 ## 2. Give semantic invariants one application owner
 
@@ -69,9 +69,9 @@ atomicity. Private operations remain confined to their authorized key group.
 Foreign reads name immutable dependency views; deterministic execution must not
 consult an ambient latest database or authority value.
 
-## 3. Verify WebAuthn P-256 passkeys and HMAC proofs inside reducers (`crypto@4`)
+## 3. Verify WebAuthn P-256 passkeys and HMAC proofs inside reducers (`crypto@5`)
 
-`chronolog:crypto` (`crypto@4`) exposes deterministic SHA-256, HMAC-SHA256 (`hmacSha256(keyHex, messageBytes)`), strict ML-DSA-65 verification (`verifyMLDSA65(publicKeyHex, messageBytes, signatureHex)`) and `verifyP256(publicKeyHex, messageBytes, signatureHex, 'der' | 'compact')` inside QuickJS-NG reducers. Name the signature format explicitly: WebAuthn assertions are DER, raw 64-byte signatures are `compact`. These helpers are deterministic across browsers, Node and blind hosts.
+`chronolog:crypto` (`crypto@5`) exposes deterministic SHA-256, HMAC-SHA256 (`hmacSha256(keyHex, messageBytes)`), strict ML-DSA-65 verification (`verifyMLDSA65(publicKeyHex, messageBytes, signatureHex)`) and `verifyP256(publicKeyHex, messageBytes, signatureHex, 'der' | 'compact')` inside QuickJS-NG reducers. Name the signature format explicitly: WebAuthn assertions are DER, raw 64-byte signatures are `compact`. These helpers are deterministic across browsers, Node and hosts that hold only public keys.
 ML-DSA verification uses the fixed FIPS context `chronolog/ML-DSA-65/v1`;
 application messages must still bind their purpose, log, subject and expiry.
 Public keys contain 1,952 bytes and signatures 3,309 bytes, so their hex
@@ -106,9 +106,9 @@ if (!preview.ok) {
 
 ## Verified cross-log sharing
 
-Pinned projection semantics and strict replay ancestry protect cross-log assumptions. A target reducer reads ctx.observe only after kernel verification; a caller-supplied verified flag is not evidence. Source export withdrawal revokes reliance but cannot retract data already disclosed to another participant. See share verified information.
+Pinned projection semantics and strict replay ancestry protect cross-log assumptions. A target reducer reads ctx.observe only after kernel verification; a caller-supplied verified flag is not evidence. Source export withdrawal revokes reliance but cannot retract data already disclosed to another participant. See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
-Sequence verification pins the guest images, source identity and requested program. An administrator-signed state root or caller-supplied verifier cannot substitute for the complete sequence-authentication and computation proof chain. See programmable sequence proofs.
+Sequence verification pins the guest images, source identity and requested program. An administrator-signed state root or caller-supplied verifier cannot substitute for the complete sequence-authentication and computation proof chain. See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
 
 Lost-device removal records any outstanding group rotation in signed key state. Replay enforces the minimum write epoch while the next authorized group holder is offline.
 

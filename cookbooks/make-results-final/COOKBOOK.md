@@ -142,9 +142,9 @@ protocol; an allowance bounds the amount, not the delivery.
 
 ## Verified cross-log sharing
 
-Cross-log observations remain provisional over authenticated finite coverage. An anchor statement or a checkpoint signature cannot substitute for replay or proof verification, and discovering additional source history can invalidate an observation even after target-local checkpointing. Use explicit settlement semantics before irreversible external effects. See share verified information.
+Cross-log observations remain provisional over authenticated finite coverage. An anchor statement or a checkpoint signature cannot substitute for replay or proof verification, and discovering additional source history can invalidate an observation even after target-local checkpointing. Use explicit settlement semantics before irreversible external effects. See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
-A sequence proof establishes a computation over explicit covered operations, not globally complete history or finality. New evidence still requires union reconciliation and can invalidate an older proved result. See programmable sequence proofs.
+A sequence proof establishes a computation over explicit covered operations, not globally complete history or finality. New evidence still requires union reconciliation and can invalidate an older proved result. See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
 
 An exact-recipient invitation capsule does not finalize authorization or retract secrets already disclosed. Pending key-receipt permission is separate from target membership; native source revocation and newly learned evidence can invalidate either. Treat successful offline self-admission as provisional and preserve exposure evidence until fresh key rotation removes the risk.
 

@@ -1,10 +1,10 @@
 ---
 id: "evolve-live-schema-and-reducers"
 title: "Evolve live schemas, RLS rules, and ES Module reducers without redeploys"
-summary: "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and hot-publish to $reducers."
+summary: "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and bind topics to the new module on the page log."
 group: "Keep work dependable"
 tags: ["schema", "reducers", "sql", "rls", "evolution", "simulate", "packages", "determinism", "wasm"]
-choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack", "Hot-evolving $reducers vs a reviewed, content-addressed binding", "Pre-flight session.simulate() and dryRunReducerUpgrade before signing"]
+choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack", "Binding a topic to a new module at once vs reviewing the change on an isolated copy first", "Pre-flight session.simulate() and the reducer dry run before signing"]
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "run-a-peer-application", "safeguard-invariants-and-preview-edits"]
@@ -13,13 +13,13 @@ sources: ["tendriller:docs/STATE_MODELS.md", "chronolog:docs/PACKAGES_AND_DERIVA
 
 # Evolve live schemas, RLS rules, and ES Module reducers without redeploys
 
-In Chronolog, application logic and database schema live directly inside the log. Administrators and authorized agents can add columns, create tables, update Postgres-style write RLS predicates, or bind brand-new hash-pinned ES Module reducers in `$reducers` via ordinary signed operations. Every connected browser, local agent, and opt-in Hosted MCP Worker picks up the evolution deterministically at the command position selected by the pinned interpretation. The standard program uses signed chronological order.
+In Chronolog, application logic and database schema live directly inside the log. Administrators and authorized agents can add columns, create tables, update Postgres-style write RLS predicates, or bind a topic to a brand-new hash-pinned ES Module reducer, all via ordinary signed operations. Every connected browser, local agent, and opt-in Hosted MCP Worker picks up the evolution deterministically at its place in the log's authored order, `(authorTime, factId)`.
 
 ## Author clean reducers with `defineReducer`, `ctx.can()`, and `ctx.reject()`
 
 Prefer `defineReducer` (`chronolog/reducer`) for small, bounded JSON/KV topics and `defineSqlReducer` (`chronolog/sqlite-helpers`) or `chronolog/sql` for SQL topics. Put any collection that grows in SQLite: a topic's JSON state crosses the VM boundary whole and is re-hashed on every op, so copying a growing collection per op slows every write and every replay.
 - Inputs (`state`, `tx`, `ctx.config`, `ctx.topic()`) are deep-frozen per invocation so accidental mutation cannot leak.
-- Check capabilities monotonically via `ctx.can('writer')` (and `ctx.can('scope:<name>', tx.author)` on a log whose `$admission` grants scopes; a page log has none, so `scope:<name>` fails there as `capability:unknown`) on top of fail-closed `$admission.authorize()`.
+- Check capabilities monotonically via `ctx.can('writer')`. The log's authority already refused any author who may not write before a reducer runs; `scope:<name>` is not a capability on a page log and fails as `capability:unknown`.
 - Reject domain-invalid requests cleanly with `ctx.reject('code', 'detail')` so callers distinguish intentional business rejections from unexpected `reducer:crash` bugs.
 
 ## Package larger reducers deterministically
@@ -33,12 +33,11 @@ Install the result on a page from the CLI with
 `tendril reducers publish <spec> <file> --pack`; add `--verify` to
 run Tier-0 bounded QuickJS property/fuzz checks (`packReducers({ verify: true })`)
 before publishing (failing immediately on crashes or determinism violations and
-uploading the verification derivation into CAS), and `--closed-imports` to bind
-the topic directly to its content-addressed package with `closedImports: true`.
+uploading the verification derivation into CAS).
 
 - A package resolves relative imports only inside itself and bare imports only
   through its own `dependencies`. It may import a `chronolog:*` builtin only
-  when both `$reducers` and the package's `builtins` allow it.
+  when both the topic's binding and the package's `builtins` allow it.
 - The derivation link records how the package was built. Replay never needs the
   build sources, and anyone can rebuild and compare the output hash.
 - Pure WASM runs through `chronolog:wasm` or a `runtime: 'wasm-pure'` reducer.
@@ -52,17 +51,14 @@ for it. Compare the resulting state with the original writer's state.
 
 Replay checkpoints use the same derivation abstraction as builds:
 `chronolog-drv/v2` with profile `chronolog-replay-v1`, exact signed history, genesis
-and declared CAS dependencies. Build and checkpoint signatures share the computation
-attestation envelope, but `$builders` and `$admission` retain different trust
-policies. Verify the pinned computation independently before using a claimed output. A trusted builder is not automatically a trusted history signer.
+and declared CAS dependencies. Build and checkpoint signatures share the claim
+envelope (`chronolog-attestation/v1`), but who may build a package and who may sign
+a history checkpoint are separate trust decisions. Verify the pinned computation
+independently before using a claimed output. A trusted builder is not automatically
+a trusted checkpoint signer.
 
-Structured derivation inputs are canonical CAS nodes with explicit child hashes
-in `CasNode.links`. Replay history (`chronolog-history/v4`) shares unchanged
-256-way buckets and keeps original signed bodies in separate binary nodes.
-Execution state (`chronolog-exec/v4`) stages only dirty buckets at commit points;
-its receipt and handle lookups do not require the old signed stream. Reducers
-still receive their normal logical values. Arbitrary strings grant neither
-resource retention nor access.
+Derivation inputs are canonical CAS nodes with explicit child hashes in
+`CasNode.links`. Arbitrary strings grant neither resource retention nor access.
 
 ## Stay inside deterministic fuel
 
@@ -87,7 +83,8 @@ LIMIT ?`) and a separate count, as the notes template's `notes` query does
 
 1. Inspect `tendril --page <slug> reducers inspect` and record the current
    module, imports, program hash and schema. Confirm the writer has bind or
-   migration authority for the change. Inspect any binding seals before editing.
+   migration authority for the change. The inspection also lists sealed actions
+   (a protected repository's program binding is sealed and cannot change).
 2. On a template instance inspect `tendril page sync-template <slug> --dry-run`.
    Add `--std-modules` to that review if it includes pinned standard modules.
    For a custom program use the CLI's `reducers publish` workflow with its
@@ -107,7 +104,7 @@ the observed `stateRoot` and `incarnation`. Repeat after the targeted PID
 advances. The old observation should now produce `proc:state_moved`.
 
 A page binding names its program by content address and only a holder of `bind`
-replaces it; nothing freezes it irreversibly on a page log. Check the [update scope](../../guides/application-primitives.md#choose-the-update)
+replaces it; only a protected repository's binding can be sealed. Check the [update scope](../../guides/application-primitives.md#choose-the-update)
 and the installed CLI's capabilities before taking an irreversible action.
 
 ## Separate admin migrations from personal user tables
@@ -117,11 +114,11 @@ and the installed CLI's capabilities before taking an irreversible action.
 
 ## Surface live schema changes reactively
 
-Never hard-code assumptions that a table's columns are immutable forever. Subscribe to session changes and re-query `session.query('db:schema', null)` (or mount `shared/ui/schema-explorer.mjs`) so newly added columns, tables, and `$reducers` bindings appear immediately without losing local unsent drafts.
+Never hard-code assumptions that a table's columns are immutable forever. Subscribe to session changes and re-query `session.query('db:schema', null)` (or mount `shared/ui/schema-explorer.mjs`) so newly added columns, tables, and topic bindings appear immediately without losing local unsent drafts.
 
 ## Verify
 
-1. Pass syntactically broken reducer JS into `dryRunReducerUpgrade` and verify it reports `ok: false` with an `error` without touching the live log.
+1. Publish syntactically broken reducer JS with `tendril reducers publish <specifier> <file>` and verify it is refused with `reducer_dry_run_failed` without touching the live log.
 2. Publish a valid new ES Module topic reducer live with `tendril reducers publish <specifier> <file>`, preview a write with `session.simulate()`, submit an operation to the new topic, and verify a second peer converges on the exact same state without any UI redeploy.
 3. Run a live `ALTER TABLE` + RLS update through the `migrate` command, then have a non-admin writer create a personal table and confirm they cannot drop an admin-owned table.
 4. Pack a reducer with an npm dependency, install it, and confirm a second peer replays it to the same state root. Rebuild it from its derivation and compare the package hash.

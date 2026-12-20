@@ -24,7 +24,7 @@ Choose the release authority before creating a page. For example,
 It records a quorum rule named `main`. Connecting a follower uses the recorded
 rule, and reopening the page with a different source cannot redirect it.
 
-When withdrawing an invite during a reopen, wait for the removal receipt. Background cleanup and explicit withdrawal on the same device share a queue so they cannot rotate the same epoch twice.
+When withdrawing an invite during a reopen, background cleanup and explicit withdrawal on the same device share a queue so they cannot rotate the same epoch twice.
 
 ## Protect repository merges
 
@@ -59,7 +59,7 @@ Programs (a reducer's `ctx.can`, SQL `chronolog_can()`) ask a smaller grammar th
 
 ## Choose how devices join
 
-Tendriller creates every page log with Chronolog's `attestedAdmission` preset, which trusts the host's sign-in attestations. (Chronolog's other preset, `openAdmission`, has no sign-in at all: devices join only with an open role or an invite. Tendriller pages do not use it.) On top of the preset:
+A page log admits devices in one of two modes: `attested` (the default; the host's sign-in attestations let a device of a signed-in account join) or `approval` (below). A device with no sign-in joins only through an open role or an invite. On top of the mode:
 
 | Route | Who gets in | Set it with |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Tendriller creates every page log with Chronolog's `attestedAdmission` preset, w
 | **Invite** | Whoever holds the link, with the invite's role, uses and expiry. A link can be one-time, public (up to `max` uses) or email-bound (only that signed-in address). | `admission.invite`, Devices and access, `tendril page invite` |
 | **Access level** ("anyone with the link") | `read`: anyone reads, and a signed-in stranger joins as a `reader`. `write`: signed-in visitors also write, as guests. `write-anonymous`: anyone writes as a guest. Needs a public log (a private page is opened to everyone by publishing a public copy). | `tendril page init <slug> --access read\|write\|write-anonymous`, later `tendril page access <slug> <level>` (MCP `page_access`, `admission.access`) |
 | **Guest writes** (no joining) | On `write` / `write-anonymous`, a visitor the log names nowhere never joins: it sends commands signed by its own key (on `write`, with the host's sign-in attestation), within the guest topics and limits. Programs see `tx.guest`. | `tendril page guests <slug> --topics … --per-account N`; moderate with `tendril page ban` and `tendril page withdraw [--by …]` (MCP `page_guests`, `page_moderate`) |
-| **Org group rule** | Devices of an account the host verified as a member of `github-org:…`, `github-team:…/…` or `google-domain:…` at sign-in (the group travels inside the join attestation). The rule gives at most `writer`, or `key-courier`. | `app.setOrgGroupRole(group, role)`; `null` removes the rule and the role it gave |
+| **Org group rule** | Devices of an account the host verified as a member of `github-org:…`, `github-team:…/…` or `google-domain:…` at sign-in (the group travels inside the join attestation). The rule gives at most `writer`, or `key-courier`. | `app.grant({ subject: 'org:<group>', role })`; `app.revokeGrant` with the same arguments removes the rule and the role it gave |
 
 The join request queue is fair and bounded. It holds 256 requests per log and 8 per account. When it is full, whoever holds the most requests (one account, one invite, or every open join together) loses its oldest, so a flood from one requester never pushes out another person's request. An approver sees each request with its account, any org groups it named, and a fingerprint (the first 16 hex digits of the device key). Ask the person to compare the fingerprint with the one the waiting device shows. Home's `approveHomeDevice` dialog does this.
 
@@ -122,7 +122,8 @@ for limits, claim deciders and testing revocation against cached claims.
 ## Decide who can supply a public build
 
 The [Wasm OS integration](https://github.com/werg/tendriller/pull/197) lets a
-public page bind a separate `$builders` policy. Choose the builder keys, the
+public page keep a separate builders policy on its log (the `$builders` topic;
+there is no `tendril builders` command, so read it with the `page_builders` tool). Choose the builder keys, the
 required number of distinct signatures and any independent auditors. Keep
 release approval with the page publisher. A worker can supply a result without
 gaining permission to publish it.

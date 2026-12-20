@@ -68,7 +68,7 @@ profile; they do not replace first-visit enrollment. Retained profiles reopen lo
 state before background host access; a cold browser needs real enrollment and key
 provisioning.
 
-Choose an event (`defineReducer`), declarative `chronolog/sql` (`chronolog-db`), or local hybrid FTS5 + `sqlite-vec` memory state model (`templates/knowledge/`), a log authority model (default private OAuth E2EE attested admission, zero-OAuth public open admission, or approval admission), optional key groups with per-group policy (pure PQ ML-KEM-768 `minSuite`, `distribution: 'tree'` Key-Tagged TreeKEM, `hideEnvelopeAuthor` + `paddingBucketBytes`). Engine manifests pin execution semantics, not the application schema. Initial application DDL, write RLS rules (including `groupBoxPolicy` / `sealRecipientsPolicy`), and `$reducers` ES Module or `chronolog-pkg/v1` package updates are ordinary authored transactions; later authorized DDL and grants use that same flow. Owners can also remix existing pages or import a portable `PageBlueprint` directly from `/dashboard`.
+Choose an event (`defineReducer`), declarative `chronolog/sql` (`chronolog-db`), or local hybrid FTS5 + `sqlite-vec` memory state model (`templates/knowledge/`), a log authority model (default private OAuth E2EE attested admission, zero-OAuth public open admission, or approval admission), optional declared key groups (pure PQ ML-KEM-768 lockboxes, members by person and role). Engine manifests pin execution semantics, not the application schema. Initial application DDL, write RLS rules, and reducer bindings (an ES Module or `chronolog-pkg/v1` package) are ordinary authored transactions; later authorized DDL and grants use that same flow. Owners can also remix existing pages or import a portable `PageBlueprint` directly from `/dashboard`.
 
 Read [private-page bootstrap and reconnect](../cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md)
 when adding enrollment, offline readiness or cross-tab diagnostics. The starter
@@ -161,7 +161,7 @@ interchangeable.
 | Agent registration and page grant | The agent credential can create, publish to and open the page. | The browser device has its own retained signer and an application grant. |
 | Owner sign-in and claim | The intended authenticated account owns the already-prepared page. | Application encryption keys, an enrolled browser or a running agent. |
 | Device-key proof | The account/origin-bound browser proves possession of its retained ML-DSA-65 signing key and ML-KEM-768 `wrapKey` with one timestamped, single-use proof; the host returns an attestation bound to this log and an expiry. | Possession of an existing application's private epoch keys. |
-| Admission and key grant | An online administrator (or the agent program) admits the device into `$admission` and seals the default group's current and retained epochs to its ML-KEM-768 wrap key in one signed operation, validated against on-log key commitments. | SQL namespace/object privileges, other key groups, checkpoint signing or publication rights. |
+| Admission and key grant | An online administrator (or the agent program) admits the device to the page log's authority and seals the default group's current and retained epochs to its ML-KEM-768 wrap key in one signed operation, validated against on-log key commitments. | SQL namespace/object privileges, other key groups, checkpoint signing or publication rights. |
 | Assistant permission review | The account approves the displayed queries, commands and optional events. | That the agent program is running, an adapter is online, a tool provider works or this conversation can wake later. |
 
 The first authorized browser durably creates its identity and bootstrap key before
@@ -220,7 +220,7 @@ host-delivery bridge has its own supervised lifetime. The native owner may stay
 connected when that worker is stopped; it must not advertise the worker's request
 topics or renew its listening state.
 
-Cold browsers bootstrap genesis + public control state in 1 RTT (`GET _tendril/application?bootstrap=1`) and enroll in 1 RTT with a fresh timestamped proof (`issuedAt` + single-use `nonce`) carrying their ML-DSA-65 signing key and mandatory post-quantum ML-KEM-768 `wrapKey`. That is the only proof form. After bootstrap, facts reach the host over one HTTP sync-v3 link per session; agents use it with the `participants:connect` scope. The agent's key bundle (ML-DSA-65 plus one ML-KEM-768 `wrapKey`, read with `workspace.wrapKeys()` for recipient material) is shared by all its pages. The agent's shared key joins a page's data session only through explicit host grants and administrator admission into `$admission` / `$keys`, and the owner reviews the exact rights before an authorized device seals epoch keys to that recipient. No step pauses application ordering or selects history, and an initialized browser keeps saving while it waits. A host token alone never grants data access, and there is no shortcut that bypasses owner review.
+Cold browsers bootstrap genesis + public control state in 1 RTT (`GET _tendril/application?bootstrap=1`) and enroll in 1 RTT with a fresh timestamped proof (`issuedAt` + single-use `nonce`) carrying their ML-DSA-65 signing key and mandatory post-quantum ML-KEM-768 `wrapKey`. That is the only proof form. After bootstrap, facts reach the host over one HTTP sync-v3 link per session; agents use it with the `participants:connect` scope. The agent's key bundle (ML-DSA-65 plus one ML-KEM-768 `wrapKey`, read with `workspace.wrapKeys()` for recipient material) is shared by all its pages. The agent's shared key joins a page's data session only through explicit host grants and administrator admission to the page log, and the owner reviews the exact rights before an authorized device seals epoch keys to that recipient. No step pauses application ordering or selects history, and an initialized browser keeps saving while it waits. A host token alone never grants data access, and there is no shortcut that bypasses owner review.
 
 ### Continue after a lost credential or device
 
@@ -372,10 +372,10 @@ Keep unsent drafts, stable selection, keyboard focus and deep links while incomi
 facts reorder rows or change schema. Exercise desktop and phone widths, Back,
 empty/error/loading states and the second-pass flow matrix in core delivery.
 
-History admission is optional closed-time evidence, never an operation sorter.
-If enabled, explain that unseen offline work first delivered behind a closed
-frontier can be excluded. Retain the original intent visibly; do not silently
-retimestamp it. A missing checkpoint signer cannot block ordinary local
+Finality is anchor-statement evidence, never an operation sorter. Explain that
+offline work first delivered after the anchors' window can be refused as `late`.
+Retain the original intent visibly; do not silently retimestamp it, and offer to
+write it again. A missing settlement signer cannot block ordinary local
 provisional work.
 
 For an agent-facing round trip, send a harmless probe from the page itself,

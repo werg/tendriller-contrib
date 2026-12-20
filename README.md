@@ -11,8 +11,8 @@ component library, complete starter catalog, or application schema.
 - **[Build local-first encrypted AI memory with FTS5 and sqlite-vec](cookbooks/build-local-hybrid-memory/COOKBOOK.md)** — combined keyword + semantic vector search with Postgres-style write RLS and zero cloud vector DB.
 - **[Open a private page quickly and reconnect without losing work](cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md)** — 1-RTT boot with prolly-tree `authorityRoot` proofs and new-device self-admission, derivations/claims, sequenced cursor catch-up plus intrinsic-keyed Negentropy, offline `minWriteEpoch` rewrap retry, and Layer-1 epoch-rotation wakeups.
 - **[Choose who governs a page and say plainly who can get in](cookbooks/choose-page-governance/COOKBOOK.md)** — the page log's five roles, sign-in, approval, invite, open-role and org-group admission, an optional M-of-N quorum for access changes (`setQuorum`, `propose`, `endorse`), paranoid mode, and managing linked pages from Home.
-- **[Safeguard topic invariants and preview edits with `simulate()`](cookbooks/safeguard-invariants-and-preview-edits/COOKBOOK.md)** — `defineReducer`, `ctx.can()`/`ctx.reject()`, `$admission.verify()`, `session.simulate()`, and WebAuthn P-256 (`crypto@5`).
-- **[Encrypt topics and rows with key groups](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md)** — envelope key groups bound to topics, private-group row boxes enforced by `groupBoxPolicy`, `session.sealFor()`, pure PQ ML-KEM-768, anonymous padded envelopes, O(log N) Key-Tagged TreeKEM and per-partition roots.
+- **[Safeguard topic invariants and preview edits with `simulate()`](cookbooks/safeguard-invariants-and-preview-edits/COOKBOOK.md)** — `defineReducer`, `ctx.can()`/`ctx.reject()`, `session.simulate()`, and WebAuthn P-256 (`crypto@5`).
+- **[Encrypt topics with declared key groups](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md)** — key groups declared by person and role in `tendril.json`, pure PQ ML-KEM-768 lockboxes, testing the boundary with an excluded device, and what a page log does not do.
 - **[Make bookings, checkouts and payouts final while editing stays offline](cookbooks/make-results-final/COOKBOOK.md)** — anchor-statement finality, releasing irreversible effects from the final prefix, and offline allowances.
 - **[Keep attachments available across devices](cookbooks/store-lazy-peer-media/COOKBOOK.md)** — compact references in the log, encrypted or public bytes as the page log's content, pinning on a device, and verified fetch when someone opens the attachment.
 - **[Evolve SQL schemas and ES Module reducers live](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md)** — dry-run and hot-publish reducers, atomic in-app `upgrade(topic, newProgramHash, migrationInput)` + `verify(before, after)`, `@chronolog/pack` packages and DDL migrations without redeploying, and stay inside deterministic fuel.
@@ -95,8 +95,8 @@ For application architecture, start with
 [application primitives and roles](guides/application-primitives.md). Every
 application uses one public Chronolog session built over `@chronolog/prolly`,
 `@chronolog/datalog`, `@chronolog/kernel`, and `@chronolog/derivations`—with one
-command/query/event API, deterministic pure-WASM jets (`authority-jet.wasm`,
-`rich-doc.wasm`), and one operation journal. Native and browser peers supply
+command/query/event API, deterministic pure-WASM reducers (`rich-doc.wasm`),
+and one operation journal. Native and browser peers supply
 storage, transport, and dynamic WASM execution; a stateless Cloudflare Worker
 hosts Chronolog's `LogService` over an R2 log and R2 CAS behind a conditional
 manifest (with `server/node-service.mjs` hosting the identical `LogService` over
@@ -120,7 +120,7 @@ signers a log names (by default the page's host, or the owner and admin devices 
 `owners` page) publish anchor statements that make a fact final once they move past
 its author time with it listed; a fact no signer listed in time is refused as `late`.
 Anchors do not by themselves prove execution or close an outcome with evolving
-authority inputs. Irreversible rule locks (seals) are not on the page log yet. Retain
+authority inputs. Path seals (frozen or append-only JSON subtrees) are not on the page log. Retain
 a refused fact's original intent visibly. Irreversible external work needs verified
 final prerequisites and an idempotent effect protocol.
 
@@ -132,7 +132,7 @@ require an explicitly supplied matching `@chronolog/peer-session` archive.
 [Live signals](cookbooks/share-live-signals/COOKBOOK.md) cover typing, presence,
 cursors, progress and transient messages without a database, through the page
 session's `signals` port.
-Authenticated provenance, unified `$admission`, and operation-bound revisable journals
+Authenticated provenance, the page log's one authority, and operation-bound revisable journals
 govern agent work; irreversible actions have a separate declared guarantee.
 
 ## Use the collection
@@ -162,7 +162,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 <!-- cookbook-index:start -->
 ### Access and identity
 
-- [Encrypt topics and rows with key groups, and scale group rotation](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md) — Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require ML-KEM-768 key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets.
+- [Encrypt topics with declared key groups](cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md) — Give confidential topics their own declared key group by person and role, require ML-KEM-768 key distribution, test the boundary with an excluded device, and know what a page log does not do: row-level private groups, envelope padding and tree rotation.
 
 ### Build and evolve
 
@@ -214,12 +214,12 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 - [Choose the right home for application data](cookbooks/choose-data-model/COOKBOOK.md) — Match authority, ordering, lifetime, and privacy to each kind of information instead of putting everything in shared state.
 - [Choose who governs a page and say plainly who can get in](cookbooks/choose-page-governance/COOKBOOK.md) — Pick the page log's roles, how devices join (sign-in, approval, invite, an open role, an org group), whether one owner device acts alone or M of N approvers must agree, and when to turn on paranoid mode, and show visitors honestly whenever a page is not private.
 - [Connect an agent that actually resumes](cookbooks/connect-resuming-agent/COOKBOOK.md) — Route requests into an active turn or resume the intended idle conversation, and acknowledge only handled work.
-- [Evolve live schemas, RLS rules, and ES Module reducers without redeploys](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md) — Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and hot-publish to $reducers.
+- [Evolve live schemas, RLS rules, and ES Module reducers without redeploys](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md) — Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and bind topics to the new module on the page log.
 - [Govern guest writes and execution claims separately](cookbooks/govern-guests-and-derivations/COOKBOOK.md) — Let members, signed-in visitors and anonymous visitors contribute with different rights; independently decide whose proof-backed execution claims can count.
 - [Ingest telemetry with a bounded budget](cookbooks/ingest-bounded-telemetry/COOKBOOK.md) *(runnable snippets)* — Choose acquisition and spool behavior while making backpressure, retention, and data loss explicit.
 - [Produce pages in volume from templates](cookbooks/produce-pages-from-templates/COOKBOOK.md) — Keep a per-repo template set, create thin instances in one call, add manifest-only variants, and roll template changes out to every instance.
 - [Report live page errors and diagnostics to your agent](cookbooks/report-page-diagnostics/COOKBOOK.md) *(runnable snippets)* — Capture boot-to-runtime browser errors in a redacted ring buffer and stream live diagnostics over ephemeral signals.
-- [Build a local-first peer application](cookbooks/run-a-peer-application/COOKBOOK.md) *(runnable snippets)* — Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and a common page-log protocol for Cloudflare Workers and self-hosted Node.
+- [Build a local-first peer application](cookbooks/run-a-peer-application/COOKBOOK.md) *(runnable snippets)* — Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare Workers and self-hosted Node.
 - [Safeguard topic invariants and preview edits with simulate()](cookbooks/safeguard-invariants-and-preview-edits/COOKBOOK.md) — Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate().
 - [Test an adaptive page honestly](cookbooks/test-adaptive-page/COOKBOOK.md) — Use exact authored files and explicit fixtures, then verify authority and transactions at the real service boundary.
 - [Upstream templates, agent-free upgrades, and cross-log awareness](cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md) — Follow a pinned home-bundle upstream with SHA-256-verified, agent-free fast-forward upgrades published on the page log, roll back from the log's own release history, review diverged updates on a preview branch, and learn of new releases through untrusted hints or direct polling.

@@ -515,21 +515,19 @@
     },
     {
       "id": "encrypt-rows-and-scale-group-keys",
-      "title": "Encrypt topics and rows with key groups, and scale group rotation",
-      "summary": "Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require ML-KEM-768 key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets.",
+      "title": "Encrypt topics with declared key groups",
+      "summary": "Give confidential topics their own declared key group by person and role, require ML-KEM-768 key distribution, test the boundary with an excluded device, and know what a page log does not do: row-level private groups, envelope padding and tree rotation.",
       "group": "Access and identity",
       "tags": [
         "encryption",
         "key-groups",
-        "rls",
-        "treekem",
         "post-quantum",
         "privacy"
       ],
       "choices": [
-        "Separate private log vs envelope key group vs private group row boxes vs sealFor()",
-        "Flat lockboxes (inline or CAS lockbox sets) vs Key-Tagged TreeKEM (distribution: 'tree')",
-        "Mandatory ML-KEM-768 with optional padded anonymous envelopes"
+        "Separate private log vs declared key group",
+        "Which people and roles hold the group, and whether agents do",
+        "Mandatory ML-KEM-768 lockboxes, the only suite"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -541,23 +539,19 @@
         "tendriller:docs/MEMBERSHIP.md",
         "tendriller:session/log-groups.mjs",
         "tendriller:docs/tutorial/shared/helpers/visibility.mjs",
-        "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
-        "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md",
-        "chronolog:packages/materializer/src/std/programs/groups.mjs",
-        "chronolog:docs/PERFORMANCE.md",
         "chronolog:docs/VERIFIED_SHARING.md",
         "chronolog:packages/peer-session/src/wrap-keys.ts"
       ],
       "path": "cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md. Give confidential topics their own envelope key group, seal individual SQL rows to private groups enforced by chronolog/rls, require ML-KEM-768 key distribution and choose padding for metadata privacy, and keep rotations of large groups small with CAS lockbox sets. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md. Give confidential topics their own declared key group by person and role, require ML-KEM-768 key distribution, test the boundary with an excluded device, and know what a page log does not do: row-level private groups, envelope padding and tree rotation. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "evolve-live-schema-and-reducers",
       "title": "Evolve live schemas, RLS rules, and ES Module reducers without redeploys",
-      "summary": "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and hot-publish to $reducers.",
+      "summary": "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and bind topics to the new module on the page log.",
       "group": "Keep work dependable",
       "tags": [
         "schema",
@@ -573,8 +567,8 @@
       "choices": [
         "Admin SQL migrations vs non-admin user-owned dynamic tables",
         "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack",
-        "Hot-evolving $reducers vs a reviewed, content-addressed binding",
-        "Pre-flight session.simulate() and dryRunReducerUpgrade before signing"
+        "Binding a topic to a new module at once vs reviewing the change on an isolated copy first",
+        "Pre-flight session.simulate() and the reducer dry run before signing"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -596,7 +590,7 @@
       "path": "cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md. Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and hot-publish to $reducers. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md. Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and bind topics to the new module on the page log. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "export-and-restore-work",
@@ -1005,7 +999,7 @@
     {
       "id": "run-a-peer-application",
       "title": "Build a local-first peer application",
-      "summary": "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and a common page-log protocol for Cloudflare Workers and self-hosted Node.",
+      "summary": "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare Workers and self-hosted Node.",
       "group": "Keep work dependable",
       "tags": [
         "peers",
@@ -1051,7 +1045,7 @@
         "cookbooks/run-a-peer-application/snippets/peer-conversation.mjs",
         "cookbooks/run-a-peer-application/snippets/peer-task-board.mjs"
       ],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and a common page-log protocol for Cloudflare Workers and self-hosted Node. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare Workers and self-hosted Node. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "run-mcp-agent-workflows",
@@ -1095,7 +1089,7 @@
       ],
       "choices": [
         "Topic authorization and candidate postconditions vs explicit workflows between independent owners",
-        "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@4) proofs"
+        "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@5) proofs"
       ],
       "capabilities": [],
       "evidence": "explained",

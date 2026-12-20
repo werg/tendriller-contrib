@@ -1,7 +1,7 @@
 ---
 id: "run-a-peer-application"
 title: "Build a local-first peer application"
-summary: "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades, pure-WASM jets (authority-jet.wasm), and a common page-log protocol for Cloudflare Workers and self-hosted Node."
+summary: "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare Workers and self-hosted Node."
 group: "Keep work dependable"
 tags: ["peers", "events", "sql", "offline", "finality", "key-groups"]
 choices: ["Events or permissioned SQL", "Local-only outcome or an outcome the log's anchors made final", "Local durability and independent peer retention"]
@@ -23,9 +23,8 @@ through the public device/session APIs, and preserve the original signed bytes
 on retry. See [Post-quantum application cryptography](../../guides/post-quantum-cryptography.md)
 for the key sizes and external transport/account boundaries.
 
-This example chooses the standard chronological interpretation: signed author
-timestamp, signing public-key bytes and stable fact identity. Another pinned
-interpretation can choose a different order or authority view. Delivery order is not application order. Earlier
+Every domain folds in authored order, `(authorTime, factId)`: each author signs
+its own time and the fact id breaks ties. Delivery order is not application order. Earlier
 operations arriving later can revise a previously displayed SQL outcome, remove
 its effective events, change schema, or reorder a list. A provisional successful
 claim is not globally exclusive authority for irreversible external work.
@@ -64,8 +63,8 @@ For separate lines of work, copy the page or branch it; see
 ## Separate device, host, and application permissions
 
 1. Create or resume the retained device store. Use `identity.publicKey` as the signing identity.
-2. Pin the exact `LogGenesis` with the reducer imports, topic bindings, initial rights and history policy.
-3. On a private log, an administrator creates the initial epoch with `rotateEpoch()` or by admitting a reader (`admitMember`). An enrolled device opens its lockbox in `$keys.groups.default` locally (the session does this; code that reads a box itself uses `resolveGrantedBox` / `readLockboxFromSet`, because a large group keeps its boxes in public CAS). Topics that need a narrower audience get their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md). Use the selected service’s admission helper for hosted pages.
+2. Pin the exact genesis from `createLog`: its domains and topics, initial grants and settlement signers. Reducer imports and topic bindings are bound on the log by a holder of `bind`.
+3. On a private log the creator starts each key group's first epoch in the genesis (`initialGroups`), and an administrator admits a reader with `admitMember`, which seals every epoch it holds to that device. Removing a reader or revoking its grant rotates the group. An enrolled device opens its lockbox locally (the session does this). Topics that need a narrower audience get their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md). Use the selected service’s admission helper for hosted pages.
 4. Reopen the retained identity, genesis, keys and facts before contacting the host or any peer. An offline browser reload also needs the immutable application assets cached.
 
 Open the log with `LogApplicationSession.open` for the first open and reopen it by its retained log ID. The task program is pinned as `app/tasks` and invokes `chronolog/sql` inside its owner. Apply `initializeTaskBoard` as an ordinary signed command. Its migration installs write predicates that bind task claims to `actor()`. After a disconnected claim race the earlier eligible operation wins by authored time, and the other intent remains inspectable.
@@ -85,14 +84,14 @@ certify a different result.
 
 Four cleanly factored engine packages sit beneath `@chronolog/peer-session`:
 
-- **`@chronolog/prolly`:** Content-defined, history-independent prolly trees for canonical sets, authority roots (`authorityRoot`), settlement deltas, exported lookup views, $O(\Delta)$ diffs, and pure-JS selective-disclosure inclusion/absence proofs.
-- **`@chronolog/datalog`:** One stratifiable Biscuit-style Datalog authority engine with three parity-tested evaluators—the Reference Interpreter, the incremental SQL/DBSP + DRed evaluator (for custom rulesets and recursive revocations), and the ahead-of-time Rust pure-WASM jet (**`authority-jet.wasm`**) for standard admission, settlement, publishing, and builder presets.
-- **`@chronolog/kernel`:** Fact/content codecs, flow-rule enforcement, verification of committee settlement contracts, domain fold execution, deterministic fuel (`UsageVector` weighted by the one protocol `CostSchedule` in `SovereignFuelMeter`, identical on every replica), the crypto suite registry (ML-DSA-65, TreeKEM), and intrinsic-keyed Negentropy reconciliation. CRDTs live in the standard programs (`chronolog/crdt`, `chronolog/text`).
+- **`@chronolog/prolly`:** Content-defined, history-independent prolly trees for canonical sets, authority roots (`authorityRoot`), exported lookup views, $O(\Delta)$ diffs, and pure-JS selective-disclosure inclusion/absence proofs.
+- **`@chronolog/datalog`:** One stratifiable Biscuit-style Datalog authority engine with two parity-tested evaluators: the Reference Interpreter and the incremental SQL/DBSP + DRed evaluator (for standard and custom rulesets and recursive revocations). A Rust jet was measured against the incremental evaluator and removed.
+- **`@chronolog/kernel`:** Fact/content codecs, flow-rule enforcement, domain fold execution, deterministic fuel (`UsageVector` weighted by the one protocol `CostSchedule` in `SovereignFuelMeter`, identical on every replica), the crypto suite registry (ML-DSA-65, TreeKEM), and intrinsic-keyed Negentropy reconciliation. CRDTs live in the standard programs (`chronolog/crdt`, `chronolog/text`).
 - **`@chronolog/derivations`:** Unified ML-DSA-65 signed derivation records, claims, challenges, sanctions, checkpoint ladders, rewraps, and disclosure-scoped clean-fork SQLite-CAS reconstruction.
 
 **Page upgrades.** An atomic upgrade part belongs to the lower-level kernel. A page client should use the declared migration routes and binding tools, verify each result and test with an older client. See [choose the update](../../guides/application-primitives.md#choose-the-update).
 
-**Deterministic pure-WASM jets:** Pinned WASM modules (`authority-jet.wasm`, custom reducers) pass a build-time determinism gate (no SIMD, no threads, no unlisted imports, no randomly seeded hashers, automatic fuel metering and NaN canonicalization) and differential parity tests against the reference interpreter for results. Fuel boundaries are not identical across Datalog evaluators: the reference's from-scratch usage is the normative counter, the incremental engine matches it on its first apply, and the WASM jet runs the same semi-naive, hash-indexed algorithm and counts exactly the reference's `sqlSteps` component (not the whole vector, so it exhausts at a different `maxFuel`).
+**Deterministic pure-WASM reducers:** Pinned WASM modules (custom reducers) pass a build-time determinism gate (no SIMD, no threads, no unlisted imports, no randomly seeded hashers, automatic fuel metering and NaN canonicalization). Fuel boundaries are normative for the Datalog reference only: its from-scratch usage is the counter, and the incremental engine matches it on its first apply.
 
 **Hosting Tendriller page logs:** A stateless Cloudflare Worker runs `LogService`
 against an R2 manifest. A single conditional write publishes the new index
@@ -111,10 +110,10 @@ program. Client descriptors have no handwritten SQL or projection callbacks.
 The conversation, task-board and their public-package checks use these exact
 routes. Low-level participants are checked by the same pinned reducer as the UI.
 
-An application outcome receipt (not an anchor statement) identifies a historical outcome; a current query identifies the
-present interpretation. A late fact or a changed authority cut can change current
-applicability without invalidating the old receipt. Explain both when the task
-requires a durable audit and a revisable current view.
+A signed operation identifies a historical outcome; a current query identifies the
+present interpretation. A late earlier fact can change current applicability
+without changing the signed operation. Explain both when the task requires a
+durable audit and a revisable current view.
 
 ## Observe four independent facts
 
@@ -131,8 +130,8 @@ requires a durable audit and a revisable current view.
 
 Inspect all these facts rather than collapsing them into one success label.
 Retry the exact original operation (`session.operations.retry(operationId)`)
-after an uncertain reply. Every rejection except `operation_conflict` consumes
-the operation ID, so a new decision needs a new ID. Preview a risky command with
+after an uncertain reply. Keep an operation ID only for retrying the same
+decision; a new decision needs a new ID. Preview a risky command with
 `session.simulate()`, which signs and stores nothing. The session owns its durable journal; an application must not build a
 second retry queue or regenerate signed time on retry.
 
@@ -182,9 +181,9 @@ No page residency promise implies wake-up of an existing assistant conversation.
 
 ## Verified cross-log sharing
 
-Use session.observations to export, verify, receive and reconcile cross-log results. Independent observation facts travel through ordinary fact/CAS sync after import; a transport bridge must still deliver new source evidence. The followObservation helper retries failed delivery with capped backoff and exposes close() for lifecycle cleanup. See share verified information.
+Use `app.observations` (`session.observations` on a page) to share, verify, receive and connect cross-log results. Independent observation facts travel through ordinary fact/CAS sync after import; a transport bridge must still deliver new source evidence. `observations.follow({ genesis, host })` polls a source log until its `stop()`; stop it when the page closes. See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
-The kernel SDK exposes `createSequenceProofVerifier` and `sequenceSnapshotCommitment` for standalone private projections. Provide the locally pinned verifier WASM and every authentication receipt named by the query proof; a query receipt alone is insufficient. See programmable sequence proofs.
+A sequence proof for a private projection is attached with `observations.attachProof`, using the locally pinned verifier WASM (`observations.useVerifier`) and every authentication receipt named by the query proof; a query receipt alone is insufficient (`sequenceSnapshotCommitment` binds the snapshot). See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
 
 Non-paranoid `createLiveView` and browser reads may use provisional snapshot data
 immediately; native sessions opt in with `{ provisional: true }`. Owners can open

@@ -19,7 +19,7 @@ key importer, classical-only fallback, or algorithm negotiation to configure.
 - Preserve the original signed operation for retries. Fresh ML-DSA signatures
   can differ even when their message is identical. Use the retained operation
   APIs; do not generate another signature and label it the same delivery.
-- Put custom verified evidence under `chronolog:crypto`'s `crypto@4`
+- Put custom verified evidence under `chronolog:crypto`'s `crypto@5`
   `verifyMLDSA65(publicKeyHex, message, signatureHex)`. Bind the purpose,
   destination log and reviewed payload in the signed message, and check the
   signer's actual authority. Signature validity alone grants no role.
