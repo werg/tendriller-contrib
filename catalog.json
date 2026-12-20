@@ -6,7 +6,7 @@
     {
       "id": "boot-and-reconnect-private-pages",
       "title": "Open a private page quickly and reconnect without losing work",
-      "summary": "Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify each timestamp receipt, wait for keys without blocking, and handle removal and an expired sign-in.",
+      "summary": "Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify each signed fact and anchor statement, wait for keys without blocking, and handle removal and an expired sign-in.",
       "group": "Keep work dependable",
       "tags": [
         "offline",
@@ -64,7 +64,7 @@
       "path": "cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md. Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify each timestamp receipt, wait for keys without blocking, and handle removal and an expired sign-in. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md. Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify each signed fact and anchor statement, wait for keys without blocking, and handle removal and an expired sign-in. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "build-local-hybrid-memory",
@@ -242,7 +242,7 @@
       "related": [
         "boot-and-reconnect-private-pages",
         "encrypt-rows-and-scale-group-keys",
-        "seal-rules-and-enforce-invariants"
+        "safeguard-invariants-and-preview-edits"
       ],
       "sources": [
         "tendriller:docs/PROTECTED_MERGES.md",
@@ -499,7 +499,7 @@
       "related": [
         "choose-data-model",
         "choose-page-governance",
-        "seal-rules-and-enforce-invariants",
+        "safeguard-invariants-and-preview-edits",
         "build-with-wasm-os"
       ],
       "sources": [
@@ -535,7 +535,7 @@
       "evidence": "explained",
       "related": [
         "choose-page-governance",
-        "seal-rules-and-enforce-invariants"
+        "safeguard-invariants-and-preview-edits"
       ],
       "sources": [
         "tendriller:docs/MEMBERSHIP.md",
@@ -557,7 +557,7 @@
     {
       "id": "evolve-live-schema-and-reducers",
       "title": "Evolve live schemas, RLS rules, and ES Module reducers without redeploys",
-      "summary": "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, hot-publish to $reducers, and lock finished rules with $seals.",
+      "summary": "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and hot-publish to $reducers.",
       "group": "Keep work dependable",
       "tags": [
         "schema",
@@ -565,7 +565,6 @@
         "sql",
         "rls",
         "evolution",
-        "seals",
         "simulate",
         "packages",
         "determinism",
@@ -574,7 +573,7 @@
       "choices": [
         "Admin SQL migrations vs non-admin user-owned dynamic tables",
         "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack",
-        "Hot-evolving $reducers vs selective kernel-enforced $seals",
+        "Hot-evolving $reducers vs a reviewed, content-addressed binding",
         "Pre-flight session.simulate() and dryRunReducerUpgrade before signing"
       ],
       "capabilities": [],
@@ -582,7 +581,7 @@
       "related": [
         "choose-data-model",
         "run-a-peer-application",
-        "seal-rules-and-enforce-invariants"
+        "safeguard-invariants-and-preview-edits"
       ],
       "sources": [
         "tendriller:docs/STATE_MODELS.md",
@@ -597,7 +596,7 @@
       "path": "cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md. Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, hot-publish to $reducers, and lock finished rules with $seals. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md. Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and hot-publish to $reducers. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "export-and-restore-work",
@@ -793,7 +792,7 @@
       "evidence": "explained",
       "related": [
         "choose-page-governance",
-        "seal-rules-and-enforce-invariants",
+        "safeguard-invariants-and-preview-edits",
         "remix-and-snapshot-apps"
       ],
       "sources": [
@@ -1083,13 +1082,11 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-mcp-agent-workflows/COOKBOOK.md. Use a real grant, an owner-write task or an explicit fallback, and previewed writes reviewed by an authorized publisher rather than giving an agent publication rights. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
-      "id": "seal-rules-and-enforce-invariants",
-      "title": "Seal immutable rules, enforce topic invariants, and preview edits with simulate()",
-      "summary": "Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate().",
+      "id": "safeguard-invariants-and-preview-edits",
+      "title": "Safeguard topic invariants and preview edits with simulate()",
+      "summary": "Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate().",
       "group": "Keep work dependable",
       "tags": [
-        "seals",
-        "immutability",
         "invariants",
         "admission",
         "reducers",
@@ -1097,7 +1094,6 @@
         "webauthn"
       ],
       "choices": [
-        "Mutable $reducers vs selective kernel-enforced $seals (frozen / append-only)",
         "Topic authorization and candidate postconditions vs explicit workflows between independent owners",
         "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@4) proofs"
       ],
@@ -1115,10 +1111,10 @@
         "chronolog:docs/AUTHORITY_MODEL.md",
         "chronolog:packages/peer-session/src/datalog-authority.ts"
       ],
-      "path": "cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md",
+      "path": "cookbooks/safeguard-invariants-and-preview-edits/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/seal-rules-and-enforce-invariants/COOKBOOK.md. Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, lock finalized rules forever with kernel-enforced $seals, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate(). Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/safeguard-invariants-and-preview-edits/COOKBOOK.md. Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate(). Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "share-live-signals",

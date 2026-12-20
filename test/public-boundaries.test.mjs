@@ -33,8 +33,25 @@ test('removed Chronolog finality, vault and provisioning APIs fail in active exa
     assert.deepEqual(publicSourceViolations('```js\n' + call + '\n```', markdown), ['retains a removed Chronolog API'], call);
     assert.deepEqual(publicSourceViolations('```text\n' + call + '\n```', markdown), [], call);
   }
-  const current = "session.groups.seal(id, v, { registry: 'groups' }); groupBoxPolicy('body', 'group_id', 'groups'); session.admission.opStatus(opId); ctx.can('scope', actor, { scope: 'x' });";
+  const current = "session.groups.seal(id, v, { registry: 'groups' }); groupBoxPolicy('body', 'group_id', 'groups'); session.finality(domain); ctx.can('scope', actor, { scope: 'x' });";
   assert.deepEqual(publicSourceViolations(current), []);
+});
+
+
+test('the removed v2 application stack fails in active examples only', () => {
+  for (const call of [
+    'createApplicationSession({ device, definition })', 'await createApplicationOwner(port)', 'connectApplicationOwner(port)',
+    'defineApplicationSpace({})', 'createLogGenesis({ bundle })', 'createPageGenesis({ paranoid: true })',
+    'session.connectPeer(peer)', 'session.admission.opStatus(opId)', "{ $admission: { schedule: 'open' } }; $admission.schedule",
+    'session.settledReadView()', 'activateConsensus(spec)', 'session.createWitness(q)', 'verifyExecutionWitness(w)',
+    'NotaryReceipt', 'watermarkOf(receipt)', 'schedulePolicy()', "import { virtualFs } from 'chronolog/fs'",
+    "await session.seal({ reducers: ['ledger'] })", "import { monotonicSeals } from 'chronolog/seals'",
+  ]) {
+    assert.deepEqual(publicSourceViolations(call), ['retains the removed v2 application stack'], call);
+    assert.deepEqual(publicSourceViolations('```js\n' + call + '\n```', markdown), ['retains the removed v2 application stack'], call);
+    assert.deepEqual(publicSourceViolations('```text\n' + call + '\n```', markdown), [], call);
+  }
+  assert.deepEqual(publicSourceViolations("import { LogApplicationSession } from '@chronolog/peer-session/log-service'; await app.whenFinal(domain); session.finality(domain);"), []);
 });
 
 
@@ -66,7 +83,7 @@ test('pinned topic routes and independent progress facts are valid', () => {
     bindApplicationSession(session, definition);
     session.command('transfer', input, { operationId, assumptions: { checks: [{ kind: 'op_accepted', opId }], onFailed: 'record_conflict' } });
     operation.materialized(); operation.retained(); operation.finalized();
-    session.admission.opStatus(id); session.groups.create({ members });
+    session.finality(domain); session.groups.create({ members });
     const display = observation.finality;
     const pending = { kind: 'none' };
   `;

@@ -7,7 +7,7 @@ tags: ["encryption", "key-groups", "rls", "treekem", "post-quantum", "privacy"]
 choices: ["Separate private log vs envelope key group vs private group row boxes vs sealFor()", "Flat lockboxes (inline or CAS lockbox sets) vs Key-Tagged TreeKEM (distribution: 'tree')", "Mandatory ML-KEM-768 with optional padded anonymous envelopes"]
 capabilities: []
 evidence: "explained"
-related: ["choose-page-governance", "seal-rules-and-enforce-invariants"]
+related: ["choose-page-governance", "safeguard-invariants-and-preview-edits"]
 sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/log-groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SUBLINEAR_GROUP_ROTATION.md", "chronolog:packages/materializer/src/std/programs/groups.mjs", "chronolog:docs/PERFORMANCE.md", "chronolog:docs/VERIFIED_SHARING.md", "chronolog:packages/peer-session/src/wrap-keys.ts"]
 ---
 

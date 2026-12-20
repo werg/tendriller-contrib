@@ -1,13 +1,13 @@
 ---
 id: "evolve-live-schema-and-reducers"
 title: "Evolve live schemas, RLS rules, and ES Module reducers without redeploys"
-summary: "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, hot-publish to $reducers, and lock finished rules with $seals."
+summary: "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and hot-publish to $reducers."
 group: "Keep work dependable"
-tags: ["schema", "reducers", "sql", "rls", "evolution", "seals", "simulate", "packages", "determinism", "wasm"]
-choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack", "Hot-evolving $reducers vs selective kernel-enforced $seals", "Pre-flight session.simulate() and dryRunReducerUpgrade before signing"]
+tags: ["schema", "reducers", "sql", "rls", "evolution", "simulate", "packages", "determinism", "wasm"]
+choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack", "Hot-evolving $reducers vs a reviewed, content-addressed binding", "Pre-flight session.simulate() and dryRunReducerUpgrade before signing"]
 capabilities: []
 evidence: "explained"
-related: ["choose-data-model", "run-a-peer-application", "seal-rules-and-enforce-invariants"]
+related: ["choose-data-model", "run-a-peer-application", "safeguard-invariants-and-preview-edits"]
 sources: ["tendriller:docs/STATE_MODELS.md", "chronolog:docs/PACKAGES_AND_DERIVATIONS.md", "chronolog:packages/materializer/src/wasm-sandbox.ts", "chronolog:AGENTS.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/WASI_PROCESSES.md", "chronolog:packages/peer-session/src/definition.ts"]
 ---
 
@@ -106,9 +106,8 @@ Simulate a signal with `expectedProcess` containing
 the observed `stateRoot` and `incarnation`. Repeat after the targeted PID
 advances. The old observation should now produce `proc:state_moved`.
 
-A sealed binding can permanently prevent program replacement. Do not assume
-that kernel path seals or a generic `session.seal()` method are available
-on a page. Check the [update scope](../../guides/application-primitives.md#choose-the-update)
+A page binding names its program by content address and only a holder of `bind`
+replaces it; nothing freezes it irreversibly on a page log. Check the [update scope](../../guides/application-primitives.md#choose-the-update)
 and the installed CLI's capabilities before taking an irreversible action.
 
 ## Separate admin migrations from personal user tables

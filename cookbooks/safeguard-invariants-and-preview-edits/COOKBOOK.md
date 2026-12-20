@@ -1,0 +1,117 @@
+---
+id: "safeguard-invariants-and-preview-edits"
+title: "Safeguard topic invariants and preview edits with simulate()"
+summary: "Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate()."
+group: "Keep work dependable"
+tags: ["invariants", "admission", "reducers", "simulate", "webauthn"]
+choices: ["Topic authorization and candidate postconditions vs explicit workflows between independent owners", "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@4) proofs"]
+capabilities: []
+evidence: "explained"
+related: ["evolve-live-schema-and-reducers", "choose-page-governance", "make-results-final"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/materializer/src/quickjs-sandbox.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/AUTHORITY_MODEL.md", "chronolog:packages/peer-session/src/datalog-authority.ts"]
+---
+
+# Safeguard topic invariants and preview edits with `simulate()`
+
+In an evolving local-first app, you want freedom to iterate early and firm guarantees once rules, payout curves or audit trails matter. Chronolog pairs deterministic VM primitives so you never have to choose between an all-or-nothing frozen log and fragile ad-hoc checks: self-describing reducers, one application owner for shared invariants, deterministic proof verification and a dry run before signing.
+
+**Page log scope.** Irreversible rule locks (kernel-enforced `$seals`, `session.seal()`) are not on the page log. A binding names its module by content address and only a holder of `bind` changes it, but nothing freezes it irreversibly. Review changes to a protected topic: a protected source topic uses [repository review](../develop-self-hosted-tendrils-with-git/COOKBOOK.md) and its binding is checked separately.
+
+## 1. Author self-describing reducers with `defineReducer`, `ctx.can()`, and `ctx.reject()`
+
+Use `defineReducer` from `chronolog/reducer` to get automatic JSON-schema validation, monotonic capability/scope checks on top of fail-closed `$admission.authorize()`, and auto-generated `describe()` schemas for MCP and CLI tools. Inputs (`state`, `tx`, `ctx.config`, `ctx.topic()`) are deep-frozen per invocation, and `ctx.reject(code, detail)` cleanly separates intentional domain rejections from unexpected `reducer:crash` exceptions:
+
+```js
+import { defineReducer } from 'chronolog/reducer';
+
+export default defineReducer({
+  initialState: { entries: [] },
+  commands: {
+    append: {
+      requiredCapability: 'writer',
+      input: {
+        type: 'object',
+        required: ['note'],
+        properties: { note: { type: 'string', minLength: 1 } },
+        additionalProperties: false,
+      },
+      run(state, input, tx, ctx) {
+        if (!ctx.can('scope:journal:write', tx.author) && !ctx.can('administrator')) {
+          ctx.reject('scope_required', 'journal:write scope is required');
+        }
+        return {
+          state: { entries: [...state.entries, { id: tx.opId, note: input.note, at: tx.authorTimestampMs }] },
+          events: [{ topic: 'journal.appended', payload: { id: tx.opId } }],
+        };
+      },
+    },
+  },
+  queries: {
+    entries: { input: { type: 'null' }, run: state => state.entries },
+  },
+});
+```
+
+The `scope:journal:write` check needs a log whose `$admission` grants scopes. A page log has none, so there `ctx.can('scope:...')` fails as `capability:unknown`: gate on the roles instead.
+
+## 2. Give semantic invariants one application owner
+
+The current runtime gives one log an atomic application owner; reducer topics
+are components inside it. When every treasury disbursement must produce an audit
+entry, keep both under that owner. A signed operation can update their visible
+components atomically, and pinned postconditions check the complete candidate
+state. Rejection discards all attempted writes and new effect intentions while
+retaining the request's declared outcome.
+
+Independent logs use explicit reservations and receipted workflows, with visible
+intermediate states and compensation. Shared keys do not create distributed
+atomicity. Private operations remain confined to their authorized key group.
+Foreign reads name immutable dependency views; deterministic execution must not
+consult an ambient latest database or authority value.
+
+## 3. Verify WebAuthn P-256 passkeys and HMAC proofs inside reducers (`crypto@4`)
+
+`chronolog:crypto` (`crypto@4`) exposes deterministic SHA-256, HMAC-SHA256 (`hmacSha256(keyHex, messageBytes)`), strict ML-DSA-65 verification (`verifyMLDSA65(publicKeyHex, messageBytes, signatureHex)`) and `verifyP256(publicKeyHex, messageBytes, signatureHex, 'der' | 'compact')` inside QuickJS-NG reducers. Name the signature format explicitly: WebAuthn assertions are DER, raw 64-byte signatures are `compact`. These helpers are deterministic across browsers, Node and blind hosts.
+ML-DSA verification uses the fixed FIPS context `chronolog/ML-DSA-65/v1`;
+application messages must still bind their purpose, log, subject and expiry.
+Public keys contain 1,952 bytes and signatures 3,309 bytes, so their hex
+encodings are 3,904 and 6,618 characters respectively. Use the complete key
+for authorization, including SQL `actor()`, without truncation.
+
+`verifyP256` is only an explicit external WebAuthn helper. It is not a
+post-quantum identity algorithm; a policy authorizing exclusively from that
+proof retains a classical trust anchor. Validate WebAuthn origin, RP ID,
+challenge, flags and replay constraints as part of the application policy.
+Changing the signature helper does not establish those checks.
+
+## 4. Preview mutations safely with `session.simulate()`
+
+Before signing a risky migration, complex topic command, or user form submission, run `session.simulate({ updates })` (`tendril simulate <topic> <json>` does the same on a page log, folding the writes into a fork of the owner's local state and signing and storing nothing). It runs the exact `$admission.authorize()`, reducer, SQL RLS and `$admission.verify()` pipeline against live state without signing or writing anything to the log:
+
+```js
+import { applicationCommand } from '@chronolog/peer-session/browser';
+
+const preview = await session.simulate({
+  updates: [applicationCommand(definition.commands.transfer, { from: 'ops', to: 'vendor', amount: 500 })],
+});
+if (!preview.ok) {
+  showValidationError(preview.rejectionCode, preview.rejectionDetail);
+}
+```
+
+## Verify
+
+1. Call `session.simulate()` with an invalid payload and confirm it returns `{ ok: false, rejectionCode }` with zero new operations stored.
+2. Attempt a command that violates an invariant between two components in one log; confirm every attempted application write and new intention is rolled back.
+
+## Verified cross-log sharing
+
+Pinned projection semantics and strict replay ancestry protect cross-log assumptions. A target reducer reads ctx.observe only after kernel verification; a caller-supplied verified flag is not evidence. Source export withdrawal revokes reliance but cannot retract data already disclosed to another participant. See share verified information.
+
+Sequence verification pins the guest images, source identity and requested program. An administrator-signed state root or caller-supplied verifier cannot substitute for the complete sequence-authentication and computation proof chain. See programmable sequence proofs.
+
+Lost-device removal records any outstanding group rotation in signed key state. Replay enforces the minimum write epoch while the next authorized group holder is offline.
+
+Provisional snapshot presentation never replaces the authoritative kernel used to
+enforce postconditions. A preview is not a successful-operation receipt;
+see [responsive boot](../boot-and-reconnect-private-pages/COOKBOOK.md#verification-stays-on-the-device).

@@ -7,7 +7,7 @@ tags: ["copy", "cms", "inline-edit", "admin", "vfs", "welcome"]
 choices: ["Admin-only VFS file or dedicated copy topic", "Live instant publish or export back to source", "Plain text or bounded inline formatting"]
 capabilities: []
 evidence: "exercised"
-related: ["choose-data-model", "choose-page-governance", "seal-rules-and-enforce-invariants", "build-with-wasm-os"]
+related: ["choose-data-model", "choose-page-governance", "safeguard-invariants-and-preview-edits", "build-with-wasm-os"]
 sources: ["tendriller:docs/tutorial/shared/helpers/inline-copy.mjs", "tendriller:docs/tutorial/templates/desktop/page.mjs", "tendriller:docs/tutorial/templates/desktop/index.html", "tendriller:scripts/copy-editor-app/page.mjs"]
 ---
 

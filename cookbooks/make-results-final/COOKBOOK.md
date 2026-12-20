@@ -7,7 +7,7 @@ tags: ["settlement", "finality", "anchors", "crdt", "ledger", "allowances", "age
 choices: ["Show the local outcome or wait for a final one", "Release an external effect only from the log's final prefix", "Offline Escrow CRDT allowances via chronolog/ledger instead of a final check per spend"]
 capabilities: []
 evidence: "explained"
-related: ["choose-page-governance", "seal-rules-and-enforce-invariants", "remix-and-snapshot-apps"]
+related: ["choose-page-governance", "safeguard-invariants-and-preview-edits", "remix-and-snapshot-apps"]
 sources: ["tendriller:docs/TIME_AND_FINALITY.md", "tendriller:docs/tutorial/shared/ui/finality.mjs", "chronolog:packages/materializer/src/std/programs/ledger.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:docs/FINALITY.md", "chronolog:packages/peer-session/src/log-anchors.ts", "chronolog:packages/peer-session/src/log-anchors.test.ts"]
 ---
 

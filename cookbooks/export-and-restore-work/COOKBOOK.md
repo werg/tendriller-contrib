@@ -14,25 +14,28 @@ sources: ["tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/page-exp
 First ask what must work after import. A portable offline JSON export (`tendril page export <slug>`) contains readable named queries that can run with their default input. Inspect its omissions and counts. Keep it private; readable rows are already unsealed. It is not a restore point, and importing it should use normal guarded commands with explicit identity/link mappings and a review of duplicates and unsafe overwrites.
 
 For audit, `exportHistory({ domain, fromMs, throughMs })` selects locally held
-entries by receipt time. `exportHistory({ factIds })` instead names specific
-facts and can disclose plaintext from a sealed domain. Handle that file as
-private. `verifyLogHistory` checks the expected genesis, each presented
-`NotaryReceipt` and the signed facts or envelopes. It does not prove a time
-range is complete. A signed pending fact is not a notarized or accepted outcome.
+entries by author time and carries the anchor statements the device holds for
+those domains, so a reader can decide finality itself. `exportHistory({ factIds })`
+instead names specific facts and can disclose plaintext from a sealed domain.
+Handle that file as private. `verifyLogHistory` checks the expected genesis, each
+presented entry's body and signature, the signed facts or envelopes and the
+anchor statements' signatures. It does not prove a time range is complete, and an
+anchor statement is evidence of finality only for the facts it lists. A signed
+pending fact is not an accepted or final outcome.
 
-After a direct peer delivery, check the operation's receipt before relying on
-a history export. A second device can display the result while the write is
-still provisional.
+After a direct peer delivery, check the operation's outcome (and `finalized()`
+where it matters) before relying on a history export. A second device can
+display the result while the write is still provisional.
 
 For loss of the same host's state, use `restoreHost()` on an authorized full
 replica. Verify that the expected page lost this log (not that it was deleted),
-that `canRestoreHost` is true and that the service still holds the signing identity
-for the genesis `notaryPublicKeyHex`. A device that booted from a checkpoint is
-not a full replica. Compare with independent records if completeness matters:
-receipts cannot detect an omitted write. The restore sends the
-original receipted entries and can reseal the restoring device's own lockboxes;
-it does not reconstruct checkpoints, exported views or other devices' lockboxes.
-Reject a changed entry, unauthorized restorer or different notary. After repair,
+that `canRestoreHost` is true and that the restoring device is an administrator.
+A device that booted from a checkpoint is not a full replica. Compare with
+independent records if completeness matters: a signed history cannot show an
+omitted write. The restore sends the original signed entries and can reseal the
+restoring device's own lockboxes; it does not reconstruct checkpoints, exported
+views or other devices' lockboxes. Reject a changed entry or an unauthorized
+restorer. After repair,
 reopen a second participant and verify a new write. For a different page use a
 reviewed remix instead.
 

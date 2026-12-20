@@ -1,7 +1,7 @@
 ---
 id: boot-and-reconnect-private-pages
 title: "Open a private page quickly and reconnect without losing work"
-summary: "Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify each timestamp receipt, wait for keys without blocking, and handle removal and an expired sign-in."
+summary: "Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify each signed fact and anchor statement, wait for keys without blocking, and handle removal and an expired sign-in."
 group: Keep work dependable
 tags: ["offline", "admission", "encryption", "sync", "keys", "performance"]
 choices: ["Retained profile or fresh enrollment", "Attested join, invite or administrator approval", "Passkey, Home or invite keyring, or a member online, for keys", "Pushed change notices or timer sync"]
@@ -30,7 +30,7 @@ view before opening another one to see newer edits.
 
 Each page is one Chronolog log. On Cloudflare, ordinary `/_tendril/log/<method>`
 requests go to a stateless Worker. A conditional R2 manifest update commits log
-entries, signed receipts, indexes and content together. The page Durable Object
+entries, anchor statements, indexes and content together. The page Durable Object
 relays ephemeral WebSocket signals; it is not the log store. The self-hosted Node
 service speaks the same protocol over `node:sqlite`. Use `openLogPage` rather
 than implementing sync against those routes yourself.
@@ -44,18 +44,20 @@ On a warm reopen the device may retire expired invite keyrings in the background
 ## What opening a page does
 
 1. **Ask the host which log the page is.** `GET _tendril/log/page` returns the
-   log id, the caller's account and role, the page's `notaryPublicKeyHex` and any
-   invite the link carries. A page with no log yet is created by its owner's
+   log id, the caller's account and role, the page's `anchorKeyHex` and `finality`
+   (`host` or `owners`: who signs its anchor statements) and any invite the link
+   carries. A page with no log yet is created by its owner's
    first device (or by an agent that may create it); anyone else gets
    `PAGE_LOG_MISSING`. Declared key groups are domains of the genesis and are
    fixed then: a log created without a group cannot gain it.
 2. **Fetch and check the genesis.** The log id is the hash of the genesis, so
    the host cannot substitute another log.
 3. **Boot from the host.** `bootFromHost` checks the genesis hash, pulls
-   receipted authority facts and opens this device’s lockboxes. For each readable
+   signed authority facts and opens this device’s lockboxes. For each readable
    domain it can start from an eligible checkpoint and pull the remaining entries
-   in pages of up to 1024. The pull cursor is `(receivedAtMs, factId)`: keep the
-   id as well as the time so entries in the same millisecond are not skipped.
+   in pages. The pull cursor is the opaque `next` the host returns (with
+   `nextAnchors` for anchor statements): keep it as returned and never build one
+   from a time, so entries that share a millisecond are not skipped.
 4. **Join if the device is not a member yet.** A signed-in device asks
    `POST _tendril/log/attest` for a host attestation of its public key and
    calls `app.join`. A guest redeems an invite instead (`admission.redeem`);
@@ -118,31 +120,33 @@ make a transaction final.
 
 ## Verification stays on the device
 
-The session verifies each `NotaryReceipt` against the genesis `notaryPublicKeyHex`.
-The signature binds the log, domain, fact id and `receivedAtMs`. The session
-also checks the signed fact or envelope. A receipt authenticates that entry;
-it does **not** prove the host returned every entry or that the reducer accepted it.
+The host is an untrusted store and relay. A pulled entry is a fact its author
+signed, and the session checks that signature, the author's role at the fact's
+place in authored order, and any envelope before folding it. The host cannot
+alter, reorder or forge a fact. It can withhold one, so a pull that promises
+more but supplies no advancing cursor is an incomplete read, not an empty log.
 
 | Code | Meaning |
 | --- | --- |
-| `NOTARY_RECEIPT_INVALID` | A pulled entry or its receipt fails verification. |
-| `NOTARY_PAGE_STALLED` | A pull promises more but supplies no advancing cursor. |
 | `PULL_UNAUTHORIZED` | The principal may not read that domain. |
 
-A fast open trusts the fold of an owner or admin, not a snapshot signed by the
-host. `NotaryCheckpointClaim` binds the domain state root and matching data and
-authority time cuts. The reader verifies the claim, signer’s role at that cut,
-authority watermark and referenced content. Without an acceptable checkpoint
-it replays the available history; Paranoid pages require replay.
+Finality is separate evidence. The log's settlement signers publish anchor
+statements, and the session verifies each against the signer keys the genesis
+names (see [make results final](../make-results-final/COOKBOOK.md)). A fast
+open trusts the fold of an owner or admin, not a snapshot signed by the host:
+a checkpoint binds the domain's state root and the authority position it was
+taken at, and the reader verifies the claim, the signer's role at that cut and
+the referenced content. Without an acceptable checkpoint it replays the
+available history; Paranoid pages require replay.
 
 ## Write locally, deliver in order
 
 A write is durable in the device store (`ls/<logId>/` in `LogSessionStore`) and
 folded provisionally before any network call. `submit` resolves with the
-operation. Its `finalized()` waits for the local fold to apply it through both
-the data and authority watermarks (`watermarkOf(domain).throughMs`), not just for
-a receipt. While writes are pending, `revision.basis.state` is `provisional`;
-afterwards it is `settled`. That basis describes the outbox, not the watermark.
+operation. Its `finalized()` resolves only once the log's anchor statements list
+the fact, which a normal write never waits for. While writes are pending,
+`revision.basis.state` is `provisional`; afterwards it is `settled`. That basis
+describes the outbox, not finality.
 Retry the original operation id after an uncertain reply to avoid duplicates.
 
 The outbox is flushed in order, in batches of at most 256 facts and about 2 MiB.
@@ -194,7 +198,7 @@ and say who holds it in `tendril.json` `groups`.
 
 ## Sync: pushed notices, with a timer behind them
 
-A write can arrive before the notary can finalize it. Follow the signed operation with `finalized()` while showing the local result. Check the original ID again after an interruption. Repeated local inspections alone cannot advance the replica.
+A write can arrive before the log's anchors make it final. Show the local result and follow the signed operation with `finalized()` only where finality matters. Check the original ID again after an interruption. Repeated local inspections alone cannot advance the replica.
 
 On services that support inline authority catch-up, an authority-write reply
 can include the next verified authority entry and page of anchor statements.
@@ -205,8 +209,8 @@ By default a session syncs every 2 seconds. When the page's `signals` WebSocket
 notice and the session syncs on it instead. A session that is still waiting
 (unsent writes, a missing key, a failed sync) keeps a timer that backs off
 toward 60 seconds. A live listener lease in D1 lets the Worker notify the page’s
-signal room after an R2 commit. Notices carry a change mark, not a receipt or
-a watermark; the session still pulls and verifies the entries. If a DO-backed
+signal room after an R2 commit. Notices carry a change mark, not a fact or
+an anchor statement; the session still pulls and verifies the entries. If a DO-backed
 route returns `429 do_daily_quota_exceeded`, honor `Retry-After` rather than
 reopening the socket in a loop. A failed signal stream does not lose log history.
 
@@ -315,7 +319,7 @@ reload and a waiting device rather than guessing which phase is slow.
 - Open a page cold, then reload it with the host unreachable. Confirm it opens
   from the retained `{ page, genesis }`, shows `history: unknown`, and accepts a
   write that is delivered after reconnect.
-- Queue several writes offline, reconnect and confirm their receipts survive reconnect, that
+- Queue several writes offline, reconnect and confirm their signed facts survive reconnect, that
   `pendingOperations` returns to `0`, and that a retried operation id never
   creates a duplicate.
 - Rotate a group's key while a device is offline and has authored under the old
@@ -326,10 +330,11 @@ reload and a waiting device rather than guessing which phase is slow.
   a keyring or a member seals the keys, and that the view never reads as empty.
 - Join through an invite link, a passkey, an attestation and, in paranoid mode,
   an approval; confirm the admission state at each step.
-- Alter a receipt’s time or domain on a test host: `NOTARY_RECEIPT_INVALID`
-  stops that pull. Page through two entries with the same receipt time and check
-  neither id is missed. A verified write newer than `throughMs` should not yet
-  report final; sync again when both watermarks reach it.
+- Alter a pulled fact's bytes or domain on a test host: the session refuses it.
+  Page through two entries signed in the same millisecond and check neither id
+  is missed. A write newer than the log's final cut must not report final; sync
+  again once a signer's anchor statement past its author time plus `slackMs`
+  lists it.
 - Open two same-profile tabs, edit in both, reload one and close the other;
   each reloaded tab reaches `history: current`.
 - Revoke a device and rotate keys. Once the removal is confirmed, check that the
