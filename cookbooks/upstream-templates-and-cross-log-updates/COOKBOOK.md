@@ -62,6 +62,13 @@ requires a quorum-signed platform entry. The manifest pin below applies only to 
   endpoint. The watcher checks the manifest hash and content tree against
   `template/home` on `channel/production`. An invalid configured channel stops
   the update. A signed release still goes through local migration checks.
+  When the host's manifest differs from the signed entry, only the signed entry
+  counts: a page on the signed release is `up-to-date` (verified); a newer signed
+  release the host does not serve yet is `blocked` with
+  `blockedReason: 'release_not_served'` (the banner says it is on its way); a host
+  serving this page's own build ahead of the channel leaves it `up-to-date` with
+  `verified: false`, `awaitingSignedRelease: true` and the entry as `signedRelease`;
+  any other manifest is `UPSTREAM_MANIFEST_HASH_MISMATCH`.
 - **Pin the manifest directly.** `manifestHash` is the SHA-256 of the exact manifest bytes,
   obtained independently of the host. A claimed `bundleHash`, a service URL or an
   installed baseline is not a pin. Without a channel or `manifestHash`, inspection still works
