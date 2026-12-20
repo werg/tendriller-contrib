@@ -71,11 +71,14 @@ On a warm reopen the device may retire expired invite keyrings in the background
 Agent accounts (`agent:<id>`) and hosted MCP accounts (`mcp:<grant>`) join
 through the same attestation path.
 
-Template builds use `compactWorker: true` to put the worker module graph in
-one download. Desktop opts into `"sharedRuntime": true` in `tendril.json`
-instead, so its worker and the deferred session module can reuse
-content-addressed chunks (`sharedRuntime` cannot be combined with
-`compactPage`). Keep independent controls and local apps in the first module.
+Template builds put the worker module graph in one download by default
+(`compactWorker`). Desktop sets `"compactWorker": false` in `tendril.json`
+instead, so its build records `runtimeGroups: 1` and groups dynamic imports
+inside the pinned session and QuickJS packages: the worker downloads them
+together and still initializes the code on demand. `"sharedRuntime": true`
+goes further and shares one dependency graph between the worker and the page
+(it cannot be combined with `compactPage`). Keep independent controls and local
+apps in the first module.
 Wait for a non-provisional view before enabling shared actions. Previous window
 labels are navigation hints only. Check `workerModules` in
 `tendriller-boot.json` when diagnosing a slow cold start. Keep topics that
