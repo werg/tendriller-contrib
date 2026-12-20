@@ -183,7 +183,7 @@ No page residency promise implies wake-up of an existing assistant conversation.
 
 Use `app.observations` (`session.observations` on a page) to share, verify, receive and connect cross-log results. Independent observation facts travel through ordinary fact/CAS sync after import; a transport bridge must still deliver new source evidence. `observations.follow({ genesis, host })` polls a source log until its `stop()`; stop it when the page closes. See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
-A sequence proof for a private projection is attached with `observations.attachProof`, using the locally pinned verifier WASM (`observations.useVerifier`) and every authentication receipt named by the query proof; a query receipt alone is insufficient (`sequenceSnapshotCommitment` binds the snapshot). See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
+A sequence proof for a private projection is attached with `observations.attachProof`, using the locally pinned verifier WASM (`observations.useVerifier`) and every authentication receipt named by the query proof; a query receipt alone is insufficient (a snapshot output commits to the exact records state). See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
 
 Non-paranoid `createLiveView` and browser reads may use provisional snapshot data
 immediately; native sessions opt in with `{ provisional: true }`. Owners can open

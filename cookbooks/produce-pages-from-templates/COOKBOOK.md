@@ -152,7 +152,7 @@ When adapting the Home dashboard, keep the account deletion disclosure, typed co
 
 For new Home instances, the host prepares a setup shell and the owner browser creates the authority genesis. Organization setup requires explicit controller keys and threshold. Keep the template's private `homeAccess` directory in an agents-excluded access group; use owner membership for personal Home and administrator membership for organization Home. Store target bridge descriptors, never child secrets. Connecting a new target requires its administrator's approval and a separate explicit device grant before peerless admission.
 
-For applications that need private record predicates, Chronolog supplies a fixed `createSequenceRecordsGenesis` profile with programmable queries. Its writer set, reducer semantics and empty initial state are pinned; changing that template requires a new qualified proof profile. See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
+For applications that need private record predicates, Chronolog supplies a page-sequence proof with a `records` profile over one topic's bounded records fold and programmable narrow outputs (count, sum, tally, snapshot). Its reducer semantics are pinned; changing them requires a new qualified proof profile. See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
 
 
 ## Review invariants

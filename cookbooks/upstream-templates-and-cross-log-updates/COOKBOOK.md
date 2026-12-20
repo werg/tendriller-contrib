@@ -199,31 +199,28 @@ requires an independent audit.
 
 ## 5. Learn of updates without trusting the host
 
-`createCrossLogWatcher` (`@chronolog/peer-session/browser`) follows any
-release-head or observation source in one of three modes: `hint-driven`, `poll`
-or `manual`. A hint never supplies accepted truth. It only triggers a verified
-check whose result must advance monotonically. A direct peer delivery can
+`createUpstreamWatcher` (`@tendriller/core/upstream`) follows the page's upstream
+release head in one of two modes: `hint-driven` or `poll`. A hint never supplies
+accepted truth. It only wakes a verified check, and a check's result replaces the
+last one only when its revision does not go back. A direct peer delivery can
 supply the signed fact and its content before publication. Keep the release
 verification step even when all referenced bytes are already local.
 
 ```js
-import { createCrossLogWatcher } from '@chronolog/peer-session/browser';
+import { createUpstreamWatcher } from '@tendriller/core/upstream';
 
-const watcher = createCrossLogWatcher({
-  mode: paranoid ? 'poll' : 'hint-driven',
-  sources: [{
-    sourceId: 'upstream',
-    kind: 'release-head',
-    async check({ signal }) {
-      // Cryptographic verification only; never trust a hint payload.
-      return verifiedResult;
-    },
-  }],
+const watcher = createUpstreamWatcher(session, {
+  upstream,
+  configuration,
+  pageBaseUrl,
+  paranoid,
+  onState: state => render(state), // phase: 'checking' | 'current' | 'update-available'
 });
+// watcher.checkNow(), watcher.notifyHint(hint), watcher.stop()
 ```
 
-`createUpstreamWatcher(session, { upstream, configuration, pageBaseUrl, paranoid })`
-wires that to `inspectUpstream`:
+Each check calls `inspectUpstream`, which verifies the release cryptographically
+and never trusts a hint payload:
 
 - **Not paranoid:** `hint-driven`. The watcher registers a host watch
   (`POST _tendril/upstream/watch`, owner or a managing agent, at most 8 per page)
