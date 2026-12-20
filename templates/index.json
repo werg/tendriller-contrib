@@ -26,19 +26,17 @@
         }
       },
       "archive": "call.tgz",
-      "digest": "6e5058131cf86d96535315d83a660dc446caaa0a9e70df7efc48ecdb4b5fdf31",
+      "digest": "391f4176c3ae997aabfaa08ab79f74af80f3c4612f776b162ed75d037d099520",
       "files": {
         "agent.mjs": "58033263f8afcdd18b0c26aa32a90f8b8e825acafae9c3d58cdad613aef1d8be",
-        "build.mjs": "1c8785ff7c48be9df2b6211a6840740955c0f1a9bf5c67607fc6565a11ad70d1",
         "domain.mjs": "27ef504136262966f4bcbbde73cc7c9b25f31b11a7af18074808f4d2be6b7305",
         "facets.json": "3cf102bdb462b8bc22f86d3e57cede8103d6f4771d121054afb56282d56df732",
         "facets/notes.mjs": "dbbc017bc51c48ce71442746c9f60a5b5d9b34774f67dc543ccf455bc3b2898e",
         "facets/stage.mjs": "3872b5f07052134f62d4d7f0dd3db7c0381ba96563d2c6b5620136ea70aa87a1",
         "index.html": "c945d0926648a51617099e34b3e68c0958f3b07402d766e3fcf54b707d30a0c1",
         "page.mjs": "04c813ccdf020fc222f9408657373e0d914a29e7214967de1df50d78f99c5719",
-        "setup.mjs": "f730d98c784148acbc9d0ae9b6e4007a0fed8cf30f18863942e00d7948a336a7",
         "template.json": "24bec5f1dbe179c3218c294df959efc8fe09625d231b0e088aa6afa7781fea9f",
-        "worker.mjs": "c8a9466ecb753c9d07d25c734f9d504955c16fbdcad7854768dfafe92e8dc0c8"
+        "tendril.json": "0ea7089fe2cd44792dc0abd729faa259cf35d07dbfbe26015bca4632ddbf2587"
       }
     },
     {
@@ -78,14 +76,13 @@
         }
       },
       "archive": "decision-log.tgz",
-      "digest": "8b484b8885c8a18ce4c63b662ac90ca5bbc7c30fbfb6b20f579a07512e76eece",
+      "digest": "835d92d495b7c82a0bdf57545779fef28f5e89700685dca8d4e190e99ca28cab",
       "files": {
         "domain.mjs": "9741a6bf41ce5bd51f9a18ffc0ee3a05afc3e6213efc1d5891d1cc8fc84ed4c9",
         "index.html": "d0f382c3d2593a74408b6649537eb38dc5d69f5e71cfe1762cdad101b7d913bd",
         "page.mjs": "71c0fec0d61943c0890ef1af5286e1c59b20535e353e7ed86d99ec30b272928e",
         "template.json": "f9dc3adbdae35a3fa692de45eca6f504218bc128a63f67e873b5461668208a3b",
-        "tendril.json": "b84ff03a6fb2e0374fe1d2c02a0a38ee99b785cfc829a1aa19080e8dd87e59bd",
-        "worker.mjs": "c8a9466ecb753c9d07d25c734f9d504955c16fbdcad7854768dfafe92e8dc0c8"
+        "tendril.json": "b84ff03a6fb2e0374fe1d2c02a0a38ee99b785cfc829a1aa19080e8dd87e59bd"
       }
     },
     {
@@ -119,14 +116,13 @@
         }
       },
       "archive": "habit-tracker.tgz",
-      "digest": "ccfd948145c1ce85b2833a3b40c558284797fa1c9704a536490b538c5a82b052",
+      "digest": "648a21daa206d6439275a01810a886803b1ce0396af11bbaeba0a59fb75cdd7a",
       "files": {
         "domain.mjs": "1be487c2c81ac03f0f23ed54dae7ad5806a88fe1e1457397d0ac4f5e4fd30a66",
         "index.html": "124e4baf2214b4951e921fa91de7f71e2ee553c38c0111cc5d7559e72c9d9a86",
         "page.mjs": "5012774a86c433eb13c29092346ba63641a995fb9073c9c816a7ed7519dee9e0",
         "template.json": "8d8f2c8a0f5e01c79321955f2c7dae0eb9c39309e3a7b40570ef0c675d0e4961",
-        "tendril.json": "e43c9f85ed1a8604dec9bde62a6c538c3be576227869a8824b743e6fa0c1c164",
-        "worker.mjs": "c8a9466ecb753c9d07d25c734f9d504955c16fbdcad7854768dfafe92e8dc0c8"
+        "tendril.json": "e43c9f85ed1a8604dec9bde62a6c538c3be576227869a8824b743e6fa0c1c164"
       }
     },
     {
@@ -153,21 +149,18 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "0cd9cc5ec85c70ed57d30b133ce60ad530d35392cb64b19cdd7b370fe6b87569",
+      "digest": "5d88aac8ab5e1e3394747fdcb82bfd7b1e8cce40ad423b6bd6e0316448ac1c9f",
       "files": {
         "README.md": "4d3f8f4b9fb5c1a9d54962bf421f81229a6efdfcc9100d4a6aa82bdbc0308277",
-        "agent.mjs": "5cd401b277bd37b0ff4e384221f2168efe94694a49ca269b9b88e149c2061a29",
-        "build.mjs": "208ef94f96d141518688810eb4edfab112b5da0897a49919440ad26107e5ca01",
         "demo.mjs": "0bc177c29dff1b8a02614b591fa2ab8535bd2a23b38e1afe2a71e2e23e258b87",
         "domain.mjs": "98d3fda66e622c7d5d88aa4fe045ecd6101f7ea7506bf7540d3233886ddb6509",
         "engine.mjs": "ff9ea3ce9b15f9a15c2b99cb6d66f8509915a127ceab55874b5d22e08093bce8",
         "index.html": "8a5e6c486dd6321402cea90909bd5faf2f27c6daa28c6e594204f4c775c0574b",
         "page.mjs": "9cd353dcbdbf4cc602baf40d8fbcf70e9f6f80063b6b1e86fc5a9b5fdb044506",
         "program.mjs": "e793e39078891e972adb4dbcc6b7ff75ff48f941944d862fc1d0295b10cfce39",
-        "setup.mjs": "f730d98c784148acbc9d0ae9b6e4007a0fed8cf30f18863942e00d7948a336a7",
         "template.json": "e8e8e180550233a494888ecfe0bd94f48eac6ce90962848b808d599a226477db",
-        "ui-state.mjs": "7438552b2987a128646a869d497be78c7639a900b01c714509c8d2fea20f1486",
-        "worker.mjs": "c8a9466ecb753c9d07d25c734f9d504955c16fbdcad7854768dfafe92e8dc0c8"
+        "tendril.json": "d908b091c6d1687a0aac676c4579c75fd473d9ec3982ad288f691fb4c585d99f",
+        "ui-state.mjs": "7438552b2987a128646a869d497be78c7639a900b01c714509c8d2fea20f1486"
       }
     },
     {
@@ -194,17 +187,14 @@
         }
       },
       "archive": "knowledge.tgz",
-      "digest": "ddf1537b535e2a2b93b2830af81554787a2f838b8b463162bd5cbb7d4446afcd",
+      "digest": "fb23b6ec4775fceb14be402ba5c60f67409c3988d8b4cd855729c6e328326e16",
       "files": {
         "README.md": "64263fcc4c41f05f9e994df512d08518757d096a42eb15a4a22805a8b58e941b",
-        "agent.mjs": "5cd401b277bd37b0ff4e384221f2168efe94694a49ca269b9b88e149c2061a29",
-        "build.mjs": "f822aa2e122de1f0c877af15fe0d87c301c844f341bbd9f09c8365ff29110018",
         "domain.mjs": "be6f6fc2b90595102728807a7c22dc85b218d156c8991a4c546dfdf7c50d9276",
         "index.html": "914dfa7f0803ce7e2f683fc0732b3f8af69cbec13e2e93ceeee12574749be18a",
         "page.mjs": "742eb396d494fc8a9e2aa2ed5c71c81b403f0eb227435795b33175f990fbf059",
-        "setup.mjs": "f730d98c784148acbc9d0ae9b6e4007a0fed8cf30f18863942e00d7948a336a7",
         "template.json": "d89a956260dde70649776b7ee91787cad56c331bfc61893b762da89a474de836",
-        "worker.mjs": "c8a9466ecb753c9d07d25c734f9d504955c16fbdcad7854768dfafe92e8dc0c8"
+        "tendril.json": "ea6c5515f68ae6450b721efea6993d8e4cc729a1b84a5ce19abdcefc102b34a7"
       }
     }
   ]

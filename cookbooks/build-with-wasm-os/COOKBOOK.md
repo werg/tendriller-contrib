@@ -6,7 +6,7 @@ group: "Build on the session"
 choices: ["Use the Desktop template or provision a page-owned sandbox", "Use the shell for tools, named SQL routes for shared records"]
 evidence: "exercised"
 related: ["fork-workspaces-and-processes", "govern-guests-and-derivations", "build-local-hybrid-memory"]
-sources: ["tendriller:docs/tutorial/shared/helpers/native-jets.mjs", "tendriller:docs/tutorial/shared/helpers/gui-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/simulation-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/process-scheduler.mjs", "tendriller:docs/tutorial/shared/helpers/wasm-builder.mjs", "tendriller:docs/tutorial/shared/helpers/build-plan.mjs", "tendriller:docs/tutorial/shared/helpers/derived-command.mjs", "tendriller:docs/tutorial/shared/helpers/derived-binding.mjs", "tendriller:docs/tutorial/templates/desktop/step-program.mjs", "tendriller:docs/tutorial/templates/desktop/gui-catalog.mjs", "tendriller:docs/tutorial/templates/desktop/app-frame.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/tutorial/templates/desktop/setup.mjs", "tendriller:docs/tutorial/templates/desktop/domain.mjs", "tendriller:docs/tutorial/templates/desktop/package-view.mjs", "tendriller:docs/tutorial/templates/desktop/workspace-apps.mjs", "tendriller:session/os-bridge.mjs", "tendriller:contract/view-protocol.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller-contrib:cookbooks/build-with-wasm-os/checks/os-consumer.mjs", "chronolog:packages/materializer/src/std/programs/vfs.mjs", "chronolog:packages/materializer/src/wasi-chronolog-fs.ts", "tendriller:docs/APPLICATION_SIGNALS.md"]
+sources: ["tendriller:docs/tutorial/shared/helpers/native-jets.mjs", "tendriller:docs/tutorial/shared/helpers/gui-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/simulation-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/process-scheduler.mjs", "tendriller:docs/tutorial/shared/helpers/wasm-builder.mjs", "tendriller:docs/tutorial/shared/helpers/build-plan.mjs", "tendriller:docs/tutorial/shared/helpers/derived-command.mjs", "tendriller:docs/tutorial/shared/helpers/derived-binding.mjs", "tendriller:docs/tutorial/shared/helpers/browser-os-setup.mjs", "tendriller:docs/tutorial/templates/desktop/step-program.mjs", "tendriller:docs/tutorial/templates/desktop/gui-catalog.mjs", "tendriller:docs/tutorial/templates/desktop/app-frame.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/tutorial/templates/desktop/setup.mjs", "tendriller:docs/tutorial/templates/desktop/domain.mjs", "tendriller:docs/tutorial/templates/desktop/package-view.mjs", "tendriller:docs/tutorial/templates/desktop/workspace-apps.mjs", "tendriller:session/os-bridge.mjs", "tendriller:session/sandbox-build.mjs", "tendriller:contract/view-protocol.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller-contrib:cookbooks/build-with-wasm-os/checks/os-consumer.mjs", "chronolog:packages/materializer/src/std/programs/vfs.mjs", "chronolog:packages/materializer/src/wasi-chronolog-fs.ts", "tendriller:docs/APPLICATION_SIGNALS.md"]
 ---
 
 # Build a shared Wasm OS workspace
@@ -17,9 +17,15 @@ From a registered workspace, `tendril page new my-desktop --template desktop --a
 publishes a publicly readable Desktop with restricted writing. Use
 `--template commons --access write` for a public Commons that signed-in visitors
 can write to. Use these options only when sharing the content publicly is intended.
-A private window runs locally. Shared shell and Python execution on an encrypted
-domain is refused with `DERIVE_PRIVATE_DOMAIN_UNSUPPORTED` because results and
-checkpoints would be unencrypted. Never make a private page public to retry.
+A private window runs locally. Shared shell, Python, `/src` Git reads/writes,
+`/db` SQLite, and in-log `tendril-build.wasm` builds run natively on **both
+public and private/encrypted domains** — private derivations keep their outputs,
+checkpoints, and `/src` blobs sealed under the domain's key group with zero
+plaintext or private hashes ever sent to the host. (Only public-only
+continuation chains return `DERIVE_PRIVATE_DOMAIN_UNSUPPORTED`.) Every new
+Tendril includes a lazy full-featured `os/dev` sandbox on its unified `app`
+domain by default (opt out with `"sandbox": false` in `tendril.json`). Never
+widen a private page's access unnecessarily.
 
 For an existing page inspect `tendril --page <slug> reducers inspect`.
 New Desktop pages unify `os/desktop`, `vfs`, `procs`, `wm`, `db`, `source`,

@@ -72,7 +72,7 @@ Agent accounts (`agent:<id>`) and hosted MCP accounts (`mcp:<grant>`) join
 through the same attestation path.
 
 Template builds use `compactWorker: true` to put the worker module graph in
-one download. Desktop opts into `sharedRuntime: true` in `defineStandardBuild`
+one download. Desktop opts into `"sharedRuntime": true` in `tendril.json`
 instead, so its worker and the deferred session module can reuse
 content-addressed chunks (`sharedRuntime` cannot be combined with
 `compactPage`). Keep independent controls and local apps in the first module.

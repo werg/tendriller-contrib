@@ -7,7 +7,7 @@ tags: ["templates", "pages", "volume", "upgrades"]
 choices: ["Thin instance or copied source", "Variant or new template", "Sync every instance or one"]
 capabilities: ["session-pages", "page-lifecycle"]
 evidence: "exercised"
-sources: ["tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:tools/cli/lib/templates.mjs", "tendriller:docs/tutorial/shared/page-build.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts", "tendriller:docs/BUILD_AN_APP.md", "tendriller:tools/cli/lib/sandbox-build.mjs", "tendriller:docs/MEMBERSHIP.md"]
+sources: ["tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:tools/cli/lib/template-registry.mjs", "tendriller:tools/cli/lib/page-publish.mjs", "tendriller:docs/tutorial/shared/helpers/private-shell.mjs", "tendriller:docs/tutorial/shared/helpers/browser-os-setup.mjs", "tendriller:tools/cli/lib/page-config.mjs", "tendriller:contract/sdk-importmap.mjs", "tendriller:contract/sandbox-package.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts", "tendriller:docs/BUILD_AN_APP.md", "tendriller:tools/cli/lib/sandbox-build.mjs", "tendriller:docs/MEMBERSHIP.md"]
 ---
 
 # Produce pages in volume from templates
@@ -84,15 +84,17 @@ A repo template extending a template with presets can select an inherited preset
 
 ## One build
 
-A template's `build.mjs` declares its build rather than coding it:
-`export const pageBuild = defineStandardBuild({ label, configuration?, modules?, copy? })`
-(kit `page-build.mjs`; `modules` lists folders of standalone hot-swappable modules such as
-`facets`). Every instance then builds with Tendriller's one pinned page build: `tendril page
-build` writes the same bytes `tendril source publish` derives, and anyone can re-derive a
-release from the published source. Standard bundled builds are required for encrypted
-publication and restricted publication groups. A custom `buildPage` publishes a public,
-trust-only release. When publishing a specific source commit, the CLI runs that commit's
-build and publish scripts.
+A template's `tendril.json` declares its build, Worker options (`"worker"`),
+sandbox (`"sandbox"`), publication policy (`"publication"`), standalone modules
+(`"modules"`), and copied assets (`"copy"`) — no boilerplate `build.mjs`,
+`publish.mjs`, or `worker.mjs` is required. Custom Worker RPC methods live in an
+optional `worker-extensions.mjs` (also loaded after decrypt on encrypted
+releases). Every instance builds inside its own Chronolog OS (`os/dev` +
+`/pkg/tendril-build` on an ephemeral `preview: true` branch) and publishes either
+a public release or a zero-esbuild two-layer encrypted release on private logs.
+A legacy custom `buildPage` still publishes a public, trust-only release. When
+publishing a specific source commit, the CLI runs that commit's build and
+publish declaration.
 
 With the [Wasm OS integration](https://github.com/werg/tendriller/pull/197),
 new Commons instances include a shell, the Oxc compiler and a Processes panel.
