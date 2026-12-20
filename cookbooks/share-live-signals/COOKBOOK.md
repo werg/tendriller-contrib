@@ -177,57 +177,12 @@ and stop its watch/tracks separately. Reconnection publishes fresh observations;
 there is no signal replay outbox. Save required observations through the
 application's declared command and content APIs.
 
-### Legacy standalone channel composition
-
-Earlier Chronolog checkouts bundled a standalone channel for an explicitly
-selected transport and authorization policy. This section documents that legacy
-fixture. Current Tendriller applications use the session signal port above.
-
-For a standalone application, import `SignalChannel` from
-`@chronolog/signals`. Configure an explicit scope, signing identity, sender
-authorization callback, bounded frame transport and optional credential. Attach
-each connection with `channel.attachRoute({ trySend, close })`, pass its incoming
-frames to the returned route's `receive(frame)`, and close that route when the
-connection ends. `trySend` resolves `true` after local dispatch or `false` when
-busy before accepting bytes. Actual failures throw. A refused attempt is never
-queued or retried, and an application send fails with `SIGNAL_BACKPRESSURE` when
-all routes refuse. This transport contract needs no Chronolog error class.
-Set `relay: true` only when the channel should forward verified
-original frames to its other routes; standalone relay is disabled by default.
-No group history, reader grant,
-SQL engine or durable proposal is required by the standalone
-channel. A Chronolog integration can supply a membership-backed policy instead
-of implementing capability checks in application code.
-
-To reproduce the legacy fixture, use a previously built standalone archive that
-exports these APIs and supply its public entry to the recipe below. Construct
-`new SignalChannel({ scope, identity, authorize })`; `generateSignalIdentity()`
-can create a fresh standalone identity. Keeping an identity across restarts is
-an explicit application choice.
-
 The application session owns routes for browser and native participants. A
 Tendriller page uses Chronolog peer links and the log service signal socket.
 The service relays private signal frames without reading their encrypted payloads. Expired frames and valid signed frames denied by current writer/topic policy
 are dropped without closing a still-authorized reader's durable peer connection.
 Reader admission is checked separately; invalid signatures, malformed frames
 and physical failures still end the owning session.
-
-The [executable standalone composition](checks/README.md) creates two public
-channels from an explicitly supplied `@chronolog/signals` build. It combines
-replaceable instrument readings with ordered token previews, deliberately loses
-a chunk, refuses an unauthorized topic, recovers from congestion, disconnects and
-sends a fresh reading after reconnect. Its transport is an in-process route so the check isolates
-these primitives without opening a database or starting finality. Replace that
-route with the chosen live transport; keep its access, confidentiality and
-lifecycle policy explicit.
-
-Each channel is constructed with `{ scope, identity, authorize }`. Its explicit
-`attachRoute({ trySend(frame, { signal }) })` returns a route with `receive(frame)`
-and `close()`. Receive verifies the sender and, when relay is enabled, forwards
-the original frame to other live routes without rewriting the signature,
-identity or expiry. Closing a route cancels its pending sends. Closing the channel ends
-subscriptions; an unattached send fails immediately. The module provides no
-database, proposal, capability-log or finality dependency to configure.
 
 Publish fresh observations when capacity returns; never keep a durable retry
 queue for discarded signals.
@@ -244,8 +199,7 @@ send typing but no durable changes, its program rights can be
 `{ sql: false, topics: [], signals: ['typing'] }`. That grants no SQL or durable
 event publication. An ordinary read grant alone does not authorize sending.
 The database peer connection also requires its reader capability to exchange
-group data. These are choices of the group adapter, not requirements of a
-standalone signal channel.
+group data.
 
 ## Use the same primitive for progress, previews and attention
 
@@ -315,7 +269,7 @@ page-owned behavior, not network delivery or deployed authorization.
 ## Keep access and lifetime explicit
 
 The scope separates applications; topics describe payloads. Neither is a secret
-nor a permission. The session or standalone channel establishes the sender through
+nor a permission. The session establishes the sender through
 a verified signature and enforces its topic policy, session/sequence bounds and
 expiry. A payload cannot replace that identity.
 The transport must provide the required confidentiality and connection access.
@@ -325,8 +279,7 @@ permission to read a database.
 In a governed Chronolog group, a signal-only writer grant explicitly declares
 `program: { sql: false, topics: [], signals: ['typing', 'job-progress'] }`.
 Writer permission does not imply SQL, durable topics or forwarding. The standard
-peer link independently requires reader admission; a standalone channel
-instead uses its own configured authorization. No membership or
+peer link independently requires reader admission. No membership or
 schema administration role is required to send live information.
 
 The log service refuses a payload larger than 64 KiB (`SIGNAL_TOO_LARGE`). A
@@ -403,5 +356,4 @@ ephemeral typing with retained messages through the same session API.
 | A signed, authorized frame exceeds clock tolerance or expires | The receiver counts and drops it; a reliable command/read on that connection still works. |
 | Diagnostic counters are absent for relayed signals | Absence remains unknown; it does not become an invented author clock offset. |
 
-These are adaptation checks. The standalone and integrated channel tests belong
-to Chronolog.
+These are adaptation checks. The session signal tests belong to Chronolog.

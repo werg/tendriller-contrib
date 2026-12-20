@@ -130,9 +130,8 @@ documents the independent packed-artifact qualification runners. Executable exam
 require an explicitly supplied matching `@chronolog/peer-session` archive.
 
 [Live signals](cookbooks/share-live-signals/COOKBOOK.md) cover typing, presence,
-cursors, progress and transient messages without a database. The
-[standalone composition check](cookbooks/share-live-signals/checks/README.md)
-uses the public signal module for live readings and token previews.
+cursors, progress and transient messages without a database, through the page
+session's `signals` port.
 Authenticated provenance, unified `$admission`, and operation-bound revisable journals
 govern agent work; irreversible actions have a separate declared guarantee.
 
