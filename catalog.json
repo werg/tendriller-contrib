@@ -1028,7 +1028,6 @@
         "chronolog:examples/playground/peer.mjs",
         "chronolog:examples/playground/policies.mjs",
         "chronolog:packages/peer-session/src/runtime.ts",
-        "tendriller:docs/design/REDESIGN.md",
         "chronolog:docs/ARCHITECTURE.md",
         "chronolog:docs/DATALOG_SPEC.md",
         "chronolog:packages/prolly/src/tree.ts",
