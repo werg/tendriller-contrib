@@ -190,15 +190,13 @@
         "data-model",
         "authority",
         "retention",
-        "space",
-        "multi-owner",
-        "defineApplicationSpace"
+        "multi-owner"
       ],
       "choices": [
         "Current value versus ordered history",
         "Authority, privacy, and record lifetime",
         "View checkpoints versus handled-agent-work checkpoints",
-        "One log with reducer topics versus a multi-owner ApplicationSpace"
+        "One log with reducer topics versus separate logs for independent owners"
       ],
       "capabilities": [],
       "evidence": "explained",

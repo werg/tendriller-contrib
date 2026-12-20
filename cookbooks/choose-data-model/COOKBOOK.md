@@ -3,8 +3,8 @@ id: "choose-data-model"
 title: "Choose the right home for application data"
 summary: "Match authority, ordering, lifetime, and privacy to each kind of information instead of putting everything in shared state."
 group: "Keep work dependable"
-tags: ["data-model", "authority", "retention", "space", "multi-owner", "defineApplicationSpace"]
-choices: ["Current value versus ordered history", "Authority, privacy, and record lifetime", "View checkpoints versus handled-agent-work checkpoints", "One log with reducer topics versus a multi-owner ApplicationSpace"]
+tags: ["data-model", "authority", "retention", "multi-owner"]
+choices: ["Current value versus ordered history", "Authority, privacy, and record lifetime", "View checkpoints versus handled-agent-work checkpoints", "One log with reducer topics versus separate logs for independent owners"]
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "run-a-peer-application", "encrypt-rows-and-scale-group-keys"]
