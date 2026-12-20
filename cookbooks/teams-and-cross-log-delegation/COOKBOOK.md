@@ -186,7 +186,7 @@ follows Home:
   Home has no default join role (`setDefaultJoinRole(null)`, set in the same step as
   `setDelegation`), so a signed-in device holds only what its account's role, Home's list, an org
   group rule, an invite or its own approval gives it. A dropped account's devices hold nothing, with
-  no host involvement, and the host's sign-in mirror follows the log's `effectiveRole`.
+  no host involvement, and the host's sign-in mirror follows what the log's authority grants.
 - Turning following on keeps everyone's access: devices that held the default role are admitted
   with it as the page's own grant first. Turning it off removes the devices Home's list took out,
   then restores the default, so what Home took away stays away.
@@ -229,7 +229,7 @@ out of anything public.
 - Link a page to Home and list a second account on Home: its new device joins the page without
   approval and holds the role Home gives.
 - Remove that account in Home: the host moves the page (no page device online), and its devices hold
-  no role on the page's log (`effectiveRole` is `null`).
+  no role on the page's log (its authority view grants them nothing).
 - Sign in on the page with an account Home does not list: it waits as a join request in Home's sheet.
 - On a paranoid page, approve a listed account's device (it inherits), drop the account in Home, and
   confirm the next cut takes its role away.
