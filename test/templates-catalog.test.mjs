@@ -41,3 +41,16 @@ test('global template catalog pins exact archive bytes and the canonical templat
     }
   }
 });
+
+test('templates keep key groups in the tendril.json the page loader reads', () => {
+  for (const { name, directory, manifest } of readTemplates(root)) {
+    const page = JSON.parse(readFileSync(resolve(directory, 'tendril.json'), 'utf8'));
+    assert.equal(page.format, 'tendriller-page/v1', `${name}: tendril.json format`);
+    assert.equal(page.name, name, `${name}: tendril.json name`);
+    // Tendriller reads a page's groups from its tendril.json and ignores template.json groups once one exists.
+    assert.equal(manifest.groups, undefined, `${name}: declare key groups in tendril.json, not template.json`);
+  }
+  // The Just-me topic stays owner-only and unreadable by agents only while this declaration is loaded.
+  const knowledge = JSON.parse(readFileSync(resolve(root, 'templates/knowledge/tendril.json'), 'utf8'));
+  assert.deepEqual(knowledge.groups, { personal: { members: ['owner'], agents: false, topics: ['personal'] } });
+});

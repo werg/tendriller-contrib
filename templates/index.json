@@ -187,14 +187,14 @@
         }
       },
       "archive": "knowledge.tgz",
-      "digest": "fb23b6ec4775fceb14be402ba5c60f67409c3988d8b4cd855729c6e328326e16",
+      "digest": "a70220581fbaba165885a7f9d19751a92bcde87523763f27cddaf5413c029cea",
       "files": {
         "README.md": "64263fcc4c41f05f9e994df512d08518757d096a42eb15a4a22805a8b58e941b",
         "domain.mjs": "be6f6fc2b90595102728807a7c22dc85b218d156c8991a4c546dfdf7c50d9276",
         "index.html": "914dfa7f0803ce7e2f683fc0732b3f8af69cbec13e2e93ceeee12574749be18a",
         "page.mjs": "742eb396d494fc8a9e2aa2ed5c71c81b403f0eb227435795b33175f990fbf059",
-        "template.json": "d89a956260dde70649776b7ee91787cad56c331bfc61893b762da89a474de836",
-        "tendril.json": "ea6c5515f68ae6450b721efea6993d8e4cc729a1b84a5ce19abdcefc102b34a7"
+        "template.json": "813913e6323d8dac6fdcbe0c5d3fd0a6c7afd10e63656a39f542818c2b7caa6e",
+        "tendril.json": "0a28273f98408164aa8620768484575967c5c2149924bf6169bad1bb6cab34a5"
       }
     }
   ]

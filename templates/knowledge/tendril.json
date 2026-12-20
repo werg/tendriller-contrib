@@ -1,5 +1,12 @@
 {
   "format": "tendriller-page/v1",
   "name": "knowledge",
-  "title": "{{title}}"
+  "title": "{{title}}",
+  "groups": {
+    "personal": {
+      "members": ["owner"],
+      "agents": false,
+      "topics": ["personal"]
+    }
+  }
 }
