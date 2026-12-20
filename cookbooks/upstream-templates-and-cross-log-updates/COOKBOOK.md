@@ -41,7 +41,7 @@ kinds exist:
   with no explicit upstream tracks its host's bundle.
 - **Another Tendril page (`kind: 'tendril'`).** A public page (`--access read` or
   higher) is read from its page log without signing in: the reader verifies the
-  notary receipts and signed facts, reads the verified authority’s branch release register,
+  signed facts and anchor statements, reads the verified authority’s branch release register,
   and checks every file it fetches against the release's hashes. The release
   signer must be one the downstream trusts (`trustedSigners`, else
   `UPSTREAM_SIGNER_UNTRUSTED`). A branch with no release fails with

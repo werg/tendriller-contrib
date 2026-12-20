@@ -114,9 +114,10 @@ Each batch of a large write can settle separately. Publish a manifest only
 after all its files have succeeded.
 
 If another device must build from newly staged files, use a signed session and
-`os.writeFiles(entries, { settle: true, signal })`. The bridge waits for each
-batch’s `finalized()` outcome instead of just its local materialization. A notary
-receipt alone does not say the VFS accepted the write.
+`os.writeFiles(entries, { push: true, signal })`. The bridge hands each batch to
+the page's host before it resolves, so others see the files on arrival, and
+nothing in it waits for finality. A delivered batch alone does not say the VFS
+accepted the write: check each batch's outcome.
 
 For a dependent write, require `assertReads` on the source drive and include it
 in the same atomic submission as the write. Pass `basedOnReads` with absolute paths

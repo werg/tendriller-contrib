@@ -95,7 +95,7 @@ await publishHomeDelegation(app, grants);                   // { set, removed } 
 
 A team's Home and its pages also follow the team's members, with or without a Home device. The host
 keeps one **team roster log** per team (`server/src/team-roster.ts`), alongside Home's log on the same
-R2-backed service with Home's per-page notary key. Its only member is an identity
+R2-backed service. Its only member is an identity
 the host derives from a separate per-team secret. Whenever the team's roster changes (a member joins through an
 invite, leaves or is removed, changes role or expiry, or the team or a member's account is deleted),
 the host publishes that log's delegation view, named `roster` (entries `account:<id>`), and moves the
@@ -148,7 +148,7 @@ await page.setDelegation('home', 'admin');                  // the cap; no stale
 `homeLog` is the page's route to its owner's Home log through the page's own host
 (`_tendril/log/home/*`). A team's page, or the team's Home itself, also imports the roster log's view
 under the alias `roster` through `_tendril/log/roster/*`, and delegates to it the same way. The page
-log verifies the source notary’s signature over the log, domain, view name, `cutTimeMs`
+log verifies the source log creator’s signature over the log, domain, view name, `cutTimeMs`
 and `viewRoot`. It recomputes that root from the
 changes the import carries (only what changed since the cut it holds, in several facts when a change is
 large); nobody, the host included, can hand it a list the source did not publish.
