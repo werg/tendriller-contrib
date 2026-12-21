@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { bindPageTopics } from '@tendriller/core/log-page';
-import { createBuiltinRuntime, createLog, createLogIdentity, DEFAULT_PROGRAM_BUILTINS, LogApplicationSession, LogService, MemoryBytesStore, QuickJsSandbox } from '@chronolog/peer-session/log-service';
+import { admitPrincipal, createBuiltinRuntime, createLog, createLogIdentity, DEFAULT_PROGRAM_BUILTINS, LogApplicationSession, LogService, MemoryBytesStore, QuickJsSandbox } from '@chronolog/peer-session/log-service';
 
 const results = {};
 const update = (topic, command, input) => ({ topic, command, input: { command, arguments: input } });
@@ -67,13 +67,13 @@ async function exercise(name, verify) {
       const route = definition.queries[name];
       return session.query(route.topic, { query: route.query, arguments: input });
     };
-    await verify({ session, identity, definition, accepted, rejected, query });
+    await verify({ session, identity, definition, accepted, rejected, query, host, genesis });
     results[name] = { pinnedCommands: Object.keys(definition.commands).length,
       pinnedQueries: Object.keys(definition.queries).length, definitionFree: true, stateRoot: session.revision.stateRoot, passed: true };
   } finally { sandbox.dispose(); await session.close(); }
 }
 
-await exercise('inventory', async ({ session, definition, accepted, rejected, query }) => {
+await exercise('inventory', async ({ session, definition, accepted, rejected, query, identity, host, genesis }) => {
   assert.deepEqual((await query('inventory')).stock, []);
   await accepted('initialize', null);
   await accepted('transfer', { transferId: 'move', from: 'source', to: 'destination', units: 3,
@@ -92,6 +92,56 @@ await exercise('inventory', async ({ session, definition, accepted, rejected, qu
   assert.deepEqual(simulation.outcomes.map(outcome => outcome.outcome), ['accepted']);
   assert.equal(session.revision.digest, before);
   assert.deepEqual((await query('inventory')).stock, inventory.stock);
+
+  // `bin_grants` decides who may update every bin, so its row-level policies make it administrator-only.
+  // The same statement is refused for an ordinary writer and accepted for the administrator: the author's
+  // role is the difference, not the route.
+  const writer = createLogIdentity();
+  await admitPrincipal(host, genesis.logId, { admitter: identity, principalHex: writer.publicKeyHex, role: 'writer' });
+  const member = await LogApplicationSession.open({ host, genesis, identity: writer, store: new MemoryBytesStore(), syncIntervalMs: 0 });
+  try {
+    const submit = async (who, command, input) => {
+      const operation = await who.submit({ updates: [update('inventory', definition.commands[command].command, input)] });
+      const result = await operation.materialized();
+      await Promise.all([session.caughtUp(), member.caughtUp()]);
+      return result;
+    };
+    const refused = async (command, input, code) => {
+      const root = member.revision.stateRoot;
+      const result = await submit(member, command, input);
+      assert.equal(result.outcome, 'rejected', `${command} by an ordinary writer must be refused (${code.source})`);
+      assert.match(result.rejectionCode, code);
+      assert.equal(member.revision.stateRoot, root, `${command} must not change state`);
+    };
+    const grantees = async () => (await query('sql', { sql: 'SELECT grantee FROM bin_grants ORDER BY grantee' })).rows.map(([grantee]) => grantee);
+    const forged = { sql: "INSERT INTO bin_grants(grantee, granted_by) VALUES ('forged', actor())" };
+    const bin = { id: 'source', units: 9, expectedUnits: 7 };
+    await member.caughtUp();
+    await session.caughtUp();
+    assert.deepEqual(await grantees(), []);
+
+    // An ordinary writer's insert into bin_grants is refused, so the writer cannot grant itself the administrator's bins...
+    await refused('runUserDdl', forged, /^rls_denied:bin_grants:insert(?:$|: )/u);
+    await refused('grantBinWrites', { publicKey: writer.publicKeyHex }, /^admin_required$/u);
+    await refused('setUnits', bin, /^rls_denied:inventory:update(?:$|: )/u);
+    assert.deepEqual(await grantees(), []);
+
+    // ...while the administrator's identical insert is accepted.
+    assert.equal((await submit(session, 'runUserDdl', forged)).outcome, 'accepted');
+    assert.deepEqual(await grantees(), ['forged']);
+
+    // Updating or deleting a grant is administrator-only too.
+    await refused('runUserDdl', { sql: "UPDATE bin_grants SET granted_by = 'writer' WHERE grantee = 'forged'" }, /^rls_denied:bin_grants:update(?:$|: )/u);
+    await refused('runUserDdl', { sql: "DELETE FROM bin_grants WHERE grantee = 'forged'" }, /^rls_denied:bin_grants:delete(?:$|: )/u);
+    assert.deepEqual(await grantees(), ['forged']);
+
+    // The administrator's grant is what opens the bin to the writer, and it records who granted.
+    assert.equal((await submit(session, 'grantBinWrites', { publicKey: writer.publicKeyHex })).outcome, 'accepted');
+    assert.deepEqual((await query('sql', { sql: 'SELECT granted_by FROM bin_grants WHERE grantee = ?', params: [writer.publicKeyHex] })).rows,
+      [[identity.publicKeyHex]]);
+    assert.equal((await submit(member, 'setUnits', bin)).outcome, 'accepted');
+    assert.equal((await query('inventory')).stock.find(item => item.id === 'source').units, 9);
+  } finally { await member.close(); }
 });
 
 await exercise('decision-log', async ({ accepted, rejected, query }) => {

@@ -43,7 +43,10 @@ gate requires a clean Contrib checkout, a clean Chronolog archive and, when Tend
 Tendriller composition. `--composition` is optional only for development runs.
 
 The template scenario checks reviewed inventory transfers and side-effect-free
-simulation, decision status transitions, valid habit check-ins, fixed shared and
+simulation, the administrator-only `bin_grants` policies (an ordinary writer's
+insert, update and delete are refused with `rls_denied`, the administrator's
+accepted, and only the administrator's grant opens a bin to the writer),
+decision status transitions, valid habit check-ins, fixed shared and
 personal knowledge routes, and retained call transcripts. It submits malformed
 commands directly to the pinned programs to confirm that host validation cannot
 be bypassed. All template commands and queries use declarative fixed routes.
