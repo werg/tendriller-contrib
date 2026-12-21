@@ -1,57 +1,74 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { selectRelease, inspectRelease, profileBytes, ReleaseSelectionError, CURRENT_PROFILES } from '../distribution/release-selection.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { selectRelease, inspectRelease, profileBytes, ReleaseSelectionError, CURRENT_PROFILES, COMPOSITION_ROLES, SELECTED_ROLES } from '../distribution/release-selection.mjs';
 
+// The release under test is core's own output: `scripts/release-composition.mjs` `prepareRelease()`
+// run over core's synthetic composition checkout, kept byte for byte (see fixtures/core-release/README.md).
+const FIXTURE = fileURLToPath(new URL('./fixtures/core-release/dist/', import.meta.url));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const CORE = 'a'.repeat(40), CORE_TREE = 'b'.repeat(40), KERNEL = 'c'.repeat(40), KERNEL_TREE = 'd'.repeat(40), VERSION = '1.2.3-rc.4';
-const files = {
-  sdk: `tendriller-sdk-${VERSION}.tgz`, runtime: `tendriller-runtime-${VERSION}.tgz`, tools: `tendriller-tools-${VERSION}.tgz`,
-  authority: `chronolog-authority-${KERNEL}.tgz`, session: `chronolog-peer-session-${KERNEL}.tgz`,
-  kit: `tendriller-kit-${VERSION}.tgz`,
-};
+const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
+const issued = readJson(join(FIXTURE, 'composition.json'));
+const VERSION = issued.version, KERNEL = issued.chronolog.session.source;
+const files = Object.fromEntries(issued.components.map(item => [item.role, item.file]));
 
-// Build a complete synthetic release directory; `mutate` edits the documents before the composition id is sealed.
+// A copy of core's release directory; `mutate` edits the documents before the composition id is sealed again.
 function release(mutate = () => {}) {
   const dir = mkdtempSync(join(tmpdir(), 'release-selection-'));
-  const components = Object.entries(files).map(([role, file]) => {
-    const bytes = Buffer.from(`archive:${role}`);
-    writeFileSync(join(dir, file), bytes);
-    return { role, file, sha256: sha(bytes), size: bytes.length };
-  });
-  const source = { repository: 'werg/chronolog', source: KERNEL, sourceTree: KERNEL_TREE, dirty: false };
-  const body = {
-    format: 'tendriller-release-composition-v1', version: VERSION, contract: 3, core: { repository: 'werg/tendriller', source: CORE, sourceTree: CORE_TREE, dirty: false },
-    runtime: 'e'.repeat(64), chronolog: { session: source, authority: source },
-    profiles: structuredClone(CURRENT_PROFILES), components,
-  };
-  const manifest = {
-    format: 'tendriller-core-release', version: VERSION, contract: 3, source_commit: CORE, source_tree: CORE_TREE, runtime: 'e'.repeat(64),
-    artifacts: components.map(item => ({ ...item, url: `https://github.com/werg/tendriller/releases/download/source-${CORE}/${item.file}` })),
-  };
+  cpSync(FIXTURE, dir, { recursive: true });
+  const { id: _, ...body } = readJson(join(dir, 'composition.json'));
+  const manifest = readJson(join(dir, 'manifest.json'));
   mutate({ body, manifest, dir });
   const id = sha(JSON.stringify(body));
-  manifest.composition = { id, file: 'composition.json' };
+  manifest.composition = { ...manifest.composition, id };
   writeFileSync(join(dir, 'composition.json'), JSON.stringify({ ...body, id }));
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest));
   return dir;
 }
 const expectCode = (dir, code) => assert.throws(() => selectRelease(dir), error => error instanceof ReleaseSelectionError && error.code === code, code);
 const cleanup = dir => rmSync(dir, { recursive: true, force: true });
+// The old layout: an authority archive bound into the composition, its sources and both profiles.
+const withAuthority = ({ body, manifest }) => {
+  const file = `chronolog-authority-${KERNEL}.tgz`, record = { role: 'authority', file, sha256: 'a'.repeat(64), size: 1 };
+  body.chronolog.authority = { ...body.chronolog.session };
+  body.components.push(record);
+  manifest.artifacts.push({ ...record, url: `https://github.com/werg/tendriller/releases/download/source-${manifest.source_commit}/${file}` });
+};
 
-test('a complete current release selects exact, hash-verified archives and profile totals', () => {
+test('the release core emits, unmodified, selects exact, hash-verified archives and profile totals', () => {
+  const selected = selectRelease(FIXTURE);
+  assert.deepEqual(Object.keys(selected.components), SELECTED_ROLES);
+  assert.equal(selected.version, VERSION);
+  assert.equal(selected.compositionId, issued.id);
+  assert.equal(selected.source.chronolog.source, KERNEL);
+  assert.deepEqual(selected.profiles, issued.profiles);
+  const total = packages => packages.reduce((n, role) => n + selected.components[role].size, 0);
+  assert.equal(profileBytes(selected, 'events'), total(['sdk', 'kit', 'tools', 'session']));
+  assert.equal(profileBytes(selected, 'sql'), profileBytes(selected, 'events'));
+  assert.equal(inspectRelease(FIXTURE).status, 'verified');
+});
+
+test('the fixture is the layout core emits: one Chronolog session, no authority, exactly the composition roles', () => {
+  const manifest = readJson(join(FIXTURE, 'manifest.json'));
+  assert.deepEqual(Object.keys(issued.chronolog), ['session']);
+  assert.deepEqual(issued.components.map(item => item.role), COMPOSITION_ROLES);
+  assert.deepEqual(issued.profiles, CURRENT_PROFILES);
+  assert.ok(!JSON.stringify(issued).includes('authority') && !JSON.stringify(manifest).includes('authority'));
+  // Sealing the unmodified documents again reproduces core's own composition id.
   const dir = release();
-  try {
-    const selected = selectRelease(dir);
-    assert.deepEqual(Object.keys(selected.components), ['sdk', 'runtime', 'tools', 'authority', 'session', 'kit']);
-    assert.equal(selected.version, VERSION);
-    assert.equal(selected.source.chronolog.source, KERNEL);
-    assert.equal(profileBytes(selected, 'events'), ['sdk', 'kit', 'tools', 'authority', 'session'].reduce((n, r) => n + `archive:${r}`.length, 0));
-    assert.equal(inspectRelease(dir).status, 'verified');
-  } finally { cleanup(dir); }
+  try { assert.equal(readJson(join(dir, 'composition.json')).id, issued.id); } finally { cleanup(dir); }
+});
+
+// Core's release script is the source of the profiles; the fixture only proves they were once the same.
+const CORE_SCRIPT = fileURLToPath(new URL('../../tendriller/scripts/release-composition.mjs', import.meta.url));
+test('the accepted profiles are the ones the sibling core checkout emits', { skip: existsSync(CORE_SCRIPT) ? false : 'no sibling Tendriller checkout at ../tendriller' }, async () => {
+  const { FIRST_APP_PROFILES } = await import(pathToFileURL(CORE_SCRIPT).href);
+  assert.deepEqual(CURRENT_PROFILES, FIRST_APP_PROFILES);
+  for (const { packages } of Object.values(FIRST_APP_PROFILES)) for (const role of packages) assert.ok(SELECTED_ROLES.includes(role), role);
 });
 
 test('selection is by exact name, so obsolete or extra archives never participate', () => {
@@ -66,16 +83,51 @@ test('selection is by exact name, so obsolete or extra archives never participat
 });
 
 test('the version is read from the release, never hardcoded', () => {
-  const dir = release();
-  try { assert.match(selectRelease(dir).components.tools.file, /1\.2\.3-rc\.4/); } finally { cleanup(dir); }
+  const next = '9.8.7-rc.1';
+  const dir = release(({ body, manifest, dir: directory }) => {
+    body.version = manifest.version = next;
+    for (const item of [...body.components, ...manifest.artifacts]) {
+      if (!item.file.endsWith(`-${VERSION}.tgz`)) continue;
+      const renamed = item.file.replace(`-${VERSION}.tgz`, `-${next}.tgz`);
+      if (existsSync(join(directory, item.file))) renameSync(join(directory, item.file), join(directory, renamed));
+      if (item.url) item.url = item.url.replace(item.file, renamed);
+      item.file = renamed;
+    }
+  });
+  try {
+    const selected = selectRelease(dir);
+    assert.equal(selected.version, next);
+    assert.equal(selected.components.tools.file, `tendriller-tools-${next}.tgz`);
+  } finally { cleanup(dir); }
 });
 
 test('a duplicated or missing role is ambiguous and rejected', () => {
   for (const mutate of [
     ({ manifest }) => manifest.artifacts.push({ ...manifest.artifacts.find(item => item.role === 'sdk') }),
     ({ body }) => body.components.push({ ...body.components.find(item => item.role === 'session') }),
-    ({ body }) => { body.components = body.components.filter(item => item.role !== 'authority'); },
+    ({ body }) => { body.components = body.components.filter(item => item.role !== 'session'); },
+    ({ body }) => { body.components = body.components.filter(item => item.role !== 'engine'); },
+    ({ manifest }) => { manifest.artifacts = manifest.artifacts.filter(item => item.role !== 'kit'); },
   ]) { const dir = release(mutate); try { expectCode(dir, 'ROLE_AMBIGUOUS'); } finally { cleanup(dir); } }
+});
+
+test('a composition with an extra role is refused, the retired authority included', () => {
+  for (const role of ['authority', 'control']) {
+    const dir = release(({ body }) => body.components.push({ role, file: `chronolog-${role}-${KERNEL}.tgz`, sha256: 'a'.repeat(64), size: 1 }));
+    try { expectCode(dir, 'ROLE_UNEXPECTED'); assert.equal(inspectRelease(dir).code, 'ROLE_UNEXPECTED'); } finally { cleanup(dir); }
+  }
+});
+
+test('the old composition layout is refused as a whole, with no compatibility path', () => {
+  // An authority source, archive and profile package beside the session, as core shipped before 35a097a7.
+  const dir = release(({ body, manifest }) => {
+    withAuthority({ body, manifest });
+    for (const profile of Object.values(body.profiles)) profile.packages = ['sdk', 'kit', 'tools', 'authority', 'session'];
+  });
+  try { expectCode(dir, 'SOURCE_UNEXPECTED'); assert.equal(inspectRelease(dir).status, 'blocked'); } finally { cleanup(dir); }
+  // Each part of it is refused on its own, too.
+  const sourceOnly = release(({ body }) => { body.chronolog.authority = { ...body.chronolog.session }; });
+  try { expectCode(sourceOnly, 'SOURCE_UNEXPECTED'); } finally { cleanup(sourceOnly); }
 });
 
 test('changed, truncated or missing archive bytes are rejected', () => {
@@ -93,10 +145,13 @@ test('manifest and composition must agree on every selected archive', () => {
 test('dirty or mixed sources and non-current profiles are rejected', () => {
   let dir = release(({ body }) => { body.chronolog.session.dirty = true; });
   try { expectCode(dir, 'SOURCE_NOT_CLEAN'); } finally { cleanup(dir); }
+  // The session archive is named for the Chronolog source it was built from.
   dir = release(({ body }) => { body.chronolog.session = { ...body.chronolog.session, source: 'f'.repeat(40) }; });
-  try { expectCode(dir, 'SOURCE_MISMATCH'); } finally { cleanup(dir); }
-  dir = release(({ body }) => { body.profiles = { events: { session: 'session', packages: ['sdk', 'tools', 'authority', 'session', 'control'] }, sql: body.profiles.sql }; });
-  try { expectCode(dir, 'PROFILES'); } finally { cleanup(dir); }
+  try { expectCode(dir, 'ROLE_FILE'); } finally { cleanup(dir); }
+  for (const packages of [['sdk', 'kit', 'tools', 'authority', 'session'], ['sdk', 'kit', 'tools', 'session', 'control'], ['sdk', 'kit', 'tools']]) {
+    dir = release(({ body }) => { body.profiles = { events: { session: 'session', packages }, sql: body.profiles.sql }; });
+    try { expectCode(dir, 'PROFILES'); } finally { cleanup(dir); }
+  }
   dir = release(({ body }) => { body.core.source = 'f'.repeat(40); });
   try { expectCode(dir, 'SOURCE_MISMATCH'); } finally { cleanup(dir); }
 });
@@ -120,7 +175,7 @@ test('malformed document shapes and incomplete source chains are blocked without
     } finally { cleanup(dir); }
   }
   for (const [mutate, code] of [
-    [({ body }) => { delete body.chronolog.authority; }, 'SOURCE_NOT_CLEAN'],
+    [({ body }) => { delete body.chronolog.session; }, 'SOURCE_NOT_CLEAN'],
     [({ body }) => { body.components = {}; }, 'ROLE_RECORD'],
     [({ manifest }) => { manifest.artifacts = {}; }, 'ROLE_RECORD'],
     [({ body }) => { body.components = [null]; }, 'ROLE_AMBIGUOUS'],

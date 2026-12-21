@@ -10,12 +10,18 @@ export class ReleaseSelectionError extends Error {
   constructor(code, message) { super(message); this.name = 'ReleaseSelectionError'; this.code = code; }
 }
 
-/** Exactly the profiles a current release must bind (mirrors the core release composition). */
+// The composition core emits (`scripts/release-composition.mjs`): one universal first-app kit of
+// `sdk`, `kit`, `tools` and `session`; Chronolog contributes only its peer session. Core ships no
+// `@chronolog/authority` archive, so a release that names one is not a current release.
+/** Exactly the profiles a current release must bind (core's `FIRST_APP_PROFILES`). */
 export const CURRENT_PROFILES = Object.freeze({
-  events: Object.freeze({ session: 'session', packages: Object.freeze(['sdk', 'kit', 'tools', 'authority', 'session']) }),
-  sql: Object.freeze({ session: 'session', packages: Object.freeze(['sdk', 'kit', 'tools', 'authority', 'session']) }),
+  events: Object.freeze({ session: 'session', packages: Object.freeze(['sdk', 'kit', 'tools', 'session']) }),
+  sql: Object.freeze({ session: 'session', packages: Object.freeze(['sdk', 'kit', 'tools', 'session']) }),
 });
-export const SELECTED_ROLES = Object.freeze(['sdk', 'runtime', 'tools', 'authority', 'session', 'kit']);
+/** Exactly the components core's composition binds, one archive each, and no others. */
+export const COMPOSITION_ROLES = Object.freeze(['sdk', 'runtime', 'engine', 'tools', 'kit', 'session', 'starter']);
+/** The archives this consumer verifies and measures: the profile packages and the runtime. */
+export const SELECTED_ROLES = Object.freeze(['sdk', 'runtime', 'tools', 'session', 'kit']);
 
 const SHA40 = /^[a-f0-9]{40}$/u, SHA64 = /^[a-f0-9]{64}$/u, SAFE_NAME = /^[A-Za-z0-9._-]+$/u;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -37,7 +43,6 @@ function readJson(path, code, label) {
 
 function expectedFile(role, version, source) {
   if (['sdk', 'runtime', 'kit', 'tools'].includes(role)) return `tendriller-${role}-${version}.tgz`;
-  if (role === 'authority') return `chronolog-authority-${source}.tgz`;
   return `chronolog-peer-session-${source}.tgz`;
 }
 
@@ -66,17 +71,21 @@ export function selectRelease(distDir) {
   cleanSource(composition.core, 'werg/tendriller', 'Core source');
   if (composition.core.source !== manifest.source_commit || composition.core.sourceTree !== manifest.source_tree)
     fail('SOURCE_MISMATCH', 'The composition core source must equal the manifest source.');
-  cleanSource(composition.chronolog?.authority, 'werg/chronolog', 'Chronolog authority source');
   const session = composition.chronolog?.session;
   cleanSource(session, 'werg/chronolog', 'Chronolog session source');
-  if (session.source !== composition.chronolog.authority.source || session.sourceTree !== composition.chronolog.authority.sourceTree)
-    fail('SOURCE_MISMATCH', 'The Chronolog session and authority archives must come from one source.');
+  if (!sameJson(Object.keys(composition.chronolog), ['session']))
+    fail('SOURCE_UNEXPECTED', 'The composition must bind exactly one Chronolog source, the peer session; any other Chronolog package is not part of a current release.');
   if (!sameJson(composition.profiles, CURRENT_PROFILES))
     fail('PROFILES', 'The release must bind exactly the current events and browser SQL profiles; an obsolete or extended profile set is not accepted.');
 
-  const kernelSource = composition.chronolog.authority.source;
   if (!Array.isArray(composition.components) || !Array.isArray(manifest.artifacts))
     fail('ROLE_RECORD', 'Manifest artifacts and composition components must be arrays.');
+  for (const role of COMPOSITION_ROLES)
+    if (composition.components.filter(item => item?.role === role).length !== 1)
+      fail('ROLE_AMBIGUOUS', `The composition must bind exactly one ${role} component.`);
+  const unexpected = composition.components.filter(item => !COMPOSITION_ROLES.includes(item?.role));
+  if (unexpected.length > 0)
+    fail('ROLE_UNEXPECTED', `The composition binds components that are not part of a current release: ${unexpected.map(item => item.role).join(', ')}.`);
   const components = {};
   for (const role of SELECTED_ROLES) {
     const inComposition = composition.components?.filter(item => item?.role === role) ?? [];
@@ -84,7 +93,7 @@ export function selectRelease(distDir) {
     if (inComposition.length !== 1 || inManifest.length !== 1)
       fail('ROLE_AMBIGUOUS', `The release must bind exactly one ${role} archive in both its manifest and composition.`);
     const [component] = inComposition, [artifact] = inManifest;
-    const file = expectedFile(role, manifest.version, kernelSource);
+    const file = expectedFile(role, manifest.version, session.source);
     if (component.file !== file || artifact.file !== file) fail('ROLE_FILE', `The ${role} archive must be named ${file}.`);
     if (!SAFE_NAME.test(file) || !Number.isSafeInteger(component.size) || !SHA64.test(component.sha256 ?? '') ||
         component.size !== artifact.size || component.sha256 !== artifact.sha256)
@@ -100,7 +109,7 @@ export function selectRelease(distDir) {
   }
   return Object.freeze({
     version: manifest.version, contract: manifest.contract, runtime: manifest.runtime, compositionId: id,
-    source: Object.freeze({ core: composition.core, chronolog: composition.chronolog.authority }),
+    source: Object.freeze({ core: composition.core, chronolog: session }),
     components: Object.freeze(components), profiles: CURRENT_PROFILES,
   });
 }
