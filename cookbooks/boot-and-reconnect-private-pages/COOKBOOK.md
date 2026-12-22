@@ -7,7 +7,7 @@ tags: ["offline", "admission", "encryption", "sync", "keys", "performance"]
 choices: ["Retained profile or fresh enrollment", "Attested join, invite or administrator approval", "Passkey, Home or invite keyring, or a member online, for keys", "Pushed change notices or timer sync"]
 capabilities: ["Chronolog application session", "Tendriller page log"]
 evidence: exercised
-sources: ["tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-groups.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-invite-keyring.mjs", "tendriller:session/page-session.mjs", "tendriller:session/browser.mjs", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs", "tendriller:docs/tutorial/shared/helpers/boot-fetch.mjs", "tendriller:runtime/src/device.ts", "tendriller:server/src/log-service.ts", "tendriller:server/node-service.mjs", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/MULTI_TAB.md", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/log-session.ts", "chronolog:packages/peer-session/src/log-session-store.ts", "chronolog:packages/peer-session/src/log-service.ts", "tendriller:tools/cli/lib/proc-timers.mjs", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/src/do-quotas.ts", "chronolog:packages/peer-session/src/log-session-checkpoints.ts", "chronolog:packages/peer-session/src/log-anchors.ts", "chronolog:packages/peer-session/src/log-session-sync.ts"]
+sources: ["tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-groups.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-invite-keyring.mjs", "tendriller:session/page-session.mjs", "tendriller:session/browser.mjs", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs", "tendriller:docs/tutorial/shared/helpers/boot-fetch.mjs", "tendriller:runtime/src/device.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/self-host.ts", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/MULTI_TAB.md", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/log-session.ts", "chronolog:packages/peer-session/src/log-session-store.ts", "chronolog:packages/peer-session/src/log-service.ts", "tendriller:tools/cli/lib/proc-timers.mjs", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/src/do-quotas.ts", "chronolog:packages/peer-session/src/log-session-checkpoints.ts", "chronolog:packages/peer-session/src/log-anchors.ts", "chronolog:packages/peer-session/src/log-session-sync.ts"]
 related: ["encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
@@ -31,8 +31,8 @@ view before opening another one to see newer edits.
 Each page is one Chronolog log. On Cloudflare, ordinary `/_tendril/log/<method>`
 requests go to a stateless Worker. A conditional R2 manifest update commits log
 entries, anchor statements, indexes and content together. The page Durable Object
-relays ephemeral WebSocket signals; it is not the log store. The self-hosted Node
-service speaks the same protocol over `node:sqlite`. Use `openLogPage` rather
+relays ephemeral WebSocket signals; it is not the log store. A self-hosted
+service (`tendril host`) runs the same Worker. Use `openLogPage` rather
 than implementing sync against those routes yourself.
 
 On reconnect, reuse the page’s signed tracking rule. A new `track` option only

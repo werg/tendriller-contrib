@@ -1,14 +1,14 @@
 ---
 id: "run-a-peer-application"
 title: "Build a local-first peer application"
-summary: "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare Workers and self-hosted Node."
+summary: "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare and self-hosted services."
 group: "Keep work dependable"
 tags: ["peers", "events", "sql", "offline", "finality", "key-groups"]
 choices: ["Events or permissioned SQL", "Local-only outcome or an outcome the log's anchors made final", "Local durability and independent peer retention"]
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:examples/playground/peer.mjs", "chronolog:examples/playground/policies.mjs", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/node-service.mjs", "chronolog:packages/peer-session/src/log-application.test.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:examples/playground/peer.mjs", "chronolog:examples/playground/policies.mjs", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/src/self-host.ts", "chronolog:packages/peer-session/src/log-application.test.ts"]
 ---
 
 # Build a local-first peer application
@@ -98,7 +98,7 @@ against an R2 manifest. A single conditional write publishes the new index
 ranges together. Several ranges can share an immutable pack, so count
 physical writes separately from the number of logical rows changed.
 Durable Objects relay ephemeral signals; they are not durable log storage.
-Self-hosted Node runs the same log service protocol over `node:sqlite`. In either
+`tendril host` runs the same Worker on your own machine. In either
 case readers verify signed facts and anchor statements against the genesis and
 fold their own data.
 See [private page boot and reconnect](../boot-and-reconnect-private-pages/COOKBOOK.md)

@@ -99,8 +99,7 @@ command/query/event API, deterministic pure-WASM reducers (`rich-doc.wasm`),
 and one operation journal. Native and browser peers supply
 storage, transport, and dynamic WASM execution; a stateless Cloudflare Worker
 hosts Chronolog's `LogService` over an R2 log and R2 CAS behind a conditional
-manifest (with `server/node-service.mjs` hosting the identical `LogService` over
-`node:sqlite` for self-hosted deployments), while application reducers, custom Datalog
+manifest (`tendril host` runs the same Worker on your own machine), while application reducers, custom Datalog
 rulesets, predicate programs, and dynamic WASM crypto suites run on the
 participants. A service with no decryption keys is simply a
 zero-key participant under the flow rule. A log organizes application components
