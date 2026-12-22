@@ -1,0 +1,85 @@
+{
+  "format": "tendriller-release-composition-v1",
+  "version": "1.2.3",
+  "contract": 3,
+  "core": {
+    "repository": "werg/tendriller",
+    "source": "a61796a3720807568146ed65a5c995ff63dab3d7",
+    "sourceTree": "bf6f0433c1c7d27cce57441d8ed156ac719580c2",
+    "dirty": false
+  },
+  "runtime": "d763964998ae1475070740b9113ee4fe5d14e7f41c09733679e33ba85e8d3e88",
+  "chronolog": {
+    "session": {
+      "repository": "werg/chronolog",
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sourceTree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "dirty": false
+    }
+  },
+  "profiles": {
+    "events": {
+      "session": "session",
+      "packages": [
+        "sdk",
+        "kit",
+        "tools",
+        "session"
+      ]
+    },
+    "sql": {
+      "session": "session",
+      "packages": [
+        "sdk",
+        "kit",
+        "tools",
+        "session"
+      ]
+    }
+  },
+  "components": [
+    {
+      "role": "sdk",
+      "file": "tendriller-sdk-1.2.3.tgz",
+      "sha256": "a6112f406d9a00ef6047b6e39045a9eb28a7b7cee6b1aae96343fd2c370a0432",
+      "size": 414
+    },
+    {
+      "role": "runtime",
+      "file": "tendriller-runtime-1.2.3.tgz",
+      "sha256": "fc8158765d51452028f041bfdaa878a726dc1f5a293990ac761c564e20f53fd1",
+      "size": 430
+    },
+    {
+      "role": "engine",
+      "file": "tendriller-engine-1.2.3.tgz",
+      "sha256": "49c46ea8a037d5a74936996876317aa3df71c7759a0bfec5c0b7a35580f68bc7",
+      "size": 762
+    },
+    {
+      "role": "tools",
+      "file": "tendriller-tools-1.2.3.tgz",
+      "sha256": "f7be822f5a6ec877d2d3fe4f6ff1ad0107e2c7d7bcfa87dfc31dbd9c38a5cafe",
+      "size": 428
+    },
+    {
+      "role": "kit",
+      "file": "tendriller-kit-1.2.3.tgz",
+      "sha256": "efe170c7402b15c9da5404a66f031317d02a7dc6b75b525686681475032173fd",
+      "size": 326
+    },
+    {
+      "role": "session",
+      "file": "chronolog-peer-session-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.tgz",
+      "sha256": "5010f7cd4290b7e8d1ad967310b65c76f51db8d4b1067b154900ad237996dc20",
+      "size": 491
+    },
+    {
+      "role": "starter",
+      "file": "tendriller-starter-1.2.3.tgz",
+      "sha256": "1e91b959229d7766932fb0aa91725caf3588b0e966fff2ce7f04e4fa311a3ef0",
+      "size": 1584
+    }
+  ],
+  "id": "08a98e7b95e25e44cc0a8e584e973a2a4126a8cbde92adaad57a7bdca59f88ed"
+}

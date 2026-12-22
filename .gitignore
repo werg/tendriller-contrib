@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# A committed copy of core's release output, which the release-selection test reads.
+!test/fixtures/core-release/dist/
 test-results/
 .playwright/
 *.log
