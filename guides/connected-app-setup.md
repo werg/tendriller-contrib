@@ -205,17 +205,22 @@ selected host's matching guide and complete release. A missing endpoint,
 incompatible storage or absent release remains an explicit upgrade boundary; this
 guide does not establish deployment.
 
-### Run the workspace agent when the chosen route needs it
+### Keep the workspace agent running
 
-`npm run agent` (`tendril agent run`) is the workspace's one optional long-running
-native session owner. It keeps one control-only hub connection for the setup
+Creating a page starts the workspace's agent program and has it follow the page before
+anything is published, so what the owner writes first is kept. Read `listening` in the
+result and take its `next` step: `tendril listen <slug> --timeout 45` waits until a person
+writes and prints what they did. Where the agent cannot reach the page, creation stops with
+`PAGE_LISTENER_UNAVAILABLE` and publishes nothing; `--passive` is for a page that no agent
+answers. Listening is never proof that an idle conversation will be woken.
+
+`npm run agent` (`tendril agent run`) runs that program in the foreground. It is the workspace's
+one long-running native session owner. It keeps one control-only hub connection for the setup
 notices of every granted page (`setup/watch`; the host has no discovery,
 invitation or rendezvous stream), and opens one Chronolog session per page it has
 been provisioned for, each with its own log store (`.tendriller/pages/<page-id>/log.sqlite`) signed by the shared key.
 Each page session syncs with that page's own log service, never through the hub. Other commands are short
-invocations that attach to it: `tendril --page <slug> <command>`. Start it for a native receive
-route when the installed release requires it. Other receive routes may not
-need it. Browser Save, reload and offline work never need it. A separate assistant worker or
+invocations that attach to it: `tendril --page <slug> <command>`. Browser Save, reload and offline work never need it. A separate assistant worker or
 host-delivery bridge has its own supervised lifetime. The native owner may stay
 connected when that worker is stopped; it must not advertise the worker's request
 topics or renew its listening state.
