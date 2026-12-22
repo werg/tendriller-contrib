@@ -10,12 +10,14 @@ await assert.rejects(binding.send('typing', { typing: true }),
 assert.throws(() => binding.subscribe(),
   error => error instanceof SignalError && error.code === 'signal_unavailable');
 
+/** @type {import('@tendriller/core/signals').EphemeralSignal} */
 const value = { scope: 'public-artifact-binding', authorId: 'fixture-author', sessionId: 'fixture-session',
   sequence: 1, topic: 'typing', payload: { typing: true }, issuedAtMs: 1000, expiresAtMs: 3500 };
 const controller = new AbortController();
 const sendOptions = { ttlMs: 2500, signal: controller.signal };
 /** @type {{ topics: string[], mode: 'latest', signal: AbortSignal }} */
 const subscribeOptions = { topics: ['typing'], mode: 'latest', signal: controller.signal };
+/** @type {import('@tendriller/core/signals').Signals} */
 const service = {
   async send(topic, payload, options) {
     assert.equal(topic, value.topic);

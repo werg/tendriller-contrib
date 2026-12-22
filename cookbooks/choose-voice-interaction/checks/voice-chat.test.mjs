@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { createVoiceChatController } from '../snippets/voice-chat.mjs';
 
 function mockVoice() {
+  /** @type {unknown[][]} */
   const calls = [];
   return {
     calls,
     muted: true,
     speaking: false,
-    async enableOutput(engine) { calls.push(['enableOutput', engine]); this.muted = false; return true; },
+    async enableOutput(/** @type {unknown} */ engine) { calls.push(['enableOutput', engine]); this.muted = false; return true; },
     mute() { calls.push(['mute']); this.muted = true; this.speaking = false; },
-    speak(text) { calls.push(['speak', text]); this.speaking = true; },
+    speak(/** @type {string} */ text) { calls.push(['speak', text]); this.speaking = true; },
     stop() { calls.push(['stop']); this.speaking = false; },
     async startCapture() { calls.push(['startCapture']); },
     finishCapture() { calls.push(['finishCapture']); },
@@ -19,6 +20,7 @@ function mockVoice() {
 
 test('voice chat supports barge-in over active TTS, auto-send, and hands-free loop', async () => {
   const voice = mockVoice();
+  /** @type {unknown[]} */
   const sent = [];
   const chat = createVoiceChatController({
     voice,
@@ -26,7 +28,7 @@ test('voice chat supports barge-in over active TTS, auto-send, and hands-free lo
     autoSend: true,
     autoSpeak: true,
     handsFreeLoop: true,
-    onSend: input => sent.push(input),
+    onSend: (/** @type {unknown} */ input) => sent.push(input),
   });
 
   await chat.handleAgentReply('Cluster CPU is at 34 percent.');
@@ -44,19 +46,21 @@ test('voice chat supports barge-in over active TTS, auto-send, and hands-free lo
   // Hands-free loop re-opens capture when the next spoken reply finishes.
   await chat.handleAgentReply('Memory is 62 percent.');
   await chat.onOutputEnded();
-  assert.equal(voice.calls.at(-1)[0], 'startCapture');
+  assert.equal(voice.calls.at(-1)?.[0], 'startCapture');
   chat.dispose();
 });
 
 test('voice chat falls back to editable draft when autoSend is false', async () => {
   const voice = mockVoice();
+  /** @type {string[]} */
   const drafts = [];
+  /** @type {unknown[]} */
   const sent = [];
   const chat = createVoiceChatController({
     voice,
     autoSend: false,
-    onSend: input => sent.push(input),
-    onDraft: text => drafts.push(text),
+    onSend: (/** @type {unknown} */ input) => sent.push(input),
+    onDraft: (/** @type {string} */ text) => drafts.push(text),
   });
   await chat.handleTranscript('Restart staging worker');
   assert.deepEqual(drafts, ['Restart staging worker']);

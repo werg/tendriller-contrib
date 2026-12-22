@@ -30,12 +30,14 @@ const SCENARIOS = [
   'checkpoint_and_resume_across_replacement',
 ];
 
+/** @param {string} cwd @param {...string} args */
 function git(cwd, ...args) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 }
 
 // The explicit kernel fast-test process may only run on the exact clean source
 // the verified composition names; otherwise it is reported blocked, never run.
+/** @param {import('./release-selection.mjs').SelectedRelease} release */
 function kernelSourceBlock(release) {
   try {
     const head = git(chronologRoot, 'rev-parse', 'HEAD');
@@ -45,10 +47,26 @@ function kernelSourceBlock(release) {
   } catch { return 'The Chronolog checkout is not a readable git repository.'; }
 }
 
+/** @param {string} tool @param {string[]} args @param {{ cwd?: string }} [options] */
 const runTendril = (tool, args, options = {}) => execFileSync(process.execPath, ['--no-warnings', join(tool, 'bin/tendril.mjs'), ...args],
   { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000, maxBuffer: 4 * 1024 * 1024, ...options });
 
+/**
+ * @typedef {{ recordedAt: string, host: { platform: string, arch: string, nodeVersion: string },
+ *     release: null
+ *       | { status: 'absent' | 'blocked', code: string, reason: string }
+ *       | { status: 'verified', version: string, contract: number, compositionId: string, coreSource: string,
+ *           chronologSource: string, archives: Record<string, { file: string, size: number, sha256: string }>, verification: string },
+ *     artifacts: Record<string, number>,
+ *     benchmarks: { probeCapabilitiesMs?: number | null, probeRuntime?: unknown, probeIpc?: unknown, sourceHandoffMs?: number | null,
+ *       chronologFastLane?: { durationSec: number, passedFiles: number | null } | null, chronologFastLaneBlocked?: string | null,
+ *       bunVersion?: string | null, denoVersion?: string | null },
+ *     gates: ReturnType<typeof collectorGates>, note?: string }} Telemetry
+ */
+
+/** @returns {Promise<Telemetry>} */
 async function collectLocalTelemetry() {
+  /** @type {Telemetry} */
   const telemetry = {
     recordedAt: new Date().toISOString(),
     host: {
@@ -75,7 +93,7 @@ async function collectLocalTelemetry() {
     archives: Object.fromEntries(Object.values(release.components).map(item => [item.role, { file: item.file, size: item.size, sha256: item.sha256 }])),
     verification: 'Manifest/composition identity, clean sources, exact profiles and every selected archive size and SHA-256. No product gate was run.',
   };
-  const bytes = role => release.components[role].size;
+  const bytes = (/** @type {string} */ role) => release.components[role].size;
   telemetry.artifacts = {
     coreSdkBytes: bytes('sdk'),
     runtimeBytes: bytes('runtime'),
@@ -104,7 +122,7 @@ async function collectLocalTelemetry() {
     handoffMs = Math.round((performance.now() - t0) * 100) / 100;
     handoffPass = out.manifest?.fileCount === 2 && out.size === statSync(join(scratch, 'handoff.tgz')).size;
   } catch (error) {
-    telemetry.note = `Runner CLI fixture did not complete: ${String(error?.message ?? error).split('\n')[0]}`;
+    telemetry.note = `Runner CLI fixture did not complete: ${String(error instanceof Error ? error.message : error).split('\n')[0]}`;
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -158,6 +176,7 @@ async function collectLocalTelemetry() {
   return telemetry;
 }
 
+/** @param {Telemetry} telemetry */
 function buildMatrixDocument(telemetry) {
   const platforms = CLOUD_AGENT_PLATFORMS.map(platform => ({
     ...platform,
@@ -177,11 +196,12 @@ function buildMatrixDocument(telemetry) {
   };
 }
 
+/** @param {ReturnType<typeof buildMatrixDocument>} doc */
 function renderMarkdown(doc) {
   const t = doc.localTelemetry;
-  const a = t.artifacts ?? {};
-  const b = t.benchmarks ?? {};
-  const kb = n => (typeof n === 'number' ? `${(n / 1024).toFixed(1)} KB` : 'n/a');
+  const a = t.artifacts;
+  const b = t.benchmarks;
+  const kb = (/** @type {number | undefined} */ n) => (typeof n === 'number' ? `${(n / 1024).toFixed(1)} KB` : 'n/a');
   const lines = [
     '# Tendriller Cross-Platform Qualification Matrix',
     '',

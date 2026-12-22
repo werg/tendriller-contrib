@@ -26,6 +26,7 @@ const preamble = source.slice(0, source.indexOf('\ntest('));
 if (preamble.length === 0 || !/function fixture\(/u.test(preamble)) throw Error(`No fixture() builder found in ${testDir}/release-composition.test.mjs`);
 
 const scratch = mkdtempSync(join(tmpdir(), 'core-release-fixture-'));
+/** @type {(() => void)[]} */
 const cleanups = [];
 try {
   // The builder's relative imports and `import.meta.dirname` are relative to core's test directory.
@@ -34,13 +35,13 @@ try {
     .replace(/from '(\.{1,2}\/[^']+)'/gu, (_, specifier) => `from '${pathToFileURL(resolve(testDir, specifier)).href}'`)
     .replaceAll('import.meta.dirname', JSON.stringify(testDir)) + '\nexport { fixture };\n');
   const { fixture } = await import(pathToFileURL(builder).href);
-  const built = fixture({ after: cleanup => cleanups.push(cleanup) });
+  const built = fixture({ after: (/** @type {() => void} */ cleanup) => cleanups.push(cleanup) });
   const manifest = built.prepare();
   const dist = join(built.root, 'dist'), target = join(here, 'dist');
   const composition = JSON.parse(readFileSync(join(dist, manifest.composition.file), 'utf8'));
   rmSync(target, { recursive: true, force: true });
   mkdirSync(target);
-  for (const name of [manifest.composition.file, 'manifest.json', ...composition.components.map(item => item.file)])
+  for (const name of [manifest.composition.file, 'manifest.json', ...composition.components.map((/** @type {{ file: string }} */ item) => item.file)])
     copyFileSync(join(dist, name), join(target, name));
   console.log(`Wrote ${composition.components.length} archives, manifest.json and ${manifest.composition.file} to ${target}`);
 } finally {

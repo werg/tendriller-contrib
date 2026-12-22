@@ -76,7 +76,7 @@ test('unknown providers, inconsistent units and duplicate meters cannot disappea
 });
 
 test('invalid numbers, fabricated zeros, missing provenance and incomplete workload coverage fail closed', () => {
-  for (const value of [-1, NaN, Infinity, '100', Number.MAX_SAFE_INTEGER + 1]) assert.throws(() => incrementalCharge(value, 0, price));
+  for (const value of [-1, NaN, Infinity, '100', Number.MAX_SAFE_INTEGER + 1]) assert.throws(() => incrementalCharge(/** @type {number} */ (value), 0, price));
   assert.throws(() => incrementalCharge(1, 0, { ...price, unitSize: 0 }));
   assert.throws(() => incrementalCharge(1_000_000, 1_000_000, { ...price, unitSize: Number.MIN_VALUE }), /numeric range/);
   const usage = measuredInput();

@@ -10,8 +10,8 @@ const definitions = [
   [13, 'Explicit kernel fast-test process'], [14, 'Live external cloud-agent surfaces'],
 ];
 
-/** @param {{ sourceHandoffMs?: number, probeCapabilitiesMs?: number, releaseComposition?: { compositionId?: string },
- *     checkpointRecoveryPass?: boolean, chronologFastLane?: { passedFiles?: number, durationSec?: number },
+/** @param {{ sourceHandoffMs?: number | null, probeCapabilitiesMs?: number | null, releaseComposition?: { compositionId?: string },
+ *     checkpointRecoveryPass?: boolean, chronologFastLane?: { passedFiles?: number | null, durationSec?: number } | null,
  *     [unrelated: string]: unknown }} [observations] */
 export function collectorGates(observations = {}) {
   return definitions.map(([id, name]) => {
@@ -19,9 +19,10 @@ export function collectorGates(observations = {}) {
     if (id === 6 && Number.isFinite(observations.sourceHandoffMs) && Number.isFinite(observations.probeCapabilitiesMs)) {
       status = 'measured_local_fixture'; evidence = 'The verified tools archive\'s runner CLI completed a local capability probe and a synthetic source handoff; no live app, public composition or cross-platform qualification implied.';
     }
-    if (id === 9 && /^[a-f0-9]{64}$/u.test(observations.releaseComposition?.compositionId ?? '')) {
+    const compositionId = observations.releaseComposition?.compositionId ?? '';
+    if (id === 9 && /^[a-f0-9]{64}$/u.test(compositionId)) {
       status = 'archive_integrity_verified';
-      evidence = `Manifest, composition ${observations.releaseComposition.compositionId.slice(0, 12)}, clean sources, exact events/SQL profiles and every selected archive size and SHA-256 were verified. The starter, SQL engine and browser were NOT executed.`;
+      evidence = `Manifest, composition ${compositionId.slice(0, 12)}, clean sources, exact events/SQL profiles and every selected archive size and SHA-256 were verified. The starter, SQL engine and browser were NOT executed.`;
     }
     if (id === 11 && typeof observations.checkpointRecoveryPass === 'boolean') {
       status = observations.checkpointRecoveryPass ? 'measured_local_fixture' : 'failed_local_fixture';

@@ -241,6 +241,13 @@ npm run check
 npm run build
 ```
 
+The JavaScript type check runs separately, because it reads the declarations Tendriller's
+packages ship. Point it at a Tendriller checkout after `npm run build && npm run build:tools` there:
+
+```sh
+npm run typecheck -- --tendriller <tendriller-checkout>
+```
+
 The ordinary check is local and content-focused: metadata, reading links, generated
 output, and deterministic snippet checks. It needs no service or
 contrib/core release synchronization. `dist/` contains a content-only site snapshot

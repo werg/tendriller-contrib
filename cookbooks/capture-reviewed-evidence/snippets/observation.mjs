@@ -1,21 +1,42 @@
 // Application-owned request schema. Signals authenticate the sender but do not
 // grant permission to capture. A request only displays a local review card.
+/**
+ * @typedef {import('@tendriller/core/signals').Signals} Signals
+ * @typedef {Pick<import('@chronolog/peer-session').ApplicationContent, 'stage' | 'discard'>} EvidenceContent staged, bounded uploads
+ * @typedef {import('@chronolog/peer-session').ContentUpload} ContentUpload
+ * @typedef {Pick<import('@chronolog/peer-session').ContentReference, keyof import('@chronolog/peer-session').ContentReference>} ContentReference
+ * @typedef {{ applicationId: string, identity: { readonly publicKey: string } }} SessionIdentity
+ * @typedef {{ content: EvidenceContent, signals: Pick<Signals, 'send'> }} ReviewSession
+ * @typedef {Readonly<{ requestId: string, requester: string, recipient: string, question: string, expiresAt: number }>} ObservationRequest
+ * @typedef {Readonly<{ requestId: string, recipient: string, operationId: string, text: string,
+ *     reference: ContentReference | null, observedAt: number | null }>} ObservationResponse
+ */
+/** @type {(value: unknown) => value is string} */
 const id = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value);
 const encoder = new TextEncoder();
 // Includes a 3,904-character ML-DSA-65 recipient plus the bounded question.
 const MAX_REQUEST_BYTES = 8 * 1024;
 // Leave space for the ML-DSA-65 public key and signature in the 16 KiB frame.
 const MAX_RESPONSE_BYTES = 10_000;
+/**
+ * @param {{ authorId?: string, scope?: string, expiresAtMs?: number, payload?: unknown } | null | undefined} event
+ * @param {{ session: SessionIdentity, requester: string, now?: number }} options
+ * @returns {ObservationRequest | null}
+ */
 export function validateObservationRequest(event, { session, requester, now = Date.now() }) {
-  const value = event?.payload;
-  if (event?.authorId !== requester || event.scope !== session.applicationId || !Number.isFinite(event.expiresAtMs) || event.expiresAtMs <= now
+  // The claimed shape of an untrusted payload; every field is checked below.
+  const value = /** @type {{ requestId?: unknown, recipient?: unknown, question?: unknown, expiresAt?: unknown } | null | undefined} */ (event?.payload);
+  if (event?.authorId !== requester || event.scope !== session.applicationId || typeof event.expiresAtMs !== 'number' || !Number.isFinite(event.expiresAtMs) || event.expiresAtMs <= now
     || !value || !id(value.requestId) || value.recipient !== session.identity.publicKey
     || typeof value.question !== 'string' || !value.question.trim() || value.question.length > 1000
-    || !Number.isSafeInteger(value.expiresAt) || value.expiresAt <= now || value.expiresAt > now + 60_000
+    || typeof value.expiresAt !== 'number' || !Number.isSafeInteger(value.expiresAt) || value.expiresAt <= now || value.expiresAt > now + 60_000
     || encoder.encode(JSON.stringify(value)).length > MAX_REQUEST_BYTES) return null;
   return Object.freeze({ requestId: value.requestId, requester, recipient: value.recipient, question: value.question, expiresAt: value.expiresAt });
 }
-/** @param {{ session: any, requester: string, onRequest: (request: any) => void, signal?: AbortSignal, now?: () => number }} options */
+/**
+ * @param {{ session: SessionIdentity & { signals: Pick<Signals, 'subscribe'> }, requester: string,
+ *     onRequest: (request: ObservationRequest) => void, signal?: AbortSignal, now?: () => number }} options
+ */
 export async function observeRequests({ session, requester, onRequest, signal, now = Date.now }) {
   const recent = new Map();
   for await (const event of session.signals.subscribe({ topics: ['evidence/request'], mode: 'all', signal })) {
@@ -29,11 +50,20 @@ export async function observeRequests({ session, requester, onRequest, signal, n
 }
 
 /**
- * @param {{ session: any, request: any, retainEvidence?: any, onStatus?: (state: any) => void, now?: () => number }} options
+ * @param {{ session: ReviewSession, request: Pick<ObservationRequest, 'requestId' | 'requester' | 'expiresAt'>,
+ *     retainEvidence?: (response: ObservationResponse) => unknown,
+ *     onStatus?: (state: { phase: string, operationId: string | null, reference: ContentReference | null, retained: boolean }) => void,
+ *     now?: () => number }} options
  */
 export function createObservationReview({ session, request, retainEvidence, onStatus = () => {}, now = Date.now }) {
-  let candidate = null, candidateAt = null, reference = null, upload = null, owner = null, phase = 'review', operationId = null, dispatched = false, retained = false;
-  const status = value => { phase = value; onStatus({ phase, operationId, reference, retained }); };
+  /** @type {Blob | null} */ let candidate = null;
+  /** @type {number | null} */ let candidateAt = null;
+  /** @type {ContentReference | null} */ let reference = null;
+  /** @type {ContentUpload | null} */ let upload = null;
+  /** @type {AbortController | null} */ let owner = null;
+  /** @type {string | null} */ let operationId = null;
+  let phase = 'review', dispatched = false, retained = false;
+  const status = (/** @type {string} */ value) => { phase = value; onStatus({ phase, operationId, reference, retained }); };
   const editable = () => {
     if (dispatched) throw Error('This exact response was dispatched. Inspect its operation ID before another submission.');
     if (phase === 'discarded') throw Error('This review was discarded.');
@@ -41,6 +71,7 @@ export function createObservationReview({ session, request, retainEvidence, onSt
   const expired = () => { if (request.expiresAt <= now()) throw Error('The observation request expired. Ask for a fresh request.'); };
   return {
     snapshot: () => ({ phase, candidate, reference, operationId, retained }),
+    /** @param {Blob} blob @param {{ observedAt?: number | null }} [options] */
     setCandidate(blob, { observedAt = null } = {}) {
       editable();
       if (observedAt !== null && (!Number.isFinite(observedAt) || observedAt < 0 || observedAt > now() + 1000)) throw Error('Invalid observation time. Imported media may use null.');
@@ -49,13 +80,18 @@ export function createObservationReview({ session, request, retainEvidence, onSt
         || !['image/jpeg', 'image/png', 'image/webp', 'audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav'].includes(blob.type.split(';', 1)[0])) throw Error('Choose a supported image/audio file up to 8 MiB.');
       candidate = blob.slice(0, blob.size, blob.type); candidateAt = observedAt; status('review');
     },
-    /** @returns {Promise<any>} the dispatched response */
+    /**
+     * @param {{ isTrusted: boolean }} event
+     * @param {{ text?: string, keep?: boolean }} [options]
+     * @returns {Promise<ObservationResponse>} the dispatched response
+     */
     async send(event, { text = '', keep = false } = {}) {
       if (event?.isTrusted !== true) throw Error('Send requires a trusted local review action.');
       editable(); expired();
       if (owner) throw Error('A send is already pending.');
       if (typeof text !== 'string' || text.length > 2000 || !text.trim() && !candidate) throw Error('Review a description or evidence first.');
-      if (keep && typeof retainEvidence !== 'function') throw Error('This application has not declared an evidence retention command.');
+      const retain = keep ? retainEvidence : undefined;
+      if (keep && typeof retain !== 'function') throw Error('This application has not declared an evidence retention command.');
       const captured = candidate, reviewedText = text.trim(), current = new AbortController(); owner = current;
       operationId = crypto.randomUUID(); status('preparing');
       try {
@@ -78,11 +114,11 @@ export function createObservationReview({ session, request, retainEvidence, onSt
         // Check the combined encoded size before a retention command can spend
         // authority or a signal can become uncertain. Never truncate review text.
         if (encoder.encode(JSON.stringify(response)).length > MAX_RESPONSE_BYTES) throw Error('Shorten the reviewed description before sending.');
-        if (keep) {
+        if (retain) {
           // The application callback submits its DECLARED command with this
           // stable operationId and frozen original task context. No auto retry.
           dispatched = true; status('retaining');
-          await retainEvidence(response); retained = true;
+          await retain(response); retained = true;
         }
         current.signal.throwIfAborted();
         dispatched = true; status('sending');

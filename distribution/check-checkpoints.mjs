@@ -5,6 +5,7 @@ import {relative, resolve} from 'node:path';
 import {readCookbooks, walk} from './catalog.mjs';
 import {markdownAnchors, upstreamLinkShapeProblem, upstreamLinks} from './upstream-links.mjs';
 const root=resolve(import.meta.dirname,'..');
+/** @type {Record<string, string>} */
 const pins={};
 for(const repo of ['tendriller','chronolog']){
   const pin=readFileSync(resolve(root,`${repo.toUpperCase()}_SOURCE`),'utf8').trim();

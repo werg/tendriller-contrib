@@ -10,7 +10,7 @@ import { walk } from './catalog.mjs';
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const site = join(dist, 'static');
 const manifest = JSON.parse(readFileSync(join(dist, 'manifest.json'), 'utf8'));
-const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const digest = (/** @type {Buffer} */ bytes) => createHash('sha256').update(bytes).digest('hex');
 assert.equal(manifest.format, 'tendriller-cookbook-snapshot');
 assert.equal(manifest.artifacts.length, 1);
 const [artifact] = manifest.artifacts;

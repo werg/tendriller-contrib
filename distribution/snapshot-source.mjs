@@ -9,9 +9,11 @@ export const snapshotContentPaths = Object.freeze(['cookbooks', 'guides', 'templ
 // A requested source label must describe this checkout, never supply identity
 // for bytes that Git cannot identify. Ignored build/dependency outputs are fine;
 // untracked authored files still make a snapshot dirty.
+/** @param {string} root
+ * @param {string} [requested] */
 export function snapshotSource(root, requested) {
   if (requested !== undefined) assert.match(requested, /^[a-f0-9]{40}$/, 'SOURCE_COMMIT must be a full Git commit SHA');
-  const git = args => execFileSync('git', args, {
+  const git = (/** @type {string[]} */ args) => execFileSync('git', args, {
     cwd: root, encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'],
   }).trim();
   let commit, dirty;
@@ -31,6 +33,10 @@ export function snapshotSource(root, requested) {
 
 // Preserve preflight label validation, then observe again after content copying.
 // A clean tree at a different revision cannot identify a mixed copied snapshot.
+/** @param {string} root
+ * @param {{ commit: string | null, dirty: boolean }} initial
+ * @param {string | undefined} requested
+ * @param {string} copiedRoot */
 export function finishSnapshotSource(root, initial, requested, copiedRoot) {
   const final = snapshotSource(root, requested);
   assert.equal(final.commit, initial.commit, 'Source revision changed during snapshot copy');
@@ -41,9 +47,12 @@ export function finishSnapshotSource(root, initial, requested, copiedRoot) {
 // Compare the actual copied bytes with the selected Git tree, even if an edit
 // was restored between the two source observations. No filters may normalize
 // altered bytes into an apparently clean blob.
+/** @param {string} root
+ * @param {string | null} commit
+ * @param {string} copiedRoot */
 function copiedSnapshotMatches(root, commit, copiedRoot) {
   if (!commit) return false;
-  const git = (args, input) => execFileSync('git', args, {
+  const git = (/** @type {string[]} */ args, /** @type {string | undefined} */ input = undefined) => execFileSync('git', args, {
     cwd: root, encoding: 'utf8', input, timeout: 10000, maxBuffer: 16 * 1024 * 1024,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
@@ -54,8 +63,9 @@ function copiedSnapshotMatches(root, commit, copiedRoot) {
       assert(['100644', '100755'].includes(mode), 'Snapshot content must not contain symlinks');
       return [row.slice(tab + 1), oid];
     }));
+  /** @type {string[]} */
   const files = [];
-  const visit = directory => {
+  const visit = (/** @type {string} */ directory) => {
     for (const name of readdirSync(directory).sort()) {
       const path = join(directory, name), stat = lstatSync(path);
       if (stat.isDirectory()) visit(path);

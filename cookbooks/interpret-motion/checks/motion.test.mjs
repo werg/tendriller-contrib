@@ -2,19 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMagnitudeDetector, createMotionController } from '../snippets/motion.mjs';
 import { runtimeFixture, pageFixture, gesture, deferred } from '../../../test/sensor-fixtures.mjs';
-const sample = (detector, value, time) => detector.sample({ x: value, y: 0, z: 0 }, time);
+const sample = (/** @type {ReturnType<typeof createMagnitudeDetector>} */ detector, /** @type {number} */ value, /** @type {number} */ time) => detector.sample({ x: value, y: 0, z: 0 }, time);
 test('magnitude requires low rearm, exact refractory equality and fresh data', () => {
   const detector = createMagnitudeDetector({ high: 10, low: 3, refractoryMs: 600 });
-  assert.equal(sample(detector, 10, 0).detected, true);
-  assert.equal(sample(detector, 20, 700).detected, false);
+  assert.equal(sample(detector, 10, 0)?.detected, true);
+  assert.equal(sample(detector, 20, 700)?.detected, false);
   sample(detector, 1, 800);
-  assert.equal(sample(detector, 10, 900).detected, true);
+  assert.equal(sample(detector, 10, 900)?.detected, true);
   sample(detector, 1, 1000);
-  assert.equal(sample(detector, 10, 1500).detected, true);
+  assert.equal(sample(detector, 10, 1500)?.detected, true);
   assert.equal(sample(detector, 10, 1500), null);
   assert.equal(detector.sample({ x: null, y: 0, z: 0 }, 1600), null);
-  assert.equal(sample(detector, 50, 10000).detected, false);
-  sample(detector, 1, 10001); assert.equal(sample(detector, 10, 10002).detected, true);
+  assert.equal(sample(detector, 50, 10000)?.detected, false);
+  sample(detector, 1, 10001); assert.equal(sample(detector, 10, 10002)?.detected, true);
 });
 test('iOS permission is called in the gesture stack and a late grant cannot attach', async () => {
   const runtime = runtimeFixture(), permission = deferred(), target = new EventTarget(), document = pageFixture();

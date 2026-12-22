@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDiagnosticForwarder, redactDiagnosticText } from '../snippets/page-diagnostics.mjs';
+import { standIn } from '../../../test/sensor-fixtures.mjs';
 
 test('diagnostic forwarder redacts secrets, buffers offline errors, flushes on connect, and enforces rate limits', () => {
+  /** @type {{ topic: string, payload: unknown }[]} */
   const sent = [];
   let peers = 0;
   const session = {
-    signals: { async send(topic, payload) { sent.push({ topic, payload }); } },
+    signals: /** @type {Pick<import('@tendriller/core/signals').Signals, 'send'>} */ (standIn({ async send(/** @type {string} */ topic, /** @type {unknown} */ payload) { sent.push({ topic, payload }); } })),
     get status() { return { connectedPeers: peers }; },
   };
 

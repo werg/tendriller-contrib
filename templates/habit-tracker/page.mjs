@@ -12,11 +12,24 @@ import { definition } from './domain.mjs';
 adoptDesign(document);
 document.getElementById('boot')?.remove();
 
+/** @typedef {{ id: string, name: string }} Habit */
+/** @typedef {{ habit_id: string, day: string }} Checkin */
+
 const STARTERS = ['Walk 30 minutes', 'Read 20 pages', 'Drink 2L water', 'Stretch 10 minutes'];
+/** @type {import('@tendriller/core/browser-owner').BrowserPageSession | null} */
 let session = null;
+/** @type {import('@tendriller/kit/helpers/boot-fetch').PageConfiguration | null} */
 let configuration = null;
+/** @type {Habit[]} */
 let habits = [];
+/** @type {Checkin[]} */
 let checkins = [];
+
+/** The open session. Sheets can be used while it is still opening. */
+function opened() {
+  if (!session) throw Error('Your tracker is still opening');
+  return session;
+}
 
 const shell = mountAppShell(document.body, {
   icon: '🌿',
@@ -58,7 +71,7 @@ const detailSheet = mountSheet({
       type: 'button',
       onclick: async () => {
         if (!(await confirmInPlace(archiveBtn, { message: `Archive “${habit.name}”?`, confirmLabel: 'Archive', cancelLabel: 'Keep' }))) return;
-        await session.command('archive', { id: habit.id });
+        await opened().command('archive', { id: habit.id });
         detailSheet.close();
         toast(`Archived “${habit.name}”`);
         await render();
@@ -76,7 +89,7 @@ const form = el('form', {
     const name = input.value.trim();
     if (!name || !session) return;
     const id = `hab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-    await session.command('addHabit', { id, name });
+    await opened().command('addHabit', { id, name });
     input.setValue('');
     toast(`Added “${name}”`);
     await render();
@@ -119,7 +132,7 @@ function lastSevenDays() {
 
 async function render() {
   if (!session) return;
-  const { value: res } = await session.query('board');
+  const { value: res } = /** @type {{ value: { habits?: Habit[], checkins?: Checkin[] } }} */ (await session.query('board'));
   habits = res.habits ?? [];
   checkins = res.checkins ?? [];
   const doneSet = new Set(checkins.map(c => `${c.habit_id}:${c.day}`));
@@ -150,7 +163,7 @@ async function render() {
           'aria-pressed': String(isDone),
           'aria-label': `${habit.name} on ${d.iso}`,
           onclick: async () => {
-            await session.command('toggle', { habitId: habit.id, day: d.iso, done: !isDone });
+            await opened().command('toggle', { habitId: habit.id, day: d.iso, done: !isDone });
             await render();
           },
         }, isDone ? '✓' : '·'));

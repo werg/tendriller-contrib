@@ -2,17 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { captureScreenFrame, createAudioClip } from '../snippets/capture.mjs';
 import { createObservationReview, validateObservationRequest, observeRequests } from '../snippets/observation.mjs';
-import { runtimeFixture, pageFixture, trackFixture, gesture, deferred, tick } from '../../../test/sensor-fixtures.mjs';
+import { runtimeFixture, pageFixture, trackFixture, gesture, deferred, tick, standIn } from '../../../test/sensor-fixtures.mjs';
 
+/** @param {unknown} track @returns {MediaStream} */
+const streamOf = track => standIn({ getTracks: () => [track] });
+/** @param {{ readyState: string }} track */
 function screenDocument(track) {
   const document = pageFixture();
-  document.createElement = tag => tag === 'video' ? { muted: false, videoWidth: 1920, videoHeight: 1080, play: async () => {}, pause() {} }
-    : { getContext: () => ({ drawImage() {} }), toBlob(callback) { assert.equal(track.readyState, 'ended'); callback(new Blob(['frame'], { type: 'image/jpeg' })); } };
+  document.createElement = (/** @type {string} */ tag) => tag === 'video' ? { muted: false, videoWidth: 1920, videoHeight: 1080, play: async () => {}, pause() {} }
+    : { getContext: () => ({ drawImage() {} }), toBlob(/** @type {BlobCallback} */ callback) { assert.equal(track.readyState, 'ended'); callback(new Blob(['frame'], { type: 'image/jpeg' })); } };
   return document;
 }
 test('screen capture requires a gesture, bounds its frame and stops before encoding/review', async () => {
   const track = trackFixture(), runtime = runtimeFixture(), document = screenDocument(track); let acquisitions = 0;
-  const options = { tendril: runtime, document, mediaDevices: { getDisplayMedia(options) { acquisitions++; assert.equal(options.audio, false); return Promise.resolve({ getTracks: () => [track] }); } } };
+  const options = { tendril: runtime, document, mediaDevices: { getDisplayMedia(/** @type {DisplayMediaStreamOptions} */ options) { acquisitions++; assert.equal(options.audio, false); return Promise.resolve(streamOf(track)); } } };
   await assert.rejects(captureScreenFrame({ isTrusted: false }, options), /trusted/); assert.equal(acquisitions, 0);
   const blob = await captureScreenFrame(gesture, options);
   assert.equal(blob.type, 'image/jpeg'); assert.equal(track.stops, 1); assert.equal(runtime.resources.size, 0);
@@ -22,30 +25,36 @@ test('Stop rejects a pending screen chooser and closes a late stream', async () 
   const pending = captureScreenFrame(gesture, { tendril: runtime, document: screenDocument(track), mediaDevices: { getDisplayMedia: () => grant.promise } });
   assert.deepEqual(runtime.sensors.status().pending, ['screen_capture']);
   runtime.sensors.stopAll(); await assert.rejects(pending, { name: 'AbortError' });
-  grant.resolve({ getTracks: () => [track] }); await tick(); assert.equal(track.stops, 1);
+  grant.resolve(streamOf(track)); await tick(); assert.equal(track.stops, 1);
 });
 class Recorder extends EventTarget {
+  /** @type {Recorder[]} */
   static instances = [];
-  static isTypeSupported = type => type === 'audio/webm';
-  constructor(stream, { mimeType }) { super(); this.mimeType = mimeType + ';codecs=opus'; this.state = 'inactive'; Recorder.instances.push(this); }
-  start(ms) { assert.equal(ms, 250); this.state = 'recording'; }
-  emit(bytes) { const event = /** @type {Event & { data?: Blob }} */ (new Event('dataavailable')); event.data = new Blob([new Uint8Array(bytes)]); this.dispatchEvent(event); }
+  static isTypeSupported = (/** @type {string} */ type) => type === 'audio/webm';
+  /** @param {MediaStream} stream @param {MediaRecorderOptions} options */
+  constructor(stream, { mimeType = '' }) { super(); this.mimeType = mimeType + ';codecs=opus'; this.state = /** @type {RecordingState} */ ('inactive'); Recorder.instances.push(this); }
+  start(/** @type {number} */ ms) { assert.equal(ms, 250); this.state = 'recording'; }
+  emit(/** @type {number} */ bytes) { const event = /** @type {Event & { data?: Blob }} */ (new Event('dataavailable')); event.data = new Blob([new Uint8Array(bytes)]); this.dispatchEvent(event); }
   stop() { if (this.state === 'inactive') return; this.state = 'inactive'; queueMicrotask(() => this.dispatchEvent(new Event('stop'))); }
 }
+function latestRecorder() { const recorder = Recorder.instances.at(-1); assert(recorder, 'No recorder was created.'); return recorder; }
 test('audio auto-finishes at the duration cap, returns reviewed bytes and releases its track', async () => {
-  const runtime = runtimeFixture(), track = trackFixture(); let /** @type {() => void} */ timer, duration;
+  const runtime = runtimeFixture(), track = trackFixture();
+  /** @type {() => void} */
+  let timer = () => { assert.fail('No timer was scheduled.'); };
+  let duration;
   const audio = createAudioClip({ tendril: runtime, document: pageFixture(), Recorder,
-    mediaDevices: { getUserMedia: async () => ({ getTracks: () => [track] }) }, maxDurationMs: 1234,
+    mediaDevices: { getUserMedia: async () => streamOf(track) }, maxDurationMs: 1234,
     schedule(fn, ms) { timer = fn; duration = ms; }, cancel() {} });
-  const pending = audio.start(gesture); await tick(); Recorder.instances.at(-1).emit(10); timer();
+  const pending = audio.start(gesture); await tick(); latestRecorder().emit(10); timer();
   const blob = await pending; assert.equal(duration, 1234); assert.equal(blob.size, 10);
   assert.equal(blob.type, 'audio/webm;codecs=opus'); assert.equal(track.stops, 1); audio.dispose();
 });
 test('audio byte overflow and visibility cancellation never yield a candidate', async () => {
   const runtime = runtimeFixture(), document = pageFixture(), track = trackFixture();
-  const options = { tendril: runtime, document, Recorder, mediaDevices: { getUserMedia: async () => ({ getTracks: () => [track] }) }, maxBytes: 5 };
+  const options = { tendril: runtime, document, Recorder, mediaDevices: { getUserMedia: async () => streamOf(track) }, maxBytes: 5 };
   const audio = createAudioClip(options), pending = audio.start(gesture); await tick();
-  Recorder.instances.at(-1).emit(6); await assert.rejects(pending, /byte budget/); audio.dispose();
+  latestRecorder().emit(6); await assert.rejects(pending, /byte budget/); audio.dispose();
   const second = createAudioClip({ ...options, document: pageFixture() }), cancelled = second.start(gesture); await tick(); runtime.sensors.stopAll();
   await assert.rejects(cancelled, { name: 'AbortError' }); second.dispose();
 });
@@ -53,16 +62,29 @@ test('audio late grant after cancellation is closed without creating a recorder'
   const runtime = runtimeFixture(), grant = deferred(), track = trackFixture(), before = Recorder.instances.length;
   const audio = createAudioClip({ tendril: runtime, document: pageFixture(), Recorder, mediaDevices: { getUserMedia: () => grant.promise } });
   const pending = audio.start(gesture); audio.cancel(); await assert.rejects(pending, { name: 'AbortError' });
-  grant.resolve({ getTracks: () => [track] }); await tick(); assert.equal(track.stops, 1); assert.equal(Recorder.instances.length, before); audio.dispose();
+  grant.resolve(streamOf(track)); await tick(); assert.equal(track.stops, 1); assert.equal(Recorder.instances.length, before); audio.dispose();
 });
 const nativeId = '11'.repeat(1952), pageId = '22'.repeat(1952);
 const request = { requestId: 'ask-1', requester: nativeId, recipient: pageId, question: 'Show the instrument reading.', expiresAt: 20000 };
+/** @typedef {import('../snippets/observation.mjs').ReviewSession} ReviewSession
+ * @typedef {import('@tendriller/core/signals').Signals} Signals
+ * @typedef {import('@chronolog/peer-session').ContentUpload} ContentUpload */
 function sessionFixture() {
-  const writes = [], sends = [], discards = []; let reference = { profile: 'authored-content-v1', applicationId: 'ab'.repeat(32), id: 'cd'.repeat(32), epoch: 0, bytes: 70000, mediaType: 'image/jpeg' };
-  const upload = { async write(index, bytes) { writes.push({ index, size: bytes.length }); }, async commit() { return reference; }, async discard() { discards.push('upload'); } };
+  /** @type {{ index: number, size: number }[]} */
+  const writes = [];
+  /** @type {{ topic: string, payload: unknown }[]} */
+  const sends = [];
+  /** @type {string[]} */
+  const discards = [];
+  let reference = { profile: 'authored-content-v1', applicationId: 'ab'.repeat(32), id: 'cd'.repeat(32), epoch: 0, bytes: 70000, mediaType: 'image/jpeg' };
+  const upload = /** @type {ContentUpload} */ (standIn({ async write(/** @type {number} */ index, /** @type {Uint8Array} */ bytes) { writes.push({ index, size: bytes.length }); }, async commit() { return reference; }, async discard() { discards.push('upload'); } }));
   return { applicationId: 'ab'.repeat(32), identity: { publicKey: pageId }, writes, sends, discards, upload,
-    content: { async stage({ bytes, mediaType }) { reference = { ...reference, bytes, mediaType }; return upload; }, async discard(ref) { discards.push(ref.id); } },
-    signals: { async send(topic, payload) { sends.push({ topic, payload }); } } };
+    content: /** @type {ReviewSession['content']} */ (standIn({ async stage(/** @type {{ bytes: number, mediaType: string }} */ { bytes, mediaType }) { reference = { ...reference, bytes, mediaType }; return upload; }, async discard(/** @type {{ id: string }} */ ref) { discards.push(ref.id); } })),
+    signals: /** @type {Pick<Signals, 'send' | 'subscribe'>} */ (standIn({
+      async send(/** @type {string} */ topic, /** @type {unknown} */ payload) { sends.push({ topic, payload }); },
+      /** @returns {AsyncGenerator<unknown>} */
+      async *subscribe() {},
+    })) };
 }
 test('agent requests are bounded, addressed, expiring, authenticated and only render a card', async () => {
   const session = sessionFixture(), payload = { ...request, requester: undefined }, base = { authorId: nativeId, scope: session.applicationId, expiresAtMs: 20000, payload };
@@ -76,7 +98,7 @@ test('agent requests are bounded, addressed, expiring, authenticated and only re
     { ...base, payload: { ...payload, extra: 'x'.repeat(8192) } }]) {
     assert.equal(validateObservationRequest(event, { session, requester: nativeId, now: 1000 }), null);
   }
-  session.signals.subscribe = async function* () { yield base; yield base; };
+  session.signals.subscribe = () => standIn((async function* () { yield base; yield base; })());
   const cards = []; await observeRequests({ session, requester: nativeId, now: () => 1000, onRequest: card => cards.push(card) });
   assert.equal(cards.length, 1); assert.equal(session.sends.length, 0); assert.equal(session.writes.length, 0);
 });
@@ -88,11 +110,12 @@ test('review sends exact bounded chunks only after trusted Send and preserves sa
   await assert.rejects(review.send({ isTrusted: false }, { text: 'reading' }), /trusted/);
   now = 2000; const response = await review.send(gesture, { text: 'reading' });
   assert.deepEqual(session.writes, [{ index: 0, size: 65536 }, { index: 1, size: 4464 }]);
-  assert.equal(Object.isFrozen(response), true); assert.equal(Object.isFrozen(response.reference), true);
-  assert.throws(() => { response.reference.bytes = 1; }, TypeError);
-  assert.equal(response.reference.profile, 'authored-content-v1');
-  assert.equal(response.reference.applicationId, session.applicationId);
-  assert.equal(response.reference.bytes, 70000);
+  const sentReference = response.reference; assert(sentReference);
+  assert.equal(Object.isFrozen(response), true); assert.equal(Object.isFrozen(sentReference), true);
+  assert.throws(() => Object.assign(sentReference, { bytes: 1 }), TypeError);
+  assert.equal(sentReference.profile, 'authored-content-v1');
+  assert.equal(sentReference.applicationId, session.applicationId);
+  assert.equal(sentReference.bytes, 70000);
   assert.equal(response.observedAt, 1000); assert.equal(response.requestId, 'ask-1'); assert.equal(response.recipient, nativeId);
   assert.equal(session.discards.length, 0); await review.releaseAfterReceipt(); assert.deepEqual(session.discards, ['cd'.repeat(32)]);
 });
@@ -105,7 +128,7 @@ test('discard during an in-flight write never sends and explicitly discards stag
   assert.equal(session.sends.length, 0); assert.deepEqual(session.discards, ['upload']);
 });
 test('retention is an explicit declared callback with stable operation identity; uncertain sends cannot silently duplicate', async () => {
-  const session = sessionFixture(), retained = [], review = createObservationReview({ session, request, now: () => 1000, retainEvidence: async value => retained.push(value) });
+  const session = sessionFixture(), retained = /** @type {{ operationId: string }[]} */ ([]), review = createObservationReview({ session, request, now: () => 1000, retainEvidence: async (/** @type {{ operationId: string }} */ value) => retained.push(value) });
   session.signals.send = async () => { throw Error('lost route'); };
   await assert.rejects(review.send(gesture, { text: 'typed alternative', keep: true }), /lost route/);
   assert.equal(retained.length, 1); assert.equal(retained[0].operationId, review.snapshot().operationId);
@@ -114,7 +137,7 @@ test('retention is an explicit declared callback with stable operation identity;
   await assert.rejects(review.discard(), /dispatched/);
 });
 test('complete signing identities and multibyte descriptions fit together before retention or signal dispatch', async () => {
-  const session = sessionFixture(), retained = [], review = createObservationReview({ session, request, now: () => 1000, retainEvidence: async value => retained.push(value) });
+  const session = sessionFixture(), retained = /** @type {{ operationId: string }[]} */ ([]), review = createObservationReview({ session, request, now: () => 1000, retainEvidence: async (/** @type {{ operationId: string }} */ value) => retained.push(value) });
   review.setCandidate(new Blob(['reviewed image'], { type: 'image/jpeg' }));
   await assert.rejects(review.send(gesture, { text: '漢'.repeat(2000), keep: true }), /Shorten the reviewed description/);
   assert.equal(session.sends.length, 0); assert.equal(retained.length, 0); assert.equal(review.snapshot().retained, false);

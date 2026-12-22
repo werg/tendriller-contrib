@@ -1,16 +1,29 @@
 // Page-owned example: one selected producer reports one active run. These
 // functions use only the public Signals port, with no durable backend or log.
 /**
+ * @typedef {import('@tendriller/core/signals').Signals} Signals
+ * @typedef {{ completed: number, total: number | null, expiresAtMs: number }} Progress
+ * @typedef {{ text: string, expiresAtMs: number }} Preview
+ * @typedef {{ progress: Progress | null, preview: Preview | null, expiresAtMs: number | null }} LiveRunView
+ */
+/**
  * @param {{ runId: string, publisher: string, endpointId?: string, endpointIncarnation?: string }} selection
  */
 export function createLiveRun({ runId, publisher, endpointId, endpointIncarnation }) {
   if (typeof runId !== 'string' || !runId || typeof publisher !== 'string' || !publisher) {
     throw new TypeError('A run and its authorized publisher identity are required');
   }
-  let progress = null, preview = null;
+  /** @type {Progress | null} */ let progress = null;
+  /** @type {Preview | null} */ let preview = null;
   return {
+    /**
+     * @param {{ authorId?: string, topic?: string, expiresAtMs: number, payload?: unknown,
+     *     stream?: import('@tendriller/core/signals').SignalStream }} event
+     * @param {number} now
+     */
     update(event, now) {
-      const payload = event.payload;
+      // The claimed shape of an untrusted payload; every field is checked below.
+      const payload = /** @type {{ runId?: unknown, completed: number, total: number | null, text?: unknown } | null | undefined} */ (event.payload);
       if (event.authorId !== publisher || event.stream?.streamId !== runId ||
           endpointId !== undefined && event.stream.endpointId !== endpointId ||
           endpointIncarnation !== undefined && event.stream.endpointIncarnation !== endpointIncarnation ||
@@ -25,9 +38,10 @@ export function createLiveRun({ runId, publisher, endpointId, endpointIncarnatio
         preview = { text: payload.text, expiresAtMs: event.expiresAtMs };
       }
     },
+    /** @param {number} now @returns {LiveRunView} */
     snapshot(now) {
-      if (progress?.expiresAtMs <= now) progress = null;
-      if (preview?.expiresAtMs <= now) preview = null;
+      if (progress && progress.expiresAtMs <= now) progress = null;
+      if (preview && preview.expiresAtMs <= now) preview = null;
       return { progress: progress && { ...progress }, preview: preview && { ...preview },
         expiresAtMs: progress || preview ? Math.min(progress?.expiresAtMs ?? Infinity, preview?.expiresAtMs ?? Infinity) : null };
     },
@@ -36,15 +50,16 @@ export function createLiveRun({ runId, publisher, endpointId, endpointIncarnatio
 }
 
 /**
- * @param {any} signals
+ * @param {Pick<Signals, 'subscribe'>} signals
  * @param {{ runId: string, publisher: string, endpointId?: string, endpointIncarnation?: string,
- *     onChange: (value: any) => void, signal?: AbortSignal, now?: () => number,
- *     schedule?: (run: () => void, ms: number) => any, cancel?: (timer: any) => void }} options
+ *     onChange: (value: LiveRunView) => void, signal?: AbortSignal, now?: () => number,
+ *     schedule?: (run: () => void, ms: number) => unknown, cancel?: (timer: unknown) => void }} options
  */
 export async function observeLiveRun(signals, { onChange, signal, now = Date.now,
-  schedule = setTimeout, cancel = clearTimeout, ...selection }) {
+  schedule = setTimeout, cancel = /** @type {(timer: unknown) => void} */ (clearTimeout), ...selection }) {
   const run = createLiveRun(selection);
-  let timer, stopped = false;
+  /** @type {unknown} */ let timer;
+  let stopped = false;
   const paint = () => {
     cancel(timer);
     if (stopped || signal?.aborted) return;
@@ -70,7 +85,7 @@ export async function observeLiveRun(signals, { onChange, signal, now = Date.now
 }
 
 /** Harmless attention suggestions: the receiving device retains follow control.
- * @param {any} signals
+ * @param {Pick<Signals, 'subscribe'>} signals
  * @param {{ runId: string, publisher: string, allowedTargets: Set<string>, following: () => boolean,
  *     highlight: (targetId: string) => unknown, signal?: AbortSignal }} options
  */
@@ -78,7 +93,7 @@ export async function observeAttention(signals, { runId, publisher, allowedTarge
   for await (const event of signals.subscribe({ topics: ['attention'], mode: 'all',
     streams: [{ authorId: publisher, streamId: runId }], signal })) {
     if (signal?.aborted) break;
-    const payload = event.payload;
+    const payload = /** @type {{ runId?: unknown, targetId?: unknown } | null | undefined} */ (event.payload);
     if (event.authorId === publisher && event.stream?.streamId === runId && payload?.runId === runId &&
         typeof payload.targetId === 'string' && allowedTargets.has(payload.targetId) && following()) {
       highlight(payload.targetId);

@@ -21,13 +21,22 @@ import {
   emptyState, identityChip, setIdentityResolver, toast, confirmInPlace, whatsThis, badge, chip, el, icon, renderValue,
 } from '@tendriller/kit/ui/design';
 
+/** @typedef {import('./domain.mjs').Bin} Bin */
+/** @typedef {import('./domain.mjs').Inventory} Inventory */
+/** @typedef {import('@tendriller/core/browser-owner').BrowserPageSession} Session */
+/** @typedef {import('@tendriller/kit/helpers/submission-state').SubmissionSnapshot} SubmissionSnapshot */
+/** @typedef {{ id?: string, units?: number, from?: string, to?: string, label?: string, [field: string]: unknown }} CommandInput */
+/** @typedef {{ operationId: string, command: string, input: CommandInput | null, authorTimestampMs?: string }} Intent */
+/** What `render` shows: a live snapshot, or the persisted one. @typedef {{ revision?: { digest?: string }, value: Inventory, stale?: boolean }} Shown */
+
 // A shared stock list: bins with counts, moves between them, and a short history of moves. Every bin opens on its
 // own page (#/bins/<id>); a move opens at #/move/<from>. Counts are guarded: a change says what it expected, so
 // two people editing at once can't silently overwrite each other. Advanced tools live under ⋯ → Developer tools.
-const $ = id => pageElement(id);
+const $ = (/** @type {string} */ selector) => pageElement(selector);
 adoptDesign(document);
 const diagnostics = mountDiagnosticsPanel($('#diagnostics-slot') ?? document.body, { appName: 'Shared inventory' });
-let telemetry, unregisterFlush;
+/** @type {ReturnType<typeof mountDevTelemetry> | undefined} */ let telemetry;
+/** @type {(() => void) | undefined} */ let unregisterFlush;
 const configuration = await loadPublicConfiguration({ url: new URL('./configuration.json', import.meta.url) });
 // Removed from this device while the configuration loaded: start nothing more.
 await untilLocalOpen();
@@ -36,16 +45,34 @@ const profileId = browserProfileId(configuration.applicationId);
 const { storage, viewId } = openPageStorage({ profileId });
 const local = createViewStore({ storage, applicationId: configuration.applicationId, profileId, viewId });
 const viewKey = liveViewKey('inventory');
-const read = (key, fallback) => { try { return local.readDraft(key) ?? fallback; } catch { return fallback; } };
-const save = (key, value) => { try { local.writeDraft(value, key); } catch { toast('Couldn’t keep your draft on this device. Finish this change before leaving.', { tone: 'danger' }); } };
+/** @template T @param {string} key @param {T} fallback @returns {T} */
+const read = (key, fallback) => { try { return /** @type {T | null} */ (local.readDraft(key)) ?? fallback; } catch { return fallback; } };
+const save = (/** @type {string} */ key, /** @type {unknown} */ value) => { try { local.writeDraft(value, key); } catch { toast('Couldn’t keep your draft on this device. Finish this change before leaving.', { tone: 'danger' }); } };
+/** @type {Record<string, Intent>} */
 const intents = read('intents', {});
+/** @type {Record<string, { kind: string, text: string }>} */
 const attention = read('attention', {});
-let session, attachment, live, reads, devices, pageForks, stopAdmission, snapshot = null, stale = false;
-let operationView, observedOperationId, syncStatus = null, lastStatus = null, admissionState = null, me = null, openError = null, retryNotice = '';
+/** @type {Session | undefined} */ let session;
+/** @type {import('@tendriller/core/browser-owner').BrowserOwnerAttachment | undefined} */ let attachment;
+/** @type {import('@chronolog/peer-session/browser').LiveView<Inventory> | undefined} */ let live;
+/** @type {ReturnType<typeof currentSnapshotReads<import('@chronolog/peer-session').LogReadView, Session['status']>> | undefined} */ let reads;
+/** @type {ReturnType<typeof mountDevices> | undefined} */ let devices;
+/** @type {ReturnType<typeof mountPageForks> | undefined} */ let pageForks;
+/** @type {(() => void) | undefined} */ let stopAdmission;
+/** @type {Shown | null} */ let snapshot = null;
+let stale = false;
+/** @type {ReturnType<typeof createOperationView> | undefined} */ let operationView;
+/** @type {string | undefined} */ let observedOperationId;
+/** @type {Session['status'] | null} */ let syncStatus = null;
+/** @type {Session['status'] | null} */ let lastStatus = null;
+/** @type {import('@tendriller/core/log-admission').AdmissionState | null} */ let admissionState = null;
+/** @type {string | null} */ let me = null;
+/** @type {string | null} */ let openError = null;
+let retryNotice = '';
 const MAX_INTENTS = 50;
 
 // ───────────────────────────────────────── words
-const describe = intent => {
+const describe = (/** @type {Intent | undefined} */ intent) => {
   const i = intent?.input ?? {};
   switch (intent?.command) {
     case 'addBin': return `Add “${i.id}” with ${i.units} ${plural(i.units)}`;
@@ -59,15 +86,17 @@ const describe = intent => {
     default: return 'A change';
   }
 };
-const plural = n => (Number(n) === 1 ? 'unit' : 'units');
-const rejection = code => ({
+const plural = (/** @type {unknown} */ n) => (Number(n) === 1 ? 'unit' : 'units');
+const rejection = (/** @type {string | null | undefined} */ code) => /** @type {Record<string, string>} */ ({
   balance_changed: 'The counts changed before this landed (balance_changed). Check the numbers and try again.',
   missing_bin: 'That bin doesn’t exist any more (missing_bin).', bin_exists: 'A bin with that name already exists (bin_exists).',
   STALE: 'Someone else’s change landed first (STALE).',
-})[code] ?? `It didn’t go through${code ? ` (${code})` : ''}. Nothing was lost.`;
-const binName = bin => (bin.label ? bin.label : bin.id);
+})[code ?? ''] ?? `It didn’t go through${code ? ` (${code})` : ''}. Nothing was lost.`;
+/** What an error says, whatever was thrown. */
+const reason = (/** @type {unknown} */ error) => /** @type {{ message?: string }} */ (error).message ?? String(error);
+const binName = (/** @type {Bin} */ bin) => (bin.label ? bin.label : bin.id);
 const stock = () => snapshot?.value.stock ?? [];
-const findBin = id => stock().find(row => row.id === id) ?? null;
+const findBin = (/** @type {string} */ id) => stock().find(row => row.id === id) ?? null;
 
 // ───────────────────────────────────────── shell
 $('#boot')?.remove();
@@ -87,7 +116,7 @@ const shell = mountAppShell(document.body, {
     { label: 'Diagnostics', hint: 'For when something feels off', icon: 'pulse', run: () => system.open('diagnostics') },
   ],
 });
-shell.header.querySelector('.ds-apptitle p').id = 'summary';
+pageElement('.ds-apptitle p', { root: shell.header }).id = 'summary';
 const layout = el('div.inv-layout'), main = el('div.inv-main'), side = el('div.inv-side');
 layout.append(main, side); shell.main.append(layout);
 
@@ -105,15 +134,16 @@ const nameInput = mountSmartInput(binNameBox, { id: 'bin-id', label: 'New bin', 
   onSubmit: () => quick.requestSubmit() });
 const binName$ = nameInput.input;
 const unitsInput = el('input.ds-input', { id: 'bin-units', type: 'number', inputmode: 'numeric', min: 0, max: 1000000, defaultValue: '0', 'aria-label': 'Starting count' });
-const stepper = (input, label) => el('div.stepper',
+const stepper = (/** @type {HTMLInputElement} */ input, /** @type {string} */ label) => el('div.stepper',
   el('button.ds-btn.secondary.round.sm', { type: 'button', 'aria-label': `Fewer ${label}`, onclick: () => bump(input, -1) }, '−'), input,
   el('button.ds-btn.secondary.round.sm', { type: 'button', 'aria-label': `More ${label}`, onclick: () => bump(input, 1) }, icon('plus')));
-const bump = (input, d) => { input.value = String(Math.max(Number(input.min || 0), (Number(input.value) || 0) + d)); input.dispatchEvent(new Event('input', { bubbles: true })); };
+const bump = (/** @type {HTMLInputElement} */ input, /** @type {number} */ d) => { input.value = String(Math.max(Number(input.min || 0), (Number(input.value) || 0) + d)); input.dispatchEvent(new Event('input', { bubbles: true })); };
 const labelInput = el('input.ds-input', { id: 'bin-label', maxlength: 200, placeholder: 'Optional label, e.g. “Winter tyres”' });
 const labelBox = el('div.ds-field.label-field', { id: 'label-editor', hidden: true }, el('label', { for: 'bin-label' }, 'Label'), labelInput);
 const addSubmit = el('button.ds-btn.add', { type: 'submit', name: 'action', value: 'add', 'data-write': '', disabled: true }, icon('plus'), 'Add bin');
 quick.append(binNameBox, el('div.ds-field', el('label', { for: 'bin-units' }, 'Count'), stepper(unitsInput, 'units')), addSubmit, labelBox);
-const slugOf = name => name.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '').slice(0, 128);
+const slugOf = (/** @type {string} */ name) => name.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '').slice(0, 128);
+/** @type {{ id?: string, units?: string, label?: string }} */
 const quickDraft = read('quick', {});
 binName$.value = quickDraft.id ?? ''; unitsInput.value = quickDraft.units ?? '0'; labelInput.value = quickDraft.label ?? '';
 for (const input of [binName$, unitsInput, labelInput]) input.addEventListener('input', () => save('quick', { id: binName$.value, units: unitsInput.value, label: labelInput.value }));
@@ -141,7 +171,7 @@ const outbox = el('section.outbox.ds-card', { id: 'outbox', hidden: true, 'aria-
 const collection = mountCollection(main, {
   items: null, label: 'Bins', noun: ['bin', 'bins'],
   search: { placeholder: 'Find a bin' },
-  href: row => bin.href(row.id),
+  href: (/** @type {Bin} */ row) => bin.href(row.id),
   toCard: row => ({ icon: row.units === 0 ? '🪫' : '📦', title: binName(row), subtitle: `${row.units.toLocaleString()} ${plural(row.units)}${row.label ? ` · ${row.id}` : ''}`,
     badge: row.units === 0 ? { text: 'Empty', tone: 'warn' } : row.units <= 2 ? { text: 'Running low', tone: 'info' } : null }),
   filters: [{ id: 'all', label: 'All' }, { id: 'stocked', label: 'In stock', test: row => row.units > 0 }, { id: 'empty', label: 'Empty', test: row => row.units === 0 }],
@@ -163,9 +193,9 @@ side.append(el('section.ds-card.card-pad', el('h2', icon('send'), 'Recent moves'
 // ───────────────────────────────────────── a bin, opened
 const bin = mountSheet({
   path: '/bins',
-  title: id => (findBin(id) ? binName(findBin(id)) : 'Bin'),
+  title: id => { const row = findBin(id); return row ? binName(row) : 'Bin'; },
   render(id, body, sheet) {
-    let editing = null;
+    /** @type {string | null} */ let editing = null;
     const paint = () => {
       const row = findBin(id);
       body.replaceChildren(); sheet.footer.replaceChildren();
@@ -215,7 +245,7 @@ const bin = mountSheet({
     return { update: paint };
   },
 });
-const moveItem = t => el('li', el('a', { href: bin.href(t.from) }, el('span.qty', `${t.units}`), el('span.route', `${t.from} → ${t.to}`), el('span.sub', `${t.units} ${plural(t.units)} moved`)));
+const moveItem = (/** @type {import('./domain.mjs').Move} */ t) => el('li', el('a', { href: bin.href(t.from) }, el('span.qty', `${t.units}`), el('span.route', `${t.from} → ${t.to}`), el('span.sub', `${t.units} ${plural(t.units)} moved`)));
 
 // ───────────────────────────────────────── move units
 const move = mountSheet({
@@ -224,6 +254,7 @@ const move = mountSheet({
   render(id, body, sheet) {
     sheet.setSubtitle('Counts are checked when the move lands, so nothing is double-counted.');
     const names = () => stock().map(row => ({ value: row.id, label: `${binName(row)} · ${row.units} ${plural(row.units)}` }));
+    /** @type {{ from?: string, to?: string, units?: string }} */
     const moveDraft = read('move', {});
     const form = el('form', { id: 'transfer', novalidate: true });
     const fromBox = el('div.ds-field'), toBox = el('div.ds-field');
@@ -240,11 +271,12 @@ const move = mountSheet({
     form.append(fromBox, toBox, el('div.ds-field', el('label', { for: 'units' }, 'How many'), el('div.row', stepper(units, 'units'), all)), preview, el('div.row', submit, review));
     body.append(form);
     function remember() { save('move', { from: from.input.value, to: to.input.value, units: units.value }); }
-    let reviewed = null;
+    /** @type {{ from: string, to: string, expectedSource: number, expectedDestination: number } | null} */ let reviewed = null;
     function paintPreview(fresh = false) {
       const src = findBin(from.input.value), dst = findBin(to.input.value), n = Number(units.value) || 0;
       if (fresh || !reviewed || reviewed.from !== src?.id || reviewed.to !== dst?.id) reviewed = src && dst ? { from: src.id, to: dst.id, expectedSource: src.units, expectedDestination: dst.units } : null;
-      submit.lastChild.textContent = n > 0 ? `Move ${n} ${plural(n)}` : 'Move';
+      // The button's last child is its text.
+      /** @type {ChildNode} */ (submit.lastChild).textContent = n > 0 ? `Move ${n} ${plural(n)}` : 'Move';
       if (!src || !dst) { preview.replaceChildren(el('small', { style: 'grid-column:1/-1' }, 'Pick two bins to see what changes.')); return; }
       if (src.id === dst.id) { preview.replaceChildren(el('small', { style: 'grid-column:1/-1' }, 'Pick two different bins.')); return; }
       const short = n > src.units;
@@ -260,6 +292,7 @@ const move = mountSheet({
       if (!src || !dst || src.id === dst.id) { toast('Pick two different bins from the list.', { tone: 'danger' }); return; }
       if (!Number.isSafeInteger(n) || n <= 0) { toast('Move at least one unit.', { tone: 'danger' }); units.focus(); return; }
       paintPreview();
+      if (!reviewed) return;
       const ok = await command('transfer', { transferId: crypto.randomUUID(), from: src.id, to: dst.id, units: n, expectedSource: reviewed.expectedSource, expectedDestination: reviewed.expectedDestination });
       if (ok) { save('move', {}); move.close(); toast(`Moved ${n} ${plural(n)}: ${binName(src)} → ${binName(dst)}`); }
       // Not saved: the exact move waits under Needs attention, so the sheet steps aside.
@@ -270,6 +303,7 @@ const move = mountSheet({
 });
 
 // ───────────────────────────────────────── system sheets (parked parts)
+/** @type {Record<string, [title: string, subtitle: string, selector: string]>} */
 const SYSTEM = {
   devices: ['Devices & access', 'Who can open this inventory, and on which devices.', '#devices'],
   forks: ['Versions & forks', 'Try changes on a copy, then bring them back.', '#forks'],
@@ -292,15 +326,18 @@ const system = mountSheet({
     return () => $('#parking')?.append(node);
   },
 });
+// Both fields are inputs in index.html.
+const opIdInput = /** @type {HTMLInputElement} */ ($('#op-id')), granteeInput = /** @type {HTMLInputElement} */ ($('#sql-grantee'));
 function renderGranteePicks() {
   const picks = (admissionState?.members ?? []).filter(m => m.publicKey && m.publicKey !== me);
   $('#grantee-picks')?.replaceChildren(...picks.map(m => chip(m.label && !/^browser device$/i.test(m.label) ? m.label : `${m.subject === 'agent' ? 'Agent' : 'Device'} ${m.publicKey.slice(0, 6)}`,
-    { icon: m.subject === 'agent' ? 'sparkle' : 'user', onClick: () => { $('#sql-grantee').value = m.publicKey; } })));
+    { icon: m.subject === 'agent' ? 'sparkle' : 'user', onClick: () => { granteeInput.value = m.publicKey; } })));
 }
 
 // ───────────────────────────────────────── rendering
 // The latest submission state (set synchronously by createSubmissionState before `submission` exists).
-let submissionState = null;
+/** @type {SubmissionSnapshot | null} */ let submissionState = null;
+/** @returns {Partial<SubmissionSnapshot>} */
 const sub = () => submissionState ?? {};
 const submission = createSubmissionState(state => {
   submissionState = state;
@@ -309,8 +346,9 @@ const submission = createSubmissionState(state => {
   $('#submission-status').textContent = state.message;
   renderConnection(); renderOutbox();
 });
-submission.update({ selected: $('#op-id').value = read('selected-operation', ''), pending: intents[$('#op-id').value] ?? null });
+submission.update({ selected: opIdInput.value = read('selected-operation', ''), pending: intents[opIdInput.value] ?? null });
 
+/** @param {Shown} value */
 function render(value) {
   snapshot = value; stale = value.stale === true; if (!stale) viewError.hidden = true;
   const v = value.value;
@@ -368,21 +406,24 @@ function renderOutbox() {
   outboxList.replaceChildren(...entries.map(([id, a]) => {
     const intent = intents[id];
     const retry = el('button.ds-btn.sm', { type: 'button', dataset: { retry: id }, disabled: !sub().canSubmit, onclick: () => void command(intent.command, intent.input, intent) }, icon('refresh'), 'Try again');
-    const fix = intent.command === 'transfer' ? el('button.ds-btn.secondary.sm', { type: 'button', onclick: () => { save('move', { from: intent.input.from, to: intent.input.to, units: String(intent.input.units) }); forget(id); move.open(intent.input.from); } }, icon('edit'), 'Review') : null;
+    const fix = intent.command === 'transfer' ? el('button.ds-btn.secondary.sm', { type: 'button', onclick: () => { const input = intent.input ?? {}; save('move', { from: input.from, to: input.to, units: String(input.units) }); forget(id); move.open(String(input.from)); } }, icon('edit'), 'Review') : null;
     const dismiss = el('button.ds-btn.ghost.sm', { type: 'button', dataset: { dismiss: id }, 'aria-label': 'Dismiss', onclick: () => forget(id) }, icon('close'));
     return el('li', { dataset: { operationId: id, state: a.kind } }, el('span.what', describe(intent)), el('span.why', a.text), el('span.acts', a.kind === 'unsent' ? retry : fix ?? retry, dismiss));
   }));
   outbox.hidden = !entries.length;
 }
+/** @param {string} id @param {string} kind @param {string} text */
 function flag(id, kind, text) { attention[id] = { kind, text }; save('attention', attention); renderOutbox(); }
+/** @param {string} id */
 function forget(id) { delete attention[id]; save('attention', attention); renderOutbox(); }
 
 // ───────────────────────────────────────── commands
+/** @param {import('@chronolog/peer-session').LogOperationInspection} inspection */
 function show(inspection) {
   submission.update({ observed: inspection });
   const exact = `Operation ${inspection.operationId}\nOp ID ${inspection.opId ?? ''}\nStored locally: ${inspection.stored}\nMaterialized locally: ${inspection.materialized ? inspection.materialized.outcome + (inspection.materialized.rejectionCode ? ` (${inspection.materialized.rejectionCode})` : '') + ' — revisable' : inspection.excluded ? 'not executed — excluded by verified author-time evidence' : 'pending'}\nFinalized: ${inspection.finalized}\nExcluded: ${inspection.excluded}\n${inspection.pending ? `Waiting for ${inspection.pending}` : ''}`;
   const m = inspection.materialized;
-  const step = (state, title, note) => el('li', { dataset: { state } }, el('span.mark', state === 'done' ? '✓' : state === 'bad' ? '✕' : '…'), el('span', el('b', title), note ? el('small', note) : null));
+  const step = (/** @type {string} */ state, /** @type {string} */ title, /** @type {string | null} */ note) => el('li', { dataset: { state } }, el('span.mark', state === 'done' ? '✓' : state === 'bad' ? '✕' : '…'), el('span', el('b', title), note ? el('small', note) : null));
   $('#result').replaceChildren(el('ol.op-steps', { 'aria-label': 'Where this change is' },
     step(inspection.stored ? 'done' : 'wait', inspection.stored ? 'Saved on this device' : 'Not saved here yet', inspection.stored ? 'It survives reloads and going offline.' : null),
     step(m ? (m.outcome === 'accepted' ? 'done' : 'bad') : inspection.excluded ? 'bad' : 'wait',
@@ -399,21 +440,22 @@ function show(inspection) {
 }
 function stopOperationObservation() { operationView?.close(); operationView = undefined; observedOperationId = undefined; }
 function observeSelectedOperation() {
-  const id = $('#op-id').value;
+  const id = opIdInput.value;
   if (operationView && observedOperationId === id) return operationView;
   stopOperationObservation(); if (!session || !id) return;
   observedOperationId = id;
   operationView = createOperationView(session, { operationId: id,
     onChange({ inspection }) {
-      if (id !== $('#op-id').value) return;
+      if (id !== opIdInput.value) return;
       if (inspection) show(inspection);
       else { submission.update({ observed: null }); $('#result').textContent = 'No change with this ID is stored on this device. If it was yours and the reply was lost, send it again from Needs attention.'; }
-    }, onError(error) { if (id === $('#op-id').value) report(error); } });
+    }, onError(error) { if (id === opIdInput.value) report(error); } });
   return operationView;
 }
 async function inspect() { await observeSelectedOperation()?.refresh(); }
-const report = error => { $('#result').textContent = error.message ?? String(error); };
-let lastFailure = null;
+const report = (/** @type {unknown} */ error) => { $('#result').textContent = reason(error); };
+/** @type {'rejected' | 'unsent' | null} */ let lastFailure = null;
+/** @param {string} name @param {CommandInput | null} input @param {Intent} [intent] */
 async function command(name, input, intent = undefined) {
   lastFailure = null;
   if (!session) { toast('Your inventory is still opening. Try again in a moment.'); return false; }
@@ -427,46 +469,51 @@ async function command(name, input, intent = undefined) {
       for (const old of Object.keys(intents).slice(0, -MAX_INTENTS)) if (!attention[old]) delete intents[old];
       save('intents', intents);
     }
-    $('#op-id').value = intent.operationId; save('selected-operation', intent.operationId); submission.update({ selected: intent.operationId, pending: intent, observed: null });
+    opIdInput.value = intent.operationId; save('selected-operation', intent.operationId); submission.update({ selected: intent.operationId, pending: intent, observed: null });
     const retained = await session.operations.get(intent.operationId);
     const operation = retained ? await session.operations.retry(intent.operationId) : await session.command(intent.command, intent.input, { operationId: intent.operationId, ...(intent.authorTimestampMs ? { authorTimestampMs: BigInt(intent.authorTimestampMs) } : {}) });
     diagnostics.update({ lastStoredOperationId: intent.operationId });
-    const inspection = await operation.inspect();
+    // `retry` answers null only for an ID that `get` just did not find.
+    const inspection = await /** @type {NonNullable<typeof operation>} */ (operation).inspect();
     show(inspection); observeSelectedOperation();
     if (inspection.materialized?.outcome === 'rejected') { lastFailure = 'rejected'; toast(rejection(inspection.materialized.rejectionCode), { tone: 'danger' }); return false; }
     forget(intent.operationId);
     return true;
   } catch (error) {
-    $('#result').textContent = submission.failure(error, intent);
+    $('#result').textContent = submission.failure(/** @type {Error} */ (error), intent);
     lastFailure = 'unsent';
-    if (intent) flag(intent.operationId, 'unsent', `Not saved yet: ${error.message ?? error}. Your change is kept here.`);
+    if (intent) flag(intent.operationId, 'unsent', `Not saved yet: ${reason(error)}. Your change is kept here.`);
     return false;
   } finally { done(); }
 }
 // A delete is destructive: dry-run it against the current local state first (`session.simulate` signs, stores and
 // sends nothing). A refused dry run is explained and nothing is authored; an accepted one is only a local preview,
 // so the signed delete keeps its own author-time precondition.
+/** @param {'deleteBin'} name @param {CommandInput} input */
 async function dryRunThen(name, input) {
   if (typeof session?.simulate === 'function') {
     const preview = await session.simulate({ updates: [applicationCommand(definition.commands[name], input)] });
-    if (!preview.ok) { toast(`${rejection(preview.rejectionCode)} Nothing was changed.`, { tone: 'danger' }); $('#result').textContent = `Dry run rejected (${preview.rejectionCode}${preview.rejectionDetail ? `: ${preview.rejectionDetail}` : ''}). Nothing was signed.`; return false; }
+    const refused = preview.outcomes.find(part => part.outcome === 'rejected');
+    // `reason` is the rejection code, possibly followed by ': detail'.
+    if (refused) { toast(`${rejection(refused.reason?.split(':')[0])} Nothing was changed.`, { tone: 'danger' }); $('#result').textContent = `Dry run rejected (${refused.reason}). Nothing was signed.`; return false; }
   }
   return command(name, input);
 }
 let panelRefreshToken = 0;
 async function refreshReviewPanels() {
-  if (!session) return;
+  const open = session;
+  if (!open) return;
   const token = ++panelRefreshToken;
   try {
-    const [proposals, conflicts] = await Promise.all([listPendingProposals(session, 'proposals').catch(() => []), listUnresolvedConflicts(session, 'inventory').catch(() => [])]);
+    const [proposals, conflicts] = await Promise.all([listPendingProposals(open, 'proposals').catch(() => []), listUnresolvedConflicts(open, 'inventory').catch(() => [])]);
     if (token !== panelRefreshToken) return;
-    $('#proposals-list').replaceChildren(...proposals.map(item => renderProposalCard(session, item, { workflowTopic: 'proposals', onResolved: () => { void live?.refresh(); void refreshReviewPanels(); } })));
-    $('#conflicts-list').replaceChildren(...conflicts.map(entry => {
+    $('#proposals-list').replaceChildren(...proposals.map(item => renderProposalCard(open, /** @type {Parameters<typeof renderProposalCard>[1]} */ (item), { workflowTopic: 'proposals', onResolved: () => { void live?.refresh(); void refreshReviewPanels(); } })));
+    $('#conflicts-list').replaceChildren(.../** @type {{ opId: string, code?: string }[]} */ (conflicts).map(entry => {
       const dismiss = el('button.ds-btn.secondary.sm', { type: 'button' }, 'Dismiss');
       dismiss.addEventListener('click', async () => {
         dismiss.disabled = true;
-        try { const result = await resolveConflictEntry(session, { sqlTopic: 'inventory', opId: entry.opId, resolution: 'dismissed' }); if (!result.ok) throw Error(result.reason ?? 'The dismissal was refused'); await refreshReviewPanels(); }
-        catch (error) { toast(error.message ?? String(error), { tone: 'danger' }); dismiss.disabled = false; }
+        try { const result = await resolveConflictEntry(open, { sqlTopic: 'inventory', opId: entry.opId, resolution: 'dismissed' }); if (!result.ok) throw Error(result.reason ?? 'The dismissal was refused'); await refreshReviewPanels(); }
+        catch (error) { toast(reason(error), { tone: 'danger' }); dismiss.disabled = false; }
       });
       return el('div.banner', icon('alert'), el('p', `Two edits crossed: ${entry.code || 'changed at the same time'}.`), dismiss);
     }));
@@ -475,31 +522,33 @@ async function refreshReviewPanels() {
     $('#proposals-status').hidden = !proposals.length && !conflicts.length;
     if (!proposals.length && !conflicts.length) $('#proposals-list').replaceChildren(emptyState({ icon: 'inbox', title: 'Nothing waiting for review',
       body: 'When your agent suggests changes (say, recounting a shelf), they wait here for your OK before anything changes. Edits that crossed show up here too.' }));
-    await mountPageRecovery($('#recovery-mount'), (name, ...args) => session.extensions.call(name, args), { onRecovered: () => void live?.refresh() }).catch(() => {});
+    await mountPageRecovery($('#recovery-mount'), (name, ...args) => open.extensions.call(name, args), { onRecovered: () => void live?.refresh() }).catch(() => {});
   } catch { /* optional panels may not be materialized yet */ }
 }
 async function saveOffline() {
   try { const value = await window.tendril.publication.saveOffline(); toast('Ready offline: this inventory now opens without a connection.'); $('#offline-status') && ($('#offline-status').textContent = `Offline ready: publication ${value.id}.`); }
-  catch (error) { toast(`Couldn’t save for offline use. ${error.message}`, { tone: 'danger' }); }
+  catch (error) { toast(`Couldn’t save for offline use. ${/** @type {Error} */ (error).message}`, { tone: 'danger' }); }
 }
 $('#inspect').addEventListener('click', () => void inspect().catch(report));
 $('#retry').addEventListener('click', () => void (async () => {
-  const id = $('#op-id').value, intent = intents[id];
+  const id = opIdInput.value, intent = intents[id];
   if (intent) return command(intent.command, intent.input, intent);
-  const operation = await session.operations.retry(id); diagnostics.update({ lastStoredOperationId: operation.operationId }); show(await operation.inspect()); observeSelectedOperation();
+  const operation = await session?.operations.retry(id);
+  if (!operation) throw Error('No change with this ID is stored on this device.');
+  diagnostics.update({ lastStoredOperationId: operation.operationId }); show(await operation.inspect()); observeSelectedOperation();
 })().catch(report));
-$('#op-id').addEventListener('input', () => { const id = $('#op-id').value; save('selected-operation', id); submission.update({ selected: id, pending: intents[id] ?? null, observed: null }); observeSelectedOperation(); });
+$('#op-id').addEventListener('input', () => { const id = opIdInput.value; save('selected-operation', id); submission.update({ selected: id, pending: intents[id] ?? null, observed: null }); observeSelectedOperation(); });
 $('#add-labels').addEventListener('click', () => void command('addLabels', null));
 $('#initialize').addEventListener('click', () => void command('initialize', null));
 $('#sql-grant').addEventListener('click', () => {
-  const key = $('#sql-grantee').value.trim().toLowerCase();
+  const key = granteeInput.value.trim().toLowerCase();
   if (!isSigningPublicKeyHex(key)) { toast('Pick someone above, or paste their complete device key.', { tone: 'danger' }); return; }
   void command('grantBinWrites', { publicKey: key }).then(ok => { if (ok) toast('They can change counts now.'); });
 });
 renderOutbox();
 
 // Stale-while-revalidate first paint: this device's last snapshot, before the Worker opens.
-void persistedSnapshot(viewKey, profileId).then(saved => { if (saved && !live?.snapshot) try { render(saved); } catch { /* repainted by the live view */ } });
+void persistedSnapshot(viewKey, profileId).then(saved => { if (saved && !live?.snapshot) try { render(/** @type {Shown} */ (saved)); } catch { /* repainted by the live view */ } });
 try {
   attachment = await openBrowserOwner({
     workerUrl: new URL('./worker.mjs', import.meta.url), profileId, applicationId: configuration.applicationId, configuration,
@@ -509,7 +558,7 @@ try {
   });
   retryNotice = '';
   session = attachment.session; me = session.identity.publicKey;
-  reads = currentSnapshotReads(session);
+  const current = reads = currentSnapshotReads(session);
   setIdentityResolver(key => {
     if (key === me) return { name: 'You' };
     const m = admissionState?.members?.find(x => x.publicKey?.toLowerCase() === key);
@@ -520,42 +569,44 @@ try {
   shell.bindSession(session, { stale: () => stale });
   session.onStatus(status => {
     const syncChanged = syncState(status).kind !== syncState(syncStatus).kind; syncStatus = status; lastStatus = status;
-    const historyChanged = reads.updateHistory(status.extensions?.history ?? null);
-    if (historyChanged && status.extensions?.history === 'current' && live) void reads.refresh(live).then(renderSummary).catch(() => {});
+    const historyChanged = current.updateHistory(status.extensions?.history ?? null);
+    if (historyChanged && status.extensions?.history === 'current' && live) void current.refresh(live).then(renderSummary).catch(() => {});
     if (syncChanged || historyChanged) renderSummary(); submission.application(status);
     diagnostics.update({ localOwnerStatus: 'open', sessionStatus: { phase: status.phase, canAuthor: status.canAuthor, connectedPeers: status.connectedPeers } });
     renderConnection();
   });
-  stopAdmission = session.extensions?.subscribe?.(message => { if (message?.topic === 'admission' && message.state) { admissionState = message.state; submission.admission(admissionState); renderConnection(); } });
-  void session.extensions?.call?.('admission.state', []).then(next => { if (next) { admissionState = next; submission.admission(admissionState); renderConnection(); } }).catch(() => {});
+  stopAdmission = session.extensions?.subscribe?.(message => { const { topic, state } = /** @type {{ topic?: string, state?: typeof admissionState }} */ (message ?? {}); if (topic === 'admission' && state) { admissionState = state; submission.admission(admissionState); renderConnection(); } });
+  void session.extensions?.call?.('admission.state', []).then(answer => { const next = /** @type {typeof admissionState} */ (answer); if (next) { admissionState = next; submission.admission(admissionState); renderConnection(); } }).catch(() => {});
 
-  window.tendril.application.install(createApplicationBackend(session));
-  window.tendril.signals.install(session.signals);
+  // The casts bridge shipped declarations that disagree with each other.
+  window.tendril.application.install(/** @type {import('@tendriller/core/application').ApplicationBackend} */ (createApplicationBackend(/** @type {Parameters<typeof createApplicationBackend>[0]} */ (session))));
+  window.tendril.signals.install(/** @type {import('@tendriller/core/signals').Signals} */ (/** @type {unknown} */ (session.signals)));
   window.tendril.transport.install(session);
   telemetry = mountDevTelemetry({ session, runtime: window.tendril });
-  unregisterFlush = registerLifecycleFlush(() => telemetry.sendSnapshot());
+  unregisterFlush = registerLifecycleFlush(() => telemetry?.sendSnapshot());
   devices = mountDevices({ root: $('#devices'), session, pageUrl: configuration.page_url, storage, configuration, onAttention: () => { if (!document.querySelector('dialog[open] #devices')) { autoOpenedDevices = true; system.open('devices'); } },
     onAttentionEnd: () => { if (autoOpenedDevices && document.querySelector('dialog[open] #devices')) { autoOpenedDevices = false; system.close(); } } });
-  pageForks = mountPageForks({ root: $('#forks'), session, configuration });
-  const onViewError = error => {
+  pageForks = mountPageForks({ root: $('#forks'), session, configuration: /** @type {import('@tendriller/core/browser-forks').BrowserForkConfiguration} */ (configuration) });
+  const onViewError = (/** @type {unknown} */ error) => {
     stale = true; viewError.hidden = false;
-    viewError.replaceChildren(icon('alert'), el('p', 'Couldn’t refresh the inventory. What you see may be out of date; you can keep making changes.', el('small', error.message ?? String(error))),
+    viewError.replaceChildren(icon('alert'), el('p', 'Couldn’t refresh the inventory. What you see may be out of date; you can keep making changes.', el('small', reason(error))),
       el('button.ds-btn.sm.secondary', { type: 'button', onclick: () => void live?.refresh() }, icon('refresh'), 'Try again'));
     shell.setSubtitle(snapshot ? `${snapshot.value.stock.length} bins · not current` : 'Not loaded yet');
     if (!snapshot) collection.setItems([]);
   };
-  live = createLiveView(reads, deriveInventory, { watchTopics: ['inventory'], persistKey: viewKey, storage: liveViewStorage(profileId), onError: onViewError });
+  // The shipped types of the reads and the live view disagree about onChange's argument.
+  live = createLiveView(/** @type {Parameters<typeof createLiveView<Inventory>>[0]} */ (current), deriveInventory, { watchTopics: ['inventory'], persistKey: viewKey, storage: liveViewStorage(profileId), onError: onViewError });
   live.subscribe(render);
   try { await live.ready({ timeoutMs: 30_000 }); } catch (error) { onViewError(error); }
   window.tendril.ready();
   // Retained intents from an earlier visit: check each one's fate once.
   for (const [id, intent] of Object.entries(intents)) {
-    if (!attention[id] && id !== $('#op-id').value) continue;
+    if (!attention[id] && id !== opIdInput.value) continue;
     void session.operations.get(id).then(op => (op ? op.inspect().then(show) : intent && flag(id, 'unsent', 'Not saved yet. Your change is kept here.'))).catch(() => {});
   }
-  if ($('#op-id').value) void inspect().catch(report);
+  if (opIdInput.value) void inspect().catch(report);
 } catch (error) {
-  openError = error.message ?? String(error); renderConnection();
+  openError = reason(error); renderConnection();
   collection.setError({ title: 'Couldn’t open your inventory', detail: 'Nothing is lost. This is usually a hiccup; try again.', retry: () => location.reload() });
 }
 let shutDown = false;

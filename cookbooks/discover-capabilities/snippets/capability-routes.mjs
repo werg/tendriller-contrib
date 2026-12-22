@@ -3,6 +3,12 @@
 export const INPUT_KEYS = Object.freeze(['camera', 'microphone', 'location', 'motion', 'serial', 'bluetooth', 'screen_capture']);
 const PERMISSIONS = new Set(['granted', 'prompt', 'denied', 'unknown']);
 
+/**
+ * @typedef {import('@tendriller/core/contract').CapabilityReport} CapabilityReport
+ * @typedef {{ capabilities(keys: string[]): Promise<Pick<CapabilityReport, 'capabilities'>> }} CapabilityRuntime
+ * @typedef {Pick<HTMLInputElement, 'hidden' | 'disabled'>} Route
+ */
+/** @param {Partial<Pick<CapabilityReport, 'capabilities'>> | null | undefined} report @param {string[]} keys */
 export function summarizeCapabilities(report, keys) {
   if (!Array.isArray(keys) || keys.length > INPUT_KEYS.length || keys.some(key => !INPUT_KEYS.includes(key))) {
     throw new TypeError('Choose only the task-relevant input keys.');
@@ -10,11 +16,16 @@ export function summarizeCapabilities(report, keys) {
   return Object.fromEntries([...new Set(keys)].map(key => {
     const value = report?.capabilities?.[key];
     return [key, { available: value?.available === true,
-      permission: PERMISSIONS.has(value?.permission) ? value.permission : 'unknown' }];
+      permission: value && PERMISSIONS.has(value.permission) ? value.permission : 'unknown' }];
   }));
 }
 
 /** Supply authored buttons keyed by capability; do not send the complete report. */
+/**
+ * @param {CapabilityRuntime} tendril
+ * @param {{ buttons: Record<string, Route & Pick<HTMLElement, 'title'>>, fileInput?: Route | null, typedInput?: Route | null,
+ *     status?: Pick<HTMLElement, 'textContent'> | null }} elements
+ */
 export async function configureInputRoutes(tendril, { buttons, fileInput, typedInput, status }) {
   const keys = Object.keys(buttons);
   summarizeCapabilities({}, keys); // Validate before probing.

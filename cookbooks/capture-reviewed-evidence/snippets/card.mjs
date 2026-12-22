@@ -4,8 +4,15 @@ import { createObservationReview } from './observation.mjs';
 /** Render a validated request in an authored element. Nothing starts on mount.
  * Keep one visible request card at a time; subsequent requests may wait/expire.
  */
-/** @param {{ container: any, tendril: any, session: any, request: any, retainEvidence?: any, document?: any }} options */
+/**
+ * @typedef {Parameters<typeof createObservationReview>[0]} ReviewOptions
+ * @typedef {import('./capture.mjs').SensorHost & { capabilities(keys: string[]):
+ *     Promise<Pick<import('@tendriller/core/contract').CapabilityReport, 'capabilities'>> }} CardRuntime
+ */
+/** @param {{ container: Element, tendril: CardRuntime, session: ReviewOptions['session'],
+ *     request: ReviewOptions['request'] & { question: string }, retainEvidence?: ReviewOptions['retainEvidence'], document?: Document }} options */
 export function mountObservationCard({ container, tendril, session, request, retainEvidence, document = globalThis.document }) {
+  /** @type {<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) => HTMLElementTagNameMap[K]} */
   const element = (tag, text) => { const node = document.createElement(tag); if (text) node.textContent = text; return node; };
   const heading = element('h3', 'Observation requested'), question = element('p', request.question);
   const disclosure = element('p', 'Capture stays in this page until you review and Send. Application members can receive shared evidence.');
@@ -18,8 +25,10 @@ export function mountObservationCard({ container, tendril, session, request, ret
   for (const button of [screen, record, finish, discard, send]) button.type = 'button';
   screen.hidden = record.hidden = true; finish.disabled = true;
   container.append(heading, question, disclosure, label, fileLabel, screen, record, finish, preview, keepLabel, discard, send, status);
-  let disposed = false, revision = 0, url = null, screenStop = null, capturing = false, sending = false;
-  let capabilities = {};
+  /** @type {string | null} */ let url = null;
+  /** @type {AbortController | null} */ let screenStop = null;
+  let disposed = false, revision = 0, capturing = false, sending = false;
+  /** @type {import('@tendriller/core/contract').CapabilityReport['capabilities']} */ let capabilities = {};
   const review = createObservationReview({ session, request, retainEvidence, onStatus(value) { status.textContent = value.phase === 'uncertain'
     ? 'Delivery is uncertain. Inspect the original operation before sending again: ' + value.operationId : 'Response: ' + value.phase;
     updateControls(); } });
@@ -28,7 +37,9 @@ export function mountObservationCard({ container, tendril, session, request, ret
     const locked = disposed || sending || !['review', 'error'].includes(review.snapshot().phase);
     file.disabled = discard.disabled = keep.disabled = text.disabled = locked;
     send.disabled = locked || capturing;
-    for (const [button, key] of [[screen, 'screen_capture'], [record, 'microphone']]) {
+    /** @type {[HTMLButtonElement, string][]} */
+    const routes = [[screen, 'screen_capture'], [record, 'microphone']];
+    for (const [button, key] of routes) {
       const input = capabilities[key];
       button.hidden = !input?.available;
       button.disabled = locked || capturing || !input?.available || input.permission === 'denied';
@@ -37,15 +48,16 @@ export function mountObservationCard({ container, tendril, session, request, ret
   }
   updateControls();
   const clearPreview = () => { if (url) URL.revokeObjectURL(url); url = null; preview.replaceChildren(); };
-  const candidate = (blob, observedAt = null) => {
+  const candidate = (/** @type {Blob} */ blob, /** @type {number | null} */ observedAt = null) => {
     review.setCandidate(blob, { observedAt }); clearPreview(); url = URL.createObjectURL(blob);
     const node = element(blob.type.startsWith('audio/') ? 'audio' : 'img'); node.src = url;
-    if (node.tagName === 'AUDIO') node.controls = true; else node.alt = 'Review the exact outgoing screen or image.';
+    if (node.tagName === 'AUDIO') /** @type {HTMLAudioElement} */ (node).controls = true;
+    else /** @type {HTMLImageElement} */ (node).alt = 'Review the exact outgoing screen or image.';
     preview.append(node); status.textContent = 'Review this candidate, then Send or Discard. Nothing has been shared.';
   };
-  const error = failure => { if (!disposed && failure.name !== 'AbortError') status.textContent = failure.message; };
+  const error = (/** @type {Error} */ failure) => { if (!disposed && failure.name !== 'AbortError') status.textContent = failure.message; };
   const cancelCapture = () => { revision++; screenStop?.abort(); screenStop = null; audio.cancel(); capturing = false; updateControls(); };
-  const run = (event, capture) => {
+  const run = (/** @type {Event} */ event, /** @type {(event: Event) => Promise<Blob>} */ capture) => {
     if (capturing || sending || disposed) return;
     const ticket = ++revision; capturing = true; updateControls();
     // capture(event) executes now, not in a Promise callback, preserving activation.
@@ -58,7 +70,7 @@ export function mountObservationCard({ container, tendril, session, request, ret
   }));
   record.addEventListener('click', event => run(event, localEvent => audio.start(localEvent)));
   finish.addEventListener('click', () => audio.finish());
-  file.addEventListener('change', () => { if (sending) return; cancelCapture(); try { if (file.files?.[0]) candidate(file.files[0]); } catch (failure) { error(failure); } });
+  file.addEventListener('change', () => { if (sending) return; cancelCapture(); try { if (file.files?.[0]) candidate(file.files[0]); } catch (failure) { error(/** @type {Error} */ (failure)); } });
   discard.addEventListener('click', () => { if (sending) return; cancelCapture(); void review.discard().then(() => { clearPreview(); text.value = ''; send.disabled = true; }, error); });
   send.addEventListener('click', event => {
     if (capturing || sending || disposed) return;

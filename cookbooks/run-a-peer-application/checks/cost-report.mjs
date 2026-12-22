@@ -12,12 +12,37 @@ export const MEASUREMENTS = ['cloudflare-active-duration', 'cloudflare-requests'
   'relay-egress', 'agent-cpu-disk-network', 'browser-memory-replay', 'history-growth', 'backup-lag',
   'administrator-descriptor-control-key-traffic', 'full-peer-payload-traffic'];
 const SHA256 = /^[a-f0-9]{64}$/;
+/**
+ * @typedef {{ status: string, evidence?: string | null, reason?: string }} Evidence
+ * @typedef {{ meter: string, unit: string, quantity: number | null, priorAccountUsage: number | null, evidence: string }} Charge
+ * @typedef {{ includedUnits: number, billingStep: number, rate: number, unitSize: number }} Rate
+ * @typedef {Rate & { meter: string, unit: string, source: string, checkedAt?: string }} Price
+ * @typedef {{ id: string, mode: string, setting: string, route: string, artifacts: Record<string, string>,
+ *     topologyEvidence: string | null, window: { startedAt: string | null, finishedAt: string | null },
+ *     hostedHibernation: Evidence, workloads: Record<string, Evidence>, measurements: Record<string, Evidence>,
+ *     costs: Record<string, Evidence & { charges: Charge[] }> }} UsageCase
+ * @typedef {{ format: string, currency: string, workloadSha256: string | null, cases: UsageCase[] }} Usage
+ * @typedef {{ format: string, currency: string, checkedAt: string, rates: Price[] }} Pricebook
+ * @typedef {Evidence & { charges: (Charge & { amount: number | null, price: Price | null })[] }} Boundary
+ */
+
+/** @param {unknown} value
+ * @returns {value is string} */
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
+/** @param {unknown} value
+ * @returns {value is number} */
 const finite = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER;
+/** @param {unknown} condition @param {string} message
+ * @returns {asserts condition} */
 function requireValue(condition, message) { if (!condition) throw Error(message); }
+/** @template T @param {T[] | undefined} value @param {string} name @returns {T[]} */
 function list(value, name) { requireValue(Array.isArray(value), `${name} must be an array`); return value; }
+/** @param {unknown} value @param {string} name */
 function text(value, name) { requireValue(nonempty(value), `${name} must identify its source or reason`); }
+/** @param {unknown[]} values @param {string} name */
 function unique(values, name) { requireValue(new Set(values).size === values.length, `${name} contains duplicates`); }
+/** @param {unknown} value @param {string} name
+ * @returns {asserts value is string} */
 function timestamp(value, name) { requireValue(nonempty(value) && Number.isFinite(Date.parse(value)), `${name} must be a date`); }
 
 /** @returns {any} a usage document the caller fills in with measurements */
@@ -37,12 +62,15 @@ export function createUsageTemplate() {
  * Included usage is applied once to the stated account baseline, never once per
  * request or phase. billingStep=0 means proportional charging; otherwise round
  * excess units upward before applying the unit rate.
+ * @param {number} quantity
+ * @param {number} priorAccountUsage
+ * @param {Rate} price
  */
 export function incrementalCharge(quantity, priorAccountUsage, price) {
   requireValue(finite(quantity) && finite(priorAccountUsage), 'Quantities and account baseline must be finite nonnegative numbers');
   requireValue(finite(price.includedUnits) && finite(price.billingStep) && finite(price.rate) && finite(price.unitSize) && price.unitSize > 0,
     'Invalid rate, included allocation, unit size, or billing step');
-  const charge = usage => {
+  const charge = (/** @type {number} */ usage) => {
     const excess = Math.max(0, usage - price.includedUnits);
     const billable = price.billingStep === 0 ? excess : Math.ceil(excess / price.billingStep) * price.billingStep;
     return billable / price.unitSize * price.rate;
@@ -53,6 +81,7 @@ export function incrementalCharge(quantity, priorAccountUsage, price) {
   return Number(amount.toPrecision(12));
 }
 
+/** @param {Evidence | undefined} item @param {string} name @param {{ allowUnused?: boolean }} [options] */
 function evidenceStatus(item, name, { allowUnused = true } = {}) {
   requireValue(item && ['measured', 'unmeasured', ...(allowUnused ? ['not-used'] : [])].includes(item.status), `${name} has an invalid status`);
   if (item.status === 'unmeasured') text(item.reason, `${name}.reason`);
@@ -61,12 +90,15 @@ function evidenceStatus(item, name, { allowUnused = true } = {}) {
   return item.status !== 'unmeasured';
 }
 
+/** @param {Usage} usage
+ * @param {Pricebook} pricebook */
 export function calculateCosts(usage, pricebook) {
   requireValue(usage?.format === 'peer-application-cost-usage/v1', 'Unsupported usage format');
   requireValue(pricebook?.format === 'peer-application-pricebook/v1', 'Unsupported pricebook format');
   requireValue(/^[A-Z]{3}$/.test(usage.currency) && usage.currency === pricebook.currency, 'Currency mismatch');
   timestamp(pricebook.checkedAt, 'pricebook.checkedAt');
   requireValue(usage.workloadSha256 === null || SHA256.test(usage.workloadSha256), 'Invalid workload SHA-256');
+  /** @type {Map<string, Price>} */
   const prices = new Map();
   for (const price of list(pricebook.rates, 'prices')) {
     text(price.meter, 'price.meter'); text(price.unit, 'price.unit');
@@ -85,7 +117,12 @@ export function calculateCosts(usage, pricebook) {
     requireValue(['hosted', 'loopback', 'direct', 'relayed'].includes(input.route), `Invalid route: ${input.id}`);
     requireValue(input.costs && Object.keys(input.costs).every(name => COST_BOUNDARIES.includes(name)),
       `Unknown cost boundary: assign every provider charge to a declared boundary`);
-    const gaps = [], boundaries = {}, meters = new Set();
+    /** @type {string[]} */
+    const gaps = [];
+    /** @type {Record<string, Boundary>} */
+    const boundaries = {};
+    /** @type {Set<string>} */
+    const meters = new Set();
     let knownSubtotal = 0;
     for (const name of COST_BOUNDARIES) {
       const boundary = input.costs?.[name];
@@ -133,14 +170,14 @@ export function calculateCosts(usage, pricebook) {
   });
   const comparisons = [];
   for (const baseline of cases.filter(item => item.mode === 'hosted')) for (const peer of cases.filter(item => item.mode === 'peer')) {
-    const accountUsage = item => new Map(Object.values(item.boundaries).flatMap(boundary => boundary.charges)
+    const accountUsage = (/** @type {(typeof cases)[number]} */ item) => new Map(Object.values(item.boundaries).flatMap(boundary => boundary.charges)
       .map(charge => [charge.meter, charge.priorAccountUsage]));
     const baselineAccount = accountUsage(baseline), peerAccount = accountUsage(peer);
     const sameAccountBaseline = [...baselineAccount].every(([meter, prior]) => !peerAccount.has(meter) || peerAccount.get(meter) === prior);
     const complete = baseline.deploymentEvidenceComplete && peer.deploymentEvidenceComplete && sameAccountBaseline;
     comparisons.push({ baseline: baseline.id, peer: peer.id, comparable: complete,
       sameAccountBaseline,
-      peerMinusHosted: complete ? Number((peer.total - baseline.total).toPrecision(12)) : null,
+      peerMinusHosted: complete && peer.total !== null && baseline.total !== null ? Number((peer.total - baseline.total).toPrecision(12)) : null,
       reason: complete ? 'Identical workload fingerprint with complete declared deployed evidence and measured cost boundaries.'
         : 'A price table or partial measurements cannot establish hosted/peer savings.' });
   }
@@ -152,13 +189,14 @@ export function calculateCosts(usage, pricebook) {
 async function main() {
   const { values } = parseArgs({ options: { template: { type: 'boolean', default: false },
     usage: { type: 'string' }, prices: { type: 'string' }, output: { type: 'string' } } });
-  requireValue(Boolean(values.output), 'Supply --output with a new JSON file');
+  requireValue(values.output, 'Supply --output with a new JSON file');
   const modes = Number(values.template) + Number(Boolean(values.usage));
   requireValue(modes === 1, 'Choose --template or --usage FILE --prices FILE');
   let result;
   if (values.template) result = createUsageTemplate();
   else {
-    requireValue(Boolean(values.prices), 'Supply --prices separately from measured usage');
+    requireValue(values.prices, 'Supply --prices separately from measured usage');
+    requireValue(values.usage, 'Choose --template or --usage FILE --prices FILE');
     const usage = await readFile(resolve(values.usage)), prices = await readFile(resolve(values.prices));
     result = { ...calculateCosts(JSON.parse(usage.toString('utf8')), JSON.parse(prices.toString('utf8'))),
       inputs: { usageSha256: createHash('sha256').update(usage).digest('hex'), pricesSha256: createHash('sha256').update(prices).digest('hex') } };

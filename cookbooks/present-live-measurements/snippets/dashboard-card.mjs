@@ -14,11 +14,15 @@ export function createMetricModel({
   warnAbove = Infinity,
   alertAbove = Infinity,
 } = {}) {
-  let history = [];
-  let latest = null;
-  let fetchedAtMs = null;
+  /** @type {number[]} */ let history = [];
+  /** @type {{ value: unknown, delta: unknown } | null} */ let latest = null;
+  /** @type {number | null} */ let fetchedAtMs = null;
 
   return Object.freeze({
+    /**
+     * @param {unknown} value
+     * @param {{ fetchedAtMs?: number, delta?: unknown }} [sample]
+     */
     push(value, { fetchedAtMs: at = Date.now(), delta = null } = {}) {
       if (typeof value === 'number' && Number.isFinite(value)) {
         history.push(value);
@@ -53,8 +57,9 @@ export function createMetricModel({
   });
 }
 
+/** @param {unknown[]} values @param {{ width?: number, height?: number, pad?: number }} [size] */
 export function buildSparklinePoints(values, { width = 160, height = 40, pad = 4 } = {}) {
-  const nums = values.filter(v => typeof v === 'number' && Number.isFinite(v));
+  const nums = values.filter(v => typeof v === 'number').filter(v => Number.isFinite(v));
   if (nums.length < 2) return '';
   const min = Math.min(...nums);
   const max = Math.max(...nums);

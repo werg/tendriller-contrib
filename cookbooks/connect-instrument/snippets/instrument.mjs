@@ -1,6 +1,17 @@
 // Editable read-only adapters. Instrument commands/actuation are deliberately
 // absent; adapt framing and validation to the actual documented device protocol.
-const trusted = event => { if (event?.isTrusted !== true) throw Error('Connect from a trusted local action.'); };
+// Web Serial and Web Bluetooth are Chromium-only and not in TypeScript's DOM types: what these readers use of them.
+/**
+ * @typedef {{ open(options: { baudRate: number }): Promise<void>, close(): Promise<void>, readable: ReadableStream<Uint8Array> | null }} SerialPort
+ * @typedef {{ requestPort(options: { filters: object[] }): Promise<SerialPort> }} Serial
+ * @typedef {EventTarget & { value?: DataView, startNotifications(): Promise<unknown>, stopNotifications(): Promise<unknown> }} Characteristic
+ * @typedef {{ getPrimaryService(service: string | number): Promise<{ getCharacteristic(id: string | number): Promise<Characteristic> }> }} GattServer
+ * @typedef {EventTarget & { gatt: { connected: boolean, connect(): Promise<GattServer>, disconnect(): void } }} BluetoothDevice
+ * @typedef {{ requestDevice(options: { filters: { services: (string | number)[] }[] }): Promise<BluetoothDevice> }} Bluetooth
+ * @typedef {{ sensors: Pick<Window['tendril']['sensors'], 'register'> }} SensorHost
+ * @typedef {import('@tendriller/core/contract').RegisteredSensorHandle} SensorHandle
+ */
+const trusted = (/** @type {{ isTrusted?: boolean } | null | undefined} */ event) => { if (event?.isTrusted !== true) throw Error('Connect from a trusted local action.'); };
 
 /**
  * @param {(line: string) => void} onLine
@@ -13,6 +24,7 @@ export function createLineFramer(onLine, { maxFrameBytes = 2048, onReject = () =
   return {
     get bufferedBytes() { return size; },
     reset() { size = 0; dropping = false; },
+    /** @param {Uint8Array} chunk */
     push(chunk) {
       if (!(chunk instanceof Uint8Array)) throw TypeError('Supply bytes, not decoded stream chunks.');
       for (const byte of chunk) {
@@ -35,6 +47,7 @@ export function createLineFramer(onLine, { maxFrameBytes = 2048, onReject = () =
 }
 
 /** An example line payload; this is the bench app's schema, not a core envelope. */
+/** @param {string} line */
 export function parseReading(line) {
   let value; try { value = JSON.parse(line); } catch { throw TypeError('Malformed reading JSON.'); }
   if (!value || typeof value !== 'object' || !Number.isFinite(value.value)
@@ -43,22 +56,29 @@ export function parseReading(line) {
 }
 
 /**
- * @param {{ tendril: any, serial?: any, document?: any, filters?: any[], baudRate?: number,
+ * @param {{ tendril: SensorHost, serial?: Serial, document?: Document, filters?: object[], baudRate?: number,
  *     onFrame: (line: string) => void, onReject?: (reason: string) => void, onStatus?: (phase: string) => void }} options
  */
 export function createSerialReader({ tendril, serial = globalThis.navigator?.serial, document = globalThis.document,
   filters = [], baudRate = 9600, onFrame, onReject = () => {}, onStatus = () => {} }) {
   if (!Number.isSafeInteger(baudRate) || baudRate < 1 || baudRate > 4_000_000) throw RangeError('Invalid baud rate.');
-  let handle = null, closing = false, disposed = false;
+  /** @type {SensorHandle | null} */ let handle = null;
+  let closing = false, disposed = false;
   const stop = () => handle?.unregister();
   const hidden = () => { if (document?.visibilityState !== 'visible') stop(); };
   document?.addEventListener('visibilitychange', hidden);
   return {
+    /** @param {{ isTrusted: boolean }} event */
     async start(event) {
       trusted(event);
       if (disposed || handle || closing) throw Error('Disconnect the current instrument before another connection.');
       if (document?.visibilityState !== 'visible' || !serial?.requestPort) throw Error('Serial is unavailable here. Use a recorded log.');
-      let port, reader, opening, readTask, opened = false, failure = null;
+      /** @type {SerialPort | undefined} */ let port;
+      /** @type {ReadableStreamDefaultReader<Uint8Array> | null | undefined} */ let reader;
+      /** @type {Promise<void> | undefined} */ let opening;
+      /** @type {Promise<void> | undefined} */ let readTask;
+      /** @type {unknown} */ let failure = null;
+      let opened = false;
       const framer = createLineFramer(onFrame, { onReject });
       const current = tendril.sensors.register({ kind: 'serial', label: 'Read-only serial instrument', state: 'pending', async stop() {
         closing = true; if (handle === current) handle = null; onStatus('stopping');
@@ -66,7 +86,7 @@ export function createSerialReader({ tendril, serial = globalThis.navigator?.ser
           await opening?.catch(() => {});
           if (reader) await reader.cancel();
           await readTask;
-          if (opened) { opened = false; await port.close(); }
+          if (opened) { opened = false; await port?.close(); }
           onStatus(failure ? 'failed' : 'stopped');
         } finally { closing = false; framer.reset(); }
       } });
@@ -78,17 +98,17 @@ export function createSerialReader({ tendril, serial = globalThis.navigator?.ser
         opening = port.open({ baudRate }).then(() => { opened = true; });
         await opening; current.signal.throwIfAborted();
         if (!port.readable) throw Error('The instrument has no readable stream.');
-        reader = port.readable.getReader(); current.setState('active'); onStatus('active');
+        const source = reader = port.readable.getReader(); current.setState('active'); onStatus('active');
         readTask = (async () => {
           try {
             while (!current.signal.aborted) {
-              const result = await reader.read();
+              const result = await source.read();
               if (current.signal.aborted || result.done) break;
               framer.push(result.value);
             }
           } catch (error) { if (!current.signal.aborted) failure = error; }
           finally {
-            reader.releaseLock(); reader = null;
+            source.releaseLock(); reader = null;
             current.unregister(); // Idempotent; never await cleanup from its own read loop.
           }
         })();
@@ -104,26 +124,32 @@ export function createSerialReader({ tendril, serial = globalThis.navigator?.ser
 }
 
 /**
- * @param {{ tendril: any, bluetooth?: any, document?: any, service: string | number, characteristic: string | number,
+ * @param {{ tendril: SensorHost, bluetooth?: Bluetooth, document?: Document, service: string | number, characteristic: string | number,
  *     onFrame: (line: string) => void, onReject?: (reason: string) => void, onStatus?: (phase: string) => void }} options
  */
 export function createBluetoothReader({ tendril, bluetooth = globalThis.navigator?.bluetooth, document = globalThis.document,
   service, characteristic, onFrame, onReject = () => {}, onStatus = () => {} }) {
   if (!service || !characteristic) throw TypeError('Declare the instrument service and characteristic.');
-  let handle = null, closing = false, disposed = false;
+  /** @type {SensorHandle | null} */ let handle = null;
+  let closing = false, disposed = false;
   const stop = () => handle?.unregister();
   const hidden = () => { if (document?.visibilityState !== 'visible') stop(); };
   document?.addEventListener('visibilitychange', hidden);
   return {
+    /** @param {{ isTrusted: boolean }} event */
     async start(event) {
       trusted(event);
       if (disposed || handle || closing) throw Error('Disconnect the current instrument before another connection.');
       if (document?.visibilityState !== 'visible' || !bluetooth?.requestDevice) throw Error('Bluetooth is unavailable here. Use a recorded log.');
-      let device, connecting, notifications, value, failure = null;
+      /** @type {BluetoothDevice | undefined} */ let device;
+      /** @type {Promise<GattServer> | undefined} */ let connecting;
+      /** @type {Promise<unknown> | undefined} */ let notifications;
+      /** @type {Characteristic | undefined} */ let value;
+      /** @type {unknown} */ let failure = null;
       const framer = createLineFramer(onFrame, { onReject });
-      const changed = event => {
+      const changed = (/** @type {Event} */ event) => {
         if (current.signal.aborted) return;
-        const data = event.target?.value;
+        const data = /** @type {Characteristic | null} */ (event.target)?.value;
         if (data instanceof DataView) {
           try { framer.push(new Uint8Array(data.buffer, data.byteOffset, data.byteLength)); }
           catch (error) { failure = error; current.unregister(); }

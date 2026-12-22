@@ -6,7 +6,22 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+/**
+ * @typedef {{ role: string, file: string, size: number, sha256: string, url?: string }} Component
+ * @typedef {{ repository: string, source: string, sourceTree: string, dirty: boolean }} SourceIdentity
+ * @typedef {{ format: string, version: string, contract: number, runtime: string, core: SourceIdentity,
+ *     chronolog: { session: SourceIdentity, authority?: SourceIdentity },
+ *     profiles: Record<string, { session: string, packages: readonly string[] }>, components: Component[] }} CompositionBody
+ * @typedef {{ format: string, version: string, contract: number, source_commit: string, source_tree: string, runtime: string,
+ *     composition: { file: string, id: string }, artifacts: Component[] }} ReleaseManifest
+ * @typedef {Readonly<{ version: string, contract: number, runtime: string, compositionId: string,
+ *     source: Readonly<{ core: SourceIdentity, chronolog: SourceIdentity }>,
+ *     components: Readonly<Record<string, Readonly<Component & { path: string }>>>,
+ *     profiles: typeof CURRENT_PROFILES }>} SelectedRelease
+ */
+
 export class ReleaseSelectionError extends Error {
+  /** @param {string} code @param {string} message */
   constructor(code, message) { super(message); this.name = 'ReleaseSelectionError'; this.code = code; }
 }
 
@@ -24,10 +39,12 @@ export const COMPOSITION_ROLES = Object.freeze(['sdk', 'runtime', 'engine', 'too
 export const SELECTED_ROLES = Object.freeze(['sdk', 'runtime', 'tools', 'session', 'kit']);
 
 const SHA40 = /^[a-f0-9]{40}$/u, SHA64 = /^[a-f0-9]{64}$/u, SAFE_NAME = /^[A-Za-z0-9._-]+$/u;
-const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const sha256 = (/** @type {string | Buffer} */ bytes) => createHash('sha256').update(bytes).digest('hex');
+/** @type {(code: string, message: string) => never} */
 const fail = (code, message) => { throw new ReleaseSelectionError(code, message); };
-const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const sameJson = (/** @type {unknown} */ a, /** @type {unknown} */ b) => JSON.stringify(a) === JSON.stringify(b);
 
+/** @param {string} path @param {string} code @param {string} label */
 function readJson(path, code, label) {
   if (!existsSync(path)) fail(code, `${label} is not present: ${path}`);
   const malformed = code.replace(/_MISSING$/u, '_FORMAT');
@@ -41,11 +58,13 @@ function readJson(path, code, label) {
   }
 }
 
+/** @param {string} role @param {string} version @param {string} source */
 function expectedFile(role, version, source) {
   if (['sdk', 'runtime', 'kit', 'tools'].includes(role)) return `tendriller-${role}-${version}.tgz`;
   return `chronolog-peer-session-${source}.tgz`;
 }
 
+/** @param {Partial<SourceIdentity> | undefined} identity @param {string} repository @param {string} label */
 function cleanSource(identity, repository, label) {
   if (identity?.repository !== repository || !SHA40.test(identity.source ?? '') || !SHA40.test(identity.sourceTree ?? '') || identity.dirty !== false)
     fail('SOURCE_NOT_CLEAN', `${label} must identify a clean ${repository} source and tree.`);
@@ -54,8 +73,11 @@ function cleanSource(identity, repository, label) {
 /**
  * Select and verify one release directory (a core `dist/`). Throws
  * ReleaseSelectionError with a stable `code`; returns only fully verified facts.
+ * @param {string} distDir
+ * @returns {SelectedRelease}
  */
 export function selectRelease(distDir) {
+  /** @type {ReleaseManifest} unchecked until the checks below pass */
   const manifest = readJson(join(distDir, 'manifest.json'), 'MANIFEST_MISSING', 'Release manifest');
   if (manifest.format !== 'tendriller-core-release') fail('MANIFEST_FORMAT', 'Unsupported release manifest format.');
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/u.test(manifest.version ?? '') || !Number.isSafeInteger(manifest.contract) ||
@@ -63,6 +85,7 @@ export function selectRelease(distDir) {
     fail('MANIFEST_IDENTITY', 'The manifest must name its version, contract, exact source commit/tree and runtime.');
   const compositionFile = manifest.composition?.file;
   if (typeof compositionFile !== 'string' || !SAFE_NAME.test(compositionFile)) fail('COMPOSITION_REF', 'The manifest names no safe composition file.');
+  /** @type {CompositionBody & { id: string }} unchecked until the checks below pass */
   const composition = readJson(join(distDir, compositionFile), 'COMPOSITION_MISSING', 'Release composition');
   const { id, ...body } = composition;
   if (composition.format !== 'tendriller-release-composition-v1' || id !== sha256(JSON.stringify(body)) || id !== manifest.composition.id ||
@@ -86,7 +109,7 @@ export function selectRelease(distDir) {
   const unexpected = composition.components.filter(item => !COMPOSITION_ROLES.includes(item?.role));
   if (unexpected.length > 0)
     fail('ROLE_UNEXPECTED', `The composition binds components that are not part of a current release: ${unexpected.map(item => item.role).join(', ')}.`);
-  /** @type {Record<string, Readonly<{ role: string, file: string, path: string, size: number, sha256: string }>>} */
+  /** @type {Record<string, Readonly<Component & { path: string }>>} */
   const components = {};
   for (const role of SELECTED_ROLES) {
     const inComposition = composition.components?.filter(item => item?.role === role) ?? [];
@@ -115,7 +138,12 @@ export function selectRelease(distDir) {
   });
 }
 
-/** Never throws: a blocked or absent release is reported, not hidden. */
+/**
+ * Never throws: a blocked or absent release is reported, not hidden.
+ * @param {string} distDir
+ * @returns {{ status: 'verified', release: SelectedRelease, code?: undefined, reason?: undefined }
+ *   | { status: 'absent' | 'blocked', code: string, reason: string, release?: undefined }}
+ */
 export function inspectRelease(distDir) {
   try {
     if (!existsSync(join(distDir, 'manifest.json'))) return { status: 'absent', code: 'MANIFEST_MISSING', reason: `No release manifest at ${distDir}; no gate was executed.` };
@@ -126,5 +154,6 @@ export function inspectRelease(distDir) {
   }
 }
 
+/** @param {SelectedRelease} release @param {keyof typeof CURRENT_PROFILES} profile */
 export const profileBytes = (release, profile) =>
   CURRENT_PROFILES[profile].packages.reduce((sum, role) => sum + release.components[role].size, 0);

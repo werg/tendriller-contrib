@@ -1,6 +1,6 @@
-// Page globals: the runtime shell's `window.tendril`, and what the DOM lib does not know about markup
-// the page wrote itself.
-export {};
+// Page globals: the runtime shell's `window.tendril`, as @tendriller/core declares it, and what the
+// DOM lib does not know about markup the page wrote itself.
+import type {} from '@tendriller/core/browser';
 
 declare global {
   /** An element found by selector or id: the form-control properties its markup may give it. */
@@ -8,8 +8,6 @@ declare global {
     value?: string; checked?: boolean; disabled?: boolean; open?: boolean; href?: string; src?: string;
     type?: string; files?: FileList; name?: string; placeholder?: string; reset?(): void;
   };
-
-  interface Window { readonly tendril?: import('@tendriller/core/contract').RuntimeApi }
 
   /** Present in Chromium only; the snippets ask for them and handle their absence. */
   interface Navigator { readonly serial?: any; readonly bluetooth?: any }

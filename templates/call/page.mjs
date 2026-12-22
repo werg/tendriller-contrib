@@ -6,7 +6,7 @@ import { mountCallRoom } from '@tendriller/kit/ui/call-room';
 import { mountDevices } from '@tendriller/kit/helpers/devices-view';
 import { openPageStorage } from '@tendriller/kit/helpers/page-storage';
 import { loadPublicConfiguration } from '@tendriller/kit/helpers/boot-fetch';
-import { untilLocalOpen } from '@tendriller/kit/helpers/page-element';
+import { pageElement, untilLocalOpen } from '@tendriller/kit/helpers/page-element';
 import { adoptDesign, mountAppShell, mountSheet, emptyState, el, icon } from '@tendriller/kit/ui/design';
 
 // A video call over the page's own state: the lobby, the call, captions, shared notes and the live shared views
@@ -30,6 +30,7 @@ const shell = mountAppShell(document.body, {
 const root = el('main', { id: 'call-root' });
 shell.main.append(root);
 
+/** @type {Record<string, [title: string, subtitle: string, selector: string]>} */
 const SYSTEM = {
   devices: ['Devices & access', 'Everyone admitted to this page can join the call.', '#devices'],
   forks: ['Versions & forks', 'Try changes on a copy, then bring them back.', '#forks'],
@@ -47,7 +48,10 @@ const system = mountSheet({
   },
 });
 
-let attachment, callUi, devices, pageForks;
+/** @type {import('@tendriller/core/browser-owner').BrowserOwnerAttachment | undefined} */ let attachment;
+/** @type {Awaited<ReturnType<typeof mountCallRoom>> | undefined} */ let callUi;
+/** @type {ReturnType<typeof mountDevices> | undefined} */ let devices;
+/** @type {ReturnType<typeof mountPageForks> | undefined} */ let pageForks;
 
 async function connect() {
   try {
@@ -59,18 +63,19 @@ async function connect() {
     });
     const session = attachment.session;
     shell.bindSession?.(session);
-    pageForks = mountPageForks({ root: document.querySelector('#forks'), session, configuration });
-    window.tendril.application.install(createApplicationBackend(session));
-    window.tendril.signals.install(session.signals);
+    // The casts bridge shipped declarations that disagree with each other.
+    pageForks = mountPageForks({ root: pageElement('#forks'), session, configuration: /** @type {import('@tendriller/core/browser-forks').BrowserForkConfiguration} */ (configuration) });
+    window.tendril.application.install(/** @type {import('@tendriller/core/application').ApplicationBackend} */ (createApplicationBackend(/** @type {Parameters<typeof createApplicationBackend>[0]} */ (session))));
+    window.tendril.signals.install(/** @type {import('@tendriller/core/signals').Signals} */ (/** @type {unknown} */ (session.signals)));
     window.tendril.transport.install(session);
     // Who may join the call is the page's admission: invite, approve and remove devices here.
-    devices = mountDevices({ root: document.querySelector('#devices'), session, pageUrl: configuration.page_url, storage, configuration, onAttention: () => { if (!document.querySelector('dialog[open] #devices')) { autoOpenedDevices = true; system.open('devices'); } },
+    devices = mountDevices({ root: pageElement('#devices'), session, pageUrl: configuration.page_url, storage, configuration, onAttention: () => { if (!document.querySelector('dialog[open] #devices')) { autoOpenedDevices = true; system.open('devices'); } },
     onAttentionEnd: () => { if (autoOpenedDevices && document.querySelector('dialog[open] #devices')) { autoOpenedDevices = false; system.close(); } } });
 
     callUi = await mountCallRoom({
       runtime: window.tendril,
       session,
-      attachment,
+      attachment: /** @type {import('@tendriller/kit/ui/call-room').MediaRoomOptions['attachment']} */ (attachment),
       container: root,
       title: document.title || 'Call room',
       transcription: 'model',
@@ -81,7 +86,7 @@ async function connect() {
     window.tendril.ready();
   } catch (error) {
     root.replaceChildren(el('div.banner', { role: 'alert' }, icon('alert'),
-      el('p', `Couldn’t open the call: ${error.message}. Nothing is lost; this is usually a hiccup.`),
+      el('p', `Couldn’t open the call: ${/** @type {Error} */ (error).message}. Nothing is lost; this is usually a hiccup.`),
       el('button.ds-btn.sm', { type: 'button', onclick: () => location.reload() }, icon('refresh'), 'Try again')));
   }
 }

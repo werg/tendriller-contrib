@@ -12,8 +12,9 @@ import { conversationImports } from './peer-conversation.mjs';
 import { taskImports } from './peer-task-board.mjs';
 
 const output = process.argv[2];
-const bytes = text => new TextEncoder().encode(text);
-const hex = data => Buffer.from(data).toString('hex');
+const bytes = (/** @type {string} */ text) => new TextEncoder().encode(text);
+const hex = (/** @type {Uint8Array} */ data) => Buffer.from(data).toString('hex');
+/** @param {string} name */
 async function device(name) {
   const store = await NativeBytesStore.open(join(output, `${name}.sqlite`));
   const previous = await store.get('contrib/log-identity');
@@ -40,19 +41,26 @@ const genesis = await createLog(host, {
   initialGroups: [groupEpoch(group, groupKey, 1, [pseudonym.publicKey]), groupEpoch(personalGroup, personalKey)],
   initialAuthority: [{ relation: 'target_policy', target: `keys:${personalGroup}`, inherit: false }],
 });
-const open = (device, options) => LogApplicationSession.open({ host, genesis, ...device, syncIntervalMs: 0, ...options });
+/** @typedef {Awaited<ReturnType<typeof LogApplicationSession.open>>} App */
+/** @typedef {Awaited<ReturnType<typeof device>>} Device */
+const open = (/** @type {Device} */ device, /** @type {Partial<Parameters<typeof LogApplicationSession.open>[0]>} */ options = {}) => LogApplicationSession.open({ host, genesis, ...device, syncIntervalMs: 0, ...options });
 const a = await open(alice);
 let b, reopened, warmDevice;
-const update = (topic, command, input) => ({ topic, command, input: { command, arguments: input } });
-const submit = (app, topic, command, input, operationId) => app.submit({ updates: [update(topic, command, input)], operationId });
-const query = (app, topic, name) => app.query(topic, { query: name, arguments: null });
+/** @typedef {import('@chronolog/peer-session').JsonValue} JsonValue */
+const update = (/** @type {string} */ topic, /** @type {string} */ command, /** @type {JsonValue} */ input) => ({ topic, command, input: { command, arguments: input } });
+const submit = (/** @type {App} */ app, /** @type {string} */ topic, /** @type {string} */ command, /** @type {JsonValue} */ input, /** @type {string} */ operationId) => app.submit({ updates: [update(topic, command, input)], operationId });
+const query = (/** @type {App} */ app, /** @type {string} */ topic, /** @type {string} */ name) => app.query(topic, { query: name, arguments: null });
+/** What the conversation program answers. */
+const conversation = async (/** @type {App} */ app) =>
+  /** @type {{ messages: { text: string }[] }} */ (await query(app, 'personal', 'conversation'));
+/** @param {ReturnType<App['submit']>} pending */
 async function accepted(pending) {
   const operation = await pending;
   const result = await operation.materialized();
   assert.equal(result.outcome, 'accepted', result.rejectionCode ?? undefined);
   return operation;
 }
-const final = operation => operation.finalized({ signal: AbortSignal.timeout(20_000) });
+const final = (/** @type {Awaited<ReturnType<App['submit']>>} */ operation) => operation.finalized({ signal: AbortSignal.timeout(20_000) });
 
 try {
   for (const identity of [owner, writer]) {
@@ -91,8 +99,8 @@ try {
   await accepted(submit(a, 'personal', 'postMessage', { text: 'Owner only' }, 'private-message'));
   await a.caughtUp();
   await b.caughtUp();
-  assert.equal((await query(a, 'personal', 'conversation')).messages[0].text, 'Owner only');
-  assert.deepEqual((await query(b, 'personal', 'conversation')).messages, []);
+  assert.equal((await conversation(a)).messages[0].text, 'Owner only');
+  assert.deepEqual((await conversation(b)).messages, []);
 
   const schema = await accepted(submit(a, 'tasks', 'initializeTaskBoard', null, 'schema'));
   assert.equal((await final(schema)).outcome, 'accepted');
@@ -118,10 +126,11 @@ try {
   const entries = beforeRetry.runs.flatMap(run => run.entries);
   assert.equal(entries.length, 1);
   const envelope = entries[0].encryptedEnvelope;
+  assert(envelope, 'The exported entry carries its encrypted envelope');
   assert.equal(envelope.author, null);
-  assert.equal(envelope.mailboxKey.length, MLDSA65_PUBLIC_KEY_BYTES);
-  assert.equal(envelope.mailboxTag.length, MLDSA65_SIGNATURE_BYTES);
-  assert.equal((await winningApp.operations.retry(winningClaim.operationId)).id, winningClaim.id);
+  assert.equal(envelope.mailboxKey?.length, MLDSA65_PUBLIC_KEY_BYTES);
+  assert.equal(envelope.mailboxTag?.length, MLDSA65_SIGNATURE_BYTES);
+  assert.equal((await winningApp.operations.retry(winningClaim.operationId))?.id, winningClaim.id);
   const afterRetry = await winningApp.exportHistory({ factIds: [winningClaim.id] });
   assert.deepEqual(afterRetry.facts, beforeRetry.facts);
   assert.deepEqual(afterRetry.runs, beforeRetry.runs);
@@ -140,7 +149,7 @@ try {
   assert.deepEqual(await query(a, 'tasks', 'board'), board);
 
   const projection = { kind: /** @type {const} */ ('query'), topic: 'tasks', input: { query: 'board', arguments: null } };
-  const prepare = app => app.observations.prepare({ domain: 'shared', projection });
+  const prepare = (/** @type {App} */ app) => app.observations.prepare({ domain: 'shared', projection });
   const statement = await prepare(a);
   const [verified, expected] = await Promise.all([verifyPageObservation(statement), verifyPageObservation(await prepare(b))]);
   assert.equal(verified.source, genesis.logId);
@@ -149,13 +158,13 @@ try {
   assert.deepEqual(verified.coverage, expected.coverage);
   assert.deepEqual(verified.result, { present: true, value: board });
   const omitted = structuredClone(statement);
-  omitted.certificate.result = { present: true, value: [] };
+  Object.assign(omitted.certificate, { result: { present: true, value: [] } });
   await assert.rejects(verifyPageObservation(omitted), /PAGE_OBSERVATION_STATEMENT_MISMATCH/u);
   const sandbox = new QuickJsSandbox();
   try {
     const facts = a.session.heldFacts('shared');
     const authority = a.session.heldFacts('authority');
-    assert.ok(authority.length && facts.length);
+    assert.ok(authority?.length && facts?.length);
     const changed = facts[0].signature.slice();
     changed[Math.floor(changed.length / 2)] ^= 1;
     for (const signature of [changed, new Uint8Array(64)]) {
@@ -170,14 +179,14 @@ try {
   await a.caughtUp();
   await b.caughtUp();
   assert.equal(b.holdsGroup(personalGroup), true);
-  assert.equal((await query(b, 'personal', 'conversation')).messages[0].text, 'Owner only');
+  assert.equal((await conversation(b)).messages[0].text, 'Owner only');
   await a.revokeGrant({ subject: writer.publicKeyHex, role: 'reader', target: `keys:${personalGroup}` });
   await a.caughtUp();
   const newPrivate = await accepted(submit(a, 'personal', 'postMessage', { text: 'After removal' }, 'after-removal'));
   assert.equal((await final(newPrivate)).outcome, 'accepted');
   await b.caughtUp();
   assert.equal(b.holdsGroup(personalGroup), false);
-  assert.deepEqual((await query(b, 'personal', 'conversation')).messages.map(message => message.text), ['Owner only']);
+  assert.deepEqual((await conversation(b)).messages.map(message => message.text), ['Owner only']);
 
   const root = a.revision.stateRoot;
   await a.close();

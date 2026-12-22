@@ -4,21 +4,34 @@
 import { mountSharedBrowser } from '../vendor/shared-browser-view.mjs';
 import { BROWSER_TOPIC } from '../vendor/shared-browser-domain.mjs';
 
+/**
+ * What the call page hands a shared view as `ctx.app`.
+ * @typedef {object} CallApp
+ * @property {import('@tendriller/core/browser-owner').BrowserPageSession} [session]
+ * @property {import('@tendriller/core/browser-owner').BrowserOwnerAttachment['rtc']} [rtc]
+ * @property {import('@tendriller/kit/ui/call-room').MediaRoom} [room]
+ */
+
+/**
+ * @param {HTMLElement | ShadowRoot} root
+ * @param {import('@tendriller/core/contract').SlotContext<CallApp>} ctx
+ */
 export function mount(root, ctx) {
   const { session, rtc, room } = ctx.app ?? {};
   const place = document.createElement('div');
   place.style.height = 'min(76vh, 760px)';
   root.append(place);
   if (!session?.submit) { place.textContent = 'Join from the call page to use the shared browser.'; return () => {}; }
-  const snapshot = () => room?.snapshot?.() ?? {};
-  const view = mountSharedBrowser(place, {
+  const snapshot = () => room?.snapshot?.();
+  // The vendored view's inferred option types come from its defaults (`nameOf` there returns null).
+  const view = mountSharedBrowser(place, /** @type {Parameters<typeof mountSharedBrowser>[1]} */ (/** @type {unknown} */ ({
     session,
     links: rtc ?? null,
     topic: BROWSER_TOPIC,
-    label: snapshot().displayName ?? '',
-    nameOf: device => (snapshot().humans ?? []).find(p => p.peerId === device)?.displayName,
+    label: snapshot()?.displayName ?? '',
+    nameOf: (/** @type {string} */ device) => (snapshot()?.humans ?? []).find(p => p.peerId === device)?.displayName,
     command: 'chronolog-browser share https://example.com',
-  });
+  })));
   const off = room?.subscribe?.(() => view.update()) ?? (() => {});
   return () => { off(); view.destroy(); };
 }

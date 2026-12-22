@@ -16,6 +16,7 @@ const rules = [
   ['imports private sibling source', /(?:\.\.\/)+(?:tendriller|chronolog|chronolog-db)\/(?:server|runtime|contract|packages)\//u],
 ];
 
+/** @param {string} source */
 function executableSource(source) {
   const code = [];
   let fence;
@@ -34,6 +35,7 @@ function executableSource(source) {
   return code.join('\n');
 }
 
+/** @param {string} source */
 export function publicSourceViolations(source, { markdown = false } = {}) {
   const code = markdown ? executableSource(source) : source;
   return rules.filter(([, pattern]) => pattern.test(code)).map(([message]) => message);

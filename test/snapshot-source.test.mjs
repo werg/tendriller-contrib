@@ -6,10 +6,11 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { snapshotSource, finishSnapshotSource } from '../distribution/snapshot-source.mjs';
 
+/** @param {import('node:test').TestContext} t */
 function checkout(t) {
   const root = mkdtempSync(join(tmpdir(), 'cookbook-source-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const git = (...args) => execFileSync('git', ['-c', 'core.hooksPath=/dev/null', ...args], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const git = (/** @type {string[]} */ ...args) => execFileSync('git', ['-c', 'core.hooksPath=/dev/null', ...args], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   git('init', '--template=', '--quiet');
   writeFileSync(join(root, '.gitignore'), 'dist/\nnode_modules/\ncookbooks/*.local\n');
   writeFileSync(join(root, 'README.md'), 'Tracked source\n');
@@ -108,7 +109,7 @@ test('clean copied bytes match their Git tree, including a path containing space
   mkdirSync(join(root, 'dist'));
   cpSync(join(root, 'README.md'), join(root, 'dist/README.md'));
   cpSync(join(root, 'cookbooks'), join(root, 'dist/cookbooks'), { recursive: true });
-  assert.deepEqual(finishSnapshotSource(root, initial, initial.commit, join(root, 'dist')), initial);
+  assert.deepEqual(finishSnapshotSource(root, initial, initial.commit ?? undefined, join(root, 'dist')), initial);
   rmSync(join(root, 'dist/cookbooks/a b.md'));
-  assert.equal(finishSnapshotSource(root, initial, initial.commit, join(root, 'dist')).dirty, true);
+  assert.equal(finishSnapshotSource(root, initial, initial.commit ?? undefined, join(root, 'dist')).dirty, true);
 });

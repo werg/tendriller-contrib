@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 
 const KEY_RE = /^[A-Za-z0-9._-]{1,128}$/u;
 
-function escapeCopyHtml(value) {
+function escapeCopyHtml(/** @type {unknown} */ value) {
   return String(value ?? '')
     .replace(/&/gu, '&amp;')
     .replace(/</gu, '&lt;')
@@ -14,6 +14,7 @@ function escapeCopyHtml(value) {
     .replace(/"/gu, '&quot;');
 }
 
+/** @param {unknown} raw @param {Record<string, unknown>} [vars] */
 function renderCopyHtml(raw, vars = {}) {
   let out = String(raw ?? '');
   for (const [k, v] of Object.entries(vars)) {
@@ -24,10 +25,18 @@ function renderCopyHtml(raw, vars = {}) {
     .replace(/`([^`]+)`/gu, '<code>$1</code>');
 }
 
+/**
+ * @typedef {{ entries: Record<string, string>, updatedAtMs: number }} CopyState
+ * @param {CopyState | null | undefined} state
+ * @param {{ author: string, authorTimestampMs?: number, payload?: { command?: string, arguments?: { key?: unknown, value?: unknown } } }} tx
+ * @param {{ can?: (role: string, author: string) => boolean }} ctx
+ * @returns {{ ok: boolean, code?: string, state?: CopyState }}
+ */
 function reduceCopy(state, tx, ctx, { maxKeys = 256, maxLen = 8192 } = {}) {
   if (!ctx?.can?.('administrator', tx.author)) return { ok: false, code: 'copy:admin_only' };
   const cmd = tx.payload?.command;
   const args = tx.payload?.arguments ?? {};
+  /** @type {Record<string, string>} */
   const entries = { ...(state?.entries ?? {}) };
   if (cmd === 'setCopy') {
     if (typeof args.key !== 'string' || !KEY_RE.test(args.key) || ['__proto__', 'constructor', 'prototype'].includes(args.key)) {
@@ -54,8 +63,8 @@ test('inline copy escapes raw HTML while supporting bold, code, and variable int
 });
 
 test('copy reducer refuses non-administrators, invalid keys, and oversized values while accepting owner edits', () => {
-  const ctx = { can: (role, author) => role === 'administrator' && author === 'owner' };
-  const tx = (author, command, args, ts = 100) => ({ author, authorTimestampMs: ts, payload: { command, arguments: args } });
+  const ctx = { can: (/** @type {string} */ role, /** @type {string} */ author) => role === 'administrator' && author === 'owner' };
+  const tx = (/** @type {string} */ author, /** @type {string} */ command, /** @type {{ key: string, value?: string }} */ args, ts = 100) => ({ author, authorTimestampMs: ts, payload: { command, arguments: args } });
 
   assert.deepEqual(reduceCopy(null, tx('guest', 'setCopy', { key: 'welcome.hero.title', value: 'Defaced' }), ctx), {
     ok: false, code: 'copy:admin_only',
@@ -69,8 +78,8 @@ test('copy reducer refuses non-administrators, invalid keys, and oversized value
 
   const s1 = reduceCopy(null, tx('owner', 'setCopy', { key: 'welcome.hero.title', value: 'Shared **UNIX**' }, 10), ctx);
   assert.equal(s1.ok, true);
-  assert.equal(s1.state.entries['welcome.hero.title'], 'Shared **UNIX**');
+  assert.equal(s1.state?.entries['welcome.hero.title'], 'Shared **UNIX**');
 
   const s2 = reduceCopy(s1.state, tx('owner', 'resetCopy', { key: 'welcome.hero.title' }, 20), ctx);
-  assert.deepEqual(s2.state.entries, {});
+  assert.deepEqual(s2.state?.entries, {});
 });

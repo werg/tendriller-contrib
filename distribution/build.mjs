@@ -82,7 +82,7 @@ if(!check){
  const pkg=JSON.parse(readFileSync(resolve(root,'package.json'),'utf8'));
  const file= `tendriller-cookbooks-${pkg.version}.tgz`;
  writeFileSync(resolve(dist, file), packSnapshot(site));
- const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+ const digest=(/** @type {Buffer} */ bytes)=>createHash('sha256').update(bytes).digest('hex');
  writeFileSync(resolve(dist,'manifest.json'),JSON.stringify({format:'tendriller-cookbook-snapshot',version:pkg.version,source_commit:sourceCommit,source_dirty:dirty,cookbooks:entries.length,artifacts:[{file,sha256:digest(readFileSync(resolve(dist,file)))}],files:walk(site).map(path=>({path:relative(site,path).replaceAll('\\','/'),sha256:digest(readFileSync(path))}))},null,2)+'\n');
 }
 console.log(`${check?'Verified':'Built'} ${entries.length} cookbook reading entries${check?'':' and a content-only snapshot'}.`);

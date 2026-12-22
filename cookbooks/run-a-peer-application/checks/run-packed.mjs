@@ -27,23 +27,23 @@ assert.ok(kit === null || sdk !== null, '--kit requires the matching --sdk archi
 assert.ok(values.composition === undefined || sdk !== null, '--composition requires --sdk');
 assert.ok(values.development || sdk === null || values.composition !== undefined, 'Release qualification with --sdk requires --composition /exact/dist/provenance.json');
 const compositionFile = values.composition === undefined ? null : join(output, 'composition.json');
-const digest = async path => createHash('sha256').update(await readFile(path)).digest('hex');
+const digest = async (/** @type {string | URL} */ path) => createHash('sha256').update(await readFile(path)).digest('hex');
 const policyNames = ['run-packed.mjs', 'packed-composition.mjs'];
 const qualificationPolicy = Object.fromEntries(await Promise.all(policyNames.map(async name => [name, await digest(new URL(name, import.meta.url))])));
 await mkdir(output);
 await copyFile(resolve(values.artifact), archive);
-if (sdk !== null) await copyFile(resolve(values.sdk), sdk);
-if (kit !== null) await copyFile(resolve(values.kit), kit);
-if (image !== null) {
+if (values.sdk !== undefined) await copyFile(resolve(values.sdk), join(output, 'sdk.tgz'));
+if (values.kit !== undefined) await copyFile(resolve(values.kit), join(output, 'kit.tgz'));
+if (values['os-image'] !== undefined && image !== null) {
   await copyFile(resolve(values['os-image']), image);
   assert.equal(await digest(image), values['os-image-sha256'], 'OS image must match the pinned upstream hash');
 }
-if (compositionFile !== null) await copyFile(resolve(values.composition), compositionFile);
+if (values.composition !== undefined) await copyFile(resolve(values.composition), join(output, 'composition.json'));
 const archiveSha256 = await digest(archive);
 const sdkSha256 = sdk === null ? null : await digest(sdk);
 const kitSha256 = kit === null ? null : await digest(kit);
 await writeFile(join(output, 'package.json'), '{"name":"packed-peer-cookbook","private":true,"type":"module"}\n');
-execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', archive, ...[sdk, kit, image].filter(Boolean)], { cwd: output, stdio: 'inherit' });
+execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', archive, ...[sdk, kit, image].filter(path => path !== null)], { cwd: output, stdio: 'inherit' });
 const installed = join(output, 'node_modules/@chronolog/peer-session');
 const provenance = JSON.parse(await readFile(join(installed, 'provenance.json'), 'utf8'));
 assert.equal(provenance.format, 'chronolog-peer-session-package/v3');
@@ -58,10 +58,11 @@ for (const [name, expected] of Object.entries(provenance.sha256)) {
   assert.equal(await digest(file), expected, name);
 }
 const suppliedPackages = [];
-for (const [name, sha256] of [['@tendriller/core', sdkSha256], ['@tendriller/kit', kitSha256]]) {
+for (const [name, sha256] of /** @type {[string, string | null][]} */ ([['@tendriller/core', sdkSha256], ['@tendriller/kit', kitSha256]])) {
   if (sha256 !== null) suppliedPackages.push({ name, sha256, manifest: JSON.parse(await readFile(join(output, 'node_modules', name, 'package.json'), 'utf8')) });
 }
 const composition = verifyPackedComposition(compositionFile === null ? null : JSON.parse(await readFile(compositionFile, 'utf8')), suppliedPackages, { development: values.development });
+/** @type {[source: string, name: string][]} */
 const files = [
   ['./log-peer-consumer.mjs', 'peer-consumer.mjs'],
   ['../snippets/peer-conversation.mjs', 'peer-conversation.mjs'],
@@ -85,7 +86,7 @@ for (const [source, name] of files) {
 }
 const fixtures = Object.fromEntries(await Promise.all(files.map(async ([, name]) => [name, await digest(join(output, name))])));
 
-const run = (entry, args = []) => JSON.parse(execFileSync(process.execPath, [join(output, entry), output, ...args], {
+const run = (/** @type {string} */ entry, /** @type {string[]} */ args = []) => JSON.parse(execFileSync(process.execPath, [join(output, entry), output, ...args], {
   cwd: output, encoding: 'utf8', timeout: 120_000,
 }));
 const result = run('peer-consumer.mjs');
@@ -93,7 +94,7 @@ const templates = kit === null ? null : run('template-consumer.mjs');
 const wasmOs = kit === null ? null : run('os-consumer.mjs');
 for (const [, name] of files) assert.equal(await digest(join(output, name)), fixtures[name], 'Tested fixture changed during qualification: ' + name);
 for (const name of policyNames) assert.equal(await digest(new URL(name, import.meta.url)), qualificationPolicy[name], 'Qualification policy changed during execution: ' + name);
-const sourcePath = source => relative(root, fileURLToPath(new URL(source, import.meta.url))).split(sep).join('/');
+const sourcePath = (/** @type {string} */ source) => relative(root, fileURLToPath(new URL(source, import.meta.url))).split(sep).join('/');
 const contrib = verifyContribSource(root, capturedSource, [
   ...files.map(([source, name]) => [sourcePath(source), fixtures[name]]),
   ...policyNames.map(name => [sourcePath(name), qualificationPolicy[name]]),
@@ -107,7 +108,7 @@ const report = {
   contrib,
   sourceDirty: provenance.dirty,
   source: provenance.source, sourceTree: provenance.sourceTree, archiveSha256,
-  ...(composition === null ? {} : { composition: { ...composition, sha256: await digest(compositionFile) } }),
+  ...(composition === null || compositionFile === null ? {} : { composition: { ...composition, sha256: await digest(compositionFile) } }),
   dependencyLockSha256: await digest(join(output, 'package-lock.json')),
   qualificationPolicy,
   fixtures,

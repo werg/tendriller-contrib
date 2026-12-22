@@ -5,7 +5,7 @@
 // fields ("code", "statusCode", "author", "signal", "design", "publicKey") stay readable.
 const SECRET_FIELD = String.raw`(?:[a-z0-9]{1,32}[._-]){0,3}(?:(?:access|id|refresh|auth|bearer|csrf|xsrf|oauth|session|api|client|private|signing|wrap|master|encryption)?[._-]?(?:token|secret|password|passwd|pwd|credential)|(?:api|private|access|signing|secret|wrap|master|encryption)[._-]?key|(?:auth|oauth|verify|reset|invite)[._-]?code|session[._-]?id|authorization|signature)(?:[._-][a-z0-9]{1,32}){0,2}`;
 const URL_SECRET_PARAM = String.raw`(?:${SECRET_FIELD}|code|key|auth|session|sig)`;
-/** @type {[RegExp, any][]} a replacement string or a replacer function */
+/** @type {[RegExp, string | ((match: string, ...groups: string[]) => string)][]} */
 const REDACTIONS = [
   // Query and fragment parameters (OAuth implicit flows return tokens after #).
   [new RegExp(String.raw`([?&#;]${URL_SECRET_PARAM}=)[^&#\s]+`, 'gi'), '$1[redacted]'],
@@ -26,19 +26,28 @@ const REDACTIONS = [
   [/(\/s\/)[a-z0-9]{12,}(?![a-z0-9])/gi, '$1[redacted]'],
 ];
 
+/** @param {string} value */
 function redactAuthorizationValue(value) {
   const scheme = /^([A-Za-z][\w-]{0,31})\s+\S/.exec(value);
   return `${scheme ? `${scheme[1]} ` : ''}[redacted]`;
 }
 
+/** @param {unknown} text */
 export function redactDiagnosticText(text, maxLength = 500) {
   let cleaned = String(text ?? '');
-  for (const [pattern, replacement] of REDACTIONS) cleaned = cleaned.replace(pattern, replacement);
+  for (const [pattern, replacement] of REDACTIONS) {
+    // `replace` is typed per kind of replacement, not for their union.
+    cleaned = typeof replacement === 'string' ? cleaned.replace(pattern, replacement) : cleaned.replace(pattern, replacement);
+  }
   return cleaned.length > maxLength ? cleaned.slice(0, maxLength - 1) + '…' : cleaned;
 }
 
 /**
- * @param {{ session?: any, topic?: string, maxBuffered?: number, maxPerMinute?: number }} [options]
+ * @typedef {{ id: string, at: number, kind: string, message: string, context?: string }} Diagnostic
+ * @typedef {{ signals?: Pick<import('@tendriller/core/signals').Signals, 'send'>, status?: { connectedPeers?: number } }} DiagnosticSession
+ */
+/**
+ * @param {{ session?: DiagnosticSession, topic?: string, maxBuffered?: number, maxPerMinute?: number }} [options]
  */
 export function createDiagnosticForwarder({
   session,
@@ -46,11 +55,11 @@ export function createDiagnosticForwarder({
   maxBuffered = 30,
   maxPerMinute = 30,
 } = {}) {
-  const buffer = [];
-  const sentIds = new Set();
-  const stamps = [];
+  /** @type {Diagnostic[]} */ const buffer = [];
+  /** @type {Set<string>} */ const sentIds = new Set();
+  /** @type {number[]} */ const stamps = [];
 
-  const allowSend = now => {
+  const allowSend = (/** @type {number} */ now) => {
     while (stamps.length && now - stamps[0] > 60_000) stamps.shift();
     if (stamps.length >= maxPerMinute) return false;
     stamps.push(now);
@@ -60,7 +69,7 @@ export function createDiagnosticForwarder({
   // A page session counts the page's log service as its one peer while it reaches it
   const connected = () => (session?.status?.connectedPeers ?? 0) > 0;
 
-  const forward = (entry, now = Date.now()) => {
+  const forward = (/** @type {Diagnostic} */ entry, now = Date.now()) => {
     if (!session?.signals || sentIds.has(entry.id) || !connected() || !allowSend(now)) return false;
     sentIds.add(entry.id);
     void session.signals.send(topic, { kind: 'error', entry }, { ttlMs: 30_000 }).catch(() => {});

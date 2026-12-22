@@ -25,12 +25,12 @@
     "check:content": "node distribution/check.mjs",
     "typecheck": "node distribution/typecheck.mjs",
     "test": "node --test test/*.test.mjs cookbooks/*/checks/*.test.mjs",
-    "check": "npm run typecheck && npm run check:generated && npm run check:content && npm test",
+    "check": "npm run check:generated && npm run check:content && npm test",
     "test:recipes": "node distribution/test-recipes.mjs",
     "test:packed-peer": "node cookbooks/run-a-peer-application/checks/run-packed.mjs"
   },
   "devDependencies": {
-    "@chronolog/peer-session": "0.3.1",
+    "@chronolog/peer-session": "0.3.3",
     "@types/node": "^24.19.5",
     "typescript": "^5.9.3"
   }

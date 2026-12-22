@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTypingState, observeTyping } from './shared/typing.mjs';
 
-const event = (authorId, expiresAtMs, typing = true, sessionId = 'session') => ({
+const event = (/** @type {string} */ authorId, /** @type {number} */ expiresAtMs, typing = true, sessionId = 'session') => ({
   topic: 'typing', authorId, sessionId, payload: { typing }, expiresAtMs,
 });
 
@@ -47,9 +47,12 @@ test('the visible set is bounded and an update refreshes eviction priority', () 
 });
 
 test('live subscription explicitly coalesces typing and clears its timer/view on failure', async () => {
-  const snapshots = [], timers = new Map();
-  let timerId = 0, /** @type {{ topics?: string[], mode?: string, signal?: AbortSignal }} */ requested;
-  const signals = { async *subscribe(options) {
+  /** @type {ReturnType<ReturnType<typeof createTypingState>['snapshot']>[]} */
+  const snapshots = [];
+  /** @type {Map<number, { callback: () => void, delay: number }>} */
+  const timers = new Map();
+  let timerId = 0, /** @type {{ topics?: string[], mode?: string, signal?: AbortSignal }} */ requested = {};
+  const signals = { async *subscribe(/** @type {NonNullable<typeof requested>} */ options) {
     requested = options;
     yield event('alice', 1100);
     yield event('bob', 600);
@@ -57,9 +60,9 @@ test('live subscription explicitly coalesces typing and clears its timer/view on
   } };
   await assert.rejects(observeTyping(signals, {
     now: () => 100,
-    onChange: snapshot => snapshots.push(snapshot),
-    schedule: (callback, delay) => { timers.set(++timerId, { callback, delay }); return timerId; },
-    cancel: id => timers.delete(id),
+    onChange: (/** @type {(typeof snapshots)[number]} */ snapshot) => snapshots.push(snapshot),
+    schedule: (/** @type {() => void} */ callback, /** @type {number} */ delay) => { timers.set(++timerId, { callback, delay }); return timerId; },
+    cancel: (/** @type {number} */ id) => timers.delete(id),
   }), /OVERFLOW/);
   assert.equal(requested.mode, 'latest');
   assert.deepEqual(requested.topics, ['typing']);
@@ -70,8 +73,14 @@ test('live subscription explicitly coalesces typing and clears its timer/view on
 });
 
 test('expiry updates the view without new traffic and an aborted stream cannot repaint', async () => {
-  const controller = new AbortController(), snapshots = [];
-  let clock = 100, /** @type {() => void} */ timer, /** @type {(value?: unknown) => void} */ resume;
+  const controller = new AbortController();
+  /** @type {ReturnType<ReturnType<typeof createTypingState>['snapshot']>[]} */
+  const snapshots = [];
+  /** @type {() => void} */
+  let timer = () => { assert.fail('No expiry was scheduled.'); };
+  /** @type {(value?: unknown) => void} */
+  let resume = () => { assert.fail('The stream is not waiting.'); };
+  let clock = 100;
   const signals = { async *subscribe() {
     yield event('alice', 600);
     await new Promise(resolve => { resume = resolve; });
@@ -80,8 +89,8 @@ test('expiry updates the view without new traffic and an aborted stream cannot r
   const running = observeTyping(signals, {
     signal: controller.signal,
     now: () => clock,
-    onChange: snapshot => snapshots.push(snapshot),
-    schedule: callback => { timer = callback; return 1; },
+    onChange: (/** @type {(typeof snapshots)[number]} */ snapshot) => snapshots.push(snapshot),
+    schedule: (/** @type {() => void} */ callback) => { timer = callback; return 1; },
     cancel: () => {},
   });
   await new Promise(resolve => setImmediate(resolve));

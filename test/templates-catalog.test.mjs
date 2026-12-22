@@ -8,7 +8,7 @@ import { gunzipSync } from 'node:zlib';
 import { readTemplates, templateCatalog, TEMPLATE_CATALOG_FORMAT } from '../distribution/templates.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const sha256 = (/** @type {Buffer} */ bytes) => createHash('sha256').update(bytes).digest('hex');
 
 test('global template catalog pins exact archive bytes and the canonical template payload', () => {
   const entries = readTemplates(root);
@@ -18,11 +18,13 @@ test('global template catalog pins exact archive bytes and the canonical templat
     assert.ok(names.includes(expected), `global catalog includes ${expected}`);
   }
 
+  /** @type {ReturnType<typeof templateCatalog>} */
   const index = JSON.parse(readFileSync(resolve(root, 'templates/index.json'), 'utf8'));
   assert.equal(index.format, TEMPLATE_CATALOG_FORMAT);
   assert.deepEqual(index, templateCatalog(entries, { includeArchiveHashes: false }));
 
   const builtIndexPath = resolve(root, 'dist/static/templates/index.json');
+  /** @type {ReturnType<typeof templateCatalog> | null} */
   const builtIndex = existsSync(builtIndexPath) ? JSON.parse(readFileSync(builtIndexPath, 'utf8')) : null;
   for (const entry of entries) {
     const record = index.templates.find(t => t.name === entry.name);
@@ -33,6 +35,7 @@ test('global template catalog pins exact archive bytes and the canonical templat
     const builtArchive = resolve(root, 'dist/static', '.' + pathname);
     if (existsSync(builtArchive) && builtIndex) {
       const builtRecord = builtIndex.templates.find(t => t.name === entry.name);
+      assert.ok(builtRecord, entry.name);
       const bytes = readFileSync(builtArchive);
       assert.equal(builtRecord.sha256, sha256(bytes));
       assert.equal(builtRecord.size, bytes.byteLength);

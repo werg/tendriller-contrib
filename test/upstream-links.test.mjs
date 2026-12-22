@@ -18,7 +18,7 @@ test('upstream links are parsed with their repository, ref, path and anchor', ()
 
 test('a link pinned to a feature branch is rejected before any checkout is consulted', () => {
   const [branch] = upstreamLinks('https://github.com/werg/chronolog/blob/codex/post-quantum-cutover/docs/POST_QUANTUM_CRYPTOGRAPHY.md');
-  assert.match(upstreamLinkShapeProblem(branch), /names ref codex; link HEAD or main/);
+  assert.match(upstreamLinkShapeProblem(branch) ?? '', /names ref codex; link HEAD or main/);
   const [stable] = upstreamLinks('https://github.com/werg/chronolog/blob/HEAD/docs/POST_QUANTUM_CRYPTOGRAPHY.md');
   assert.equal(upstreamLinkShapeProblem(stable), null);
 });

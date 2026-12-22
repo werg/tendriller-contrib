@@ -16,10 +16,15 @@ import {
 import { loadPublicConfiguration } from '@tendriller/kit/helpers/boot-fetch';
 import { pageElement, untilLocalOpen } from '@tendriller/kit/helpers/page-element';
 
+/** @typedef {import('./domain.mjs').Memory} Memory */
+/** @typedef {import('./domain.mjs').Knowledge} Knowledge */
+/** @typedef {import('@tendriller/core/browser-owner').BrowserPageSession} Session */
+/** What `render` shows: a live or queried snapshot, or the persisted one. @typedef {{ revision?: object, value: Knowledge, stale?: boolean }} Shown */
+
 // A shared memory: write down what's worth keeping, find it again by the words you remember or by what
 // it meant. Every memory opens on its own page (#/memory/<id>); editing happens in a sheet (#/edit/<id>).
 // Search runs inside the encrypted database on this device (full-text + vector, no server, no API key).
-const $ = sel => pageElement(sel);
+const $ = (/** @type {string} */ sel) => pageElement(sel);
 adoptDesign(document);
 const configuration = await loadPublicConfiguration({ url: new URL('./configuration.json', import.meta.url) });
 // Removed from this device while the configuration loaded: start nothing more.
@@ -30,13 +35,29 @@ const { storage, viewId } = openPageStorage({ profileId });
 const local = createViewStore({ storage, applicationId: configuration.applicationId, profileId, viewId });
 // Persist only the Shared view. Personal queries never enter this snapshot cache.
 const viewKey = liveViewKey('knowledge-shared');
-const readDraft = (k, fb) => { try { return local.readDraft(k) ?? fb; } catch { return fb; } };
-const writeDraft = (k, v) => { try { local.writeDraft(v, k); } catch { /* storage closed */ } };
+/** @param {string} k @param {Record<string, unknown> | null} fb */
+const readDraft = (k, fb) => { try { return /** @type {Record<string, unknown> | null} */ (local.readDraft(k)) ?? fb; } catch { return fb; } };
+const writeDraft = (/** @type {string} */ k, /** @type {unknown} */ v) => { try { local.writeDraft(v, k); } catch { /* storage closed */ } };
 
-let session, attachment, live, reads, devices, pageForks, govBanner, hostedMcp, offChange, agent = null, me = null;
-let canWrite = false, canReadPersonal = false, syncStatus = null, lastSnapshot = null, members = [], openError = null, retryNotice = '';
+/** @type {Session | undefined} */ let session;
+/** @type {import('@tendriller/core/browser-owner').BrowserOwnerAttachment | undefined} */ let attachment;
+/** @type {import('@chronolog/peer-session/browser').LiveView<Knowledge> | undefined} */ let live;
+/** @type {ReturnType<typeof currentSnapshotReads<import('@chronolog/peer-session').LogReadView, Session['status']>> | undefined} */ let reads;
+/** @type {ReturnType<typeof mountDevices> | undefined} */ let devices;
+/** @type {ReturnType<typeof mountPageForks> | undefined} */ let pageForks;
+/** @type {ReturnType<typeof mountGovernanceBanner> | undefined} */ let govBanner;
+/** @type {ReturnType<typeof enableHostedMcp> | undefined} */ let hostedMcp;
+/** @type {(() => void) | undefined} */ let offChange;
+/** @type {ReturnType<typeof createAgentSuggestions> | null} */ let agent = null;
+/** @type {string | null} */ let me = null;
+let canWrite = false, canReadPersonal = false;
+/** @type {Session['status'] | null} */ let syncStatus = null;
+/** @type {Shown | null} */ let lastSnapshot = null;
+/** @type {import('@tendriller/core/log-admission').AdmissionState['members']} */ let members = [];
+/** @type {string | null} */ let openError = null;
+let retryNotice = '';
 const params = { topic: 'memory', query: '', mode: 'hybrid', tag: '' };
-let data = { initialized: false, items: [], tags: [], total: 0 };
+/** @type {Knowledge} */ let data = { initialized: false, items: [], tags: [], total: 0 };
 let viewReady = false, scopeRevision = 0, searchRevision = 0, accessRevision = 0;
 
 // ───────────────────────────────────────── words
@@ -54,21 +75,23 @@ const STARTERS = [
 /** @type {[RegExp, string][]} */
 const KIND_ICONS = [[/decision|decided/i, '🧭'], [/how|guide|steps|setup/i, '🛠'], [/people|person|contact/i, '👤'], [/link|https?:/i, '🔗'],
   [/idea|maybe/i, '💡'], [/meeting|call/i, '📅'], [/bug|issue|incident/i, '🐞'], [/recipe|cook/i, '🍳'], [/travel|trip/i, '🧳'], [/password|wifi|key/i, '🔑']];
-const memoryIcon = item => {
+const memoryIcon = (/** @type {Memory} */ item) => {
   const hay = `${item.tags.join(' ')} ${item.title}`;
   return KIND_ICONS.find(([re]) => re.test(hay))?.[1] ?? '🧠';
 };
-const preview = item => item.body.replace(/\s+/g, ' ').trim().slice(0, 160);
-const when = item => { const t = Date.parse(`${(item.updatedAt || item.createdAt || '').replace(' ', 'T')}Z`); return Number.isNaN(t) ? null : new Date(t); };
-const matchWhy = item => {
+const preview = (/** @type {Memory} */ item) => item.body.replace(/\s+/g, ' ').trim().slice(0, 160);
+const when = (/** @type {Memory} */ item) => { const t = Date.parse(`${(item.updatedAt || item.createdAt || '').replace(' ', 'T')}Z`); return Number.isNaN(t) ? null : new Date(t); };
+const matchWhy = (/** @type {Memory} */ item) => {
   if (!params.query || item.score == null) return null;
   const words = item.lexicalRank != null, meaning = item.vectorDistance != null;
-  return words && meaning ? 'Your words, and close in meaning' : words ? 'Contains your words' : meaning ? closeness(item.vectorDistance) : null;
+  return words && meaning ? 'Your words, and close in meaning' : words ? 'Contains your words' : meaning ? closeness(/** @type {number} */ (item.vectorDistance)) : null;
 };
 // sqlite-vec cosine-style distance on normalized vectors: smaller is closer.
-const closeness = d => (d < 0.6 ? 'Very close in meaning' : d < 0.95 ? 'Close in meaning' : 'Loosely related');
-const slug = text => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').slice(0, 40).replace(/-+$/, '') || 'memory';
-const nameOf = key => {
+const closeness = (/** @type {number} */ d) => (d < 0.6 ? 'Very close in meaning' : d < 0.95 ? 'Close in meaning' : 'Loosely related');
+const slug = (/** @type {string} */ text) => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').slice(0, 40).replace(/-+$/, '') || 'memory';
+/** What an error says, whatever was thrown. */
+const reason = (/** @type {unknown} */ error) => /** @type {{ message?: string }} */ (error).message ?? String(error);
+const nameOf = (/** @type {string} */ key) => {
   if (key === me) return 'You';
   const m = members.find(x => x.publicKey?.toLowerCase() === key);
   return m?.label && !/^(?:browser device|page creator)$/i.test(m.label) ? m.label : m?.subject === 'agent' ? 'An agent' : 'Someone';
@@ -87,7 +110,7 @@ const shell = mountAppShell(document.body, {
     { label: 'How search works', hint: 'Words, meaning, and privacy', icon: 'info', run: () => system.open('search') },
   ],
 });
-shell.header.querySelector('.ds-apptitle p').id = 'summary';
+pageElement('.ds-apptitle p', { root: shell.header }).id = 'summary';
 const main = el('div.kn-main');
 shell.main.append(main);
 
@@ -106,18 +129,19 @@ const scope = segmented('scope', [{ id: 'memory', label: 'Shared' }, { id: 'pers
 });
 const scopeRow = el('div.kn-scope', scope, scopeWho);
 const modes = segmented('mode', MODES, params.mode, value => { params.mode = value; void refreshSearch(); });
-for (const label of modes.querySelectorAll('label')) label.title = MODES.find(m => m.id === label.querySelector('input').value)?.hint ?? '';
+for (const label of modes.querySelectorAll('label')) label.title = MODES.find(m => m.id === label.querySelector('input')?.value)?.hint ?? '';
 const modeRow = el('div.kn-modes', modes, whatsThis('Best match blends both: memories with your exact words, and memories that mean something similar even when they use other words. It all runs on this device; nothing you search leaves it.', { title: 'How search works' }));
 const tagRow = el('div.kn-tags.ds-chips', { role: 'toolbar', 'aria-label': 'Filter by tag', id: 'tag-bar' });
 main.append(governance, connectionBanner, viewError, scopeRow);
 
+/** @type {ReturnType<typeof mountCollection<Memory>>} */
 const collection = mountCollection(main, {
   items: null, label: 'Memories', noun: ['memory', 'memories'],
   search: { placeholder: 'Search by words or meaning', label: 'Search memories', remote: query => { params.query = query; void refreshSearch(); },
     emptyHint: 'Try other words, or switch to “Similar meaning”.' },
-  href: item => detail.href(item.id),
+  href: (/** @type {Memory} */ item) => detail.href(item.id),
   toCard: item => ({ icon: memoryIcon(item), title: item.title, subtitle: preview(item), tags: item.tags.map(t => `#${t}`), at: when(item),
-    meta: identityChip(item.author), badge: matchWhy(item) ? { text: matchWhy(item), tone: 'info' } : null }),
+    meta: identityChip(item.author), badge: matchWhy(item) ? { text: /** @type {string} */ (matchWhy(item)), tone: 'info' } : null }),
   sorts: [
     { id: 'recent', label: 'Recently updated', compare: (a, b) => Number(when(b) ?? 0) - Number(when(a) ?? 0) || a.id.localeCompare(b.id) },
     { id: 'az', label: 'A–Z', compare: (a, b) => a.title.localeCompare(b.title) },
@@ -130,14 +154,17 @@ const collection = mountCollection(main, {
   },
 });
 collection.element.id = 'results';
-collection.toolbar.after(modeRow, tagRow);
+// The toolbar is part of every collection's own markup.
+/** @type {Element} */ (collection.toolbar).after(modeRow, tagRow);
 
+/** @param {string} name @param {{ id: string, label: string }[]} options @param {string} value @param {(id: string) => void} onChange */
 function segmented(name, options, value, onChange) {
   return el('div.ds-seg', { role: 'radiogroup', 'aria-label': name === 'scope' ? 'Which memories' : 'Search by' }, options.map(o =>
     el('label', el('input', { type: 'radio', name: `kn-${name}`, value: o.id, checked: o.id === value, onchange: () => onChange(o.id) }), o.label)));
 }
 
 // ───────────────────────────────────────── a memory, opened
+/** @type {import('@tendriller/kit/ui/design').Sheet} */
 const detail = mountSheet({
   path: '/memory',
   title: id => byId(id)?.title ?? 'Memory',
@@ -155,7 +182,8 @@ const detail = mountSheet({
         return;
       }
       sheet.setTitle(item.title);
-      body.append(el('div.mem-meta', identityChip(item.author), when(item) ? timeAgo(when(item)) : null,
+      const at = when(item);
+      body.append(el('div.mem-meta', identityChip(item.author), at ? timeAgo(at) : null,
         params.topic === 'personal' ? badge('Just you', 'accent') : null));
       body.append(el('div.sheet-section', el('p.mem-body', { id: 'detail-text' }, item.body)));
       if (item.tags.length) {
@@ -193,6 +221,7 @@ const detail = mountSheet({
     return { update: paint, destroy() { related++; } };
   },
 });
+/** @param {Memory} item */
 async function findRelated(item) {
   if (!session || !viewReady) return [];
   const topic = params.topic, scopeAtRead = scopeRevision;
@@ -205,11 +234,13 @@ async function findRelated(item) {
     return value.items.filter(r => r.id !== item.id && r.vectorDistance != null && r.vectorDistance < 1.1).slice(0, 3);
   } catch { return []; } finally { await view.release(); }
 }
-const byId = id => viewReady ? data.items.find(item => item.id === id) ?? allItems.get(id) ?? null : null;
+const byId = (/** @type {string} */ id) => viewReady ? data.items.find(item => item.id === id) ?? allItems.get(id) ?? null : null;
 // Memories seen in the current scope, so search can hide a row without breaking its deep link.
+/** @type {Map<string, Memory>} */
 const allItems = new Map();
 
 // ───────────────────────────────────────── add or edit
+/** @type {import('@tendriller/kit/ui/design').Sheet} */
 const editor = mountSheet({
   path: '/edit',
   title: id => (id === 'new' ? 'Remember something' : 'Edit memory'),
@@ -247,7 +278,7 @@ const editor = mountSheet({
         };
         requireCurrentScope();
         if (!canWrite) throw Object.assign(Error('read-only'), { userMessage: 'This browser can’t add memories yet. Ask the owner for access.' });
-        const title = values.title.trim(), text = values.body.trim(), tags = (values.tags ?? []).map(t => String(t).trim().toLowerCase().replace(/^#/, '')).filter(Boolean);
+        const title = String(values.title).trim(), text = String(values.body).trim(), tags = /** @type {unknown[]} */ (values.tags ?? []).map(t => String(t).trim().toLowerCase().replace(/^#/, '')).filter(Boolean);
         const memoryId = existing?.id ?? `${slug(title)}-${crypto.randomUUID().slice(0, 6)}`;
         // The first memory sets up the search index (full-text and vector tables) in the same breath.
         if (!data.initialized) await run('initialize', topic === 'personal' ? { topic } : null, { quiet: true });
@@ -264,9 +295,11 @@ const editor = mountSheet({
     return () => form.destroy?.();
   },
 });
-let pendingStarter = null;
+/** @type {{ title: string, body: string, tags: string[] } | null} */ let pendingStarter = null;
+/** @param {typeof STARTERS[number]} starter */
 function startFrom(starter) { writeDraft(`edit:${params.topic}:new`, null); pendingStarter = { title: starter.title, body: starter.body, tags: starter.tags }; editor.open('new'); }
 // ───────────────────────────────────────── system sheets
+/** @type {Record<string, [title: string, subtitle: string]>} */
 const SYSTEM = {
   devices: ['Devices & access', 'Who can open this memory, and on which devices.'],
   forks: ['Versions & forks', 'Try changes on a copy, then bring them back.'],
@@ -310,12 +343,13 @@ function clearView({ denied = false } = {}) {
   detail.refresh?.(); editor.refresh?.();
   renderScope();
 }
+/** @param {{ revision?: object, value?: Knowledge | null, stale?: boolean }} snapshot */
 function render(snapshot) {
   if (!snapshot.value) { clearView(); return; }
   if (params.topic === 'personal' && !canReadPersonal) { clearView({ denied: true }); return; }
   const becameReady = !viewReady;
   viewReady = true;
-  lastSnapshot = snapshot;
+  lastSnapshot = { ...snapshot, value: snapshot.value };
   data = snapshot.value;
   for (const item of data.items) allItems.set(item.id, item);
   if (!snapshot.stale) viewError.hidden = true;
@@ -339,6 +373,7 @@ function renderTags() {
     ...data.tags.slice(0, 24).map(t => chip(`#${t.name}`, { pressed: params.tag === t.name, count: t.count, onClick: () => setTag(params.tag === t.name ? '' : t.name) }))] : []));
   tagRow.hidden = !data.tags.length;
 }
+/** @param {string} tag */
 function setTag(tag) { params.tag = tag; renderTags(); void refreshSearch(); }
 function renderScope() {
   for (const input of scope.querySelectorAll('input')) input.checked = input.value === params.topic;
@@ -349,7 +384,7 @@ function renderScope() {
     const vis = session.groups?.visibility?.(topic);
     void Promise.resolve(vis).then(value => {
       if (topic !== params.topic || scopeAtRead !== scopeRevision || accessAtRead !== accessRevision) return;
-      scopeWho.replaceChildren(icon(topic === 'personal' ? 'shield' : 'user'), el('span', value ? `${visibilityLabel(value)} can read these` : topic === 'personal' ? 'Only you can read these' : 'Everyone on this page can read these'));
+      scopeWho.replaceChildren(icon(topic === 'personal' ? 'shield' : 'user'), el('span', value ? `${visibilityLabel(/** @type {import('@tendriller/kit/helpers/visibility').Visibility} */ (value))} can read these` : topic === 'personal' ? 'Only you can read these' : 'Everyone on this page can read these'));
     }).catch(() => {});
   } catch { /* visibility unavailable */ }
 }
@@ -367,11 +402,11 @@ function renderConnection() {
 async function refreshAccess() {
   if (!session) return;
   const ticket = ++accessRevision;
-  const adm = await session.extensions.call('admission.state', []).catch(() => null);
-  const vis = await Promise.resolve(session.groups?.visibility?.('personal')).catch(() => null);
+  const adm = /** @type {import('@tendriller/core/log-admission').AdmissionState | null} */ (await session.extensions.call('admission.state', []).catch(() => null));
+  const vis = /** @type {{ canRead?: boolean } | null | undefined} */ (await Promise.resolve(session.groups?.visibility?.('personal')).catch(() => null));
   if (ticket !== accessRevision) return;
   const previouslyPersonal = canReadPersonal;
-  canWrite = adm ? adm.canWrite !== false : true;
+  canWrite = session.status.canAuthor;
   members = Array.isArray(adm?.members) ? adm.members : members;
   canReadPersonal = vis?.canRead === true;
   if (params.topic === 'personal' && previouslyPersonal !== canReadPersonal) {
@@ -387,19 +422,25 @@ async function refreshSearch() {
     return;
   }
   const ticket = ++searchRevision, scopeAtRead = scopeRevision, queryParams = { ...params, limit: 60 };
-  let view;
+  /** @type {import('@chronolog/peer-session').LogReadView | undefined} */ let view;
   try {
-    view = await reads.readView();
+    view = await /** @type {NonNullable<typeof reads>} */ (reads).readView();
     const value = await deriveKnowledge(view, queryParams);
     if (ticket === searchRevision && scopeAtRead === scopeRevision) render({ revision: view.revision, value });
   } catch (error) { if (ticket === searchRevision && scopeAtRead === scopeRevision) showViewError(error); }
   finally { await view?.release(); }
 }
+/** @param {unknown} error */
 function showViewError(error) {
   viewError.hidden = false;
-  viewError.replaceChildren(icon('alert'), el('p', 'Couldn’t refresh your memories. What you see may be out of date; you can keep writing.', el('small', error.message ?? String(error))),
+  viewError.replaceChildren(icon('alert'), el('p', 'Couldn’t refresh your memories. What you see may be out of date; you can keep writing.', el('small', reason(error))),
     el('button.ds-btn.sm.secondary', { type: 'button', onclick: () => void refreshSearch() }, icon('refresh'), 'Try again'));
 }
+/**
+ * @param {string} name
+ * @param {{ topic?: string, [field: string]: unknown } | null} input
+ * @returns {Promise<boolean>}
+ */
 async function run(name, input, { quiet = false } = {}) {
   if (!session) return false;
   try {
@@ -413,13 +454,13 @@ async function run(name, input, { quiet = false } = {}) {
     await refreshSearch();
     return true;
   } catch (error) {
-    if (!quiet) toast(`Couldn’t save: ${error.message ?? error}`, { tone: 'danger' });
+    if (!quiet) toast(`Couldn’t save: ${reason(error)}`, { tone: 'danger' });
     return false;
   }
 }
 
 // Stale-while-revalidate first paint: this device's last snapshot, before the Worker opens.
-void persistedSnapshot(viewKey, profileId).then(saved => { if (saved && !live?.snapshot && params.topic === 'memory') try { render(saved); } catch { /* repainted by the live view */ } });
+void persistedSnapshot(viewKey, profileId).then(saved => { if (saved && !live?.snapshot && params.topic === 'memory') try { render(/** @type {Shown} */ (saved)); } catch { /* repainted by the live view */ } });
 
 try {
   attachment = await openBrowserOwner({
@@ -430,7 +471,7 @@ try {
   });
   retryNotice = '';
   session = attachment.session; me = session.identity.publicKey;
-  reads = currentSnapshotReads(session);
+  const current = reads = currentSnapshotReads(session);
   setIdentityResolver(key => {
     if (key === me) return { name: 'You' };
     const m = members.find(x => x.publicKey?.toLowerCase() === key);
@@ -445,17 +486,18 @@ try {
   hostedMcp = enableHostedMcp({ session, label: 'Knowledge & AI memory' });
   devices = mountDevices({ root: $('#devices'), session, configuration, onAttention: () => { if (!document.querySelector('dialog[open] #devices')) { autoOpenedDevices = true; system.open('devices'); } },
     onAttentionEnd: () => { if (autoOpenedDevices && document.querySelector('dialog[open] #devices')) { autoOpenedDevices = false; system.close(); } } });
-  pageForks = mountPageForks({ root: $('#forks'), session, configuration });
+  pageForks = mountPageForks({ root: $('#forks'), session, configuration: /** @type {import('@tendriller/core/browser-forks').BrowserForkConfiguration} */ (configuration) });
   session.onStatus?.(status => {
     const changed = syncState(status).kind !== syncState(syncStatus).kind || (status.extensions?.history ?? null) !== (syncStatus?.extensions?.history ?? null);
     syncStatus = status;
-    const historyChanged = reads.updateHistory(status.extensions?.history ?? null);
-    if (historyChanged && status.extensions?.history === 'current' && live) void reads.refresh(live).then(() => { if (lastSnapshot) render(lastSnapshot); }).catch(() => {});
+    const historyChanged = current.updateHistory(status.extensions?.history ?? null);
+    if (historyChanged && status.extensions?.history === 'current' && live) void current.refresh(live).then(() => { if (lastSnapshot) render(lastSnapshot); }).catch(() => {});
     void refreshAccess();
     if ((changed || historyChanged) && lastSnapshot) render(lastSnapshot);
   });
   // The first result renders as soon as the session can read it; nothing here waits for admission.
-  live = createLiveView(reads, view => deriveKnowledge(view, { topic: 'memory', query: '', tag: '', mode: 'hybrid', limit: 60 }), {
+  // The shipped types of the reads and the live view disagree about onChange's argument.
+  live = createLiveView(/** @type {Parameters<typeof createLiveView<Knowledge>>[0]} */ (current), view => deriveKnowledge(view, { topic: 'memory', query: '', tag: '', mode: 'hybrid', limit: 60 }), {
     persistKey: viewKey, storage: liveViewStorage(profileId), onError: showViewError,
   });
   live.subscribe(snapshot => { if (params.topic === 'memory' && !params.query && !params.tag && params.mode === 'hybrid') render(snapshot); else void refreshSearch(); });
@@ -463,7 +505,7 @@ try {
   renderConnection();
   offChange = session.onChange?.(() => { void refreshAccess(); });
 } catch (error) {
-  openError = error.message ?? String(error); renderConnection();
+  openError = reason(error); renderConnection();
   collection.setError({ title: 'Couldn’t open your memory', detail: 'Nothing is lost. This is usually a hiccup; try again.', retry: () => location.reload() });
 }
 let shutDown = false;

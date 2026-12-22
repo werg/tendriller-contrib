@@ -1,19 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPrivateApiFeed } from '../snippets/private-api-feed.mjs';
+import { standIn } from '../../../test/sensor-fixtures.mjs';
 
 // The session surface the snippet uses: Chronolog's `status.connectedPeers` is a
 // count (a page-log session counts its log service), and `onStatus` hears every change.
 function fakeSession() {
+  /** @type {{ topic: string, payload: { revision: number } }[]} */
   const sent = [];
+  /** @type {Set<(status: typeof state) => void>} */
   const listeners = new Set();
   const state = { connectedPeers: 0, connectionRevision: 0, pendingOperations: 0 };
   return {
     sent,
-    set(patch) { Object.assign(state, patch); for (const listener of listeners) listener({ ...state }); },
-    signals: { async send(topic, payload) { sent.push({ topic, payload }); } },
+    set(/** @type {Partial<typeof state>} */ patch) { Object.assign(state, patch); for (const listener of listeners) listener({ ...state }); },
+    signals: /** @type {Pick<import('@tendriller/core/signals').Signals, 'send'>} */ (standIn({ async send(/** @type {string} */ topic, /** @type {{ revision: number }} */ payload) { sent.push({ topic, payload }); } })),
     get status() { return { ...state }; },
-    onStatus(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+    onStatus(/** @type {(status: typeof state) => void} */ listener) { listeners.add(listener); return () => listeners.delete(listener); },
   };
 }
 
@@ -69,8 +72,8 @@ test('a slow fetch is not overlapped and an optional watched predicate pauses po
   const session = fakeSession();
   session.set({ connectedPeers: 1 });
   let watching = false;
-  /** @type {(data: unknown) => void} */
-  let release;
+  /** @type {(data: import('@tendriller/core/signals').SignalPayload) => void} */
+  let release = () => { assert.fail('No fetch is in flight.'); };
   let fetchCalls = 0;
   const feed = createPrivateApiFeed(session, {
     name: 'slow',
@@ -89,7 +92,7 @@ test('a slow fetch is not overlapped and an optional watched predicate pauses po
   release({ n: 1 });
   const [a, b] = await Promise.all([first, second]);
   assert.equal(a, b);
-  assert.equal(a.revision, 1);
+  assert.equal(a?.revision, 1);
   assert.equal(session.sent.length, 1);
   feed.close();
 });

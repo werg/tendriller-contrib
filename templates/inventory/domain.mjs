@@ -11,7 +11,12 @@ export const topics = Object.freeze({
   ...pipe.topics,
 });
 
-export const deriveInventory = view => view.query('inventory', { query: 'inventory', arguments: null });
+/** @typedef {{ id: string, units: number, label?: string }} Bin */
+/** @typedef {{ from: string, to: string, units: number }} Move */
+/** @typedef {{ stock: Bin[], transfers: Move[], columns: string[], catalog: { name: string }[], hasLabel: boolean }} Inventory */
+
+/** @param {import('@chronolog/peer-session').LogReadView} view */
+export const deriveInventory = view => /** @type {Promise<Inventory>} */ (view.query('inventory', { query: 'inventory', arguments: null }));
 
 export const definition = defineApplication({
   id: 'shared-inventory', version: '4',

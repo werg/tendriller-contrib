@@ -11,6 +11,7 @@ import { readTemplates } from './templates.mjs';
 const root = resolve(import.meta.dirname, '..');
 const { values, positionals } = parseArgs({ options: { 'upstream-root': { type: 'string' } }, allowPositionals: true });
 const upstream = resolve(values['upstream-root'] ?? resolve(root, '..'));
+/** @type {Record<string, string[]>} */
 const cases = {
   'boot-and-reconnect-private-pages': ['privateBoot', 'reconnect'],
   'choose-page-governance': ['privateBoot', 'homeAccess', 'guestWrites'],
@@ -25,6 +26,7 @@ const cases = {
   'run-mcp-agent-workflows': ['mcpServer', 'studioVfs'],
 };
 // Selected cases exclude upstream unit doubles where an integration case tests the live boundary.
+/** @type {Record<string, { files: string[], pattern?: string, chronolog?: boolean, worker?: boolean, contrib?: boolean }>} */
 const suites = {
   privateBoot: { files: ['scripts/test/log-page.test.mjs'], pattern: 'owner creates the page log|passkey unlock|paranoid mode' },
   reconnect: { chronolog: true, files: ['packages/peer-session/src/log-application.test.ts'] },
@@ -48,7 +50,7 @@ const suites = {
 const selection = positionals.length === 0 ? Object.keys(cases) : positionals;
 for (const recipe of selection) assert.ok(Object.hasOwn(cases, recipe), `Unknown recipe: ${recipe}`);
 const checks = [...new Set(selection.flatMap(recipe => cases[recipe]))];
-const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+const git = (/** @type {string} */ cwd, /** @type {string[]} */ ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 const sources = new Set(checks.map(check => suites[check].chronolog ? 'chronolog' : 'tendriller'));
 for (const repo of sources) {
   const path = resolve(upstream, repo);
@@ -61,6 +63,7 @@ if (sources.has('tendriller')) {
     const template = await loadTemplate(root, name);
     assert.equal(template.codeDirectory, directory);
     assert.equal(template.manifest.version, manifest.version);
+    assert(manifest.params, `${name}: template.json declares no params`);
     assert.equal(resolveParams(template).title, manifest.params.title.default);
     assert.throws(() => resolveParams(template, { title: 'x'.repeat(201) }), { code: 'template_param_invalid' });
   }

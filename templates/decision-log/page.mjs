@@ -12,12 +12,25 @@ import { definition } from './domain.mjs';
 adoptDesign(document);
 document.getElementById('boot')?.remove();
 
+/** @typedef {{ id: string, title: string, status: string, context?: string, decision?: string, alternatives?: string, updated_at?: number }} Decision */
+
+/** @type {Record<string, string>} */
 const STATUS_TONE = { accepted: 'ok', proposed: 'info', superseded: 'warn', rejected: 'danger' };
+/** @type {Record<string, string>} */
 const STATUS_LABELS = { proposed: 'Proposed', accepted: 'Accepted', superseded: 'Superseded', rejected: 'Rejected' };
 
+/** @type {import('@tendriller/core/browser-owner').BrowserPageSession | null} */
 let session = null;
+/** @type {import('@tendriller/kit/helpers/boot-fetch').PageConfiguration | null} */
 let configuration = null;
+/** @type {Decision[]} */
 let decisions = [];
+
+/** The open session. Sheets can be used while it is still opening. */
+function opened() {
+  if (!session) throw Error('Your log is still opening');
+  return session;
+}
 
 const newBtn = el('button.ds-btn.sm', { type: 'button', onclick: () => composeSheet.open('new') }, icon('plus'), el('span', 'New decision'));
 
@@ -63,7 +76,7 @@ const detailSheet = mountSheet({
       transitionRow.append(el('button.ds-btn.secondary.sm', {
         type: 'button',
         onclick: async () => {
-          await session.command('setStatus', { id: row.id, status: next });
+          await opened().command('setStatus', { id: row.id, status: next });
           toast(`Marked ${STATUS_LABELS[next].toLowerCase()}`);
           await render();
           detailSheet.refresh?.();
@@ -77,7 +90,7 @@ const detailSheet = mountSheet({
       type: 'button',
       onclick: async () => {
         if (!(await confirmInPlace(delBtn, { message: `Delete “${row.title}”?`, confirmLabel: 'Delete', cancelLabel: 'Keep' }))) return;
-        await session.command('remove', { id: row.id });
+        await opened().command('remove', { id: row.id });
         detailSheet.close();
         toast('Decision deleted');
         await render();
@@ -95,14 +108,16 @@ const composeSheet = mountSheet({
       submitLabel: 'Save decision',
       fields: [
         { name: 'title', label: 'Title', required: true, placeholder: 'Use SQLite-CAS for offline full-text search' },
-        { name: 'status', label: 'Status', type: 'choice', options: ['proposed', 'accepted', 'superseded', 'rejected'], default: 'accepted' },
+        { name: 'status', label: 'Status', type: 'choice', options: ['proposed', 'accepted', 'superseded', 'rejected'] },
         { name: 'context', label: 'Context', type: 'multiline', placeholder: 'Why are we making this decision now?' },
         { name: 'decision', label: 'Decision', type: 'multiline', placeholder: 'What did we decide?' },
         { name: 'alternatives', label: 'Alternatives considered', type: 'multiline', placeholder: 'What else did we weigh?' },
       ],
+      // The initial choice goes in `value`: the editor's fields have no `default`.
+      value: { status: 'accepted' },
       async onSubmit(values) {
         const id = `adr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-        await session.command('upsert', {
+        await opened().command('upsert', {
           id,
           title: String(values.title ?? '').trim(),
           status: String(values.status ?? 'accepted'),
@@ -121,7 +136,7 @@ const composeSheet = mountSheet({
 
 const list = mountCollection(shell.main, {
   items: null,
-  href: row => detailSheet.href(row.id),
+  href: (/** @type {Decision} */ row) => detailSheet.href(row.id),
   toCard: row => ({
     title: row.title,
     subtitle: row.decision || row.context || 'No summary yet',
@@ -129,7 +144,7 @@ const list = mountCollection(shell.main, {
     at: row.updated_at ? new Date(row.updated_at) : null,
     badge: { text: STATUS_LABELS[row.status] ?? row.status, tone: STATUS_TONE[row.status] ?? 'neutral' },
   }),
-  search: { placeholder: 'Search decisions, context, or rationale…', fields: ['title', 'context', 'decision', 'alternatives'] },
+  search: { placeholder: 'Search decisions, context, or rationale…', fields: row => [row.title, row.context ?? '', row.decision ?? '', row.alternatives ?? ''] },
   filters: [
     { id: 'all', label: 'All' },
     { id: 'accepted', label: 'Accepted', test: r => r.status === 'accepted' },
@@ -151,7 +166,7 @@ const list = mountCollection(shell.main, {
 
 async function render() {
   if (!session) return;
-  const { value: result } = await session.query('list', {});
+  const { value: result } = /** @type {{ value?: { decisions?: Decision[] } }} */ (await session.query('list', {}));
   decisions = result?.decisions ?? [];
   list.setItems(decisions);
 }

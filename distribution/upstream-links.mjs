@@ -6,6 +6,7 @@ const LINK = /https:\/\/github\.com\/werg\/(tendriller|chronolog)\/(blob|tree)\/
 const STABLE_REFS = new Set(['HEAD', 'main']);
 
 /** Every upstream link in `text`, as {repo, ref, path, anchor, href}. */
+/** @param {string} text */
 export function upstreamLinks(text) {
   const links = [];
   for (const match of text.matchAll(LINK)) {
@@ -20,6 +21,7 @@ export function upstreamLinks(text) {
 }
 
 /** Problems that need no checkout: a link pinned to a branch that can vanish, or one without a path. */
+/** @param {{ href: string, ref: string, path: string }} link */
 export function upstreamLinkShapeProblem(link) {
   if (!STABLE_REFS.has(link.ref)) return `${link.href} names ref ${link.ref}; link HEAD or main`;
   if (!link.path) return `${link.href} names no path`;
@@ -27,10 +29,11 @@ export function upstreamLinkShapeProblem(link) {
 }
 
 /** GitHub's heading anchors for a Markdown document (duplicates get -1, -2, ..., skipping any in use). */
+/** @param {string} markdown */
 export function markdownAnchors(markdown) {
   const anchors = new Set();
   const seen = new Map();
-  const add = text => {
+  const add = (/** @type {string} */ text) => {
     const base = headingSlug(text);
     let anchor = base;
     while (anchors.has(anchor)) {
@@ -62,6 +65,7 @@ export function markdownAnchors(markdown) {
 }
 
 /** GitHub's slug for a heading's text: rendered text, lower case, punctuation dropped, spaces to dashes. */
+/** @param {string} text */
 function headingSlug(text) {
   const rendered = text
     .replace(/!?\[([^\]]*)\]\([^)]*\)/gu, '$1')

@@ -67,6 +67,9 @@ jobs:
         working-directory: chronolog
       - run: node scripts/fetch-artifacts.mjs && npm ci --ignore-scripts && npm run build && npm run build:tools
         working-directory: tendriller
+      - name: Type-check against the declarations the built packages ship
+        run: npm ci --ignore-scripts && node distribution/typecheck.mjs --tendriller ../tendriller
+        working-directory: tendriller-contrib
       - run: npm run test:recipes
         working-directory: tendriller-contrib
 

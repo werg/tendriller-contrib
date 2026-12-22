@@ -10,13 +10,27 @@ const NAME = /^[a-z][a-z0-9-]{0,47}$/u;
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u;
 const PARAM_TYPES = new Set(['string', 'number', 'boolean', 'list']);
 
-const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+/**
+ * @typedef {{ format: 'tendriller-template/v1', name: string, version: string, title: string, description: string,
+ *     icon?: string, tags?: string[], choose?: string[], page?: unknown, groups?: unknown,
+ *     params?: Record<string, { type: string, default?: unknown }> }} TemplateManifest
+ * @typedef {{ name: string, directory: string, manifest: TemplateManifest, files: Record<string, string>,
+ *     archiveFile: string, archiveBytes: Buffer, sha256: string, size: number, digest: string }} TemplateEntry
+ */
 
-export function validateTemplateManifest(manifest, name) {
+const sha256 = (/** @type {string | Buffer} */ bytes) => createHash('sha256').update(bytes).digest('hex');
+
+/**
+ * @param {unknown} value
+ * @param {string} name the template's folder
+ * @returns {TemplateManifest}
+ */
+export function validateTemplateManifest(value, name) {
   const where = `templates/${name}/template.json`;
-  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw Error(`${where} must be a JSON object`);
   }
+  const manifest = /** @type {Record<string, unknown>} */ (value);
   if (manifest.format !== 'tendriller-template/v1') {
     throw Error(`${where} needs "format": "tendriller-template/v1"`);
   }
@@ -27,7 +41,8 @@ export function validateTemplateManifest(manifest, name) {
     throw Error(`${where} needs a semantic version`);
   }
   for (const key of ['title', 'description']) {
-    if (typeof manifest[key] !== 'string' || !manifest[key].trim() || manifest[key].length > 400) {
+    const text = manifest[key];
+    if (typeof text !== 'string' || !text.trim() || text.length > 400) {
       throw Error(`${where} needs a short "${key}"`);
     }
   }
@@ -46,13 +61,15 @@ export function validateTemplateManifest(manifest, name) {
       throw Error(`${where} param "${key}" has invalid spec`);
     }
   }
-  return manifest;
+  return /** @type {TemplateManifest} */ (/** @type {unknown} */ (manifest));
 }
 
 /**
  * Scan `templates/<name>/`, validate each template manifest & entrypoints, and pack a
  * deterministic `.tgz` archive with exact SHA-256 and per-file digests.
  */
+/** @param {string} root
+ * @returns {TemplateEntry[]} */
 export function readTemplates(root) {
   const base = resolve(root, 'templates');
   if (!existsSync(base)) return [];
@@ -75,6 +92,7 @@ export function readTemplates(root) {
     const filePaths = walk(dir)
       .map(abs => ({ abs, rel: relative(dir, abs).replaceAll('\\', '/') }))
       .sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
+    /** @type {Record<string, string>} */
     const files = {};
     for (const { abs, rel } of filePaths) {
       if (!lstatSync(abs).isFile()) throw Error(`templates/${name}/${rel} must be a regular file`);
@@ -96,7 +114,7 @@ export function readTemplates(root) {
   return out;
 }
 
-/** @param {any[]} entries
+/** @param {TemplateEntry[]} entries
  * @param {{ catalogUrl?: string, sourceBase?: string, includeArchiveHashes?: boolean }} [options] */
 export function templateCatalog(entries, { catalogUrl = DEFAULT_TEMPLATE_CATALOG_URL, sourceBase, includeArchiveHashes = true } = {}) {
   return {

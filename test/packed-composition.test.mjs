@@ -29,7 +29,7 @@ test('a clean peer archive cannot qualify a dirty Tendriller composition', () =>
   const { packages, proof } = fixture();
   proof.dirty = true;
   assert.throws(() => verifyPackedComposition(proof, packages), /clean Tendriller composition/);
-  assert.equal(verifyPackedComposition(proof, packages, { development: true }).dirty, true);
+  assert.equal(verifyPackedComposition(proof, packages, { development: true })?.dirty, true);
 });
 
 test('another archive or ambiguous artifact record cannot satisfy composition binding', () => {
@@ -55,10 +55,11 @@ test('missing composition evidence is permitted only for explicitly unqualified 
 });
 
 
+/** @param {import('node:test').TestContext} t */
 function checkout(t) {
   const root = mkdtempSync(join(tmpdir(), 'contrib-source-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  const git = (/** @type {string[]} */ ...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   git('init', '-q');
   const commit = () => {
     git('add', '-A');
@@ -68,7 +69,7 @@ function checkout(t) {
   commit();
   return { root, git, commit };
 }
-const sha256 = value => createHash('sha256').update(value).digest('hex');
+const sha256 = (/** @type {string} */ value) => createHash('sha256').update(value).digest('hex');
 
 test('clean Contrib qualification binds tested bytes to the actual implementation commit', t => {
   const { root, git } = checkout(t);

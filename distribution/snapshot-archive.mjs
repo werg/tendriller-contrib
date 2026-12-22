@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { walk } from './catalog.mjs';
 
 // USTAR widths count UTF-8 bytes, not JavaScript UTF-16 code units.
-function splitPath(path) {
+function splitPath(/** @type {string} */ path) {
   if (Buffer.byteLength(path) <= 100) return { name: path, prefix: '' };
   for (let slash = path.lastIndexOf('/'); slash >= 0; slash = path.lastIndexOf('/', slash - 1)) {
     const prefix = path.slice(0, slash), name = path.slice(slash + 1);
@@ -14,9 +14,11 @@ function splitPath(path) {
   throw Error(`Archive path exceeds USTAR byte limits: ${path}`);
 }
 
+/** @param {string} sourceDir */
 export function packSnapshot(sourceDir) {
   const files = walk(sourceDir).map(abs => ({ abs, rel: relative(sourceDir, abs).replaceAll('\\', '/') }))
     .sort((a, b) => a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0);
+  /** @type {Buffer[]} */
   const chunks = [];
   for (const { abs, rel } of files) {
     const stat = lstatSync(abs);

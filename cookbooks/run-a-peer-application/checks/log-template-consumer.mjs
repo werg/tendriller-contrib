@@ -2,10 +2,31 @@ import assert from 'node:assert/strict';
 import { bindPageTopics } from '@tendriller/core/log-page';
 import { admitPrincipal, createBuiltinRuntime, createLog, createLogIdentity, DEFAULT_PROGRAM_BUILTINS, LogApplicationSession, LogService, MemoryBytesStore, QuickJsSandbox } from '@chronolog/peer-session/log-service';
 
+/** @typedef {import('@chronolog/peer-session').JsonValue} JsonValue */
+/** @type {Record<string, { pinnedCommands: number, pinnedQueries: number, definitionFree: boolean, stateRoot: string | undefined, passed: boolean }>} */
 const results = {};
-const update = (topic, command, input) => ({ topic, command, input: { command, arguments: input } });
+const update = (/** @type {string} */ topic, /** @type {string} */ command, /** @type {JsonValue} */ input) => ({ topic, command, input: { command, arguments: input } });
 
+/**
+ * @typedef {{ topic: string, command?: string, query?: string, input?: unknown }} Route
+ * @typedef {{ id: string, units: number }} Stock
+ * @typedef {{ author: string, kind: string, text: string }} CallEntry
+ * @typedef {{ stock: Stock[], rows: string[][], decisions: { status: string }[], habits: unknown[], checkins: unknown[],
+ *     items: { id: string }[], utterances: CallEntry[], notes: CallEntry[], length: number }} Answer
+ *     the fields these checks read, whichever query answered
+ * @typedef {{ commands: Record<string, Route & { command: string }>, queries: Record<string, Route & { query: string }> }} Definition
+ * @typedef {Awaited<ReturnType<typeof LogApplicationSession.open>>} Session
+ * @typedef {{ session: Session, identity: ReturnType<typeof createLogIdentity>, definition: Definition,
+ *     host: LogService, genesis: Awaited<ReturnType<typeof createLog>>,
+ *     accepted: (command: string, input: JsonValue) => Promise<unknown>,
+ *     rejected: (topic: string, command: string, input: JsonValue) => Promise<string | null | undefined>,
+ *     query: (name: string, input?: JsonValue) => Promise<Answer> }} Exercise
+ * @param {string} name
+ * @param {(context: Exercise) => Promise<void>} verify
+ */
 async function exercise(name, verify) {
+  /** @type {{ definition: Definition, imports: NonNullable<Parameters<typeof bindPageTopics>[1]['imports']>,
+   *     topics: NonNullable<Parameters<typeof bindPageTopics>[1]['topics']> }} */
   const { definition, imports, topics } = await import(`./templates/${name}/domain.mjs`);
   const identity = createLogIdentity();
   const host = new LogService({ identity: createLogIdentity() });
@@ -17,8 +38,10 @@ async function exercise(name, verify) {
   try {
     await session.caughtUp();
     await bindPageTopics(session, { cas: session.cas, imports, topics });
-    const bindings = session.session.authority.latest().registers.bindings;
+    const bindings = session.session.authority?.latest().registers.bindings;
+    assert.ok(bindings, `${name}: the session holds the log's authority`);
     for (const topic of Object.keys(topics)) assert.ok(bindings.has(topic), `${name}.${topic} must be bound on the log`);
+    /** @type {Map<string, Record<'commands' | 'queries', { name: string, input?: unknown }[]>>} */
     const descriptions = new Map();
     const descriptors = [...Object.values(definition.commands), ...Object.values(definition.queries)];
     for (const topic of new Set(descriptors.map(descriptor => descriptor.topic))) {
@@ -32,21 +55,23 @@ async function exercise(name, verify) {
         maxMemoryBytes: 32 * 1024 * 1024, maxFuel: 100_000,
       });
       assert.equal(described.ok, true, JSON.stringify(described));
-      descriptions.set(topic, described.value);
+      descriptions.set(topic, /** @type {Record<'commands' | 'queries', { name: string, input?: unknown }[]>} */ (described.value));
     }
-    for (const [kind, descriptors] of [['command', definition.commands], ['query', definition.queries]]) {
+    for (const [kind, descriptors] of /** @type {['command' | 'query', Record<string, Route>][]} */ ([['command', definition.commands], ['query', definition.queries]])) {
       for (const [friendlyName, descriptor] of Object.entries(descriptors)) {
         assert.equal(typeof descriptor.topic, 'string');
         assert.equal(typeof descriptor[kind], 'string');
         assert.equal('prepare' in descriptor, false);
         assert.equal('read' in descriptor, false);
-        const entries = descriptions.get(descriptor.topic)[kind === 'command' ? 'commands' : 'queries'];
+        const listed = descriptions.get(descriptor.topic);
+        assert.ok(listed, `${name}.${descriptor.topic} was not described`);
+        const entries = listed[kind === 'command' ? 'commands' : 'queries'];
         const advertised = entries.find(entry => entry.name === descriptor[kind]);
         assert.ok(advertised, `${name}.${friendlyName} is missing from its pinned program`);
         assert.deepEqual(advertised.input, descriptor.input, `${name}.${friendlyName} uses a different pinned schema`);
       }
     }
-    const accepted = async (command, input) => {
+    const accepted = async (/** @type {string} */ command, /** @type {JsonValue} */ input) => {
       const route = definition.commands[command];
       assert.ok(route, `${name} does not declare ${command}`);
       const operation = await session.submit({ updates: [update(route.topic, route.command, input)] });
@@ -55,7 +80,7 @@ async function exercise(name, verify) {
       await session.caughtUp();
       return operation;
     };
-    const rejected = async (topic, command, input) => {
+    const rejected = async (/** @type {string} */ topic, /** @type {string} */ command, /** @type {JsonValue} */ input) => {
       const before = session.revision.stateRoot;
       const operation = await session.submit({ updates: [update(topic, command, input)] });
       const result = await operation.materialized();
@@ -63,9 +88,9 @@ async function exercise(name, verify) {
       assert.equal(session.revision.stateRoot, before);
       return result.rejectionCode;
     };
-    const query = (name, input = null) => {
+    const query = (/** @type {string} */ name, /** @type {JsonValue} */ input = null) => {
       const route = definition.queries[name];
-      return session.query(route.topic, { query: route.query, arguments: input });
+      return /** @type {Promise<Answer>} */ (session.query(route.topic, { query: route.query, arguments: input }));
     };
     await verify({ session, identity, definition, accepted, rejected, query, host, genesis });
     results[name] = { pinnedCommands: Object.keys(definition.commands).length,
@@ -83,7 +108,7 @@ await exercise('inventory', async ({ session, definition, accepted, rejected, qu
     { id: 'destination', units: 3 }, { id: 'source', units: 7 },
   ]);
   assert.match(await rejected('inventory', 'transfer', { transferId: 'stale', from: 'source', to: 'destination',
-    units: 3, expectedSource: 10, expectedDestination: 0 }), /^source_changed(?:$|: )/u);
+    units: 3, expectedSource: 10, expectedDestination: 0 }) ?? '', /^source_changed(?:$|: )/u);
   await rejected('inventory', 'setUnits', { id: 'source', units: -1, expectedUnits: 7 });
   assert.deepEqual((await query('inventory')).stock, inventory.stock);
   const before = session.revision.digest;
@@ -100,17 +125,17 @@ await exercise('inventory', async ({ session, definition, accepted, rejected, qu
   await admitPrincipal(host, genesis.logId, { admitter: identity, principalHex: writer.publicKeyHex, role: 'writer' });
   const member = await LogApplicationSession.open({ host, genesis, identity: writer, store: new MemoryBytesStore(), syncIntervalMs: 0 });
   try {
-    const submit = async (who, command, input) => {
+    const submit = async (/** @type {Session} */ who, /** @type {string} */ command, /** @type {JsonValue} */ input) => {
       const operation = await who.submit({ updates: [update('inventory', definition.commands[command].command, input)] });
       const result = await operation.materialized();
       await Promise.all([session.caughtUp(), member.caughtUp()]);
       return result;
     };
-    const refused = async (command, input, code) => {
+    const refused = async (/** @type {string} */ command, /** @type {JsonValue} */ input, /** @type {RegExp} */ code) => {
       const root = member.revision.stateRoot;
       const result = await submit(member, command, input);
       assert.equal(result.outcome, 'rejected', `${command} by an ordinary writer must be refused (${code.source})`);
-      assert.match(result.rejectionCode, code);
+      assert.match(result.rejectionCode ?? '', code);
       assert.equal(member.revision.stateRoot, root, `${command} must not change state`);
     };
     const grantees = async () => (await query('sql', { sql: 'SELECT grantee FROM bin_grants ORDER BY grantee' })).rows.map(([grantee]) => grantee);
@@ -140,7 +165,7 @@ await exercise('inventory', async ({ session, definition, accepted, rejected, qu
     assert.deepEqual((await query('sql', { sql: 'SELECT granted_by FROM bin_grants WHERE grantee = ?', params: [writer.publicKeyHex] })).rows,
       [[identity.publicKeyHex]]);
     assert.equal((await submit(member, 'setUnits', bin)).outcome, 'accepted');
-    assert.equal((await query('inventory')).stock.find(item => item.id === 'source').units, 9);
+    assert.equal((await query('inventory')).stock.find(item => item.id === 'source')?.units, 9);
   } finally { await member.close(); }
 });
 

@@ -10,14 +10,21 @@ import { selectRelease, inspectRelease, profileBytes, ReleaseSelectionError, CUR
 // The release under test is core's own output: `scripts/release-composition.mjs` `prepareRelease()`
 // run over core's synthetic composition checkout, kept byte for byte (see fixtures/core-release/README.md).
 const FIXTURE = fileURLToPath(new URL('./fixtures/core-release/dist/', import.meta.url));
-const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
+const sha = (/** @type {string} */ bytes) => createHash('sha256').update(bytes).digest('hex');
+const readJson = (/** @type {string} */ path) => JSON.parse(readFileSync(path, 'utf8'));
 const issued = readJson(join(FIXTURE, 'composition.json'));
 const VERSION = issued.version, KERNEL = issued.chronolog.session.source;
-const files = Object.fromEntries(issued.components.map(item => [item.role, item.file]));
+const files = Object.fromEntries(issued.components.map((/** @type {import('../distribution/release-selection.mjs').Component} */ item) => [item.role, item.file]));
 
 // A copy of core's release directory; `mutate` edits the documents before the composition id is sealed again.
-/** @param {(documents: { body: any, manifest: any, dir: string }) => void} [mutate] */
+/** @typedef {import('../distribution/release-selection.mjs').CompositionBody} CompositionBody
+ * @typedef {import('../distribution/release-selection.mjs').ReleaseManifest} ReleaseManifest
+ * @typedef {{ body: CompositionBody, manifest: ReleaseManifest, dir: string }} Documents */
+
+/** @template T @param {T | undefined} value @returns {T} */
+const must = value => { assert(value !== undefined, 'the fixture lacks that record'); return value; };
+
+/** @param {(documents: Documents) => void} [mutate] */
 function release(mutate = () => {}) {
   const dir = mkdtempSync(join(tmpdir(), 'release-selection-'));
   cpSync(FIXTURE, dir, { recursive: true });
@@ -30,10 +37,10 @@ function release(mutate = () => {}) {
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest));
   return dir;
 }
-const expectCode = (dir, code) => assert.throws(() => selectRelease(dir), error => error instanceof ReleaseSelectionError && error.code === code, code);
-const cleanup = dir => rmSync(dir, { recursive: true, force: true });
+const expectCode = (/** @type {string} */ dir, /** @type {string} */ code) => assert.throws(() => selectRelease(dir), error => error instanceof ReleaseSelectionError && error.code === code, code);
+const cleanup = (/** @type {string} */ dir) => rmSync(dir, { recursive: true, force: true });
 // The old layout: an authority archive bound into the composition, its sources and both profiles.
-const withAuthority = ({ body, manifest }) => {
+const withAuthority = (/** @type {Pick<Documents, 'body' | 'manifest'>} */ { body, manifest }) => {
   const file = `chronolog-authority-${KERNEL}.tgz`, record = { role: 'authority', file, sha256: 'a'.repeat(64), size: 1 };
   body.chronolog.authority = { ...body.chronolog.session };
   body.components.push(record);
@@ -47,7 +54,7 @@ test('the release core emits, unmodified, selects exact, hash-verified archives 
   assert.equal(selected.compositionId, issued.id);
   assert.equal(selected.source.chronolog.source, KERNEL);
   assert.deepEqual(selected.profiles, issued.profiles);
-  const total = packages => packages.reduce((n, role) => n + selected.components[role].size, 0);
+  const total = (/** @type {string[]} */ packages) => packages.reduce((n, role) => n + selected.components[role].size, 0);
   assert.equal(profileBytes(selected, 'events'), total(['sdk', 'kit', 'tools', 'session']));
   assert.equal(profileBytes(selected, 'sql'), profileBytes(selected, 'events'));
   assert.equal(inspectRelease(FIXTURE).status, 'verified');
@@ -56,7 +63,7 @@ test('the release core emits, unmodified, selects exact, hash-verified archives 
 test('the fixture is the layout core emits: one Chronolog session, no authority, exactly the composition roles', () => {
   const manifest = readJson(join(FIXTURE, 'manifest.json'));
   assert.deepEqual(Object.keys(issued.chronolog), ['session']);
-  assert.deepEqual(issued.components.map(item => item.role), COMPOSITION_ROLES);
+  assert.deepEqual(issued.components.map((/** @type {{ role: string }} */ item) => item.role), COMPOSITION_ROLES);
   assert.deepEqual(issued.profiles, CURRENT_PROFILES);
   assert.ok(!JSON.stringify(issued).includes('authority') && !JSON.stringify(manifest).includes('authority'));
   // Sealing the unmodified documents again reproduces core's own composition id.
@@ -103,13 +110,13 @@ test('the version is read from the release, never hardcoded', () => {
 });
 
 test('a duplicated or missing role is ambiguous and rejected', () => {
-  for (const mutate of [
-    ({ manifest }) => manifest.artifacts.push({ ...manifest.artifacts.find(item => item.role === 'sdk') }),
-    ({ body }) => body.components.push({ ...body.components.find(item => item.role === 'session') }),
+  for (const mutate of /** @type {((documents: Documents) => unknown)[]} */ ([
+    ({ manifest }) => manifest.artifacts.push({ ...must(manifest.artifacts.find(item => item.role === 'sdk')) }),
+    ({ body }) => body.components.push({ ...must(body.components.find(item => item.role === 'session')) }),
     ({ body }) => { body.components = body.components.filter(item => item.role !== 'session'); },
     ({ body }) => { body.components = body.components.filter(item => item.role !== 'engine'); },
     ({ manifest }) => { manifest.artifacts = manifest.artifacts.filter(item => item.role !== 'kit'); },
-  ]) { const dir = release(mutate); try { expectCode(dir, 'ROLE_AMBIGUOUS'); } finally { cleanup(dir); } }
+  ])) { const dir = release(mutate); try { expectCode(dir, 'ROLE_AMBIGUOUS'); } finally { cleanup(dir); } }
 });
 
 test('a composition with an extra role is refused, the retired authority included', () => {
@@ -139,7 +146,7 @@ test('changed, truncated or missing archive bytes are rejected', () => {
 });
 
 test('manifest and composition must agree on every selected archive', () => {
-  const dir = release(({ manifest }) => { manifest.artifacts.find(item => item.role === 'sdk').sha256 = '0'.repeat(64); });
+  const dir = release(({ manifest }) => { must(manifest.artifacts.find(item => item.role === 'sdk')).sha256 = '0'.repeat(64); });
   try { expectCode(dir, 'ROLE_RECORD'); } finally { cleanup(dir); }
 });
 
@@ -175,19 +182,20 @@ test('malformed document shapes and incomplete source chains are blocked without
       expectCode(dir, 'MANIFEST_FORMAT');
     } finally { cleanup(dir); }
   }
-  /** @type {[(documents: { body: any, manifest: any }) => void, string][]} */
+  // Each of these gives a document a shape its type forbids.
+  /** @type {[(documents: Documents) => void, string][]} */
   const broken = [
-    [({ body }) => { delete body.chronolog.session; }, 'SOURCE_NOT_CLEAN'],
-    [({ body }) => { body.components = {}; }, 'ROLE_RECORD'],
-    [({ manifest }) => { manifest.artifacts = {}; }, 'ROLE_RECORD'],
-    [({ body }) => { body.components = [null]; }, 'ROLE_AMBIGUOUS'],
+    [({ body }) => { Reflect.deleteProperty(body.chronolog, 'session'); }, 'SOURCE_NOT_CLEAN'],
+    [({ body }) => { Object.assign(body, { components: {} }); }, 'ROLE_RECORD'],
+    [({ manifest }) => { Object.assign(manifest, { artifacts: {} }); }, 'ROLE_RECORD'],
+    [({ body }) => { Object.assign(body, { components: [null] }); }, 'ROLE_AMBIGUOUS'],
   ];
   for (const [mutate, code] of broken) {
     const dir = release(mutate);
     try { expectCode(dir, code); assert.equal(inspectRelease(dir).status, 'blocked'); }
     finally { cleanup(dir); }
   }
-  assert.equal(inspectRelease(null).status, 'blocked');
+  assert.equal(inspectRelease(/** @type {string} */ (/** @type {unknown} */ (null))).status, 'blocked');
 });
 
 test('an absent or blocked release is reported, not hidden or passed', () => {

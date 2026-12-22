@@ -1,8 +1,14 @@
 // Adaptable full-duplex voice + text chat controller with session/auto consent,
 // barge-in over spoken TTS replies, and typed fallback.
 /**
- * @param {{ voice?: any, consentMode?: string, autoSend?: boolean, autoSpeak?: boolean, handsFreeLoop?: boolean,
- *     onSend?: (message: { text: string, via: string }) => unknown, onDraft?: (text: string) => unknown, onStatus?: (snapshot: any) => void }} [options]
+ * @typedef {Pick<import('@tendriller/core/voice').VoiceAdapter, 'muted' | 'speaking' | 'stop' | 'startCapture' |
+ *     'finishCapture' | 'enableOutput' | 'mute' | 'speak'>} ChatVoice
+ */
+/**
+ * @param {{ voice?: ChatVoice, consentMode?: string, autoSend?: boolean, autoSpeak?: boolean, handsFreeLoop?: boolean,
+ *     onSend?: (message: { text: string, via: string }) => unknown, onDraft?: (text: string) => unknown,
+ *     onStatus?: (snapshot: { consentMode: string, autoSend: boolean, speakEnabled: boolean, loopArmed: boolean,
+ *         speaking: boolean, recording: boolean, muted: boolean }) => void }} [options]
  */
 export function createVoiceChatController({
   voice,
@@ -61,6 +67,7 @@ export function createVoiceChatController({
       }
     },
     /** Handle a finalized transcript according to autoSend vs draft-review mode. */
+    /** @param {unknown} text */
     async handleTranscript(text) {
       recording = false;
       const trimmed = String(text ?? '').trim();
@@ -70,6 +77,7 @@ export function createVoiceChatController({
       else onDraft?.(trimmed);
     },
     /** Speak an incoming agent reply when voice output is enabled. */
+    /** @param {unknown} text @param {{ engine?: 'browser' | 'neural' }} [options] */
     async handleAgentReply(text, { engine = 'browser' } = {}) {
       if (disposed || !speakEnabled || !String(text ?? '').trim()) return;
       if (voice.muted) {
@@ -93,6 +101,7 @@ export function createVoiceChatController({
       speaking = false;
       notify();
     },
+    /** @param {boolean} value */
     setSpeakEnabled(value) {
       speakEnabled = Boolean(value);
       if (!speakEnabled) {
@@ -102,6 +111,7 @@ export function createVoiceChatController({
       }
       notify();
     },
+    /** @param {boolean} value */
     setHandsFreeLoop(value) {
       loopArmed = Boolean(value);
       if (loopArmed) speakEnabled = true;

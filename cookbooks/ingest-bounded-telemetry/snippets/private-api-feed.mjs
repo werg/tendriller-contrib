@@ -8,8 +8,15 @@
 // `watched` to pause on your own viewer-presence signal as well.
 
 /**
- * @param {any} session
- * @param {{ name?: string, fetchData?: (options: { signal: AbortSignal }) => unknown, pollMs?: number, ttlMs?: number,
+ * @typedef {import('@tendriller/core/signals').SignalPayload} SignalPayload
+ * @typedef {{ connectedPeers?: number, connectionRevision?: number }} FeedStatus
+ * @typedef {{ signals: Pick<import('@tendriller/core/signals').Signals, 'send'>, status?: FeedStatus,
+ *     onStatus?: (listener: (status: FeedStatus) => void) => () => void }} FeedSession
+ * @typedef {{ feed: string, revision: number, fetchedAtMs: number, data: SignalPayload }} FeedSnapshot
+ */
+/**
+ * @param {FeedSession} session
+ * @param {{ name?: string, fetchData?: (options: { signal: AbortSignal }) => SignalPayload | Promise<SignalPayload>, pollMs?: number, ttlMs?: number,
  *     watched?: () => boolean, signal?: AbortSignal }} [options]
  */
 export function createPrivateApiFeed(session, {
@@ -25,16 +32,16 @@ export function createPrivateApiFeed(session, {
   }
   const stop = new AbortController();
   const lifetime = signal ? AbortSignal.any([stop.signal, signal]) : stop.signal;
-  let lastSerialized = null;
+  /** @type {string | null} */ let lastSerialized = null;
   let revision = 0;
-  let latest = null;
-  let inFlight = null;
+  /** @type {FeedSnapshot | null} */ let latest = null;
+  /** @type {Promise<FeedSnapshot | null> | null} */ let inFlight = null;
 
-  const peerCount = status => Number(status?.connectedPeers ?? 0);
+  const peerCount = (/** @type {FeedStatus | undefined} */ status) => Number(status?.connectedPeers ?? 0);
   const deliverable = () => peerCount(session.status) > 0;
-  const send = snapshot => session.signals.send(`feed/${name}`, snapshot, { ttlMs, signal: lifetime });
+  const send = (/** @type {FeedSnapshot} */ snapshot) => session.signals.send(`feed/${name}`, snapshot, { ttlMs, signal: lifetime });
 
-  const poll = async force => {
+  const poll = async (/** @type {boolean} */ force) => {
     const data = await fetchData({ signal: lifetime });
     if (lifetime.aborted) return null;
     const serialized = JSON.stringify(data);

@@ -6,9 +6,10 @@ import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { packSnapshot } from '../distribution/snapshot-archive.mjs';
 
+/** @param {Buffer} bytes */
 function readEntries(bytes) {
   const tar = gunzipSync(bytes), entries = [];
-  const field = (header, a, b) => header.subarray(a, b).toString('utf8').replace(/\0.*$/s, '');
+  const field = (/** @type {Buffer} */ header, /** @type {number} */ a, /** @type {number} */ b) => header.subarray(a, b).toString('utf8').replace(/\0.*$/s, '');
   let offset = 0;
   while (tar[offset]) {
     const header = tar.subarray(offset, offset + 512);

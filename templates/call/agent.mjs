@@ -7,6 +7,7 @@ import { definition, imports, topics } from './domain.mjs';
  * Default `mode: 'transcript'` follows per-person speaker-attributed transcripts with
  * zero media overhead. Switch to `mode: 'audio'` to receive per-speaker PCM audio via Werift.
  */
+/** @param {import('@tendriller/kit/native-page').PageContext} context */
 export async function openPage(context) {
   const owner = await openNativePage(context, { definition, imports, topics });
   const mode = process.env.TENDRIL_CALL_AGENT_MODE === 'audio' ? 'audio' : 'transcript';
@@ -14,10 +15,10 @@ export async function openPage(context) {
   // The page is open from here on: a failure to follow the call must close it again, or the
   // next start finds this page's device store still held (BYTES_STORE_IN_USE).
   try {
-    call = followCall(owner.session, {
+    // The shipped type omits `command`, which openNativePage binds from `definition`.
+    call = followCall(/** @type {import('@tendriller/kit/media/call-agent').FollowSession} */ (/** @type {unknown} */ (owner.session)), {
       rtc: owner.rtc,
       handle: context.agent?.handle ?? 'scribe',
-      bio: mode === 'audio' ? 'Listening to call audio & transcript' : 'Following per-person call transcript',
       mode,
       onUtterance(utterance) {
         context.report?.({

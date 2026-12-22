@@ -1,5 +1,9 @@
 import { agentPrompt } from './catalog.mjs';
-export const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/** @type {Record<string, string>} */
+const ENTITIES = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+export const escapeHtml = (/** @type {unknown} */ value) => String(value).replace(/[&<>"']/g, c => ENTITIES[c]);
+/** @param {import('./catalog.mjs').ListedCookbook[]} entries
+ * @param {string} [sourceBase] */
 export function gallery(entries, sourceBase) {
   const groups = [...new Set(entries.map(e => e.group || 'Other approaches'))].sort();
   return `<!doctype html>

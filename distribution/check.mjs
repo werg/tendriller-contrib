@@ -8,6 +8,7 @@ import { publicSourceViolations } from './public-boundaries.mjs';
 // A source names the file a cookbook was written from as `<repo>:<path>`. Paths in this repository
 // must exist; check-checkpoints.mjs checks the others at their pinned commits.
 const SOURCE_REPOS = new Set(['tendriller', 'tendriller-contrib', 'chronolog']);
+/** @param {string} id @param {string} source */
 function checkSource(id, source) {
   const match = /^([a-z-]+):([^\s:]+)$/.exec(source);
   assert.ok(match && SOURCE_REPOS.has(match[1]), `${id}: source must be <repo>:<path>, got ${source}`);
@@ -21,7 +22,7 @@ const errors=validateLocalLinks(root,paths.filter(path=>path.endsWith('.md')));
 assert.deepEqual(errors,[],errors.join('\n'));
 const pkg=JSON.parse(readFileSync(resolve(root,'package.json'),'utf8'));
 assert.ok(!pkg.bin&&!pkg.exports,'Cookbook collection must not advertise executable package exports');
-for(const entry of entries){assert.ok(!(entry.dependencies||entry.requires),'Reading catalog must not define an install graph');for(const source of entry.sources||[])checkSource(entry.id,source);}
+for(const entry of entries){assert.ok(!(Reflect.get(entry,'dependencies')||Reflect.get(entry,'requires')),'Reading catalog must not define an install graph');for(const source of entry.sources||[])checkSource(entry.id,source);}
 const consumerPaths = new Set([
   ...paths,
   ...templateEntries.flatMap(tpl => walk(tpl.directory)),
