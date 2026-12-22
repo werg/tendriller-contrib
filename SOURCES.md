@@ -14,12 +14,11 @@ repository, and for `tendriller` or `chronolog` when that repository is checked
 out next to this one. A source is a reading pointer, not an installed
 dependency.
 
-The source-reference job in `.github/workflows/ci.yml` checks the immutable
-`TENDRILLER_SOURCE` and `CHRONOLOG_SOURCE` checkpoints. Keep the two source files
-in sync with CI and advance them together with the documented contracts.
-`check-checkpoints.mjs` compares them to CI and checks the peer-session archive
-recorded in Tendriller's exact tree: there is one Chronolog checkpoint for the
-composition. `npm run test:recipes` then exercises the [checkpoint-backed
+`TENDRILLER_SOURCE` and `CHRONOLOG_SOURCE` each name one upstream commit, and CI
+checks out those two. Advance them together: the Chronolog commit is the one
+Tendriller's installed `@chronolog/peer-session` was built from, which the packed
+peer job verifies. `check-checkpoints.mjs` checks that every source path and link
+exists at those commits. `npm run test:recipes` then exercises the [checkpoint-backed
 recipes](guides/validation.md#run-the-checkpoint-backed-recipes) against those trees.
 
 The packed-consumer job builds the pinned Tendriller checkpoint, checks its clean

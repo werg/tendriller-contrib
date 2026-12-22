@@ -5,7 +5,7 @@ import { runtimeFixture, pageFixture, gesture } from '../../../test/sensor-fixtu
 
 test('Stop and visibility loss clear a completed one-shot snapshot without leaving it fresh forever', () => {
   const runtime = runtimeFixture(), document = pageFixture(), states = [];
-  let success, expire;
+  let /** @type {(position: any) => void} */ success, /** @type {() => void} */ expire;
   const location = createLocationController({ tendril: runtime, document, now: () => 1000,
     geolocation: { getCurrentPosition(callback) { success = callback; } },
     schedule(callback) { expire = callback; return 1; }, cancel() {},

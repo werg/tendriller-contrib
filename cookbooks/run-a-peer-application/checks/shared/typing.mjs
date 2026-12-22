@@ -26,6 +26,11 @@ export function createTypingState({ maxPeers = 64, maxTtlMs = 2500 } = {}) {
   };
 }
 
+/**
+ * @param {any} signals
+ * @param {{ onChange: (snapshot: any) => void, signal?: AbortSignal, now?: () => number,
+ *     schedule?: (run: () => void, ms: number) => any, cancel?: (timer: any) => void, maxPeers?: number, maxTtlMs?: number }} options
+ */
 export async function observeTyping(signals, { onChange, signal, now = Date.now,
   schedule = setTimeout, cancel = clearTimeout, ...bounds }) {
   const state = createTypingState(bounds);

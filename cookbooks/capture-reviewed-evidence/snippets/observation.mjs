@@ -15,6 +15,7 @@ export function validateObservationRequest(event, { session, requester, now = Da
     || encoder.encode(JSON.stringify(value)).length > MAX_REQUEST_BYTES) return null;
   return Object.freeze({ requestId: value.requestId, requester, recipient: value.recipient, question: value.question, expiresAt: value.expiresAt });
 }
+/** @param {{ session: any, requester: string, onRequest: (request: any) => void, signal?: AbortSignal, now?: () => number }} options */
 export async function observeRequests({ session, requester, onRequest, signal, now = Date.now }) {
   const recent = new Map();
   for await (const event of session.signals.subscribe({ topics: ['evidence/request'], mode: 'all', signal })) {
@@ -27,6 +28,9 @@ export async function observeRequests({ session, requester, onRequest, signal, n
   }
 }
 
+/**
+ * @param {{ session: any, request: any, retainEvidence?: any, onStatus?: (state: any) => void, now?: () => number }} options
+ */
 export function createObservationReview({ session, request, retainEvidence, onStatus = () => {}, now = Date.now }) {
   let candidate = null, candidateAt = null, reference = null, upload = null, owner = null, phase = 'review', operationId = null, dispatched = false, retained = false;
   const status = value => { phase = value; onStatus({ phase, operationId, reference, retained }); };
@@ -45,6 +49,7 @@ export function createObservationReview({ session, request, retainEvidence, onSt
         || !['image/jpeg', 'image/png', 'image/webp', 'audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav'].includes(blob.type.split(';', 1)[0])) throw Error('Choose a supported image/audio file up to 8 MiB.');
       candidate = blob.slice(0, blob.size, blob.type); candidateAt = observedAt; status('review');
     },
+    /** @returns {Promise<any>} the dispatched response */
     async send(event, { text = '', keep = false } = {}) {
       if (event?.isTrusted !== true) throw Error('Send requires a trusted local review action.');
       editable(); expired();

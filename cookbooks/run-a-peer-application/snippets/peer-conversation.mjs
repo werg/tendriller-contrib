@@ -1,5 +1,6 @@
 import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session';
 
+/** @type {import('@chronolog/peer-session').ApplicationInputSchema} */
 const messageInput = {
   type: 'object',
   properties: { text: { type: 'string', minLength: 1, maxLength: 4096 } },

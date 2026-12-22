@@ -1,0 +1,21 @@
+// Code that runs on Node: distribution scripts, tests, recipe checks and the two template programs
+// an agent or a terminal runs. distribution/typecheck.mjs runs this with tsconfig.browser.json.
+// Not named tsconfig.json and not beside page sources: esbuild follows a tsconfig.json it finds there.
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["esnext", "dom", "dom.iterable", "dom.asynciterable"],
+    "types": ["node", "@chronolog/peer-session/reducer-env"],
+    // The packed run copies the snippets beside the checks that import them.
+    "rootDirs": ["../cookbooks/run-a-peer-application/checks", "../cookbooks/run-a-peer-application/snippets"]
+  },
+  "include": [
+    "./*.d.ts",
+    "../distribution/**/*.mjs",
+    "../test/**/*.mjs",
+    "../cookbooks/*/checks/**/*.mjs",
+    "../templates/call/agent.mjs",
+    "../templates/inventory/engine.mjs"
+  ],
+  "exclude": ["../cookbooks/run-a-peer-application/checks/peer-ui"]
+}

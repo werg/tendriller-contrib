@@ -2,6 +2,7 @@ const executableLanguages = new Set(['js', 'javascript', 'mjs', 'cjs', 'ts', 'ty
 
 // One public contract for templates, snippets, qualification consumers and every
 // executable Markdown fence. Historical prose and non-executable examples are data.
+/** @type {[message: string, pattern: RegExp][]} */
 const rules = [
   ['retains a retired API', /\btendrilSnippets\b|\bTendrilWorkflows\b|\bsessions\s*\.\s*activate\b|\btendril\s*\.\s*control\b|\bconnectHostedSignals\b|\bconnectSignals\b/u],
   ['retains a removed Chronolog API', /\bsession\.(?:finality(?=\.)|vaults)\b|\.finality\.[A-Za-z]+\s*\(|\.vaults\.|\b(?:finalityStatus|finalityPolicy|equivocationProofs|closeAuthorTime|voteAuthorTime|submitProofs|FINALITY_QUORUM_REQUIRED|vaultBoxPolicy|createCompartment|topicRings|createProvisioningRequest|importProvisioning|exportProvisioning|openWrapKey)\b|['"]chronolog\/(?:vaults|keys)['"]|\bkind\s*:\s*['"](?:fixed-validator|blockchain-anchor)['"]|\$(?:finality|permissions|signal_policy)\b|\bfinalizer\s*:/u],

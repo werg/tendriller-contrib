@@ -56,7 +56,7 @@ for (const repo of sources) {
   assert.equal(git(path, 'status', '--porcelain'), '', `${repo}: use a clean checkout`);
 }
 if (sources.has('tendriller')) {
-  const { loadTemplate, resolveParams } = await import(pathToFileURL(resolve(upstream, 'tendriller/tools/cli/lib/template-registry.mjs')));
+  const { loadTemplate, resolveParams } = await import(pathToFileURL(resolve(upstream, 'tendriller/tools/cli/lib/template-registry.mjs')).href);
   for (const { name, directory, manifest } of readTemplates(root)) {
     const template = await loadTemplate(root, name);
     assert.equal(template.codeDirectory, directory);

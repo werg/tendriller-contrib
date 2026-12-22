@@ -34,6 +34,11 @@ export function createArrivalTracker(target, { innerM = 30, outerM = 70 } = {}) 
   };
 }
 
+/**
+ * @param {{ tendril?: any, geolocation?: any, document?: any, now?: () => number, onFix?: (fix: any) => void,
+ *     onState?: (state: any) => void, maxAgeMs?: number, maxAccuracyM?: number,
+ *     schedule?: (run: () => void, ms: number) => any, cancel?: (timer: any) => void }} [options]
+ */
 export function createLocationController({ tendril, geolocation = globalThis.navigator?.geolocation,
   document = globalThis.document, now = Date.now, onFix = () => {}, onState = () => {},
   maxAgeMs = 10_000, maxAccuracyM = 50, schedule = setTimeout, cancel = clearTimeout } = {}) {
@@ -101,6 +106,11 @@ export function createLocationController({ tendril, geolocation = globalThis.nav
 
 // At most one send and one replaceable pending sample. No timer callback queues
 // an unbounded promise chain. Latest-mode subscription is a receiver policy only.
+/**
+ * @param {any} session
+ * @param {{ streamId?: string, intervalMs?: number, now?: () => number, onError?: (error: unknown) => void,
+ *     schedule?: (run: () => void, ms: number) => any, cancel?: (timer: any) => void }} [options]
+ */
 export function createFixPublisher(session, { streamId, intervalMs = 1000, now = Date.now,
   onError = () => {}, schedule = setTimeout, cancel = clearTimeout } = {}) {
   if (typeof streamId !== 'string' || !streamId || streamId.length > 128 || !(intervalMs >= 100 && intervalMs <= 60_000)) throw new TypeError('Invalid stream or cadence');

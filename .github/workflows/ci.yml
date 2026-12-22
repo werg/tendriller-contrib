@@ -5,10 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-# Immutable integration checkpoints; update these together when source contracts change.
-env:
-  TENDRILLER_SOURCE: 3f0119fd648b243ca36b08f5094a9d9465e36e02
-  CHRONOLOG_SOURCE: 30c366837a801291394348b87252229072ca0193
+concurrency:
+  group: cookbooks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   content:
     runs-on: ubuntu-latest
@@ -26,6 +25,7 @@ jobs:
       - run: npm run build
         env:
           SOURCE_COMMIT: ${{ github.sha }}
+      - run: node distribution/verify-snapshot.mjs
       - uses: actions/upload-artifact@v4
         if: matrix.node == '24'
         with:
@@ -41,6 +41,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: tendriller-contrib
+      - name: Read the pinned upstream commits
+        run: |
+          for name in TENDRILLER_SOURCE CHRONOLOG_SOURCE; do echo "$name=$(cat "$name")" >> "$GITHUB_ENV"; done
+        working-directory: tendriller-contrib
       - uses: actions/checkout@v4
         with:
           repository: werg/tendriller
@@ -80,6 +84,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: tendriller-contrib
+      - name: Read the pinned upstream commits
+        run: |
+          for name in TENDRILLER_SOURCE CHRONOLOG_SOURCE; do echo "$name=$(cat "$name")" >> "$GITHUB_ENV"; done
+        working-directory: tendriller-contrib
       - uses: actions/checkout@v4
         with:
           repository: werg/tendriller

@@ -96,6 +96,8 @@ export function readTemplates(root) {
   return out;
 }
 
+/** @param {any[]} entries
+ * @param {{ catalogUrl?: string, sourceBase?: string, includeArchiveHashes?: boolean }} [options] */
 export function templateCatalog(entries, { catalogUrl = DEFAULT_TEMPLATE_CATALOG_URL, sourceBase, includeArchiveHashes = true } = {}) {
   return {
     format: TEMPLATE_CATALOG_FORMAT,

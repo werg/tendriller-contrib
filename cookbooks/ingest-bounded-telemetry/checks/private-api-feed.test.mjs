@@ -69,6 +69,7 @@ test('a slow fetch is not overlapped and an optional watched predicate pauses po
   const session = fakeSession();
   session.set({ connectedPeers: 1 });
   let watching = false;
+  /** @type {(data: unknown) => void} */
   let release;
   let fetchCalls = 0;
   const feed = createPrivateApiFeed(session, {

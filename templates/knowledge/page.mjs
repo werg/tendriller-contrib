@@ -56,6 +56,7 @@ const STARTERS = [
   { emoji: '👤', label: 'About a person', title: '', body: 'Role:\nGood to know:\n', tags: ['people'] },
   { emoji: '🔗', label: 'A link worth keeping', title: '', body: 'https://\n\nWhy it matters:', tags: ['link'] },
 ];
+/** @type {[RegExp, string][]} */
 const KIND_ICONS = [[/decision|decided/i, '🧭'], [/how|guide|steps|setup/i, '🛠'], [/people|person|contact/i, '👤'], [/link|https?:/i, '🔗'],
   [/idea|maybe/i, '💡'], [/meeting|call/i, '📅'], [/bug|issue|incident/i, '🐞'], [/recipe|cook/i, '🍳'], [/travel|trip/i, '🧳'], [/password|wifi|key/i, '🔑']];
 const memoryIcon = item => {
@@ -132,7 +133,7 @@ const collection = mountCollection(main, {
   toCard: item => ({ icon: memoryIcon(item), title: item.title, subtitle: preview(item), tags: item.tags.map(t => `#${t}`), at: when(item),
     meta: identityChip(item.author), badge: matchWhy(item) ? { text: matchWhy(item), tone: 'info' } : isSealedCell(item.body) ? { text: 'Private circle', tone: 'accent' } : null }),
   sorts: [
-    { id: 'recent', label: 'Recently updated', compare: (a, b) => (when(b) ?? 0) - (when(a) ?? 0) || a.id.localeCompare(b.id) },
+    { id: 'recent', label: 'Recently updated', compare: (a, b) => Number(when(b) ?? 0) - Number(when(a) ?? 0) || a.id.localeCompare(b.id) },
     { id: 'az', label: 'A–Z', compare: (a, b) => a.title.localeCompare(b.title) },
   ],
   empty: {
@@ -521,7 +522,7 @@ void persistedSnapshot(viewKey, profileId).then(saved => { if (saved && !live?.s
 try {
   attachment = await openBrowserOwner({
     workerUrl: new URL('./worker.mjs', import.meta.url), profileId, applicationId: configuration.applicationId, configuration,
-    requiresDedicatedWorker: true, context: { viewId }, timeoutMs: 30_000,
+    context: { viewId }, timeoutMs: 30_000,
     // Transient failures (host unreachable, 429, 5xx, timeouts) retry by themselves.
     onRetry: ({ delayMs }) => { retryNotice = `Can’t reach the server. Trying again in ${Math.ceil(delayMs / 1000)} s.`; renderConnection(); },
   });

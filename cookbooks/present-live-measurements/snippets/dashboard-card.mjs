@@ -2,6 +2,10 @@
 // Separates live presentation state from storage so dashboards work identically
 // over ephemeral live signals (mode: 'latest') or Chronolog queries.
 
+/**
+ * @param {{ title?: string, unit?: string, historyLimit?: number, staleAfterMs?: number, warnAbove?: number,
+ *     alertAbove?: number }} [options]
+ */
 export function createMetricModel({
   title,
   unit = '',

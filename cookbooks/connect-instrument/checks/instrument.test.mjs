@@ -48,7 +48,7 @@ test('serial combines reads, releases the reader and closes on visibility loss',
   assert.deepEqual(frames, ['one', 'two']); assert.equal(released, 1); assert.equal(closed, 1); controller.dispose();
 });
 test('Bluetooth pending connection is disconnected after its late grant', async () => {
-  const runtime = runtimeFixture(), connection = deferred(), device = new EventTarget(); let disconnects = 0;
+  const runtime = runtimeFixture(), connection = deferred(), device = /** @type {any} */ (new EventTarget()); let disconnects = 0;
   device.gatt = { connected: false, connect: () => connection.promise, disconnect() { this.connected = false; disconnects++; } };
   const controller = createBluetoothReader({ tendril: runtime, document: pageFixture(),
     bluetooth: { requestDevice: async options => { assert.deepEqual(options, { filters: [{ services: ['service'] }] }); return device; } },
@@ -60,7 +60,7 @@ test('Bluetooth pending connection is disconnected after its late grant', async 
 });
 
 test('Bluetooth notifications use packet framing and detach before asynchronous shutdown', async () => {
-  const runtime = runtimeFixture(), document = pageFixture(), device = new EventTarget(), value = new EventTarget();
+  const runtime = runtimeFixture(), document = pageFixture(), device = /** @type {any} */ (new EventTarget()), value = /** @type {any} */ (new EventTarget());
   let disconnects = 0, stopped = 0; const frames = [];
   value.startNotifications = async () => value; value.stopNotifications = async () => { stopped++; };
   device.gatt = { connected: false, async connect() { this.connected = true; return { getPrimaryService: async () => ({ getCharacteristic: async () => value }) }; },
