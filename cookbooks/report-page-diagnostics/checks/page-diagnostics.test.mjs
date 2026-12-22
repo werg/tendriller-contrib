@@ -37,6 +37,7 @@ test('diagnostic forwarder redacts secrets, buffers offline errors, flushes on c
 });
 
 test('redaction covers prefixed secret parameters, fragments, JSON fields, URL credentials and page keys', () => {
+  /** @type {[text: string, secret: string, expected: RegExp][]} */
   const cases = [
     ['GET https://api.test/cb?access_token=tok1&state=ok', 'tok1', /access_token=\[redacted\]&state=ok/],
     ['redirect https://app.test/#id_token=tok2&scope=openid', 'tok2', /#id_token=\[redacted\]&scope=openid/],

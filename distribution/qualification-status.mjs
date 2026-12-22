@@ -1,4 +1,5 @@
 // Collector observations do not qualify unrelated product/transport gates.
+/** @type {[id: number, name: string][]} */
 const definitions = [
   [1, 'No native toolchain for events packages'], [2, 'Portable SQL execution and persistence'],
   [3, 'Windows pipe / Unix path / loopback IPC'], [4, 'HTTP gateway and remote/local MCP'],
@@ -9,6 +10,9 @@ const definitions = [
   [13, 'Explicit kernel fast-test process'], [14, 'Live external cloud-agent surfaces'],
 ];
 
+/** @param {{ sourceHandoffMs?: number, probeCapabilitiesMs?: number, releaseComposition?: { compositionId?: string },
+ *     checkpointRecoveryPass?: boolean, chronologFastLane?: { passedFiles?: number, durationSec?: number },
+ *     [unrelated: string]: unknown }} [observations] */
 export function collectorGates(observations = {}) {
   return definitions.map(([id, name]) => {
     let status = 'not_executed', evidence = 'Not executed by this collector. Source presence, configured CI and another gate are not pass evidence.';

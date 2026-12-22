@@ -20,7 +20,9 @@ function text(value, name) { requireValue(nonempty(value), `${name} must identif
 function unique(values, name) { requireValue(new Set(values).size === values.length, `${name} contains duplicates`); }
 function timestamp(value, name) { requireValue(nonempty(value) && Number.isFinite(Date.parse(value)), `${name} must be a date`); }
 
+/** @returns {any} a usage document the caller fills in with measurements */
 export function createUsageTemplate() {
+  /** @returns {{ status: string, evidence?: any, reason?: string }} */
   const unknown = () => ({ status: 'unmeasured', evidence: null, reason: 'Collect the named raw measurement in the deployed run.' });
   return { format: 'peer-application-cost-usage/v1', currency: 'USD', workloadSha256: null,
     cases: ['hosted', 'peer-direct', 'peer-relayed'].map(id => ({ id, mode: id === 'hosted' ? 'hosted' : 'peer',

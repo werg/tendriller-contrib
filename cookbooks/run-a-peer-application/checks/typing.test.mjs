@@ -48,7 +48,7 @@ test('the visible set is bounded and an update refreshes eviction priority', () 
 
 test('live subscription explicitly coalesces typing and clears its timer/view on failure', async () => {
   const snapshots = [], timers = new Map();
-  let timerId = 0, requested;
+  let timerId = 0, /** @type {{ topics?: string[], mode?: string, signal?: AbortSignal }} */ requested;
   const signals = { async *subscribe(options) {
     requested = options;
     yield event('alice', 1100);
@@ -71,7 +71,7 @@ test('live subscription explicitly coalesces typing and clears its timer/view on
 
 test('expiry updates the view without new traffic and an aborted stream cannot repaint', async () => {
   const controller = new AbortController(), snapshots = [];
-  let clock = 100, timer, resume;
+  let clock = 100, /** @type {() => void} */ timer, /** @type {(value?: unknown) => void} */ resume;
   const signals = { async *subscribe() {
     yield event('alice', 600);
     await new Promise(resolve => { resume = resolve; });

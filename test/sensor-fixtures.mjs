@@ -2,6 +2,7 @@
 // These model the public runtime ports; hardware qualification is separate.
 export const gesture = Object.freeze({ isTrusted: true });
 export const tick = () => new Promise(resolve => setImmediate(resolve));
+/** @returns {{ promise: Promise<any>, resolve: (value?: any) => void, reject: (reason?: any) => void }} */
 export function deferred() {
   let resolve, reject;
   const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
@@ -45,13 +46,13 @@ export function runtimeFixture(report = { capabilities: {} }) {
   return runtime;
 }
 export function pageFixture() {
-  const document = new EventTarget();
+  const document = /** @type {any} */ (new EventTarget());
   document.visibilityState = 'visible';
   document.hide = () => { document.visibilityState = 'hidden'; document.dispatchEvent(new Event('visibilitychange')); };
   return document;
 }
 export function trackFixture() {
-  const track = new EventTarget(); track.readyState = 'live'; track.stops = 0;
+  const track = /** @type {any} */ (new EventTarget()); track.readyState = 'live'; track.stops = 0;
   track.stop = () => { track.stops++; track.readyState = 'ended'; };
   return track;
 }

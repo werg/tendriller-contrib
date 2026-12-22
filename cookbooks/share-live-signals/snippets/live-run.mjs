@@ -1,5 +1,8 @@
 // Page-owned example: one selected producer reports one active run. These
 // functions use only the public Signals port, with no durable backend or log.
+/**
+ * @param {{ runId: string, publisher: string, endpointId?: string, endpointIncarnation?: string }} selection
+ */
 export function createLiveRun({ runId, publisher, endpointId, endpointIncarnation }) {
   if (typeof runId !== 'string' || !runId || typeof publisher !== 'string' || !publisher) {
     throw new TypeError('A run and its authorized publisher identity are required');
@@ -32,6 +35,12 @@ export function createLiveRun({ runId, publisher, endpointId, endpointIncarnatio
   };
 }
 
+/**
+ * @param {any} signals
+ * @param {{ runId: string, publisher: string, endpointId?: string, endpointIncarnation?: string,
+ *     onChange: (value: any) => void, signal?: AbortSignal, now?: () => number,
+ *     schedule?: (run: () => void, ms: number) => any, cancel?: (timer: any) => void }} options
+ */
 export async function observeLiveRun(signals, { onChange, signal, now = Date.now,
   schedule = setTimeout, cancel = clearTimeout, ...selection }) {
   const run = createLiveRun(selection);
@@ -60,7 +69,11 @@ export async function observeLiveRun(signals, { onChange, signal, now = Date.now
   }
 }
 
-/** Harmless attention suggestions: the receiving device retains follow control. */
+/** Harmless attention suggestions: the receiving device retains follow control.
+ * @param {any} signals
+ * @param {{ runId: string, publisher: string, allowedTargets: Set<string>, following: () => boolean,
+ *     highlight: (targetId: string) => unknown, signal?: AbortSignal }} options
+ */
 export async function observeAttention(signals, { runId, publisher, allowedTargets, following, highlight, signal }) {
   for await (const event of signals.subscribe({ topics: ['attention'], mode: 'all',
     streams: [{ authorId: publisher, streamId: runId }], signal })) {

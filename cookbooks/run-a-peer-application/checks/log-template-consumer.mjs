@@ -26,7 +26,7 @@ async function exercise(name, verify) {
       assert.ok(binding, `${name}.${topic} must be bound on the log`);
       const described = await sandbox.invoke({
         method: 'describe', moduleSpecifier: binding.module, exportName: binding.exportName,
-        logId: genesis.logId, imports: binding.imports, builtins: Object.keys(binding.builtins).length ? binding.builtins : DEFAULT_PROGRAM_BUILTINS, config: binding.config,
+        logId: genesis.logId, imports: binding.imports, builtins: Object.keys(binding.builtins).length ? binding.builtins : DEFAULT_PROGRAM_BUILTINS, config: /** @type {import('@chronolog/peer-session').JsonValue} */ (binding.config),
         state: null, payload: null, executionState: null, publicOnly: true, topics: {},
         cas: session.cas, casPartition: 'public', readOnly: true,
         maxMemoryBytes: 32 * 1024 * 1024, maxFuel: 100_000,

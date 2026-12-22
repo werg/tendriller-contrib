@@ -18,6 +18,7 @@ export function parseCookbook(source, path = 'COOKBOOK.md') {
     if (!field) throw new Error(`${path}: metadata must use top-level key: value lines`);
     const [, key, raw] = field;
     if (Object.hasOwn(metadata, key)) throw new Error(`${path}: duplicate metadata ${key}`);
+    /** @type {any} a string, then the list it spells */
     let value = raw.trim();
     if (value.startsWith('"') || value.startsWith('[')) {
       try { value = JSON.parse(value); }

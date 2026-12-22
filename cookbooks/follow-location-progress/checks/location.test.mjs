@@ -17,7 +17,7 @@ test('arrival uses metres, accuracy filtering, sample age and conservative inner
   tracker.reset(); assert.equal(update(40, 6000).arrived, false);
 });
 test('one-shot registers before acquisition, cancels late fixes and expires a successful snapshot', () => {
-  const runtime = runtimeFixture(), document = pageFixture(), states = [], fixes = []; let success, pulse;
+  const runtime = runtimeFixture(), document = pageFixture(), states = [], fixes = []; let /** @type {(position: any) => void} */ success, /** @type {() => void} */ pulse;
   const controller = createLocationController({ tendril: runtime, document, now: () => 1000,
     schedule: fn => { pulse = fn; return 1; }, cancel() {}, onFix: value => fixes.push(value), onState: value => states.push(value.state),
     geolocation: { getCurrentPosition(callback) { assert.deepEqual(runtime.sensors.status().pending, ['location']); success = callback; } } });
@@ -28,7 +28,7 @@ test('one-shot registers before acquisition, cancels late fixes and expires a su
   controller.dispose(); assert.throws(() => controller.start({ isTrusted: false }), /Start location/);
 });
 test('watch reports stale state, rejects out-of-order data and clears on visibility loss', () => {
-  const runtime = runtimeFixture(), document = pageFixture(), states = [], fixes = []; let success, pulse, clears = 0;
+  const runtime = runtimeFixture(), document = pageFixture(), states = [], fixes = []; let /** @type {(position: any) => void} */ success, /** @type {() => void} */ pulse, clears = 0;
   const controller = createLocationController({ tendril: runtime, document, now: () => 2000,
     schedule: fn => { pulse = fn; return 1; }, cancel() {}, onFix: value => fixes.push(value), onState: value => states.push(value.state),
     geolocation: { watchPosition(callback) { success = callback; return 12; }, clearWatch(id) { assert.equal(id, 12); clears++; } } });
@@ -39,7 +39,7 @@ test('watch reports stale state, rejects out-of-order data and clears on visibil
   controller.stop(); controller.dispose(); assert.equal(clears, 1);
 });
 test('producer coalesces to one in-flight and one latest fix with explicit stream identity', async () => {
-  const first = deferred(), sends = []; let timer, clock = 1000;
+  const first = deferred(), sends = []; let /** @type {() => void} */ timer, clock = 1000;
   const publisher = createFixPublisher({ signals: { async send(topic, payload, options) { sends.push({ topic, payload, options }); if (sends.length === 1) await first.promise; } } },
     { streamId: 'route-run', now: () => clock, schedule: fn => { timer = fn; return 1; }, cancel() {} });
   publisher.offer({ sampledAtMs: 1000, value: 1 }); timer(); await tick();

@@ -7,7 +7,7 @@ const reference = { profile: 'authored-content-v1', applicationId: 'ab'.repeat(3
 const request = Object.freeze({ requestId: 'review-1', requester: '11'.repeat(1952), recipient: '22'.repeat(1952), expiresAt: 20000 });
 
 test('retention and signal dispatch receive the same deeply frozen reviewed response', async () => {
-  let retained, sent;
+  let /** @type {any} */ retained, /** @type {any} */ sent;
   const session = {
     identity: { publicKey: request.recipient }, applicationId: reference.applicationId,
     content: { async stage() { return { async write() {}, async commit() { return reference; }, async discard() {} }; }, async discard() {} },

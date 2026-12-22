@@ -1,6 +1,7 @@
 import { pinApplicationInterface } from '@tendriller/kit/helpers/pinned-interface';
 import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session/browser';
 
+/** @type {Record<string, import('@chronolog/peer-session/browser').ApplicationInputSchema>} */
 const commandInputs = {
   upsert: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 }, title: { type: 'string', maxLength: 200 }, status: { type: 'string', enum: ['proposed', 'accepted', 'superseded', 'rejected'] }, context: { type: 'string', maxLength: 8000 }, decision: { type: 'string', maxLength: 8000 }, alternatives: { type: 'string', maxLength: 8000 }, owner: { type: 'string', maxLength: 120 } }, required: ['id', 'title'], additionalProperties: false },
   set_status: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 }, status: { type: 'string', enum: ['proposed', 'accepted', 'superseded', 'rejected'] } }, required: ['id', 'status'], additionalProperties: false },

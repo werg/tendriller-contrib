@@ -1,9 +1,12 @@
 import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session';
 import { conversation } from './peer-conversation.mjs';
 
+/** @type {(properties: Record<string, import('@chronolog/peer-session').ApplicationInputSchema>) => import('@chronolog/peer-session').ApplicationInputSchema} */
 const input = properties => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
+/** @type {import('@chronolog/peer-session').ApplicationInputSchema} */
 const id = { type: 'string', minLength: 1, maxLength: 128 };
 const taskInput = input({ taskId: id });
+/** @type {Record<string, { description: string, input: import('@chronolog/peer-session').ApplicationInputSchema }>} */
 const contracts = {
 initializeTaskBoard: {
 description: 'Create the shared task table and its write policy.',

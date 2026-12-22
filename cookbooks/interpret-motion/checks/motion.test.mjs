@@ -30,7 +30,7 @@ test('visibility loss removes listener and denial leaves manual fallback state',
   const runtime = runtimeFixture(), target = new EventTarget(), document = pageFixture(); let count = 0, clock = 0;
   const motion = createMotionController({ tendril: runtime, target, document, MotionEvent: {}, now: () => ++clock, onSample() { count++; } });
   await motion.start(gesture);
-  const event = new Event('devicemotion'); event.acceleration = { x: 20, y: 0, z: 0 };
+  const event = /** @type {Event & { acceleration?: object }} */ (new Event('devicemotion')); event.acceleration = { x: 20, y: 0, z: 0 };
   target.dispatchEvent(event); document.hide(); target.dispatchEvent(event);
   assert.equal(count, 1); assert.equal(motion.phase, 'stopped'); motion.dispose();
   const denied = createMotionController({ tendril: runtime, target, document: pageFixture(), MotionEvent: { requestPermission: async () => 'denied' } });

@@ -2,6 +2,10 @@
 // absent; adapt framing and validation to the actual documented device protocol.
 const trusted = event => { if (event?.isTrusted !== true) throw Error('Connect from a trusted local action.'); };
 
+/**
+ * @param {(line: string) => void} onLine
+ * @param {{ maxFrameBytes?: number, onReject?: (reason: string) => void }} [options]
+ */
 export function createLineFramer(onLine, { maxFrameBytes = 2048, onReject = () => {} } = {}) {
   if (!Number.isSafeInteger(maxFrameBytes) || maxFrameBytes < 1 || maxFrameBytes > 65536) throw RangeError('Invalid frame budget.');
   const carry = new Uint8Array(maxFrameBytes), decoder = new TextDecoder('utf-8', { fatal: true });
@@ -38,6 +42,10 @@ export function parseReading(line) {
   return { value: value.value, unit: value.unit };
 }
 
+/**
+ * @param {{ tendril: any, serial?: any, document?: any, filters?: any[], baudRate?: number,
+ *     onFrame: (line: string) => void, onReject?: (reason: string) => void, onStatus?: (phase: string) => void }} options
+ */
 export function createSerialReader({ tendril, serial = globalThis.navigator?.serial, document = globalThis.document,
   filters = [], baudRate = 9600, onFrame, onReject = () => {}, onStatus = () => {} }) {
   if (!Number.isSafeInteger(baudRate) || baudRate < 1 || baudRate > 4_000_000) throw RangeError('Invalid baud rate.');
@@ -95,6 +103,10 @@ export function createSerialReader({ tendril, serial = globalThis.navigator?.ser
   };
 }
 
+/**
+ * @param {{ tendril: any, bluetooth?: any, document?: any, service: string | number, characteristic: string | number,
+ *     onFrame: (line: string) => void, onReject?: (reason: string) => void, onStatus?: (phase: string) => void }} options
+ */
 export function createBluetoothReader({ tendril, bluetooth = globalThis.navigator?.bluetooth, document = globalThis.document,
   service, characteristic, onFrame, onReject = () => {}, onStatus = () => {} }) {
   if (!service || !characteristic) throw TypeError('Declare the instrument service and characteristic.');

@@ -4,6 +4,7 @@ const cancelled = () => new DOMException('Capture cancelled.', 'AbortError');
 const trusted = event => { if (event?.isTrusted !== true) throw Error('Capture requires a trusted local action.'); };
 const stopTracks = stream => { for (const track of stream?.getTracks() ?? []) if (track.readyState !== 'ended') track.stop(); };
 const bounded = max => { if (!Number.isSafeInteger(max) || max < 1 || max > 8 * 1024 * 1024) throw RangeError('Choose an evidence limit up to 8 MiB.'); };
+/** @returns {Promise<any>} */
 function owned(promise, signal) {
   return new Promise((resolve, reject) => {
     const abort = () => { signal.removeEventListener('abort', abort); reject(signal.reason ?? cancelled()); };
@@ -14,6 +15,11 @@ function owned(promise, signal) {
   });
 }
 
+/**
+ * @param {any} event a trusted local action
+ * @param {{ tendril: any, mediaDevices?: any, document?: any, signal?: AbortSignal, maxBytes?: number,
+ *     maxEdge?: number, onStatus?: (phase: string) => void }} options
+ */
 export async function captureScreenFrame(event, { tendril, mediaDevices = globalThis.navigator?.mediaDevices,
   document = globalThis.document, signal, maxBytes = 8 * 1024 * 1024, maxEdge = 1280, onStatus = () => {} }) {
   trusted(event); bounded(maxBytes);
@@ -65,6 +71,11 @@ export async function captureScreenFrame(event, { tendril, mediaDevices = global
   }
 }
 
+/**
+ * @param {{ tendril: any, mediaDevices?: any, Recorder?: any, document?: any, maxBytes?: number,
+ *     maxDurationMs?: number, onStatus?: (phase: string) => void, schedule?: (run: () => void, ms: number) => any,
+ *     cancel?: (timer: any) => void }} options
+ */
 export function createAudioClip({ tendril, mediaDevices = globalThis.navigator?.mediaDevices,
   Recorder = globalThis.MediaRecorder, document = globalThis.document,
   maxBytes = 8 * 1024 * 1024, maxDurationMs = 15_000, onStatus = () => {}, schedule = setTimeout, cancel = clearTimeout }) {

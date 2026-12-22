@@ -17,6 +17,7 @@ const VERSION = issued.version, KERNEL = issued.chronolog.session.source;
 const files = Object.fromEntries(issued.components.map(item => [item.role, item.file]));
 
 // A copy of core's release directory; `mutate` edits the documents before the composition id is sealed again.
+/** @param {(documents: { body: any, manifest: any, dir: string }) => void} [mutate] */
 function release(mutate = () => {}) {
   const dir = mkdtempSync(join(tmpdir(), 'release-selection-'));
   cpSync(FIXTURE, dir, { recursive: true });
@@ -174,12 +175,14 @@ test('malformed document shapes and incomplete source chains are blocked without
       expectCode(dir, 'MANIFEST_FORMAT');
     } finally { cleanup(dir); }
   }
-  for (const [mutate, code] of [
+  /** @type {[(documents: { body: any, manifest: any }) => void, string][]} */
+  const broken = [
     [({ body }) => { delete body.chronolog.session; }, 'SOURCE_NOT_CLEAN'],
     [({ body }) => { body.components = {}; }, 'ROLE_RECORD'],
     [({ manifest }) => { manifest.artifacts = {}; }, 'ROLE_RECORD'],
     [({ body }) => { body.components = [null]; }, 'ROLE_AMBIGUOUS'],
-  ]) {
+  ];
+  for (const [mutate, code] of broken) {
     const dir = release(mutate);
     try { expectCode(dir, code); assert.equal(inspectRelease(dir).status, 'blocked'); }
     finally { cleanup(dir); }

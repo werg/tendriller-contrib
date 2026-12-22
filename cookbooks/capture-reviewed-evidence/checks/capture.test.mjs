@@ -29,11 +29,11 @@ class Recorder extends EventTarget {
   static isTypeSupported = type => type === 'audio/webm';
   constructor(stream, { mimeType }) { super(); this.mimeType = mimeType + ';codecs=opus'; this.state = 'inactive'; Recorder.instances.push(this); }
   start(ms) { assert.equal(ms, 250); this.state = 'recording'; }
-  emit(bytes) { const event = new Event('dataavailable'); event.data = new Blob([new Uint8Array(bytes)]); this.dispatchEvent(event); }
+  emit(bytes) { const event = /** @type {Event & { data?: Blob }} */ (new Event('dataavailable')); event.data = new Blob([new Uint8Array(bytes)]); this.dispatchEvent(event); }
   stop() { if (this.state === 'inactive') return; this.state = 'inactive'; queueMicrotask(() => this.dispatchEvent(new Event('stop'))); }
 }
 test('audio auto-finishes at the duration cap, returns reviewed bytes and releases its track', async () => {
-  const runtime = runtimeFixture(), track = trackFixture(); let timer, duration;
+  const runtime = runtimeFixture(), track = trackFixture(); let /** @type {() => void} */ timer, duration;
   const audio = createAudioClip({ tendril: runtime, document: pageFixture(), Recorder,
     mediaDevices: { getUserMedia: async () => ({ getTracks: () => [track] }) }, maxDurationMs: 1234,
     schedule(fn, ms) { timer = fn; duration = ms; }, cancel() {} });

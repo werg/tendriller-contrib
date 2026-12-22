@@ -86,6 +86,7 @@ export function selectRelease(distDir) {
   const unexpected = composition.components.filter(item => !COMPOSITION_ROLES.includes(item?.role));
   if (unexpected.length > 0)
     fail('ROLE_UNEXPECTED', `The composition binds components that are not part of a current release: ${unexpected.map(item => item.role).join(', ')}.`);
+  /** @type {Record<string, Readonly<{ role: string, file: string, path: string, size: number, sha256: string }>>} */
   const components = {};
   for (const role of SELECTED_ROLES) {
     const inComposition = composition.components?.filter(item => item?.role === role) ?? [];

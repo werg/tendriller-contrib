@@ -20,6 +20,10 @@ export async function inspectInputs(tendril, keys = ['camera', 'microphone']) {
   return { capabilities, fallbacks: ['file', 'text'] };
 }
 
+/**
+ * @param {any} summary
+ * @param {{ buttons: Record<string, any>, fileButton?: any, textButton?: any, status?: any }} options
+ */
 export function applyInputChoices(summary, { buttons, status, fileButton, textButton }) {
   for (const [key, button] of Object.entries(buttons)) {
     const value = summary.capabilities[key];
@@ -34,6 +38,12 @@ export function applyInputChoices(summary, { buttons, status, fileButton, textBu
 
 // Sharing diagnostics is a distinct local decision, never a startup side effect.
 // This 2 KiB budget is below the session's 16 KiB signal payload limit.
+/**
+ * @param {any} session
+ * @param {any} summary
+ * @param {any} event a trusted local action
+ * @param {{ streamId?: string, signal?: AbortSignal }} [options]
+ */
 export async function shareInputChoices(session, summary, event, { streamId, signal } = {}) {
   if (event?.isTrusted !== true) throw new Error('Choose Share capabilities on this device');
   if (typeof streamId !== 'string' || !streamId || streamId.length > 128) throw new TypeError('A bounded stream identity is required');

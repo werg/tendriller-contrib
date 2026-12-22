@@ -1,6 +1,7 @@
 import { pinApplicationInterface } from '@tendriller/kit/helpers/pinned-interface';
 import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session/browser';
 
+/** @type {Record<string, import('@chronolog/peer-session/browser').ApplicationInputSchema>} */
 const commandInputs = {
   add_habit: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 }, name: { type: 'string', maxLength: 120 } }, required: ['id', 'name'], additionalProperties: false },
   toggle: { type: 'object', properties: { habitId: { type: 'string', minLength: 1, maxLength: 64 }, day: { type: 'string', maxLength: 10 }, done: { type: 'boolean' } }, required: ['habitId', 'day'], additionalProperties: false },

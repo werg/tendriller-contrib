@@ -4,6 +4,7 @@ import { createObservationReview } from './observation.mjs';
 /** Render a validated request in an authored element. Nothing starts on mount.
  * Keep one visible request card at a time; subsequent requests may wait/expire.
  */
+/** @param {{ container: any, tendril: any, session: any, request: any, retainEvidence?: any, document?: any }} options */
 export function mountObservationCard({ container, tendril, session, request, retainEvidence, document = globalThis.document }) {
   const element = (tag, text) => { const node = document.createElement(tag); if (text) node.textContent = text; return node; };
   const heading = element('h3', 'Observation requested'), question = element('p', request.question);

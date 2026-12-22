@@ -7,6 +7,11 @@
 // It says the feed can be delivered, not that a browser is watching. Pass
 // `watched` to pause on your own viewer-presence signal as well.
 
+/**
+ * @param {any} session
+ * @param {{ name?: string, fetchData?: (options: { signal: AbortSignal }) => unknown, pollMs?: number, ttlMs?: number,
+ *     watched?: () => boolean, signal?: AbortSignal }} [options]
+ */
 export function createPrivateApiFeed(session, {
   name,
   fetchData,

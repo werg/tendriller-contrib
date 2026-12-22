@@ -5,6 +5,7 @@
 // fields ("code", "statusCode", "author", "signal", "design", "publicKey") stay readable.
 const SECRET_FIELD = String.raw`(?:[a-z0-9]{1,32}[._-]){0,3}(?:(?:access|id|refresh|auth|bearer|csrf|xsrf|oauth|session|api|client|private|signing|wrap|master|encryption)?[._-]?(?:token|secret|password|passwd|pwd|credential)|(?:api|private|access|signing|secret|wrap|master|encryption)[._-]?key|(?:auth|oauth|verify|reset|invite)[._-]?code|session[._-]?id|authorization|signature)(?:[._-][a-z0-9]{1,32}){0,2}`;
 const URL_SECRET_PARAM = String.raw`(?:${SECRET_FIELD}|code|key|auth|session|sig)`;
+/** @type {[RegExp, any][]} a replacement string or a replacer function */
 const REDACTIONS = [
   // Query and fragment parameters (OAuth implicit flows return tokens after #).
   [new RegExp(String.raw`([?&#;]${URL_SECRET_PARAM}=)[^&#\s]+`, 'gi'), '$1[redacted]'],
@@ -36,6 +37,9 @@ export function redactDiagnosticText(text, maxLength = 500) {
   return cleaned.length > maxLength ? cleaned.slice(0, maxLength - 1) + '…' : cleaned;
 }
 
+/**
+ * @param {{ session?: any, topic?: string, maxBuffered?: number, maxPerMinute?: number }} [options]
+ */
 export function createDiagnosticForwarder({
   session,
   topic = 'dev/telemetry',
@@ -64,6 +68,7 @@ export function createDiagnosticForwarder({
   };
 
   return Object.freeze({
+    /** @param {{ id?: string, kind?: string, message?: unknown, context?: unknown }} report */
     record({ id, kind = 'error', message, context }, now = Date.now()) {
       const entry = {
         id: id || `${now}-${buffer.length}`,

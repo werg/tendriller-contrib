@@ -31,7 +31,7 @@ test('live payloads cannot change run ownership, imply invented progress or spli
 });
 
 test('a live observer coalesces replaceable values, expires without more traffic and clears on end', async () => {
-  let tick, finish, current = 1000;
+  let /** @type {() => void} */ tick, /** @type {(value?: unknown) => void} */ finish, current = 1000;
   const values = [];
   const source = { subscribe(options) {
     assert.deepEqual(options.topics, ['progress', 'preview']); assert.equal(options.mode, 'latest');

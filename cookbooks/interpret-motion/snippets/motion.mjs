@@ -22,6 +22,11 @@ export function createMagnitudeDetector({ high = 12, low = 4, refractoryMs = 600
 }
 
 /** Call start(event) directly in the click handler so iOS sees user activation. */
+/**
+ * @param {{ tendril: any, target?: any, document?: any, MotionEvent?: any, now?: () => number,
+ *     detector?: { high?: number, low?: number, refractoryMs?: number, gapMs?: number },
+ *     onSample?: (sample: any) => void, onStatus?: (phase: string) => void }} options
+ */
 export function createMotionController({ tendril, target = globalThis.window, document = globalThis.document,
   MotionEvent = globalThis.DeviceMotionEvent, now = () => performance.now(), detector = {},
   onSample = () => {}, onStatus = () => {} }) {

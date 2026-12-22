@@ -1,5 +1,9 @@
 // Adaptable full-duplex voice + text chat controller with session/auto consent,
 // barge-in over spoken TTS replies, and typed fallback.
+/**
+ * @param {{ voice?: any, consentMode?: string, autoSend?: boolean, autoSpeak?: boolean, handsFreeLoop?: boolean,
+ *     onSend?: (message: { text: string, via: string }) => unknown, onDraft?: (text: string) => unknown, onStatus?: (snapshot: any) => void }} [options]
+ */
 export function createVoiceChatController({
   voice,
   consentMode = 'auto',

@@ -21,9 +21,9 @@ for(const [repo,pin]of Object.entries(pins)){
 // Match the archive embedded by the Tendriller checkpoint, not an installed or dirty sibling.
 const tendriller=resolve(root,'..','tendriller');
 const pinnedFile=path=>execFileSync('git',['show',`${pins.tendriller}:${path}`],{cwd:tendriller,maxBuffer:64<<20});
-const dependency=JSON.parse(pinnedFile('package.json')).devDependencies['@chronolog/peer-session'];
+const dependency=JSON.parse(pinnedFile('package.json').toString()).devDependencies['@chronolog/peer-session'];
 if(!/^file:test\/artifacts\/chronolog-peer-session-[a-f0-9]+\.tgz$/u.test(dependency))throw Error('Missing vendored peer-session at the Tendriller checkpoint');
-const provenance=JSON.parse(execFileSync('tar',['-xzO','-f','-','package/provenance.json'],{input:pinnedFile(dependency.slice(5)),maxBuffer:8<<20}));
+const provenance=JSON.parse(execFileSync('tar',['-xzO','-f','-','package/provenance.json'],{input:pinnedFile(dependency.slice(5)),maxBuffer:8<<20}).toString());
 const sourceTree=execFileSync('git',['rev-parse',`${pins.chronolog}^{tree}`],{cwd:resolve(root,'..','chronolog'),encoding:'utf8'}).trim();
 if(provenance.format!=='chronolog-peer-session-package/v3'||provenance.repository!=='werg/chronolog'||
    provenance.source!==pins.chronolog||provenance.sourceTree!==sourceTree||provenance.dirty!==false){

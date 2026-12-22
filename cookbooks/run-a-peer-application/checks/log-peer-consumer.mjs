@@ -17,7 +17,7 @@ const hex = data => Buffer.from(data).toString('hex');
 async function device(name) {
   const store = await NativeBytesStore.open(join(output, `${name}.sqlite`));
   const previous = await store.get('contrib/log-identity');
-  if (previous !== null) return { store, identity: decodeLogWire(new TextDecoder().decode(previous)) };
+  if (previous !== null) return { store, identity: /** @type {ReturnType<typeof createLogIdentity>} */ (decodeLogWire(new TextDecoder().decode(previous))) };
   const identity = createLogIdentity();
   await store.put('contrib/log-identity', bytes(encodeLogWire(identity)));
   return { store, identity };
@@ -139,7 +139,7 @@ try {
   assert.deepEqual(board, [{ id: 'shared', title: 'Review the evidence', claimant: winner.publicKeyHex, status: 'done' }]);
   assert.deepEqual(await query(a, 'tasks', 'board'), board);
 
-  const projection = { kind: 'query', topic: 'tasks', input: { query: 'board', arguments: null } };
+  const projection = { kind: /** @type {const} */ ('query'), topic: 'tasks', input: { query: 'board', arguments: null } };
   const prepare = app => app.observations.prepare({ domain: 'shared', projection });
   const statement = await prepare(a);
   const [verified, expected] = await Promise.all([verifyPageObservation(statement), verifyPageObservation(await prepare(b))]);
