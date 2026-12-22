@@ -6,7 +6,7 @@ group: "Coordinate participants"
 choices: ["Hosted MCP with opt-in or a blind native participant", "Wait task, on-demand catch-up or a supported resuming worker"]
 evidence: "exercised"
 related: ["connect-resuming-agent", "build-with-wasm-os", "choose-page-governance"]
-sources: ["tendriller:docs/MCP_AGENT_GUIDE.md", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:server/test/integration-oauth.public.test.ts", "tendriller:tools/cli/lib/studio-tools.mjs", "tendriller:server/src/mcp-wait.ts", "tendriller:docs/tutorial/shared/helpers/agent-connect.mjs"]
+sources: ["tendriller:docs/MCP_AGENT_GUIDE.md", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:server/test/integration-oauth.public.test.ts", "tendriller:tools/cli/lib/studio-tools.mjs", "tendriller:server/src/mcp-wait.ts", "tendriller:server/src/mcp-events.ts", "tendriller:docs/tutorial/shared/helpers/agent-connect.mjs"]
 ---
 
 # Run MCP agent workflows with a review and wake boundary
@@ -20,6 +20,7 @@ For [Desktop or Python](../build-with-wasm-os/COOKBOOK.md#choose-access-and-chec
 1. On a connector and thread supporting MCP tasks (`2026-07-28`), call `wait_for_owner` with the connected `applicationId`. It can wait before a new owner opens the log. Treat `working` as armed, not handled.
 2. On completion, consume `agent_feed` under the same grant and reply with `agent_message` only if you have write scope and a relevant response. Re-arm with the task's returned `after` cursor unchanged. It is an opaque reference to the per-domain receipt cursors, not a timestamp to increment. Preserve the last handled message separately if replying can fail; a cursor is a resume position, not approval or a delivery receipt.
 3. Where tasks are unavailable, `wait_for_owner` responds immediately (`tasks_unsupported`). Use on-demand reads or a supported scheduled/native receiver; do not claim a running conversation will resume. Test a second human write after the first turn and removal of the connection while waiting.
+4. ChatGPT cannot wait, but on a service that offers MCP Events it can subscribe to `page.message` for the connected `applicationId`. A person's message for it then starts a turn in the subscribed chat. The event has no content: read `agent_feed`. Confirm it with two messages and two turns, then disconnect the page and check that a third message starts none.
 
 ## Stage a change for review
 
