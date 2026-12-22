@@ -30,7 +30,7 @@
     "test:packed-peer": "node cookbooks/run-a-peer-application/checks/run-packed.mjs"
   },
   "devDependencies": {
-    "@chronolog/peer-session": "0.2.9",
+    "@chronolog/peer-session": "0.2.10",
     "@types/node": "^24.19.5",
     "typescript": "^5.9.3"
   }
