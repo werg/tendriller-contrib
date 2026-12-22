@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: cookbooks-${{ github.ref }}
+  cancel-in-progress: true
 # Immutable integration checkpoints; update these together when source contracts change.
 env:
   TENDRILLER_SOURCE: 3f0119fd648b243ca36b08f5094a9d9465e36e02
@@ -26,6 +29,7 @@ jobs:
       - run: npm run build
         env:
           SOURCE_COMMIT: ${{ github.sha }}
+      - run: node distribution/verify-snapshot.mjs
       - uses: actions/upload-artifact@v4
         if: matrix.node == '24'
         with:
