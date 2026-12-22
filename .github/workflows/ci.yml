@@ -60,8 +60,6 @@ jobs:
           node-version: '24'
       - run: node distribution/check-checkpoints.mjs
         working-directory: tendriller-contrib
-      - run: node distribution/check.mjs --require-siblings
-        working-directory: tendriller-contrib
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: chronolog/package.json

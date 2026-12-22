@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { captureContribSource, verifyContribSource, verifyPackedComposition } from './packed-composition.mjs';
@@ -72,12 +72,17 @@ if (kit !== null) {
   files.push(['../../build-with-wasm-os/checks/os-consumer.mjs', 'os-consumer.mjs']);
   for (const name of ['inventory', 'decision-log', 'habit-tracker', 'knowledge', 'call']) {
     const directory = new URL('../../../templates/' + name + '/', import.meta.url);
-    await mkdir(join(output, 'templates', name), { recursive: true });
-    for (const file of (await readdir(directory)).filter(file => file === 'domain.mjs' || file === 'program.mjs'))
+    for (const entry of await readdir(directory, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      const file = relative(fileURLToPath(directory), join(entry.parentPath, entry.name)).split(sep).join('/');
       files.push([new URL(file, directory).href, 'templates/' + name + '/' + file]);
+    }
   }
 }
-for (const [source, name] of files) await copyFile(new URL(source, import.meta.url), join(output, name));
+for (const [source, name] of files) {
+  await mkdir(dirname(join(output, name)), { recursive: true });
+  await copyFile(new URL(source, import.meta.url), join(output, name));
+}
 const fixtures = Object.fromEntries(await Promise.all(files.map(async ([, name]) => [name, await digest(join(output, name))])));
 
 const run = (entry, args = []) => JSON.parse(execFileSync(process.execPath, [join(output, entry), output, ...args], {

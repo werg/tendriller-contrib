@@ -1012,7 +1012,7 @@
       "choices": [
         "Events or permissioned SQL",
         "Local-only outcome or an outcome the log's anchors made final",
-        "Local durability and independent peer retention"
+        "Local durability and the log service's copy"
       ],
       "capabilities": [],
       "evidence": "explained",

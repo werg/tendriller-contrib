@@ -4,7 +4,7 @@ title: "Build a local-first peer application"
 summary: "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare and self-hosted services."
 group: "Keep work dependable"
 tags: ["peers", "events", "sql", "offline", "finality", "key-groups"]
-choices: ["Events or permissioned SQL", "Local-only outcome or an outcome the log's anchors made final", "Local durability and independent peer retention"]
+choices: ["Events or permissioned SQL", "Local-only outcome or an outcome the log's anchors made final", "Local durability and the log service's copy"]
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "make-results-final", "encrypt-rows-and-scale-group-keys"]
@@ -115,15 +115,13 @@ present interpretation. A late earlier fact can change current applicability
 without changing the signed operation. Explain both when the task requires a
 durable audit and a revisable current view.
 
-## Observe four independent facts
+## Observe three independent facts
 
 - **Stored locally:** command/submission resolves after exact signed storage is
   durable. The ordinary Save action depends on local signing and storage, not
   network readiness.
 - **Materialized locally:** `operation.materialized()` observes a current
   accepted or rejected outcome at a coherent revision. This can change.
-- **Retained by peers:** `operation.retained()` observes authenticated availability
-  evidence from independent named stores. It is not finality.
 - **Final:** `operation.finalized()` resolves once the log's anchors listed the
   fact within their window, after bodies, keys, and replay are available. A
   fact no signer listed in time is refused as `late`; write it again.

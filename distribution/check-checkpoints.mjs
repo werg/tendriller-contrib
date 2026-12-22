@@ -10,6 +10,8 @@ for(const repo of ['tendriller','chronolog']){
   const pin=readFileSync(resolve(root,`${repo.toUpperCase()}_SOURCE`),'utf8').trim();
   if(!/^[a-f0-9]{40}$/u.test(pin))throw Error(`${repo.toUpperCase()}_SOURCE must name one commit`);
   pins[repo]=pin;
+  try{execFileSync('git',['cat-file','-e',`${pin}^{commit}`],{cwd:resolve(root,'..',repo),stdio:'pipe'});}
+  catch{throw Error(`../${repo} does not have ${pin}: run git fetch there`);}
   const sources=new Set(readCookbooks(root).flatMap(entry=>entry.sources??[]).filter(source=>source.startsWith(repo+':')).map(source=>source.slice(repo.length+1)));
   for(const path of sources){
     try{execFileSync('git',['cat-file','-e',`${pin}:${path}`],{cwd:resolve(root,'..',repo),stdio:'pipe'});}

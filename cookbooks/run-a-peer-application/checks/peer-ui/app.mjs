@@ -26,7 +26,7 @@ async function inspect() {
   $('#operations').replaceChildren(...inspected.reverse().map(({ reference, state }) => {
     const row = element('li', ''); row.dataset.operation = reference.operationId; row.dataset.excluded = String(state?.excluded ?? false);
     row.append(element('strong', reference.input.text ?? reference.operationId), element('p', !state ? 'Intent unavailable on this device.' :
-      `${state.stored ? 'Stored locally' : 'Not stored'} · ${state.materialized ? `materialized ${state.materialized.outcome}` : 'materialization pending'} · retained by ${state.retained.length} peer(s) · ${state.finalized ? 'finalized' : 'not finalized'}${state.excluded ? ' · excluded under the configured policy' : ''}`));
+      `${state.stored ? 'Stored locally' : 'Not stored'} · ${state.materialized ? `materialized ${state.materialized.outcome}` : 'materialization pending'} · ${state.finalized ? 'finalized' : 'not finalized'}${state.excluded ? ' · excluded under the configured policy' : ''}`));
     const check = element('button', 'Retry exact intent'); check.type = 'button'; check.onclick = async () => {
       await submit(reference.name, reference.input, reference);
     }; row.append(check); return row;

@@ -359,7 +359,7 @@ Demonstrate all of the following with real participants:
   with late earlier facts correctly revising domain views and operation outcomes.
 - Persistence after reload of identity, keys, local state and exact uncertain
   operations; no silently retimestamped retry.
-- Honest independent stored, materialized, retained and finalized facts.
+- Honest independent stored, materialized and finalized facts.
 - Unless explicitly opted out or clearly out of scope, a harmless app-originated
   event received and handled through the intended route, with the receipt or
   result visible where appropriate. Test the actual coverage mode; if blocked,
