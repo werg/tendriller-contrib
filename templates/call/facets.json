@@ -12,6 +12,12 @@
       "title": "Meeting record",
       "module": "facets/notes.mjs",
       "description": "Shared Chronolog meeting notes and persisted transcript over the same call state."
+    },
+    {
+      "id": "browser",
+      "title": "Shared browser",
+      "module": "facets/browser.mjs",
+      "description": "One website, live for everyone in the call to see and use."
     }
   ]
 }

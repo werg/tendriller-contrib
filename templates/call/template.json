@@ -1,9 +1,9 @@
 {
   "format": "tendriller-template/v1",
   "name": "call",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "title": "Live call & notes",
-  "description": "WebRTC video/audio room with captions, shared notes and hot-swappable facets.",
+  "description": "WebRTC video/audio room with captions, shared notes, a shared browser and hot-swappable facets.",
   "icon": "📞",
   "choose": [
     "a live call or meeting room",

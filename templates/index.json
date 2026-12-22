@@ -4,9 +4,9 @@
   "templates": [
     {
       "name": "call",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "title": "Live call & notes",
-      "description": "WebRTC video/audio room with captions, shared notes and hot-swappable facets.",
+      "description": "WebRTC video/audio room with captions, shared notes, a shared browser and hot-swappable facets.",
       "icon": "📞",
       "choose": [
         "a live call or meeting room",
@@ -26,17 +26,20 @@
         }
       },
       "archive": "call.tgz",
-      "digest": "391f4176c3ae997aabfaa08ab79f74af80f3c4612f776b162ed75d037d099520",
+      "digest": "0f71f5551bba1f04ec9372a726f6915cae41a9f558c351106d21ae9cfb6bcd3f",
       "files": {
         "agent.mjs": "58033263f8afcdd18b0c26aa32a90f8b8e825acafae9c3d58cdad613aef1d8be",
-        "domain.mjs": "27ef504136262966f4bcbbde73cc7c9b25f31b11a7af18074808f4d2be6b7305",
-        "facets.json": "3cf102bdb462b8bc22f86d3e57cede8103d6f4771d121054afb56282d56df732",
+        "domain.mjs": "cc7ae7cc8500dd2aa7f451f69a2c429a2eddb0df6f4bbd044ed98665c753837b",
+        "facets.json": "ea1d859c514b18ccd617f5180a647306a86536daae565c81dba354121525c5c4",
+        "facets/browser.mjs": "03ddc6873cbd41ab9a06ebf9ce0792de9911ccf70f09389f0c0f3217652a7ddb",
         "facets/notes.mjs": "dbbc017bc51c48ce71442746c9f60a5b5d9b34774f67dc543ccf455bc3b2898e",
         "facets/stage.mjs": "3872b5f07052134f62d4d7f0dd3db7c0381ba96563d2c6b5620136ea70aa87a1",
         "index.html": "c945d0926648a51617099e34b3e68c0958f3b07402d766e3fcf54b707d30a0c1",
         "page.mjs": "04c813ccdf020fc222f9408657373e0d914a29e7214967de1df50d78f99c5719",
-        "template.json": "24bec5f1dbe179c3218c294df959efc8fe09625d231b0e088aa6afa7781fea9f",
-        "tendril.json": "0ea7089fe2cd44792dc0abd729faa259cf35d07dbfbe26015bca4632ddbf2587"
+        "template.json": "1bb51d672443f586120021d9115061eb22e8d9970705d729dc8dc78c97715948",
+        "tendril.json": "0ea7089fe2cd44792dc0abd729faa259cf35d07dbfbe26015bca4632ddbf2587",
+        "vendor/shared-browser-domain.mjs": "4a529bc8e6cf9ae2decd274a86c95967b26b356b4ea263929f2a5079a1463971",
+        "vendor/shared-browser-view.mjs": "c97cf65bd9dde65e9de2df6d2ae84038457695e9677fc0a542bee32208ba67a7"
       }
     },
     {

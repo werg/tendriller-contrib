@@ -1110,6 +1110,42 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/safeguard-invariants-and-preview-edits/COOKBOOK.md. Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate(). Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "share-a-browser-together",
+      "title": "Share a browser in a call or room",
+      "summary": "Let everyone in a page see and use one live website that loads through one person's computer.",
+      "group": "Guide and coordinate work",
+      "tags": [
+        "browser",
+        "call",
+        "collaboration",
+        "consent"
+      ],
+      "choices": [
+        "Shared browser or screen share",
+        "Everyone may act or only watch",
+        "Recorded or not",
+        "Together or just me",
+        "Private or public room"
+      ],
+      "capabilities": [
+        "chronolog-browser companion"
+      ],
+      "evidence": "exercised",
+      "related": [
+        "share-live-signals",
+        "coordinate-participants",
+        "choose-page-governance"
+      ],
+      "sources": [
+        "tendriller-contrib:templates/call/facets/browser.mjs",
+        "tendriller-contrib:templates/call/domain.mjs"
+      ],
+      "path": "cookbooks/share-a-browser-together/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-a-browser-together/COOKBOOK.md. Let everyone in a page see and use one live website that loads through one person's computer. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "share-live-signals",
       "title": "Share live signals without recording history",
       "summary": "Send typing, presence, cursors, progress and transient messages through a bounded live channel with explicit expiry and delivery policy.",

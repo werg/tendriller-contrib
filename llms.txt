@@ -65,6 +65,7 @@
 
 - [Edit page copy inline as the page owner](cookbooks/edit-page-copy-inline/COOKBOOK.md): Let page owners and administrators edit headlines, descriptions, and cards directly in place while enforcing admin-only writes in Chronolog and syncing changes live to every visitor.
 - [Publish the smallest useful page](cookbooks/publish-smallest-page/COOKBOOK.md): Start with ordinary authored files and one useful event/reply loop, then add structure only when the task needs it.
+- [Share a browser in a call or room](cookbooks/share-a-browser-together/COOKBOOK.md): Let everyone in a page see and use one live website that loads through one person's computer.
 - [Share live signals without recording history](cookbooks/share-live-signals/COOKBOOK.md): Send typing, presence, cursors, progress and transient messages through a bounded live channel with explicit expiry and delivery policy.
 
 ## Keep work dependable
