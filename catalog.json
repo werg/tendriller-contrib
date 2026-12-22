@@ -41,7 +41,7 @@
         "tendriller:docs/tutorial/shared/helpers/boot-fetch.mjs",
         "tendriller:runtime/src/device.ts",
         "tendriller:server/src/log-service.ts",
-        "tendriller:server/node-service.mjs",
+        "tendriller:server/src/self-host.ts",
         "tendriller:docs/design/HOME_KEYRING.md",
         "tendriller:docs/MEMBERSHIP.md",
         "tendriller:docs/MULTI_TAB.md",
@@ -780,7 +780,7 @@
       "choices": [
         "Show the local outcome or wait for a final one",
         "Release an external effect only from the log's final prefix",
-        "Offline Escrow CRDT allowances via chronolog/ledger instead of a final check per spend"
+        "Offline Escrow CRDT allowances via chronolog/accounts instead of a final check per spend"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -792,7 +792,7 @@
       "sources": [
         "tendriller:docs/TIME_AND_FINALITY.md",
         "tendriller:docs/tutorial/shared/ui/finality.mjs",
-        "chronolog:packages/materializer/src/std/programs/ledger.mjs",
+        "chronolog:packages/materializer/src/std/programs/accounts.mjs",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:packages/peer-session/src/effect-release.ts",
         "chronolog:packages/peer-session/src/effect-delivery.ts",
@@ -999,7 +999,7 @@
     {
       "id": "run-a-peer-application",
       "title": "Build a local-first peer application",
-      "summary": "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare Workers and self-hosted Node.",
+      "summary": "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare and self-hosted services.",
       "group": "Keep work dependable",
       "tags": [
         "peers",
@@ -1035,7 +1035,7 @@
         "chronolog:packages/derivations/src/derivations.ts",
         "tendriller:server/src/notary-log.ts",
         "tendriller:server/src/log-r2-store.ts",
-        "tendriller:server/node-service.mjs",
+        "tendriller:server/src/self-host.ts",
         "chronolog:packages/peer-session/src/log-application.test.ts"
       ],
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
@@ -1044,7 +1044,7 @@
         "cookbooks/run-a-peer-application/snippets/peer-conversation.mjs",
         "cookbooks/run-a-peer-application/snippets/peer-task-board.mjs"
       ],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare Workers and self-hosted Node. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare and self-hosted services. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "run-mcp-agent-workflows",
