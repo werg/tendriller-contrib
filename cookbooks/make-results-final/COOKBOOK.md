@@ -4,11 +4,11 @@ title: "Make bookings, checkouts and payouts final while editing stays offline"
 summary: "Distinguish a write that shows locally from one the log's anchors made final; release irreversible effects from the final prefix or give agents offline allowances to match the decision."
 group: "Coordinate state"
 tags: ["settlement", "finality", "anchors", "crdt", "ledger", "allowances", "agents", "effects"]
-choices: ["Show the local outcome or wait for a final one", "Release an external effect only from the log's final prefix", "Offline Escrow CRDT allowances via chronolog/ledger instead of a final check per spend"]
+choices: ["Show the local outcome or wait for a final one", "Release an external effect only from the log's final prefix", "Offline Escrow CRDT allowances via chronolog/accounts instead of a final check per spend"]
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "safeguard-invariants-and-preview-edits", "remix-and-snapshot-apps"]
-sources: ["tendriller:docs/TIME_AND_FINALITY.md", "tendriller:docs/tutorial/shared/ui/finality.mjs", "chronolog:packages/materializer/src/std/programs/ledger.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:docs/FINALITY.md", "chronolog:packages/peer-session/src/log-anchors.ts", "chronolog:packages/peer-session/src/log-anchors.test.ts"]
+sources: ["tendriller:docs/TIME_AND_FINALITY.md", "tendriller:docs/tutorial/shared/ui/finality.mjs", "chronolog:packages/materializer/src/std/programs/accounts.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:docs/FINALITY.md", "chronolog:packages/peer-session/src/log-anchors.ts", "chronolog:packages/peer-session/src/log-anchors.test.ts"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline
@@ -103,22 +103,22 @@ the person's draft until then.
 ## Give agents offline allowances instead of a final check per spend
 
 When several agents or kiosks draw from one budget or stock pool, bind a topic
-to Chronolog's `chronolog/ledger` program and reserve an allowance for each
+to Chronolog's `chronolog/accounts` program and reserve an allowance for each
 holder. A holder spends offline without waiting for finality per spend and cannot
 overspend its reservation. Tendriller ships no helper for this; call the
 program's commands directly:
 
 ```js
-const ledger = (session, command, args) =>
-  session.write('ledger', command, { command, arguments: args });
+const accounts = (session, command, args) =>
+  session.write('accounts', command, { command, arguments: args });
 
 const allowanceId = crypto.randomUUID();
-const grant = await ledger(adminSession, 'grantAllowance', {
+const grant = await accounts(adminSession, 'grantAllowance', {
   allowanceId, fromAccount: 'treasury', grantee: agentPublicKey, amount: 2000,
 });
 if ((await grant.materialized()).outcome !== 'accepted') throw Error('Allowance not granted');
 
-const spend = await ledger(agentSession, 'spendFromAllowance', {
+const spend = await accounts(agentSession, 'spendFromAllowance', {
   allowanceId, toAccount: 'api-vendor', amount: 450, memo: 'Search batch',
 });
 const { outcome, rejectionCode } = await spend.materialized();
