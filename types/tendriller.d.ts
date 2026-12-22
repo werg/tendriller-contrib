@@ -191,18 +191,6 @@ declare module '@tendriller/kit/helpers/pinned-interface' {
   }): string;
 }
 
-declare module '@tendriller/kit/helpers/private-rows' {
-  export const PRIVATE_GROUPS_TOPIC: string;
-  export const privateGroupsTopic: Readonly<{ module: string; export: string }>;
-  export function listPrivateGroups(session: any): Promise<any[]>;
-  export function createPrivateGroup(session: any, options?: { members?: string[]; admins?: string[] }): Promise<any>;
-  export function addPrivateGroupMember(session: any, groupId: string, publicKey: string): Promise<void>;
-  export function sealForGroup(session: any, groupId: string, text: string): Promise<string>;
-  export function isSealedCell(value: unknown): boolean;
-  export function sealedGroupOf(value: string): string;
-  export function unsealRows(session: any, rows: any): Promise<any>;
-}
-
 declare module '@tendriller/kit/helpers/proposals' {
   export function sqlProposals(options?: {
     sqlTopic?: string; workflowTopic?: string; module?: string; programModule?: string; sqlConfig?: object; workflowConfig?: object;
