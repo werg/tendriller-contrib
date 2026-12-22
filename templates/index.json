@@ -152,14 +152,14 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "ff1e939af85faa9b99e6cba6c6bcae73a571e85e31ca7db2bf374189d607bf8d",
+      "digest": "bdc4d97912feffd418532d403310f5c7ed0a2598cf69a22a0c608e7d5ec51054",
       "files": {
         "README.md": "9805cb94c905452b8ca2bda4cc7dc4f2c5915e05e43385942cd2a6ef7b86500d",
         "demo.mjs": "0bc177c29dff1b8a02614b591fa2ab8535bd2a23b38e1afe2a71e2e23e258b87",
         "domain.mjs": "98d3fda66e622c7d5d88aa4fe045ecd6101f7ea7506bf7540d3233886ddb6509",
         "engine.mjs": "ff9ea3ce9b15f9a15c2b99cb6d66f8509915a127ceab55874b5d22e08093bce8",
         "index.html": "8a5e6c486dd6321402cea90909bd5faf2f27c6daa28c6e594204f4c775c0574b",
-        "page.mjs": "e72b6038164b55dbda42c47ba95e08b200d2ce3b879806546472c134cc559057",
+        "page.mjs": "74acbf00d8d717dbe1dcbbe2b4fe6fb289cd170caca9d00618d3b459427992bd",
         "program.mjs": "6ad3cf8f8fa667ab5391b00e02cad661c4f9ee83d380988c18f7314b95fe5ac1",
         "template.json": "e8e8e180550233a494888ecfe0bd94f48eac6ce90962848b808d599a226477db",
         "tendril.json": "d908b091c6d1687a0aac676c4579c75fd473d9ec3982ad288f691fb4c585d99f",

@@ -82,7 +82,7 @@ test('pinned topic routes and independent progress facts are valid', () => {
     defineQuery({ topic: 'inventory', query: 'balances', input: schema });
     bindApplicationSession(session, definition);
     session.command('transfer', input, { operationId, assumptions: { checks: [{ kind: 'op_accepted', opId }], onFailed: 'record_conflict' } });
-    operation.materialized(); operation.retained(); operation.finalized();
+    operation.materialized(); operation.finalized();
     session.finality(domain); session.groups.create({ members });
     const display = observation.finality;
     const pending = { kind: 'none' };

@@ -76,7 +76,7 @@ A command can assert prerequisites, change SQL and emit its domain event atomica
 
 ## Make saving and recovery legible
 
-Distinguish a local draft, a stored signed intent, a revisable materialized accepted/rejected result, peer retention and a separately completed effect. Inspect original operations after reopening. Exact retry preserves the signed attempt; a new decision needs new reviewed input. Do not build another mutation outbox merely to display pending work.
+Distinguish a local draft, a stored signed intent, a revisable materialized accepted/rejected result and a separately completed effect. Inspect original operations after reopening. Exact retry preserves the signed attempt; a new decision needs new reviewed input. Do not build another mutation outbox merely to display pending work.
 
 Merge authenticated operation sets and derive one coherent snapshot. Late earlier operations can change current results, events and schema. Keep signed `opId` identities and original intent inspectable while rederiving views. Stored, materialized and retained do not imply finality; finality is a separate opt-in: the log's anchor statements make a fact final, and a fact no signer listed in time is refused as `late` with its original intent visible. Preview a consequential write with `session.simulate()`, which runs the same authorization, reducer and RLS pipeline without signing or storing anything.
 

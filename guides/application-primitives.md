@@ -174,7 +174,7 @@ suffix from a certified base preserves the base's assumptions. An authentic
 checkpoint can be unavailable, stale for local installation, or unsupported by
 this reader without being a forged checkpoint.
 
-The session's existing `materialized()`, `retained()`, `finalized()` and admission
+The session's `materialized()`, `finalized()` and admission
 status APIs describe their particular observations. Interpret them under the
 selected profile. Do not translate every successful status into “globally final,”
 “currently effective,” or “safe to pay.” A concise UI can say “Saved here,”
