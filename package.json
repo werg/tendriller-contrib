@@ -6,7 +6,7 @@
   "description": "Adaptable decision guides and verification checks for Tendriller pages",
   "repository": "https://github.com/werg/tendriller-contrib",
   "engines": {
-    "node": ">=22.15.0"
+    "node": ">=24"
   },
   "files": [
     "cookbooks",
