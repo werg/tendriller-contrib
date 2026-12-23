@@ -11,19 +11,7 @@ The catalog contains design guides. The checks below exercise shared capabilitie
 | Owner wait tasks and staged VFS writes | Hosted MCP OAuth test Worker dispatches and revokes actual grants; local CLI exercises the VFS tools against a real VFS topic. No promise of a deployed connector waking an unsupported client. |
 | Measurements, evidence and ephemeral signals | Portable checks exercise bounds, coalescing and expiry. Qualify actual input rates, mobile permissions and foreground/background behavior on devices. |
 
-Run the independent native and SDK consumer described in [peer application checks](../cookbooks/run-a-peer-application/checks/README.md) for exact source qualification. For deployed staging coverage, see the [core operations guide](https://github.com/werg/tendriller/blob/HEAD/docs/OPERATIONS.md). Package and staging checks cover different failure modes.
-
-## Run the checkpoint-backed recipes
-
-Use clean sibling checkouts at `TENDRILLER_SOURCE` and `CHRONOLOG_SOURCE`.
-Run `npm ci --ignore-scripts && npm run build && npm run build:tools` in Tendriller and
-`pnpm install --frozen-lockfile` in Chronolog. Then run `npm run test:recipes`
-from this collection (Node 24), or pass one or more cookbook IDs after `--`.
-For worktrees elsewhere, pass `--upstream-root /path/to/parent` (containing
-`chronolog/` and `tendriller/`). The runner checks source identities and fails
-on missing/failed/skipped checks. It reuses the named upstream integration
-suites instead of maintaining handwritten session doubles. A recipe's operating
-and security advice is not itself a test assertion.
+Run the independent native and SDK consumer described in [peer application checks](../cookbooks/run-a-peer-application/checks/README.md) against built packages. For deployed staging coverage, see the [core operations guide](https://github.com/werg/tendriller/blob/HEAD/docs/OPERATIONS.md). Package and staging checks cover different failure modes.
 
 The packed consumer also tests the exported OS bridge, real Wasm shell/VFS and
 `chronolog-view/v1` with `--kit`. It does not substitute for a fresh IndexedDB

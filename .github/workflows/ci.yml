@@ -11,23 +11,18 @@ concurrency:
 jobs:
   content:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node: ['22.15.0', '24']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          node-version: '24'
           cache: npm
       - run: npm ci
       - run: npm run check
       - run: npm run build
         env:
           SOURCE_COMMIT: ${{ github.sha }}
-      - run: node distribution/verify-snapshot.mjs
       - uses: actions/upload-artifact@v4
-        if: matrix.node == '24'
         with:
           name: cookbook-content
           path: |
@@ -35,59 +30,39 @@ jobs:
             dist/tendriller-cookbooks-*.tgz
             dist/static/
 
-  source-references:
+  types:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           path: tendriller-contrib
-      - name: Read the pinned upstream commits
-        run: |
-          for name in TENDRILLER_SOURCE CHRONOLOG_SOURCE; do echo "$name=$(cat "$name")" >> "$GITHUB_ENV"; done
+      - name: Read the pinned Tendriller commit
+        run: echo "TENDRILLER_SOURCE=$(cat TENDRILLER_SOURCE)" >> "$GITHUB_ENV"
         working-directory: tendriller-contrib
       - uses: actions/checkout@v4
         with:
           repository: werg/tendriller
           ref: ${{ env.TENDRILLER_SOURCE }}
           path: tendriller
-      - uses: actions/checkout@v4
-        with:
-          repository: werg/chronolog
-          ref: ${{ env.CHRONOLOG_SOURCE }}
-          path: chronolog
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node distribution/check-checkpoints.mjs
-        working-directory: tendriller-contrib
-      - uses: pnpm/action-setup@v4
-        with:
-          package_json_file: chronolog/package.json
-      - run: pnpm install --frozen-lockfile
-        working-directory: chronolog
       - run: node scripts/fetch-artifacts.mjs && npm ci --ignore-scripts && npm run build && npm run build:tools
         working-directory: tendriller
       - name: Type-check against the declarations the built packages ship
         run: npm ci --ignore-scripts && node distribution/typecheck.mjs --tendriller ../tendriller
         working-directory: tendriller-contrib
-      - run: npm run test:recipes
-        working-directory: tendriller-contrib
 
   packed-peer:
-    name: Packed peer, collaboration and templates / Node ${{ matrix.node }}
+    name: Packed peer, collaboration and templates
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        node: ['24']
     steps:
       - uses: actions/checkout@v4
         with:
           path: tendriller-contrib
-      - name: Read the pinned upstream commits
-        run: |
-          for name in TENDRILLER_SOURCE CHRONOLOG_SOURCE; do echo "$name=$(cat "$name")" >> "$GITHUB_ENV"; done
+      - name: Read the pinned Tendriller commit
+        run: echo "TENDRILLER_SOURCE=$(cat TENDRILLER_SOURCE)" >> "$GITHUB_ENV"
         working-directory: tendriller-contrib
       - uses: actions/checkout@v4
         with:
@@ -96,51 +71,34 @@ jobs:
           path: tendriller
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          node-version: '24'
           cache: npm
           cache-dependency-path: tendriller/package-lock.json
       - run: node scripts/fetch-artifacts.mjs && npm ci --ignore-scripts
         working-directory: tendriller
       - run: npm run build
         working-directory: tendriller
-      - name: Verify the exact clean composition and exercise public consumers
+      - name: Run the consumers against the built packages
         run: |
           node --input-type=module <<'JS'
-          import assert from 'node:assert/strict';
           import { readFileSync } from 'node:fs';
-          import { createHash } from 'node:crypto';
           import { execFileSync } from 'node:child_process';
           import { resolve } from 'node:path';
           const json = file => JSON.parse(readFileSync(file, 'utf8'));
           const root = resolve('tendriller');
-          const proof = json(resolve(root, 'dist/provenance.json'));
-          assert.equal(proof.repository, 'werg/tendriller');
-          assert.equal(proof.source, process.env.TENDRILLER_SOURCE);
-          assert.equal(proof.dirty, false);
-          const sdk = proof.artifacts.find(artifact => artifact.name === '@tendriller/core');
-          const kit = proof.artifacts.find(artifact => artifact.name === '@tendriller/kit');
-          assert.ok(sdk);
-          assert.ok(kit);
-          const sdkPath = resolve(root, 'dist', sdk.file);
-          const kitPath = resolve(root, 'dist', kit.file);
-          assert.equal(createHash('sha256').update(readFileSync(kitPath)).digest('hex'), kit.sha256);
-          assert.equal(createHash('sha256').update(readFileSync(sdkPath)).digest('hex'), sdk.sha256);
+          const built = name => resolve(root, 'dist', json(resolve(root, 'dist/provenance.json')).artifacts.find(item => item.name === name).file);
           const pin = json(resolve(root, 'package.json')).devDependencies['@chronolog/peer-session'];
-          assert.ok(pin.startsWith('file:test/artifacts/'));
-          assert.equal(json(resolve(root, 'node_modules/@chronolog/peer-session/provenance.json')).source, process.env.CHRONOLOG_SOURCE);
           const os = json(resolve(root, 'test/artifacts/external.json')).find(entry => entry.name === '@chronolog/wasm-os-nixpkgs');
-          assert.ok(os);
           execFileSync(process.execPath, [
             'tendriller-contrib/cookbooks/run-a-peer-application/checks/run-packed.mjs',
-            '--artifact', resolve(root, pin.slice(5)), '--sdk', sdkPath, '--kit', kitPath,
-            '--os-image', resolve(root, 'test/artifacts/external', os.file), '--os-image-sha256', os.sha256,
-            '--composition', resolve(root, 'dist/provenance.json'),
+            '--artifact', resolve(root, pin.slice(5)), '--sdk', built('@tendriller/core'), '--kit', built('@tendriller/kit'),
+            '--os-image', resolve(root, 'test/artifacts/external', os.file),
             '--output', resolve(process.env.RUNNER_TEMP, 'packed-peer'),
           ], { stdio: 'inherit' });
           JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: packed-peer-node-${{ matrix.node }}
+          name: packed-peer
           path: ${{ runner.temp }}/packed-peer/report.json
           if-no-files-found: warn

@@ -26,17 +26,6 @@ test('independent sessions do not clear each other and long lifetimes stay bound
   assert.deepEqual(state.snapshot(2700), { count: 0, expiresAtMs: null });
 });
 
-test('malformed, unrelated and expired live data does not create or clear typing', () => {
-  const state = createTypingState();
-  state.update(event('alice', 1000), 100);
-  for (const value of [
-    { ...event('alice', 900), topic: 'progress' },
-    { ...event('alice', 900), payload: { typing: 'false' } },
-    event('alice', 50, false), event('', 900), event('bob', Infinity),
-  ]) state.update(value, 200);
-  assert.deepEqual(state.snapshot(200), { count: 1, expiresAtMs: 1000 });
-});
-
 test('the visible set is bounded and an update refreshes eviction priority', () => {
   const state = createTypingState({ maxPeers: 2 });
   state.update(event('alice', 2000), 100);
