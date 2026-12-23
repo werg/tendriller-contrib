@@ -12,8 +12,8 @@ jobs:
   content:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -22,7 +22,7 @@ jobs:
       - run: npm run build
         env:
           SOURCE_COMMIT: ${{ github.sha }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: cookbook-content
           path: |
@@ -33,18 +33,18 @@ jobs:
   types:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: tendriller-contrib
       - name: Read the pinned Tendriller commit
         run: echo "TENDRILLER_SOURCE=$(cat TENDRILLER_SOURCE)" >> "$GITHUB_ENV"
         working-directory: tendriller-contrib
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: werg/tendriller
           ref: ${{ env.TENDRILLER_SOURCE }}
           path: tendriller
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - run: node scripts/fetch-artifacts.mjs && npm ci --ignore-scripts && npm run build && npm run build:tools
@@ -58,18 +58,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: tendriller-contrib
       - name: Read the pinned Tendriller commit
         run: echo "TENDRILLER_SOURCE=$(cat TENDRILLER_SOURCE)" >> "$GITHUB_ENV"
         working-directory: tendriller-contrib
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: werg/tendriller
           ref: ${{ env.TENDRILLER_SOURCE }}
           path: tendriller
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -96,7 +96,7 @@ jobs:
             '--output', resolve(process.env.RUNNER_TEMP, 'packed-peer'),
           ], { stdio: 'inherit' });
           JS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: packed-peer
