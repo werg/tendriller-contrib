@@ -50,6 +50,3 @@ After restoring, check both notice feeds. Use `tendril broadcasts --ack-advisory
 For a kit workspace, run `tendril workspace upgrade --plan` to verify the live channel. The npm CLI’s `workspace upgrade --check` checks the local composition. A standalone executable also checks its signed binary channel unless `--no-binary` is set. An online upgrade verifies the signed kit digest and source commit.
 
 ## Run the checks
-
-From a checkout with the pinned sibling dependencies installed, run
-`npm run test:recipes -- export-and-restore-work`. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes) for the exact coverage and prerequisites.

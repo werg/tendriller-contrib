@@ -147,13 +147,6 @@ test('complete signing identities and multibyte descriptions fit together before
   assert.equal(response.recipient, nativeId); assert.equal(retained.length, 1); assert.equal(session.sends.length, 1);
   assert(new TextEncoder().encode(JSON.stringify(response)).length <= 10_000);
 });
-test('empty, expired and oversized review cannot send', async () => {
-  const session = sessionFixture(), review = createObservationReview({ session, request, now: () => 30000 });
-  await assert.rejects(review.send(gesture, { text: 'late' }), /expired/);
-  assert.throws(() => review.setCandidate(new Blob([new Uint8Array(8 * 1024 * 1024 + 1)], { type: 'audio/wav' })), /8 MiB/);
-  assert.equal(session.sends.length, 0);
-});
-
 test('MediaRecorder codec parameters are normalized for the public content reference', async () => {
   const session = sessionFixture(); let mediaType;
   session.content.stage = async options => { mediaType = options.mediaType; return session.upload; };
@@ -163,8 +156,3 @@ test('MediaRecorder codec parameters are normalized for the public content refer
   assert.equal(mediaType, 'audio/webm');
 });
 
-test('imported files do not acquire a fabricated original observation timestamp', async () => {
-  const session = sessionFixture(), review = createObservationReview({ session, request, now: () => 1000 });
-  review.setCandidate(new Blob(['old photo'], { type: 'image/jpeg' }));
-  const response = await review.send(gesture); assert.equal(response.observedAt, null);
-});

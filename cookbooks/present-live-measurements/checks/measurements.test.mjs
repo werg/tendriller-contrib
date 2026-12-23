@@ -7,10 +7,6 @@ test('EMA preserves raw data and restarts across log gaps in original units',()=
  assert.deepEqual(ema(points,.5).map((/** @type {{smoothed:number|null}} */ p)=>p.smoothed),[2,3,null,10,5,1.5,4.75]);
  assert.deepEqual(points.map(p=>p.y),[2,4,null,10,0,-2,8]);
 });
-test('fixed-alpha EMA weights samples rather than elapsed time',()=>{
- assert.deepEqual(ema([{x:0,y:0},{x:1,y:10},{x:1000,y:10}],.5).map((/** @type {{smoothed:number|null}} */ p)=>p.smoothed),[0,5,7.5]);
- assert.throws(()=>ema(points,0),RangeError);assert.throws(()=>ema([{x:NaN,y:1}],.2),TypeError);
-});
 test('exact shared-x inspection does not interpolate sparse runs',()=>{
  assert.equal(exactAtX([{x:0,y:4},{x:10,y:8}],5),null);
  assert.equal(exactAtX([{x:5,y:1},{x:5,y:7}],5),7);

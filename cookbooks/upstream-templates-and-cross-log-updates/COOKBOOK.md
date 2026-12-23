@@ -269,8 +269,4 @@ device without `bind`, a rollback after the host evicted the old files, a boot
 failure inside the watchdog window, and a paranoid page that must never contact
 the hint routes.
 
-## Run the checkpoint-backed checks
-
-Run `npm run test:recipes -- upstream-templates-and-cross-log-updates` against the pinned
-siblings. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes)
-for precisely what is exercised and what still needs a browser or deployed-host rehearsal.
+## Run the checks

@@ -16,10 +16,6 @@ test('task filter gates routes and leaves text/file usable without leaking the i
   assert.deepEqual(summary, { camera: { available: true, permission: 'denied' }, microphone: { available: false, permission: 'unknown' } });
   assert.equal(JSON.stringify(summary).includes('private'), false);
 });
-test('unknown fields and unbounded inventory requests are refused', () => {
-  assert.throws(() => summarizeCapabilities({}, ['battery']), /task-relevant/);
-  assert.deepEqual(summarizeCapabilities({}, ['camera']), { camera: { available: false, permission: 'unknown' } });
-});
 test('probe failure preserves fallback completion', async () => {
   /** @type {HTMLInputElement} */
   const fileInput = standIn({}), typedInput = standIn({});

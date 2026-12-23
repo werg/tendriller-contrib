@@ -39,6 +39,3 @@ Desktop provides a one-click **Connect your Agent** flow (with tabs for Claude C
 - **Packages:** An owner or administrator of a claimed page installs commands and libraries for everyone on it with `page_env`, for example `{"page":"demo","add":["nixpkgs:figlet","pypi:rich"]}`. It applies at once; `"preview": true` only shows the plan. The same on the command line: `tendril os env add nixpkgs:figlet pypi:rich --page demo`.
 
 ## Run the checks
-
-From a checkout with the pinned sibling dependencies installed, run
-`npm run test:recipes -- run-mcp-agent-workflows`. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes) for the exact coverage and prerequisites.

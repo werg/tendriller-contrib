@@ -171,6 +171,3 @@ Desktop offers **Settings → Shared edits → Preview until Done** for newly op
 ## Run the checks
 
 When testing a multi-step save, send one `interact` update with ordered `steps` and the matching drive update. Verify that changing the destination refuses the whole operation and leaves the editor open.
-
-From a checkout with the pinned sibling dependencies installed, run
-`npm run test:recipes -- build-with-wasm-os`. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes) for the exact coverage and prerequisites.

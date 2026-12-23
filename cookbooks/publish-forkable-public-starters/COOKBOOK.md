@@ -20,6 +20,3 @@ Try both a populated public workspace and an unused signed inbox; bindings shoul
 ## Run the checks
 
 For a starter with a running editor, try a save from a fresh visitor session. Verify the file and process exit on a second device before publishing the starter.
-
-From a checkout with the pinned sibling dependencies installed, run
-`npm run test:recipes -- publish-forkable-public-starters`. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes) for the exact coverage and prerequisites.

@@ -9,7 +9,7 @@ npm run check
 
 ## Exercised scope
 
-Every byte split of combined UTF-8 frames, bounded delimiter-free input, malformed encodings, pending chooser/open/connect cancellation, reader lock release and visibility cleanup.
+Every byte split of combined UTF-8 frames, bounded delimiter-free input, malformed encodings, pending open/connect cancellation, reader lock release and visibility cleanup.
 
 The tests execute the linked page modules with controlled browser/runtime ports.
 They use the current public `capabilities(filter)`, `sensors.register`,

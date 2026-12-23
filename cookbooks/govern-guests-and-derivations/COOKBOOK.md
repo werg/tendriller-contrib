@@ -54,6 +54,3 @@ Tightening policy or banning an account invalidates an ineligible cached quorum,
 ## Run the checks
 
 Test that a guest cannot redirect an existing editor by supplying a process topic in a window command. The manager derives the binding from the process update in the same fact.
-
-From a checkout with the pinned sibling dependencies installed, run
-`npm run test:recipes -- govern-guests-and-derivations`. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes) for the exact coverage and prerequisites.

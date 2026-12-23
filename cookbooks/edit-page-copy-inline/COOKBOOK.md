@@ -6,7 +6,7 @@ group: "Guide and coordinate work"
 tags: ["copy", "cms", "inline-edit", "admin", "vfs", "welcome"]
 choices: ["Admin-only VFS file or dedicated copy topic", "Live instant publish or export back to source", "Plain text or bounded inline formatting"]
 capabilities: []
-evidence: "exercised"
+evidence: "explained"
 related: ["choose-data-model", "choose-page-governance", "safeguard-invariants-and-preview-edits", "build-with-wasm-os"]
 sources: ["tendriller:docs/tutorial/shared/helpers/inline-copy.mjs", "tendriller:docs/tutorial/templates/desktop/page.mjs", "tendriller:docs/tutorial/templates/desktop/index.html", "tendriller:scripts/copy-editor-app/page.mjs"]
 ---
@@ -104,5 +104,4 @@ For a non-OS page without VFS, bind a `copy` topic using
   (**Reset all**), or via Chronolog time travel.
 - **Verify failure cases:** confirm that a non-admin write is rejected with
   `copy:admin_only` / `vfs:admin_only`, HTML tags in copy values render escaped,
-  and prototype/oversized keys are dropped. See
-  [checks/inline-copy.test.mjs](checks/inline-copy.test.mjs).
+  and prototype/oversized keys are dropped.

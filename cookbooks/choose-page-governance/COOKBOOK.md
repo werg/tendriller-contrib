@@ -171,8 +171,4 @@ Guardian recovery is available: an administrator names trusted contacts (`tendri
 4. Open a private page with an open `reader` role in a fresh profile: the device gets the keys through central access (`server/test/central-access.public.test.ts`), and the page says that anyone with the link can read it.
 5. Turn paranoid mode on and check that every keyring is gone from Devices and access and that central access shows as unavailable.
 
-## Run the checkpoint-backed checks
-
-Run `npm run test:recipes -- choose-page-governance` against the pinned
-siblings. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes)
-for precisely what is exercised and what still needs a browser or deployed-host rehearsal.
+## Run the checks

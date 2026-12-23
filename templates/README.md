@@ -15,7 +15,6 @@ For instance behavior and update choices see [the template cookbook](../cookbook
 Run `npm run build` at the collection root to generate the catalog and
 reproducible template archives. The tracked `index.json` shows file digests;
 the deployed `dist/static/templates/index.json` also pins each archive's SHA-256
-and byte length. The checkpoint-backed check loads all five with the pinned
-CLI template loader. The packed consumer then executes their declared domains
+and byte length. The packed consumer executes their declared domains
 using the installed kit and peer-session archives; it does not certify every UI
 flow or a production host.

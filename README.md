@@ -203,7 +203,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 ### Guide and coordinate work
 
-- [Edit page copy inline as the page owner](cookbooks/edit-page-copy-inline/COOKBOOK.md) *(runnable snippets)* — Let page owners and administrators edit headlines, descriptions, and cards directly in place while enforcing admin-only writes in Chronolog and syncing changes live to every visitor.
+- [Edit page copy inline as the page owner](cookbooks/edit-page-copy-inline/COOKBOOK.md) — Let page owners and administrators edit headlines, descriptions, and cards directly in place while enforcing admin-only writes in Chronolog and syncing changes live to every visitor.
 - [Publish the smallest useful page](cookbooks/publish-smallest-page/COOKBOOK.md) — Start with ordinary authored files and one useful event/reply loop, then add structure only when the task needs it.
 - [Share a browser in a call or room](cookbooks/share-a-browser-together/COOKBOOK.md) — Let everyone in a page see and use one live website that loads through one person's computer.
 - [Share live signals without recording history](cookbooks/share-live-signals/COOKBOOK.md) *(runnable snippets)* — Send typing, presence, cursors, progress and transient messages through a bounded live channel with explicit expiry and delivery policy.
@@ -251,6 +251,6 @@ npm run typecheck -- --tendriller <tendriller-checkout>
 The ordinary check is local and content-focused: metadata, reading links, generated
 output, and deterministic snippet checks. It needs no service or
 contrib/core release synchronization. `dist/` contains a content-only site snapshot
-and an archive manifest. The [checkpoint-backed recipe checks](guides/validation.md#run-the-checkpoint-backed-recipes) exercise named fixtures in the two pinned sibling checkouts. See [validation](guides/validation.md) for the separate packed-consumer, browser and hosted evidence.
+and an archive manifest. See [validation](guides/validation.md) for the separate packed-consumer, browser and hosted evidence.
 
 See [sources and terms](SOURCES.md). This collection grants no new license.

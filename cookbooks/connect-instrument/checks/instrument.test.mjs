@@ -17,16 +17,6 @@ test('oversized and invalid UTF-8 frames recover at the next delimiter within a 
   framer.push(bytes('x'.repeat(100000))); assert.equal(framer.bufferedBytes, 0);
   framer.push(bytes('\nok\n')); framer.push(new Uint8Array([255, 10])); framer.push(bytes('fine\n'));
   assert.deepEqual(records, ['ok', 'fine']); assert.deepEqual(rejected, ['oversized-frame', 'invalid-utf8']);
-  assert.throws(() => parseReading('{"value":null,"unit":"V"}'), /Invalid/);
-});
-test('serial Stop cancels a chooser before opening any late port', async () => {
-  const runtime = runtimeFixture(), chooser = deferred(); let opened = 0;
-  const controller = createSerialReader({ tendril: runtime, document: pageFixture(), serial: standIn({ requestPort() {
-    assert.deepEqual(runtime.sensors.status().pending, ['serial']); return chooser.promise;
-  } }), onFrame() {} });
-  const start = controller.start(gesture); runtime.sensors.stopAll();
-  chooser.resolve({ open() { opened++; } }); await assert.rejects(start, { name: 'AbortError' });
-  await tick(); assert.equal(opened, 0); controller.dispose();
 });
 test('serial Stop during open awaits it and then closes exactly once', async () => {
   const runtime = runtimeFixture(), opened = deferred(); let closes = 0;

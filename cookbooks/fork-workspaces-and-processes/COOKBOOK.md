@@ -62,6 +62,3 @@ For a new interactive Desktop window, `roomProcessPermissions` includes guests i
 ## Run the checks
 
 Use `tendril ps --all` to find the qualified `ROOT/PID` of a process on a separate tree. Pass the same name to `tendril inspect`. A local save prompt can return before the fork source has reached another reader.
-
-From a checkout with the pinned sibling dependencies installed, run
-`npm run test:recipes -- fork-workspaces-and-processes`. See the [recipe check setup](../../guides/validation.md#run-the-checkpoint-backed-recipes) for the exact coverage and prerequisites.
