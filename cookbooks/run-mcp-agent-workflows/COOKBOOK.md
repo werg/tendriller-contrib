@@ -36,7 +36,7 @@ Desktop provides a one-click **Connect your Agent** flow (with tabs for Claude C
 
 - **Discovery:** Every Desktop page serves `/AGENTS.md` and `/.well-known/desktop-agent.json` summarizing its active topics (`os/desktop`, `vfs`, `wm`, `db`, `source`, `proc-tree/*`), installed `/pkg` tools, and app-control recipes.
 - **Typed app control & feedback:** Desktop's `wm` commands (`openWindow`, `saveGui`, `setDesktopMeta`, `simInput`) declare concrete JSON Schemas, complemented by single-call `desktop_snapshot` (open windows, recent terminal output, Live Preview console/build errors, and `/shared` tree) plus `desktop_open_app`, `desktop_draw_excalidraw`, and `desktop_notebook_run`. Connected agents render presence badges in the topbar/titlebars with **Follow agent** and Chronolog time-travel rewind.
-- **Environment & package administration:** On owned/claimed pages where the caller holds administrator/bind authority, `page_env_apply` / `page_package_install` (and `tendril os env apply` / `tendril os pkg install`) install locally compiled WASI packages into CAS and bind them into `/pkg`.
+- **Packages:** An owner or administrator of a claimed page installs commands and libraries for everyone on it with `page_env`, for example `{"page":"demo","add":["nixpkgs:figlet","pypi:rich"]}`. It applies at once; `"preview": true` only shows the plan. The same on the command line: `tendril os env add nixpkgs:figlet pypi:rich --page demo`.
 
 ## Run the checks
 
