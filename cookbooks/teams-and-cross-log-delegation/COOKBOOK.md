@@ -1,7 +1,7 @@
 ---
 id: teams-and-cross-log-delegation
 title: Teams, directory URLs, and access through Home
-summary: Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. Removals reach pages before the removal request returns, the host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.
+summary: Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut (for a team removal, before the request returns), members move paranoid pages, and a page's own removal always wins.
 group: Coordinate participants
 tags: ["teams", "authority", "delegation", "directory-urls", "cross-log", "paranoid", "home"]
 choices: ["Follow Home's list or keep a page's own access only", "Cap what Home may give on a page (administrator by default)", "Host moves pages (central access) or members move them as they open (paranoid)", "Approve unlisted accounts with a fixed role, listed ones to inherit"]
@@ -131,13 +131,14 @@ Each entry expires with its membership.
   organization's Home and on every page that follows the roster, at most up to each log's `maxRole`.
   The roster log changes who signs the cut (an identity the host keeps, not an administrator's Home
   device), not whose word it is. A page that should not trust it lowers the cap
-  (`homePages.follow(page, true, { maxRole: 'writer' })`) or stops following; a paranoid page can do
-  either, and its approvals still decide which devices join. A Personal Home follows no roster:
+  (`homePages.follow(page, true, { maxRole: 'writer' })`) or stops following. Home cannot act on a
+  paranoid page (`HOME_PAGE_PARANOID`): one of its own approved owner devices changes that there, and
+  its approvals still decide which devices join. A Personal Home follows no roster:
   nothing the host says lists anyone there.
 
 ## A page follows Home
 
-Linking a page to Home (`linkPageToHome`, run as the page's administrator device opens it) imports
+Linking a page to Home (`linkPageToHome`, run as one of the page's owner devices opens it) imports
 Home's view under the alias `home` and delegates to it:
 
 ```js
@@ -170,7 +171,7 @@ instead.
 Any member may move a page to a later cut: it only relays the signed view cut, not a new grant of its own.
 
 - **The host.** A following page subscribes with its Home on the host. Right after Home
-  publishes, the host moves each following page as that page's central-access keyring (a key
+  publishes, the host moves each following page that keeps central access as that page's keyring (a key
   courier on the page log), carrying only the changes since the cut last pushed. A removal reaches
   pages with no device online. The roster works the same way: the host publishes the roster log's cut,
   moves Home's own log first, and answers the roster change after the followers were told.
@@ -183,8 +184,7 @@ When an account's last Home device is removed, Home publishes its list without i
 follows Home:
 
 - The account's delegated role goes with the next cut, on the page's log itself. A page that follows
-  Home has no default join role (`setDefaultJoinRole(null)`, set in the same step as
-  `setDelegation`), so a signed-in device holds only what its account's role, Home's list, an org
+  Home has no default join role (its `@signed-in` grant is removed right after `setDelegation`), so a signed-in device holds only what its account's role, Home's list, an org
   group rule, an invite or its own approval gives it. A dropped account's devices hold nothing, with
   no host involvement, and the host's sign-in mirror follows what the log's authority grants.
 - Turning following on keeps everyone's access: devices that held the default role are admitted

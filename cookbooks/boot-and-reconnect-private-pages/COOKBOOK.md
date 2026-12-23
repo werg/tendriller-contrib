@@ -47,8 +47,8 @@ On a warm reopen the device may retire expired invite keyrings in the background
    log id, the caller's account and role, the page's `anchorKeyHex` and `finality`
    (`host` or `owners`: who signs its anchor statements) and any invite the link
    carries. A page with no log yet is created by its owner's
-   first device (or by an agent that may create it); anyone else gets
-   `PAGE_LOG_MISSING`. Declared key groups are domains of the genesis and are
+   first device, by an agent that may create it, or in an anonymous room by any
+   visitor; anyone else gets `PAGE_LOG_MISSING`. Declared key groups are domains of the genesis and are
    fixed then: a log created without a group cannot gain it.
 2. **Fetch and check the genesis.** The log id is the hash of the genesis, so
    the host cannot substitute another log.
@@ -144,8 +144,8 @@ available history; Paranoid pages require replay.
 A write is durable in the device store (`ls/<logId>/` in `LogSessionStore`) and
 folded provisionally before any network call. `submit` resolves with the
 operation. Its `finalized()` resolves only once the log's anchor statements list
-the fact, which a normal write never waits for. While writes are pending,
-`revision.basis.state` is `provisional`; afterwards it is `settled`. That basis
+the fact, which a normal write never waits for. While writes wait
+to be sent, `session.status.pendingOperations` is above zero. That count
 describes the outbox, not finality.
 Retry the original operation id after an uncertain reply to avoid duplicates.
 
@@ -155,7 +155,7 @@ the session knew, and `flush()` rejects after a failed write instead of
 pretending it saved.
 
 - **Retryable refusals stay queued:** `RATE_LIMITED`, `INGRESS_RATE_LIMITED`,
-  and `EPOCH_ROTATION_REQUIRED`.
+  `EPOCH_ROTATION_REQUIRED`, `EPOCH_EXPIRED` and `FACT_FROM_FUTURE`.
 - **A permanent refusal leaves the outbox and this device's state,** so no write
   exists only on one device. Its outcome stays readable by fact id
   (`refusalOf(factId)`); show it from there.
@@ -176,9 +176,12 @@ Read these from `session.status`: `phase`, `online`, `pendingOperations`,
 A device stops reading before a fact of a group whose key it does not hold yet.
 `status.awaitingKeys` is then `true` and the page status reports
 `keyState: 'missing-keys'`; the session retries on a backed-off timer rather than
-failing. Keys arrive in one of four ways, none needing a particular device to be
+failing. Keys arrive in one of five ways, none needing a particular device to be
 online:
 
+- **Central access** (`keyring:central`, on by default) is a key courier the host
+  keeps: it seals the page's keys to a new device as it joins. The host can read
+  the page while it is on; the owner can turn it off.
 - **A member online** seals the current epoch key to the new device's wrap key.
   Admitters seal every epoch they hold.
 - **A passkey keyring** (`keyring:<scope>`) is a reader member whose keys derive
@@ -204,8 +207,9 @@ On services that support inline authority catch-up, an authority-write reply
 can include the next verified authority entry and page of anchor statements.
 Older replies and a changed cursor use a normal pull to catch up.
 
-By default a session syncs every 2 seconds. When the page's `signals` WebSocket
-(`chronolog-log-signals.v1`, receive-only) is up, the host pushes a `$log` change
+Without pushed notices a session syncs every 2 seconds while there is activity
+and backs off toward 60 seconds when idle. When the page's `signals` WebSocket
+(`chronolog-log-signals.v1`, which also carries the session's own signals) is up, the host pushes a `$log` change
 notice and the session syncs on it instead. A session that is still waiting
 (unsent writes, a missing key, a failed sync) keeps a timer that backs off
 toward 60 seconds. A live listener lease in D1 lets the Worker notify the page’s
@@ -226,9 +230,10 @@ settled checkpoint and the process state. The agent synchronizes and checks
 whether the process still needs an input or timeout before signing a step.
 Repeating the wake should leave the consumed step unchanged. Timer steps run
 only for the exact `pageId:topic:pid` triples listed in `TENDRIL_PROC_TIMERS`.
-The Desktop template's own agent program only admits devices; it starts no
-process driver, compute provider or build server, and each browser runs its own
-operations.
+The Desktop template's own agent program admits devices, brings the OS image
+up to date and warms the shared Python kernel and program templates. It starts
+no process driver, compute provider or build server, and each browser runs its
+own operations.
 
 ## Open from the device, whatever the network does
 
@@ -242,7 +247,8 @@ treated as offline.
 - Pass `storage: liveViewStorage(profileId)` (the starter's `persisted-view.mjs`)
   with `persistKey` to `createLiveView` so the last snapshot of a view is kept in
   the profile's IndexedDB and painted, marked stale, before the Worker opens.
-  Provisional snapshots are not persisted.
+  It may include writes the service has not taken yet; a snapshot over 512 KiB is
+  not kept.
 - The page runtime starts the page Worker during document boot; `openBrowserOwner`
   takes it with `tendril.takeWorker(workerUrl)` and passes it as `worker` to
   `connectTabWorkerOwner`.
@@ -250,8 +256,8 @@ treated as offline.
   5xx) retries by itself with jittered backoff from 1 s to 30 s and honours
   `Retry-After`; show the wait from `onRetry`. Permanent causes (sign-in,
   removal, missing page, local storage) reject at once. Load `configuration.json`
-  with `loadPublicConfiguration()`, which retries 5xx, network errors and
-  truncated JSON and fails only on 404.
+  with `loadPublicConfiguration()`, which retries 408, 429, 5xx, network
+  errors and truncated JSON and fails on a 404 or another 4xx.
 - Never request persistent storage at boot; the runtime asks on install or when
   writes cannot be delivered. See
   [local-first page loading](https://github.com/werg/tendriller/blob/HEAD/docs/LOCAL_FIRST.md).
@@ -268,9 +274,9 @@ over `currentSnapshotReads(session)`, call `reads.updateHistory(status.extension
 on every status change, call `reads.refresh(live)` when it becomes `current` (it
 obtains a read begun after the transition, also for a page that is genuinely
 empty), and pass `reads.historyFor(snapshot)` to `zeroRecordState`. A saved copy
-and a provisional presentation never count as current. `connectedPeers` is `1` while the
-session reaches the log service and `0` otherwise; the service is the page's only
-peer.
+and a provisional presentation never count as current. `connectedPeers` counts the
+devices this session is linked to directly. The log service is not one of them:
+`status.online` says whether the session syncs with it.
 
 ## Let tabs share one profile
 
@@ -317,7 +323,7 @@ reload and a waiting device rather than guessing which phase is slow.
 ## Verify the actual failure paths
 
 - Open a page cold, then reload it with the host unreachable. Confirm it opens
-  from the retained `{ page, genesis }`, shows `history: unknown`, and accepts a
+  from the retained `{ page, genesis }`, does not show `history: current`, and accepts a
   write that is delivered after reconnect.
 - Queue several writes offline, reconnect and confirm their signed facts survive reconnect, that
   `pendingOperations` returns to `0`, and that a retried operation id never
@@ -373,4 +379,4 @@ Let the authorized publisher build once. For shared machines with mutually trust
 
 ## Identify the private bundle builder
 
-Inspect `tendriller-build.json` inside the unlocked encrypted application files. The release publisher identifies the compiler, version and output digests. Native esbuild can produce ordinary private releases when its version matches the pin. Paranoid builds use the pinned Wasm compiler. Reopening the signed release does not require the viewer to repeat compilation. Keep the receipt and its private paths out of public configuration.
+Inspect `tendriller-build.json` inside the unlocked encrypted application files. The receipt names the build engine, its protocol, the source and the digest of each output. Private releases, paranoid or not, are built with the pinned Wasm compiler (`tendril-build.wasm`), not with native esbuild. Reopening the signed release does not require the viewer to repeat compilation. Keep the receipt and its private paths out of public configuration.

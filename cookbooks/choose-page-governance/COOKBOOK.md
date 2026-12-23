@@ -43,13 +43,13 @@ Device admission, page publication and deployment keep their own rules.
 
 ## Know the five roles
 
-Each role holds every weaker one (`owner > admin > key-courier > writer > reader`):
+The standard roles are `owner`, `admin`, `courier`, `writer` and `reader`. An owner holds everything an administrator does, and an administrator everything the other three do. A key courier reads and hands out keys, but does not write:
 
 | Role | Adds | Typical holder |
 | --- | --- | --- |
-| `owner` | Governance: the owner grant, open roles, org group rules, lifting approval, quorum, seals, group and branch policies | The owner account's devices (by default), the agent that created the page, Home's keyring on a linked page |
-| `admin` | Admits and removes devices, makes invites, binds programs and publishes releases | A co-manager |
-| `key-courier` | Seals key-group keys to members who lack them | The host's central-access keyring (`keyring:central`) |
+| `owner` | Governance: other owners and the owner grant, lifting approval, quorum, seals, following another log's list, participant routes, history retention, guest limits, and moderation (bans, withdrawing writes) | The owner account's devices (by default), the agent that created the page, Home's keyring on a linked page |
+| `admin` | Admits and removes devices, makes invites, gives any role but `owner` (also as an open role or an org group rule), sets branch read rules, binds programs and publishes releases | A co-manager |
+| `courier` | Seals key-group keys to members who lack them | The host's central-access keyring (`keyring:central`) |
 | `writer` | Writes the page's data | Collaborators; the default role for a signed-in account the log does not name (none on a page that follows Home: such an account asks to join) |
 | `reader` | Reads | Viewers, passkey and invite keyrings |
 
@@ -68,17 +68,17 @@ A page log admits devices in one of two modes: `attested` (the default; the host
 | **Invite** | Whoever holds the link, with the invite's role, uses and expiry. A link can be one-time, public (up to `max` uses) or email-bound (only that signed-in address). | `admission.invite`, Devices and access, `tendril page invite` |
 | **Access level** ("anyone with the link") | `read`: anyone reads, and a signed-in stranger joins as a `reader`. `write`: signed-in visitors also write, as guests. `write-anonymous`: anyone writes as a guest. Needs a public log (a private page is opened to everyone by publishing a public copy). | `tendril page init <slug> --access read\|write\|write-anonymous`, later `tendril page access <slug> <level>` (MCP `page_access`, `admission.access`) |
 | **Guest writes** (no joining) | On `write` / `write-anonymous`, a visitor the log names nowhere never joins: it sends commands signed by its own key (on `write`, with the host's sign-in attestation), within the guest topics and limits. Programs see `tx.guest`. | `tendril page guests <slug> --topics … --per-account N`; moderate with `tendril page ban` and `tendril page withdraw [--by …]` (MCP `page_guests`, `page_moderate`) |
-| **Org group rule** | Devices of an account the host verified as a member of `github-org:…`, `github-team:…/…` or `google-domain:…` at sign-in (the group travels inside the join attestation). The rule gives at most `writer`, or `key-courier`. | `app.grant({ subject: 'org:<group>', role })`; `app.revokeGrant` with the same arguments removes the rule and the role it gave |
+| **Org group rule** | Devices of an account the host verified as a member of `github-org:…`, `github-team:…/…` or `google-domain:…` at sign-in (the group travels inside the join attestation). The rule gives at most `writer`, or `courier`. | `app.grant({ subject: 'org:<group>', role })`; `app.revokeGrant` with the same arguments removes the rule and the role it gave |
 
-The join request queue is fair and bounded. It holds 256 requests per log and 8 per account. When it is full, whoever holds the most requests (one account, one invite, or every open join together) loses its oldest, so a flood from one requester never pushes out another person's request. An approver sees each request with its account, any org groups it named, and a fingerprint (the first 16 hex digits of the device key). Ask the person to compare the fingerprint with the one the waiting device shows. Home's `approveHomeDevice` dialog does this.
+The join request queue is fair and bounded. It holds 256 requests per log and 8 per account. When it is full, whoever holds the most requests (one account, one invite, or every open join together) loses its oldest, so a flood from one requester never pushes out another person's request. An approver sees each request with its account and a fingerprint (the first 16 hex digits of the device key). Ask the person to compare the fingerprint with the one the waiting device shows. Home's `approveHomeDevice` dialog does this.
 
 A browser-first page refuses `--paranoid`, `--owner-grant` and `--access` at init. Apply them after the owner's first browser has created the log. The page log has no `multisig` authority. For M-of-N, use a quorum (below).
 
 ## Say plainly when a page is not private
 
-A public page (`--access read` or higher) keeps its data in plaintext on the log. Anyone with its address reads it, and the host serves its assets to signed-out visitors. At `write` any signed-in visitor may also write, and at `write-anonymous` anyone may. Show this on the page itself, for example **Public · anyone with the link can read** or **Public · anyone can contribute**, and never let a visitor type something confidential into it thinking it is private. Pair open writing with per-author rules in your reducers or SQL (`chronolog/rls`, `OLD.author = actor()`; a guest changes only its own rows), narrow guests to the topics they need, and keep moderation one command away for administrators: `tendril page ban <slug> account:<id>` stops an account, and `tendril page withdraw <slug> --by account:<id>` makes its writes never have happened (every device refolds, the agent program publishes a checkpoint without them, and the service deletes their content; an edge cache may still serve that content for up to 5 minutes).
+A public page (`--access read` or higher) keeps its data in plaintext on the log. Anyone with its address reads it, and the host serves its assets to signed-out visitors. At `write` any signed-in visitor may also write, and at `write-anonymous` anyone may. Show this on the page itself, for example **Public · anyone with the link can read** or **Public · anyone can contribute**, and never let a visitor type something confidential into it thinking it is private. Pair open writing with per-author rules in your reducers or SQL (`chronolog/rls`, `OLD.author = actor()`; a guest changes only its own rows), narrow guests to the topics they need, and keep moderation one command away for the page's owner (it needs the `moderate` capability, which only owners hold): `tendril page ban <slug> account:<id>` stops an account, and `tendril page withdraw <slug> --by account:<id>` makes its writes never have happened (every device refolds, the agent program publishes a checkpoint without them, and the service deletes their content; an edge cache may still serve that content for up to 5 minutes).
 
-An administrator sets history retention, and a quorum can gate it. Under
+The page's owner sets history retention, and a quorum gates it. Under
 `auto`, the service may discard settled fact bodies covered by the
 second-newest domain checkpoint once both thresholds are met. The defaults
 are 30 days of age and 10,000 entries in the domain. Authority history and
@@ -107,7 +107,7 @@ await call('governance.withdraw', proposalId);                         // the pr
 await call('governance.setQuorum', null);                              // lifting it is itself a proposal
 ```
 
-While a quorum is set, every change that needs the owner's `admin` capability becomes a proposal. That covers admitting, inviting or removing an owner or admin, lifting approval or widening its scope, the owner grant, open roles, org group rules, group and branch policies, routes, seals, and the quorum itself. Day-to-day work stays direct: attested, open and invited joins, admitting, inviting and removing readers, writers and key couriers, declining requests, requiring approval, and key rotation.
+While a quorum is set, every change that only an owner may make (`app.can('admin')`, Chronolog's `govern`) becomes a proposal. That covers adding or removing an owner, the owner grant, lifting approval or widening its scope, following another log's list, routes, history retention, guest limits, and the quorum itself. What an administrator may do stays direct: joins, admitting, inviting and removing everyone below owner (administrators included), open roles, org group rules, group members and branch read rules, declining requests, requiring approval, and key rotation. So give `admin` only to people who may add another administrator without the approvers.
 
 - A direct gated change throws `QuorumRequiredError` (`code: 'AUTHORITY_QUORUM_REQUIRED'`) carrying its assertions. `governed(app, change)` in `session/log-governance.mjs` turns that into `app.propose(error.assertions)`, so `admission.approve|remove|removeAccount|paranoid|ownerGrant` and Home's `homePages.*` answer `{ proposed }` instead of failing. Tell the person "Proposed. Other approvers can endorse it", not "Done".
 - The proposer's device endorses its own proposal. Distinct accounts count once, so one person's several devices are one approval. The assertions apply atomically at the endorsement that reaches the threshold, as if one administrator signed them.
@@ -148,17 +148,16 @@ Tell the owner what they give up: no instant opening on new devices, no central 
 
 ## Manage pages from Home
 
-Team Home can show a release report for a pinned project. Open Releases
-and pair the local maintainer console on the enrolled device. Enter the
-pairing code only in the loopback window. Team membership alone grants
-no release votes. An offline source recovery signature and a release
-quorum rotation cover separate keys.
+Team Home's Releases panel shows the state of a team's automated releases.
+Only the team owner linked to the GitHub repositories can set them up,
+pause them or revoke a release there. Team membership alone gives no say.
+See [release administration](https://github.com/werg/tendriller/blob/HEAD/docs/RELEASE_ADMINISTRATION.md).
 
 Home is the owner's control room for every private page linked to it. Home's keyring is an owner of each linked page's log, so Home's **Access to connected pages** sheet (`mountConnectedPageAccess`, `homePages.*`) works with the page closed. From it the owner can see who holds access, approve or decline join requests, remove a device, create invite links that carry the keys (email-bound when an address is given), and turn central access on or off. Accounts that are members of Home are managed in Home's **Devices & access**. Home publishes its `homeRoster` as a delegation view, and each linked page follows it: the page imports Home's view and lets it give roles up to a cap (administrator by default), checking every cut on its own log. Removing a device there (`admission.removeHomeDevice`) removes it from Home; once the account has no device left on Home, Home's next cut drops it and every page that follows Home takes its roles away (the host moves pages at once, members as they open). The sheet shows whether each page follows Home's list and turns following on or off. A page that follows Home has no default join role, so an account Home does not list asks to join, and the sheet shows the request as not on Home's list; approving a listed account's device inherits Home's role (`tendril page approve <slug> <key> --inherit`). See [Teams and access through Home](../teams-and-cross-log-delegation/COOKBOOK.md).
 
-Under a quorum, Home's actions on a page become proposals too. Home cannot manage a paranoid page.
+Under a quorum, the changes it gates become proposals from Home too. Home cannot manage a paranoid page.
 
-Account management is separate from page roles. A signed-in visit to the service resolves (or provisions) the person's canonical Personal Home, and the account controls live only at that Home's `/_tendril/account/*` routes. An arbitrary page, a public reader or a Home that is not the canonical one never gets them. The owner's browser can do everything there. An agent granted to the same canonical Home needs `host:read` to read the overview, usage and activity, and `host:manage` for non-financial changes such as domains, page lifecycle, forks and settings. Checkout and the billing portal, spend settings, agent credentials, Home reassignment, revoking OAuth or external connections, and account deletion answer `owner_browser_required` to an agent, whatever scopes it holds. These host permissions never change the page's signed reducer roles.
+Account management is separate from page roles. A signed-in visit to the service resolves (or provisions) the person's canonical Personal Home, and the account controls live only at that Home's `/_tendril/account/*` routes. An arbitrary page, a public reader or a Home that is not the canonical one never gets them. The owner's browser can do everything there. An agent granted to the same canonical Home needs `host:read` to read the overview, usage and activity, and `host:manage` for non-financial changes such as domains, page lifecycle, forks and settings. Agent join codes, revoking agents, OAuth clients or connections, sharing and team changes, and moving the Home pointer also need the agent to be a trusted one. Checkout and the billing portal, spend settings, an agent's delegation level, direct changes to who can open a page, trusted contacts and account deletion answer `owner_browser_required` to every agent, whatever scopes it holds. These host permissions never change the page's signed reducer roles.
 
 Guardian recovery is available: an administrator names trusted contacts (`tendril admission recovery-setup`), and a Personal Home offers them as a recovery method. Choose them as deliberately as an administrator, because the recovery keyring holds the role and key groups its contacts can restore.
 

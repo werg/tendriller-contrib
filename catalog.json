@@ -131,6 +131,8 @@
         "tendriller:docs/tutorial/templates/desktop/domain.mjs",
         "tendriller:docs/tutorial/templates/desktop/package-view.mjs",
         "tendriller:docs/tutorial/templates/desktop/workspace-apps.mjs",
+        "tendriller:docs/tutorial/templates/desktop/egress-approval.mjs",
+        "tendriller:docs/tutorial/shared/helpers/agent-pipe.mjs",
         "tendriller:session/os-bridge.mjs",
         "tendriller:session/sandbox-build.mjs",
         "tendriller:contract/view-protocol.mjs",
@@ -1226,7 +1228,7 @@
     {
       "id": "teams-and-cross-log-delegation",
       "title": "Teams, directory URLs, and access through Home",
-      "summary": "Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. Removals reach pages before the removal request returns, the host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins.",
+      "summary": "Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut (for a team removal, before the request returns), members move paranoid pages, and a page's own removal always wins.",
       "group": "Coordinate participants",
       "tags": [
         "teams",
@@ -1280,7 +1282,7 @@
       "path": "cookbooks/teams-and-cross-log-delegation/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/teams-and-cross-log-delegation/COOKBOOK.md. Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. Removals reach pages before the removal request returns, the host moves pages to each new cut, members move paranoid pages, and a page's own removal always wins. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/teams-and-cross-log-delegation/COOKBOOK.md. Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut (for a team removal, before the request returns), members move paranoid pages, and a page's own removal always wins. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "test-adaptive-page",

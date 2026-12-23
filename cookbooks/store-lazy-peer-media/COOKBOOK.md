@@ -38,11 +38,11 @@ The page owner answers `content.status`, `content.retry` and `content.release` (
 
 | Status | Meaning | Gallery |
 | --- | --- | --- |
-| `available` | Held here and nothing waits to upload | **Ready for your other devices** |
+| `available` | This device or the page's log has it, and nothing waits to upload | **Ready for your other devices** |
 | `saved-locally` | Held here; the upload waits for the next sync | **Saved on this device · upload pending** |
 | `storage-full` | The last sync was refused: page storage is full | **Page storage is full · saved on this device**, with **Retry upload** |
 | `access-required` | The last sync was refused: this device may not write | **Upload needs write access · saved on this device**, with **Retry upload** |
-| `unconfirmed` | This device does not hold it | **Availability unconfirmed** |
+| `unconfirmed` | Neither this device nor the page's log answered that it has it | **Availability unconfirmed** |
 
 `retryMedia` syncs now and answers the new status. Do not promise another device has the bytes before the status is `available`.
 
