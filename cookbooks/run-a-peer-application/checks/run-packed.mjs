@@ -7,14 +7,14 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const { values } = parseArgs({ options: { artifact: { type: 'string' }, sdk: { type: 'string' }, kit: { type: 'string' },
-  'os-image': { type: 'string' }, output: { type: 'string' } } });
+  'os-image': { type: 'string' }, browser: { type: 'string' }, output: { type: 'string' } } });
 assert.ok(values.artifact && values.output, 'Supply --artifact /exact/chronolog-peer-session.tgz (or @chronolog/peer-session@version) --output /new/directory');
 const output = resolve(values.output);
 assert.ok(values.kit === undefined || (values.sdk !== undefined && values['os-image'] !== undefined),
   '--kit requires the matching --sdk and --os-image archives');
 await mkdir(output);
 const installSpecs = [];
-for (const [name, spec] of /** @type {const} */ ([['session', values.artifact], ['sdk', values.sdk], ['kit', values.kit], ['os-image', values['os-image']]])) {
+for (const [name, spec] of /** @type {const} */ ([['session', values.artifact], ['sdk', values.sdk], ['kit', values.kit], ['os-image', values['os-image']], ['browser', values.browser]])) {
   if (spec === undefined) continue;
   if (spec.endsWith('.tgz') || existsSync(resolve(spec))) {
     await copyFile(resolve(spec), join(output, name + '.tgz'));

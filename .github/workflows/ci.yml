@@ -98,6 +98,7 @@ jobs:
             '--artifact', resolveDep('@chronolog/peer-session'),
             '--sdk', built('@tendriller/core'), '--kit', built('@tendriller/kit'),
             '--os-image', resolveDep('@chronolog/wasm-os-nixpkgs'),
+            '--browser', resolveDep('@chronolog/browser'),
             '--output', resolve(process.env.RUNNER_TEMP, 'packed-peer'),
           ], { stdio: 'inherit' });
           JS
