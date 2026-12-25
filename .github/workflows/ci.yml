@@ -87,12 +87,17 @@ jobs:
           const json = file => JSON.parse(readFileSync(file, 'utf8'));
           const root = resolve('tendriller');
           const built = name => resolve(root, 'dist', json(resolve(root, 'dist/provenance.json')).artifacts.find(item => item.name === name).file);
-          const pin = json(resolve(root, 'package.json')).devDependencies['@chronolog/peer-session'];
-          const os = json(resolve(root, 'test/artifacts/external.json')).find(entry => entry.name === '@chronolog/wasm-os-nixpkgs');
+          const pkg = json(resolve(root, 'package.json'));
+          const resolveDep = name => {
+            const pin = pkg.devDependencies?.[name] ?? pkg.dependencies?.[name];
+            if (!pin) throw new Error(`Missing ${name} in tendriller/package.json`);
+            return pin.startsWith('file:') ? resolve(root, pin.slice(5)) : `${name}@${pin}`;
+          };
           execFileSync(process.execPath, [
             'tendriller-contrib/cookbooks/run-a-peer-application/checks/run-packed.mjs',
-            '--artifact', resolve(root, pin.slice(5)), '--sdk', built('@tendriller/core'), '--kit', built('@tendriller/kit'),
-            '--os-image', resolve(root, 'test/artifacts/external', os.file),
+            '--artifact', resolveDep('@chronolog/peer-session'),
+            '--sdk', built('@tendriller/core'), '--kit', built('@tendriller/kit'),
+            '--os-image', resolveDep('@chronolog/wasm-os-nixpkgs'),
             '--output', resolve(process.env.RUNNER_TEMP, 'packed-peer'),
           ], { stdio: 'inherit' });
           JS

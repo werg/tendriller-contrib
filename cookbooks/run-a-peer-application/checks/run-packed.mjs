@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,19 +8,23 @@ import { parseArgs } from 'node:util';
 
 const { values } = parseArgs({ options: { artifact: { type: 'string' }, sdk: { type: 'string' }, kit: { type: 'string' },
   'os-image': { type: 'string' }, output: { type: 'string' } } });
-assert.ok(values.artifact && values.output, 'Supply --artifact /exact/chronolog-peer-session.tgz --output /new/directory');
+assert.ok(values.artifact && values.output, 'Supply --artifact /exact/chronolog-peer-session.tgz (or @chronolog/peer-session@version) --output /new/directory');
 const output = resolve(values.output);
 assert.ok(values.kit === undefined || (values.sdk !== undefined && values['os-image'] !== undefined),
   '--kit requires the matching --sdk and --os-image archives');
 await mkdir(output);
-const archives = [];
-for (const [name, path] of /** @type {const} */ ([['session', values.artifact], ['sdk', values.sdk], ['kit', values.kit], ['os-image', values['os-image']]])) {
-  if (path === undefined) continue;
-  await copyFile(resolve(path), join(output, name + '.tgz'));
-  archives.push(join(output, name + '.tgz'));
+const installSpecs = [];
+for (const [name, spec] of /** @type {const} */ ([['session', values.artifact], ['sdk', values.sdk], ['kit', values.kit], ['os-image', values['os-image']]])) {
+  if (spec === undefined) continue;
+  if (spec.endsWith('.tgz') || existsSync(resolve(spec))) {
+    await copyFile(resolve(spec), join(output, name + '.tgz'));
+    installSpecs.push(join(output, name + '.tgz'));
+  } else {
+    installSpecs.push(spec);
+  }
 }
 await writeFile(join(output, 'package.json'), '{"name":"packed-peer-cookbook","private":true,"type":"module"}\n');
-execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...archives], { cwd: output, stdio: 'inherit' });
+execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...installSpecs], { cwd: output, stdio: 'inherit' });
 /** @type {[source: string, name: string][]} */
 const files = [
   ['./log-peer-consumer.mjs', 'peer-consumer.mjs'],
