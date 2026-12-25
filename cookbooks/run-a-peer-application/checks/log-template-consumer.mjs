@@ -81,12 +81,16 @@ async function exercise(name, verify) {
       await session.caughtUp();
       return operation;
     };
+    const topicStateRoot = async (/** @type {Session} */ who, /** @type {string} */ topic) => {
+      const view = await who.readView();
+      try { return view.topicSource(topic)?.stateRoot ?? null; } finally { view.release(); }
+    };
     const rejected = async (/** @type {string} */ topic, /** @type {string} */ command, /** @type {JsonValue} */ input) => {
-      const before = session.revision.stateRoot;
+      const before = await topicStateRoot(session, topic);
       const operation = await session.submit({ updates: [update(topic, command, input)] });
       const result = await operation.materialized();
       assert.equal(result.outcome, 'rejected', `${name}.${command} must reject before changing state`);
-      assert.equal(session.revision.stateRoot, before);
+      assert.equal(await topicStateRoot(session, topic), before);
       return result.rejectionCode;
     };
     const query = (/** @type {string} */ name, /** @type {JsonValue} */ input = null) => {
@@ -133,11 +137,16 @@ await exercise('inventory', async ({ session, definition, accepted, rejected, qu
       return result;
     };
     const refused = async (/** @type {string} */ command, /** @type {JsonValue} */ input, /** @type {RegExp} */ code) => {
-      const root = member.revision.stateRoot;
+      const viewBefore = await member.readView();
+      const root = viewBefore.topicSource('inventory')?.stateRoot ?? null;
+      viewBefore.release();
       const result = await submit(member, command, input);
       assert.equal(result.outcome, 'rejected', `${command} by an ordinary writer must be refused (${code.source})`);
       assert.match(result.rejectionCode ?? '', code);
-      assert.equal(member.revision.stateRoot, root, `${command} must not change state`);
+      const viewAfter = await member.readView();
+      const afterRoot = viewAfter.topicSource('inventory')?.stateRoot ?? null;
+      viewAfter.release();
+      assert.equal(afterRoot, root, `${command} must not change state`);
     };
     const grantees = async () => (await query('sql', { sql: 'SELECT grantee FROM bin_grants ORDER BY grantee' })).rows.map(([grantee]) => grantee);
     const forged = { sql: "INSERT INTO bin_grants(grantee, granted_by) VALUES ('forged', actor())" };
@@ -148,7 +157,7 @@ await exercise('inventory', async ({ session, definition, accepted, rejected, qu
 
     // An ordinary writer's insert into bin_grants is refused, so the writer cannot grant itself the administrator's bins...
     await refused('runUserDdl', forged, /^rls_denied:bin_grants:insert(?:$|: )/u);
-    await refused('grantBinWrites', { publicKey: writer.publicKeyHex }, /^admin_required$/u);
+    await refused('grantBinWrites', { publicKey: member.id }, /^admin_required$/u);
     await refused('setUnits', bin, /^rls_denied:inventory:update(?:$|: )/u);
     assert.deepEqual(await grantees(), []);
 
@@ -162,9 +171,9 @@ await exercise('inventory', async ({ session, definition, accepted, rejected, qu
     assert.deepEqual(await grantees(), ['forged']);
 
     // The administrator's grant is what opens the bin to the writer, and it records who granted.
-    assert.equal((await submit(session, 'grantBinWrites', { publicKey: writer.publicKeyHex })).outcome, 'accepted');
-    assert.deepEqual((await query('sql', { sql: 'SELECT granted_by FROM bin_grants WHERE grantee = ?', params: [writer.publicKeyHex] })).rows,
-      [[identity.publicKeyHex]]);
+    assert.equal((await submit(session, 'grantBinWrites', { publicKey: member.id })).outcome, 'accepted');
+    assert.deepEqual((await query('sql', { sql: 'SELECT granted_by FROM bin_grants WHERE grantee = ?', params: [member.id] })).rows,
+      [[session.id]]);
     assert.equal((await submit(member, 'setUnits', bin)).outcome, 'accepted');
     assert.equal((await query('inventory')).stock.find(item => item.id === 'source')?.units, 9);
   } finally { await member.close(); }
@@ -209,15 +218,15 @@ await exercise('knowledge', async ({ accepted, rejected, query }) => {
   assert.deepEqual((await query('overview')).items.map(item => item.id), ['shared']);
 });
 
-await exercise('call', async ({ accepted, rejected, query, identity }) => {
+await exercise('call', async ({ session, accepted, rejected, query }) => {
   // Speaker names come from the page roster. The call log records each event's signer.
   await rejected('call', 'callProfileSet', { displayName: 'Ada' });
   await accepted('callTranscriptAppend', { callId: 'review', utteranceId: 'first', seq: 1,
     text: 'Ready to review', startedAtMs: 100, endedAtMs: 200 });
   await accepted('callNoteAdd', { callId: 'review', kind: 'decision', text: 'Keep one owner' });
   const call = await query('callState', { callId: 'review' });
-  assert.equal(call.utterances[0].author, identity.publicKeyHex);
-  assert.equal(call.notes[0].author, identity.publicKeyHex);
+  assert.equal(call.utterances[0].author, session.id);
+  assert.equal(call.notes[0].author, session.id);
   assert.equal(call.utterances[0].text, 'Ready to review');
   assert.equal(call.notes[0].kind, 'decision');
   await rejected('call', 'callTranscriptAppend', { callId: 'review', utteranceId: 'bad', seq: 2,

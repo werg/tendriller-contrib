@@ -4,7 +4,7 @@ import { MLDSA65_PUBLIC_KEY_BYTES } from '@chronolog/peer-session/browser';
 /** @type {import('@chronolog/peer-session/browser').ApplicationInputSchema} */
 const id = { type: 'string', minLength: 1, maxLength: 128 };
 /** @type {import('@chronolog/peer-session/browser').ApplicationInputSchema} */
-const signerKeySchema = { type: 'string', minLength: MLDSA65_PUBLIC_KEY_BYTES * 2, maxLength: MLDSA65_PUBLIC_KEY_BYTES * 2 };
+const signerKeySchema = { type: 'string', minLength: 64, maxLength: MLDSA65_PUBLIC_KEY_BYTES * 2 };
 /** @type {import('@chronolog/peer-session/browser').ApplicationInputSchema} */
 const quantity = { type: 'integer', minimum: 0, maximum: 1_000_000 };
 
@@ -80,7 +80,7 @@ input: {
 };
 
 const inventoryProgramSource = `import { sqlDatabaseComponent as sql } from 'chronolog/sql';
-const isSigningPublicKeyHex = value => typeof value === 'string' && /^[0-9a-f]{__KEY_LENGTH__}$/.test(value);
+const isSigningPublicKeyHex = value => typeof value === 'string' && (/^[0-9a-f]{64}$/.test(value) || /^[0-9a-f]{__KEY_LENGTH__}$/.test(value));
 const commands = {
 initialize: () => ({
           action: 'migrate',
