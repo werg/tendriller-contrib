@@ -71,7 +71,7 @@ try {
   for (const length of [31, 33]) assert.throws(() => createLogIdentity({ signingSeed: new Uint8Array(length) }));
   for (const length of [63, 65]) assert.throws(() => createLogIdentity({ wrapSeed: new Uint8Array(length) }));
   for (const publicKeyHex of [owner.publicKeyHex.slice(0, 64), owner.publicKeyHex.toUpperCase(), 'zz' + owner.publicKeyHex.slice(2)]) {
-    await assert.rejects(async () => buildLogGenesis({ creator: { ...owner, publicKeyHex } }), /GENESIS_CREATOR_KEY_INVALID/);
+    await assert.rejects(async () => buildLogGenesis({ creator: { ...owner, publicKeyHex: /** @type {import('@chronolog/peer-session').KeyHex} */ (publicKeyHex) } }), /GENESIS_CREATOR_KEY_INVALID/);
   }
   const message = bytes('packed recipient binding');
   const context = bytes('contrib/packed-peer/v1');

@@ -244,11 +244,11 @@ retained `{ page, genesis }` and returns `offline: true`; it syncs once the host
 is back. A host refusal, such as a revoked sign-in or a missing page, is not
 treated as offline.
 
-- Pass `storage: liveViewStorage(profileId)` (the starter's `persisted-view.mjs`)
-  with `persistKey` to `createLiveView` so the last snapshot of a view is kept in
-  the profile's IndexedDB and painted, marked stale, before the Worker opens.
-  It may include writes the service has not taken yet; a snapshot over 512 KiB is
-  not kept.
+- Pass `pictures: openPictures({ profileId, logId, account })` (from
+  `@chronolog/peer-session/browser`) to `createLiveView` so the last picture of
+  a view is kept in the profile's IndexedDB and painted, marked stale, before
+  the Worker opens. It may include writes the service has not taken yet;
+  snapshots over the picture limit are not kept.
 - The page runtime starts the page Worker during document boot; `openBrowserOwner`
   takes it with `tendril.takeWorker(workerUrl)` and passes it as `worker` to
   `connectTabWorkerOwner`.

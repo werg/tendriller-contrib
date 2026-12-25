@@ -3,7 +3,7 @@ import { mountDiagnosticsPanel, registerLifecycleFlush } from '@tendriller/kit/h
 import { mountDevTelemetry } from '@tendriller/kit/helpers/dev-telemetry';
 import { createOperationView } from '@tendriller/kit/helpers/operation-view';
 import { openBrowserOwner } from '@tendriller/core/browser-owner';
-import { createLiveView, createViewStore, createApplicationBackend, isSigningPublicKeyHex, applicationCommand } from '@chronolog/peer-session/browser';
+import { createLiveView, createViewStore, createApplicationBackend, isSigningPublicKeyHex, applicationCommand, openPictures } from '@chronolog/peer-session/browser';
 import { browserProfileId } from '@tendriller/kit/helpers/browser-profile';
 import { createSubmissionState } from '@tendriller/kit/helpers/submission-state';
 import { mountDevices } from '@tendriller/kit/helpers/devices-view';
@@ -12,7 +12,7 @@ import { listUnresolvedConflicts, resolveConflictEntry } from '@tendriller/kit/u
 import { renderProposalCard } from '@tendriller/kit/ui/proposal-card';
 import { mountPageRecovery } from '@tendriller/kit/ui/trusted-contacts';
 import { definition, deriveInventory } from './domain.mjs';
-import { currentSnapshotReads, liveViewKey, liveViewStorage, persistedSnapshot, syncState, zeroRecordState } from '@tendriller/kit/helpers/persisted-view';
+import { currentSnapshotReads, liveViewKey, persistedSnapshot, syncState, zeroRecordState } from '@tendriller/kit/helpers/persisted-view';
 import { openPageStorage } from '@tendriller/kit/helpers/page-storage';
 import { loadPublicConfiguration } from '@tendriller/kit/helpers/boot-fetch';
 import { pageElement, untilLocalOpen } from '@tendriller/kit/helpers/page-element';
@@ -579,7 +579,7 @@ try {
   void session.extensions?.call?.('admission.state', []).then(answer => { const next = /** @type {typeof admissionState} */ (answer); if (next) { admissionState = next; submission.admission(admissionState); renderConnection(); } }).catch(() => {});
 
   // The casts bridge shipped declarations that disagree with each other.
-  window.tendril.application.install(/** @type {import('@tendriller/core/application').ApplicationBackend} */ (createApplicationBackend(/** @type {Parameters<typeof createApplicationBackend>[0]} */ (session))));
+  window.tendril.application.install(/** @type {import('@tendriller/core/application').ApplicationBackend} */ (createApplicationBackend(/** @type {Parameters<typeof createApplicationBackend>[0]} */ (/** @type {unknown} */ (session)))));
   window.tendril.signals.install(/** @type {import('@tendriller/core/signals').Signals} */ (/** @type {unknown} */ (session.signals)));
   window.tendril.transport.install(session);
   telemetry = mountDevTelemetry({ session, runtime: window.tendril });
@@ -595,7 +595,7 @@ try {
     if (!snapshot) collection.setItems([]);
   };
   // The shipped types of the reads and the live view disagree about onChange's argument.
-  live = createLiveView(/** @type {Parameters<typeof createLiveView<Inventory>>[0]} */ (current), deriveInventory, { watchTopics: ['inventory'], persistKey: viewKey, storage: liveViewStorage(profileId), onError: onViewError });
+  live = createLiveView(/** @type {Parameters<typeof createLiveView<Inventory>>[0]} */ (current), deriveInventory, { watchTopics: ['inventory'], pictures: openPictures({ profileId, logId: configuration.applicationId, account: me }), onError: onViewError });
   live.subscribe(render);
   try { await live.ready({ timeoutMs: 30_000 }); } catch (error) { onViewError(error); }
   window.tendril.ready();

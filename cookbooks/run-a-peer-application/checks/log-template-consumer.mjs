@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { bindPageTopics } from '@tendriller/core/log-page';
-import { admitPrincipal, createBuiltinRuntime, createLog, createLogIdentity, DEFAULT_PROGRAM_BUILTINS, LogApplicationSession, LogService, MemoryBytesStore, QuickJsSandbox } from '@chronolog/peer-session/log-service';
+import { QuickJsSandbox } from '@chronolog/peer-session/kernel';
+import { admitPrincipal, createBuiltinRuntime, createLog, createLogIdentity, DEFAULT_PROGRAM_BUILTINS, LogApplicationSession, LogService, MemoryBytesStore } from '@chronolog/peer-session/log-service';
 
 /** @typedef {import('@chronolog/peer-session').JsonValue} JsonValue */
 /** @type {Record<string, { pinnedCommands: number, pinnedQueries: number, definitionFree: boolean, stateRoot: string | undefined, passed: boolean }>} */
@@ -50,7 +51,7 @@ async function exercise(name, verify) {
       const described = await sandbox.invoke({
         method: 'describe', moduleSpecifier: binding.module, exportName: binding.exportName,
         logId: genesis.logId, imports: binding.imports, builtins: Object.keys(binding.builtins).length ? binding.builtins : DEFAULT_PROGRAM_BUILTINS, config: /** @type {import('@chronolog/peer-session').JsonValue} */ (binding.config),
-        state: null, payload: null, executionState: null, publicOnly: true, topics: {},
+        state: null, payload: null, publicOnly: true, topics: {},
         cas: session.cas, casPartition: 'public', readOnly: true,
         maxMemoryBytes: 32 * 1024 * 1024, maxFuel: 100_000,
       });

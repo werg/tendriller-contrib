@@ -65,7 +65,7 @@ async function connect() {
     shell.bindSession?.(session);
     // The casts bridge shipped declarations that disagree with each other.
     pageForks = mountPageForks({ root: pageElement('#forks'), session, configuration: /** @type {import('@tendriller/core/browser-forks').BrowserForkConfiguration} */ (configuration) });
-    window.tendril.application.install(/** @type {import('@tendriller/core/application').ApplicationBackend} */ (createApplicationBackend(/** @type {Parameters<typeof createApplicationBackend>[0]} */ (session))));
+    window.tendril.application.install(/** @type {import('@tendriller/core/application').ApplicationBackend} */ (createApplicationBackend(/** @type {Parameters<typeof createApplicationBackend>[0]} */ (/** @type {unknown} */ (session)))));
     window.tendril.signals.install(/** @type {import('@tendriller/core/signals').Signals} */ (/** @type {unknown} */ (session.signals)));
     window.tendril.transport.install(session);
     // Who may join the call is the page's admission: invite, approve and remove devices here.
