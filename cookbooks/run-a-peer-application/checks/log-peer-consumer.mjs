@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { NativeBytesStore } from '@chronolog/peer-session/native';
-import { hpkeOpenBase, hpkeSealBase, MLDSA65_PUBLIC_KEY_BYTES, MLDSA65_SIGNATURE_BYTES, MLKEM_PUBLIC_KEY_BYTES } from '@chronolog/peer-session';
+import { decodeKernelCbor, encodeKernelCbor, hpkeOpenBase, hpkeSealBase, MLDSA65_PUBLIC_KEY_BYTES, MLDSA65_SIGNATURE_BYTES, MLKEM_PUBLIC_KEY_BYTES } from '@chronolog/peer-session';
 import {
-  buildLogGenesis, createLog, createLogIdentity, createPageObservation, createPseudonym, decodeLogWire,
+  buildLogGenesis, createLog, createLogIdentity, createPseudonym, decodeLogWire,
   encodeLogWire, generateEpochKey, groupEpoch, LogApplicationSession, LogService, notaryPolicy,
-  QuickJsSandbox, seedStandardModules,
+  seedStandardModules,
 } from '@chronolog/peer-session/log-service';
-import { verifyPageObservation } from '@chronolog/peer-session/proofs';
+import { checkShown } from '@chronolog/peer-session/shown';
 import { conversationImports } from './peer-conversation.mjs';
 import { taskImports } from './peer-task-board.mjs';
 
@@ -31,14 +31,14 @@ const groupKey = generateEpochKey(), personalKey = generateEpochKey();
 const pseudonym = createPseudonym();
 const { identity: owner } = alice;
 const { identity: writer } = bob;
-const finality = notaryPolicy(host.identity.publicKeyHex, { slackMs: 1_000, intervalMs: 0 });
+const finality = notaryPolicy(host.identity.publicKeyHex, { quietMs: 1_000, intervalMs: 0 });
 const genesis = await createLog(host, {
   creator: owner, finality, grants: [],
   domains: [
     { domain: 'shared', privacy: { content: { group }, author: 'pseudonym', authorTime: 'sealed' }, isDefaultDomain: true, topics: ['conversation', 'tasks'] },
     { domain: 'personal', privacy: { content: { group: personalGroup } }, topics: ['personal'] },
   ],
-  initialGroups: [groupEpoch(group, groupKey, 1, [pseudonym.publicKey]), groupEpoch(personalGroup, personalKey)],
+  initialGroups: [groupEpoch(group, groupKey, [pseudonym.publicKey]), groupEpoch(personalGroup, personalKey)],
   initialAuthority: [{ relation: 'target_policy', target: `keys:${personalGroup}`, inherit: false }],
 });
 /** @typedef {Awaited<ReturnType<typeof LogApplicationSession.open>>} App */
@@ -80,8 +80,8 @@ try {
   await assert.rejects(hpkeOpenBase(writer.wrapSecretKey, writer.wrapPublicKey, box.encapsulatedKey, box.ciphertext, context, context));
   await assert.rejects(hpkeSealBase(new Uint8Array(32), message, context, context));
 
-  a.session.setGroupKey(group, 1, groupKey, pseudonym.seed);
-  a.session.setGroupKey(personalGroup, 1, personalKey);
+  a.session.setGroupKey(group, groupKey, pseudonym.seed);
+  a.session.setGroupKey(personalGroup, personalKey);
   await a.caughtUp();
   const imports = { ...await seedStandardModules(a.cas) };
   for (const [name, source] of Object.entries({ ...conversationImports, ...taskImports })) {
@@ -119,17 +119,17 @@ try {
   const winningApp = [a, b][winningIndex];
   const losingApp = [a, b][1 - winningIndex];
   const winningClaim = claims[winningIndex];
-  assert.deepEqual(await query(a, 'tasks', 'board'), [{ id: 'shared', title: 'Review the evidence', claimant: winner.publicKeyHex, status: 'open' }]);
+  assert.deepEqual(await query(a, 'tasks', 'board'), [{ id: 'shared', title: 'Review the evidence', claimant: winner.id, status: 'open' }]);
   const beforeRetry = await winningApp.exportHistory({ factIds: [winningClaim.id] });
   assert.equal(beforeRetry.facts.length, 1);
-  assert.equal(beforeRetry.facts[0].fact.signature.length, MLDSA65_SIGNATURE_BYTES);
+  assert.equal(beforeRetry.facts[0].domain, 'shared');
+  assert.ok(beforeRetry.facts[0].entry instanceof Uint8Array && beforeRetry.facts[0].entry.length > MLDSA65_SIGNATURE_BYTES);
   const entries = beforeRetry.runs.flatMap(run => run.entries);
   assert.equal(entries.length, 1);
-  const envelope = entries[0].encryptedEnvelope;
-  assert(envelope, 'The exported entry carries its encrypted envelope');
-  assert.equal(envelope.author, null);
-  assert.equal(envelope.mailboxKey?.length, MLDSA65_PUBLIC_KEY_BYTES);
-  assert.equal(envelope.mailboxTag?.length, MLDSA65_SIGNATURE_BYTES);
+  assert.equal(entries[0].id.length, 64);
+  assert.notEqual(entries[0].id, winningClaim.id);
+  assert.equal(entries[0].at, 0);
+  assert.ok(entries[0].entry instanceof Uint8Array && entries[0].entry.length > MLDSA65_SIGNATURE_BYTES);
   assert.equal((await winningApp.operations.retry(winningClaim.operationId))?.id, winningClaim.id);
   const afterRetry = await winningApp.exportHistory({ factIds: [winningClaim.id] });
   assert.deepEqual(afterRetry.facts, beforeRetry.facts);
@@ -145,35 +145,29 @@ try {
   assert.equal((await final(finish)).outcome, 'accepted');
   await Promise.all([a.caughtUp(), b.caughtUp()]);
   const board = await query(b, 'tasks', 'board');
-  assert.deepEqual(board, [{ id: 'shared', title: 'Review the evidence', claimant: winner.publicKeyHex, status: 'done' }]);
+  assert.deepEqual(board, [{ id: 'shared', title: 'Review the evidence', claimant: winner.id, status: 'done' }]);
   assert.deepEqual(await query(a, 'tasks', 'board'), board);
 
-  const projection = { kind: /** @type {const} */ ('query'), topic: 'tasks', input: { query: 'board', arguments: null } };
-  const prepare = (/** @type {App} */ app) => app.observations.prepare({ domain: 'shared', projection });
-  const statement = await prepare(a);
-  const [verified, expected] = await Promise.all([verifyPageObservation(statement), verifyPageObservation(await prepare(b))]);
-  assert.equal(verified.source, genesis.logId);
-  assert.equal(verified.domain, 'shared');
-  assert.deepEqual(verified.projection, expected.projection);
-  assert.deepEqual(verified.coverage, expected.coverage);
-  assert.deepEqual(verified.result, { present: true, value: board });
-  const omitted = structuredClone(statement);
-  Object.assign(omitted.certificate, { result: { present: true, value: [] } });
-  await assert.rejects(verifyPageObservation(omitted), /PAGE_OBSERVATION_STATEMENT_MISMATCH/u);
-  const sandbox = new QuickJsSandbox();
-  try {
-    const facts = a.session.heldFacts('shared');
-    const authority = a.session.heldFacts('authority');
-    assert.ok(authority?.length && facts?.length);
-    const changed = facts[0].signature.slice();
-    changed[Math.floor(changed.length / 2)] ^= 1;
-    for (const signature of [changed, new Uint8Array(64)]) {
-      await assert.rejects(createPageObservation({
-        genesis, domain: 'shared', projection, authority, facts: [{ ...facts[0], signature }, ...facts.slice(1)],
-        programCas: a.cas, sandbox,
-      }), /PAGE_OBSERVATION_FACT_SIGNATURE/u);
-    }
-  } finally { sandbox.dispose(); }
+  const shownA = await a.show('shared', [{ path: ['topic', 'tasks'], taker: null }]);
+  assert.ok(shownA && shownA.rows.length === 1);
+  const [part] = shownA.rows;
+  const packShown = (/** @type {typeof part} */ row) => encodeKernelCbor([['shown/0', row.of, row.root, row.word, row.rows.map(r => [r.path, r.taker]), row.proof], shownA.keys]);
+  const verified = checkShown(packShown(part), null);
+  assert.equal(verified.given.rows.length, 1);
+  assert.notEqual(verified.given.rows[0].found, false);
+  await a.publishCheckpoint('shared');
+  await b.caughtUp();
+  const shownB = await b.show('shared', [{ path: ['topic', 'tasks'], taker: null }]);
+  assert.ok(shownB && shownB.rows.length === 1);
+  assert.deepEqual(shownB.rows[0].root, part.root);
+  const badProof = part.proof.slice();
+  badProof[badProof.length - 1] ^= 1;
+  assert.throws(() => checkShown(packShown({ ...part, proof: badProof }), null), /shown:proof/u);
+  const badRoot = part.root.slice();
+  badRoot[0] ^= 1;
+  assert.throws(() => checkShown(packShown({ ...part, root: badRoot }), null), /shown:word/u);
+  const heldEntries = a.session.heldEntries('shared');
+  assert.ok(heldEntries?.length && decodeKernelCbor(encodeKernelCbor(heldEntries.length)) === heldEntries.length);
 
   await a.grant({ subject: writer.publicKeyHex, role: 'reader', target: `keys:${personalGroup}` });
   await a.caughtUp();
