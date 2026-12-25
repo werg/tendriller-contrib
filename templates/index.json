@@ -26,20 +26,18 @@
         }
       },
       "archive": "call.tgz",
-      "digest": "41d8f798d87e0ced7a73790eae8168505dcbd8ee3f04cad56eefb4ac890382d4",
+      "digest": "1cf5bd7fc4bc9a062148e42b44ca7147aa905b70e9be97abe66354699493a093",
       "files": {
         "agent.mjs": "2c534727fd9d59ddf520acfa82b0648a6de6bff6e1374be9084e5da72251e934",
-        "domain.mjs": "cc7ae7cc8500dd2aa7f451f69a2c429a2eddb0df6f4bbd044ed98665c753837b",
+        "domain.mjs": "767c84aefaddace7031463ff10b1a487759012e0b5aee27eb23f87507cc4c124",
         "facets.json": "ea1d859c514b18ccd617f5180a647306a86536daae565c81dba354121525c5c4",
-        "facets/browser.mjs": "8b2afa237542305c0c48cc649d9a586103561c76cf9109262d75992521a22e45",
+        "facets/browser.mjs": "1c27d4fcd9de915f153371d8824c86dc45ec1d2d7471d5fde2cb334284ec3f40",
         "facets/notes.mjs": "013e89dde711b66a4c9f4b36c394787061e0f76cbcf5d4a9b18d8948fdb8b29b",
         "facets/stage.mjs": "38cf02e564f9c9e93abda977a01e92fbc2917764a4550dd31aa4f27f902768dc",
         "index.html": "c945d0926648a51617099e34b3e68c0958f3b07402d766e3fcf54b707d30a0c1",
         "page.mjs": "da5697e3b2d15429189cb5b086ed0b0d6004dfac365469bac2cd2ffb21194b35",
         "template.json": "1bb51d672443f586120021d9115061eb22e8d9970705d729dc8dc78c97715948",
-        "tendril.json": "0ea7089fe2cd44792dc0abd729faa259cf35d07dbfbe26015bca4632ddbf2587",
-        "vendor/shared-browser-domain.mjs": "4a529bc8e6cf9ae2decd274a86c95967b26b356b4ea263929f2a5079a1463971",
-        "vendor/shared-browser-view.mjs": "c97cf65bd9dde65e9de2df6d2ae84038457695e9677fc0a542bee32208ba67a7"
+        "tendril.json": "0ea7089fe2cd44792dc0abd729faa259cf35d07dbfbe26015bca4632ddbf2587"
       }
     },
     {

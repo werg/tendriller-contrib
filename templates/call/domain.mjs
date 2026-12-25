@@ -1,7 +1,7 @@
 import { defineApplication } from '@chronolog/peer-session/browser';
 import { agentPipe } from '@tendriller/kit/helpers/agent-pipe';
 import { callCommands, callQueries, callImports, callBindings, CALL_REDUCER_SOURCE } from '@tendriller/kit/helpers/call-domain';
-import { browserImports, browserTopics } from './vendor/shared-browser-domain.mjs';
+import { browserImports, browserTopics } from '@chronolog/browser/domain';
 
 const pipe = agentPipe();
 export const reducerSource = CALL_REDUCER_SOURCE;

@@ -1131,7 +1131,7 @@
         "Private or public room"
       ],
       "capabilities": [
-        "chronolog-browser companion"
+        "@chronolog/browser companion"
       ],
       "evidence": "exercised",
       "related": [
