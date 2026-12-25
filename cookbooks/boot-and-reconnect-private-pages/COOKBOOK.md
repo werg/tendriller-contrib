@@ -336,10 +336,10 @@ reload and a waiting device rather than guessing which phase is slow.
   a keyring or a member seals the keys, and that the view never reads as empty.
 - Join through an invite link, a passkey, an attestation and, in paranoid mode,
   an approval; confirm the admission state at each step.
-- Alter a pulled fact's bytes or domain on a test host: the session refuses it.
+- Alter a pulled entry's bytes or domain on a test host: the session refuses it.
   Page through two entries signed in the same millisecond and check neither id
   is missed. A write newer than the log's final cut must not report final; sync
-  again once a signer's anchor statement past its author time plus `slackMs`
+  again once a signer's vote past its author time plus `quietMs`
   lists it.
 - Open two same-profile tabs, edit in both, reload one and close the other;
   each reloaded tab reaches `history: current`.

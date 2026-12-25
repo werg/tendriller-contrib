@@ -78,17 +78,15 @@ Only an owner's or administrator's Home device can publish (`bind` on Home's log
 lists what Home's own log decides: a member whose Home role comes only from a team's roster is not on
 it (the roster is its own view, below).
 
-A view holds up to 100,000 entries, so it is not the limit for a household or a company. Cost follows
-the change, not the list: a publish carries `{ set, removed }` against the latest cut
-(`publishDelegationView({ set, removed })`; a first cut or a racing publish sends the whole list), a
-page's import carries only what changed since the cut it holds, and a reader pages a cut and, with
-`since`, reads only the entries that changed (`readExportedView`). Do not read or write a whole list
-to change one person.
+A source log holds up to 100,000 seats, so it is not the limit for a household or a company.
+Instead of publishing a separate delegation list, a source log maintains its authority state tree
+directly; a joining device presents its seat proof (`seatOf`), and any member can forward removals
+and changes (`hearFrom` / `tellFollowed`) carrying only the affected rows. Do not read or write a
+whole list to change one person.
 
 ```js
 // Home's Worker (session/log-home.mjs does this for you)
-const grants = homeDelegationGrants(homeRoster(app));      // [{ accountId, role }]
-await publishHomeDelegation(app, grants);                   // { set, removed } against the last cut, or nothing
+// A page names Home once via `setSource('home', { logId })` and grants `from:home/<audience>`
 ```
 
 ### An organization Home follows the host's roster
@@ -138,12 +136,13 @@ Each entry expires with its membership.
 
 ## A page follows Home
 
-Linking a page to Home (`linkPageToHome`, run as one of the page's owner devices opens it) imports
-Home's view under the alias `home` and delegates to it:
+Linking a page to Home (`linkPageToHome`, run as one of the page's owner devices opens it) names
+Home as an authority source (`setSource('home', { logId: homeLogId })`) and grants roles to
+`from:home/<audience>` (for example `from:home/admin` or `from:home/writer`, capped by the page):
 
 ```js
-await page.importView({ alias: 'home', sourceHost: homeLog, sourceLogId: homeLogId, viewName: 'delegation' });
-await page.setDelegation('home', 'admin');                  // the cap; no staleness bound
+await page.setSource('home', { logId: homeLogId });
+// Grants to `from:home/admin`, `from:home/writer`, etc.; members enter with `seatOf`
 ```
 
 `homeLog` is the page's route to its owner's Home log through the page's own host
@@ -184,7 +183,7 @@ When an account's last Home device is removed, Home publishes its list without i
 follows Home:
 
 - The account's delegated role goes with the next cut, on the page's log itself. A page that follows
-  Home has no default join role (its `@signed-in` grant is removed right after `setDelegation`), so a signed-in device holds only what its account's role, Home's list, an org
+  Home has no default join role (its `@signed-in` grant is removed when source grants are configured), so a signed-in device holds only what its account's role, Home's source grants, an org
   group rule, an invite or its own approval gives it. A dropped account's devices hold nothing, with
   no host involvement, and the host's sign-in mirror follows what the log's authority grants.
 - Turning following on keeps everyone's access: devices that held the default role are admitted

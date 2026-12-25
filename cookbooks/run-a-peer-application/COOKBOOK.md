@@ -179,9 +179,9 @@ No page residency promise implies wake-up of an existing assistant conversation.
 
 ## Verified cross-log sharing
 
-Use `app.observations` (`session.observations` on a page) to share, verify, receive and connect cross-log results. Independent observation facts travel through ordinary fact/CAS sync after import; a transport bridge must still deliver new source evidence. `observations.follow({ genesis, host })` polls a source log until its `stop()`; stop it when the page closes. See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
+Use `app.show(domain, rows)` (`session.observations.show(...)` on a page) to prove rows from a source log under its signed state root, and attach them as `shown` on a target log write whose domain names the source via `setSource(name, { logId, domain, topics }, { for: domain })`. Target programs read verified rows directly from `tx.shown` (docs/SHOWN.md §2). See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
-A sequence proof for a private projection is attached with `observations.attachProof`, using the locally pinned verifier WASM (`observations.useVerifier`) and every authentication receipt named by the query proof; a query receipt alone is insufficient (a snapshot output commits to the exact records state). See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
+Process proofs verify automatically when a run or proof needs them (Cloudflare Workers install `receipt-verifier-metered.wasm` via `installReceiptVerifierModule` from `@chronolog/peer-session/proofs`). See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
 
 Non-paranoid `createLiveView` and browser reads may use provisional snapshot data
 immediately; native sessions opt in with `{ provisional: true }`. Owners can open

@@ -38,9 +38,11 @@ service sets the order. A write shows at once from the local fold
 (`op.materialized()`), and a normal page flow never waits for finality.
 
 Finality is evidence from the signers the log names in its genesis. A signer
-publishes anchor statements listing the facts it holds. A fact is final once its
-signers move `slackMs` past its author time with the fact listed, and a fact that
-reached no signer in that window is refused as `late` and must be written again.
+publishes votes listing the entries it holds. An entry is final once its
+signers move `quietMs` past its author time with the entry listed; an offline
+write that missed that window is automatically rewritten with a fresh author
+time unless it carried an explicit `authorTimeMs` or would undo newer work, in
+which case it ends as `late` and can be re-submitted via `operations.retry(operationId)`.
 By default a Tendriller page's host signs on its own clock, so finality does not
 stall while the owner is offline; a page set to `owners` before its log exists is
 anchored by its owner and admin devices instead
@@ -94,7 +96,7 @@ from saving to settled.
 | `synced` | The page accepted it; an earlier offline change can still be ordered before it. | Synced |
 | `settled` | Final: the log's anchors closed its author time with it listed. | Settled |
 | `superseded` | An earlier change took precedence, so this one did not apply. | Superseded |
-| `rejected` | The page refused it, or it was `late` (no signer listed it within `slackMs`). | Not applied |
+| `rejected` | The page refused it, or a pinned/conflicting write arrived `late` (no signer listed it within `quietMs`). | Not applied |
 
 Show "Saved here" until the write is settled; a pending write is not a
 rejection. A `late` fact must be written again with a fresh author time, so keep
@@ -133,8 +135,8 @@ protocol; an allowance bounds the amount, not the delivery.
 
 1. Author on two disconnected devices and confirm both operations are folded
    after they merge, in authored order.
-2. Hold a write back from every signer past `slackMs` and confirm it reports
-   `late` rather than accepted, and that the original draft is still available.
+2. Hold a write with an explicit `authorTimeMs` back from every signer past `quietMs` and confirm it reports
+   `late` rather than accepted, and that the original draft is still available via `operations.retry(operationId)`.
 3. Confirm an external effect is released only after its intention is final, and
    that retrying delivery with the same effect ID does not deliver twice.
 4. Spend an allowance to zero offline and confirm the next spend is rejected
