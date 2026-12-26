@@ -214,7 +214,8 @@
         "tendriller:docs/PROTOCOL.md",
         "chronolog:docs/ARCHITECTURE.md",
         "chronolog:examples/seat-log.mjs",
-        "chronolog:docs/SHOWN.md"
+        "chronolog:docs/SHOWN.md",
+        "chronolog:docs/CROSS_DOMAIN.md"
       ],
       "path": "cookbooks/choose-data-model/COOKBOOK.md",
       "runnable": false,

@@ -8,7 +8,7 @@ choices: ["Current value versus ordered history", "Authority, privacy, and recor
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "run-a-peer-application", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:examples/seat-log.mjs", "chronolog:docs/SHOWN.md"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:examples/seat-log.mjs", "chronolog:docs/SHOWN.md", "chronolog:docs/CROSS_DOMAIN.md"]
 ---
 
 # Choose the right home for application data
@@ -103,9 +103,15 @@ Bound records, retained bytes, pending work and diagnostic payloads. Show missin
 
 Race independent sessions on the same guarded record. Lose a reply and reopen the original operation. Reopen an older retained checkpoint and inspect consistent SQL, events and uncertain attempts. Interrupt content transfer and verify actual retained bytes. Remove reader authority and test direct access, not only rendering. Publish signed code without changing application state. Exercise optional capabilities independently and name their actual runtime and storage evidence.
 
-## Verified cross-log sharing
+## Verified cross-domain and cross-log sharing
 
-For a limited result from another log, prove rows from the source log under its signed state root (`app.show` / `session.observations.show`) and attach them as `shown` on a target write whose domain names the source via `setSource`; target programs read verified rows from `tx.shown` rather than copying foreign rows as authoritative local state. See [showing state across logs](https://github.com/werg/chronolog/blob/HEAD/docs/SHOWN.md) and [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
+Keep multiple domains in one shared-genesis log when topics share authority and instant revocation but need distinct finality lanes or private sub-circles; use separate logs for independent owners or when a public log must hide a private membership roster. Across sibling domains of one log:
+- **Read-only queries & SQL joins:** use `ctx.domain(name).query(...)` inside `query()` (enforced by `flowRulePermitsRead`; never exposed in `reduce()`), or `app.sqlJoin(sources, sql, params)` / `view.sqlJoin(...)` for cached read-only SQLite joins across committed domains.
+- **Verified sibling writes:** pass `refs: [{ domain, path, fields: '*', once }]` on `app.write()` or `app.submit()`, declare `config.exports` (`by`, `groupBy`, `order`/`last`, `query`, `fields`, `layout: 'record64' | 'balance16'`) to project bounded rows from SQLite or private maps into the state tree, and read verified rows in reducers via `ctx.shownRow(...)`.
+- **Asynchronous outbox:** emit `outbox` messages from a reducer, declare `takesOutboxFrom` on the receiving topic, and handle `tx.intent === 'applyOutbox'` (whose `tx.payload.items` are bound to each row's 64-byte `head` digest and delivered automatically by the session's `outboxCourier`, with `app.status.outbox` and `app.drainOutbox()`).
+- **Zero-knowledge proofs (`zk-shown`):** use `app.proveBalanceRef(...)` (`Shape::Balance`) or `app.proveOutboxRef(...)` (`Shape::MapMessage`, sharing one dual-blind `once` nullifier with open `applyOutbox`) and read verified statements via `ctx.shownZk(...)`.
+
+For a limited result from **another** log, prove rows from the source log under its signed state root (`app.show` or `refs: [{ log, domain, ... }]`) and attach them as `shown` on a target write whose domain names the source via `setSource`; target programs read verified rows from `tx.shown` rather than copying foreign rows as authoritative local state. See [cross-domain & cross-log communication](https://github.com/werg/chronolog/blob/HEAD/docs/CROSS_DOMAIN.md), [showing state across logs](https://github.com/werg/chronolog/blob/HEAD/docs/SHOWN.md), and [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
 For verifiable compute over pinned inputs, Chronolog's `posix/v1` process proofs cover individual deterministic WASI command runs (verified automatically via `receipt-verifier-metered.wasm`). They do not prove arbitrary SQLite or QuickJS reducer execution; choose the data model and verification boundary that match your requirement. See [WASI process proofs](https://github.com/werg/chronolog/blob/HEAD/docs/WASI_PROCESS_PROOFS.md).
 
