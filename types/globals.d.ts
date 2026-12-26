@@ -10,7 +10,7 @@ declare global {
   };
 
   /** Present in Chromium only; the snippets ask for them and handle their absence. */
-  interface Navigator { readonly serial?: any; readonly bluetooth?: any }
+  interface Navigator { readonly serial?: unknown; readonly bluetooth?: unknown }
 
   // A selector that is not a bare tag name finds the element the markup says it is. Overloads declared
   // later in a merged interface are tried first, so the tag-name overloads repeat the lib's.

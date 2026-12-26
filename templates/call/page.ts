@@ -1,13 +1,9 @@
 import { mountPageForks } from '@tendriller/kit/helpers/forks-view';
 import { openBrowserOwner } from '@tendriller/core/browser-owner';
 import type { BrowserOwnerAttachment } from '@tendriller/core/browser-owner';
-import type { ApplicationBackend } from '@tendriller/core/application';
-import type { BrowserForkConfiguration } from '@tendriller/core/browser-forks';
-import type { Signals } from '@tendriller/core/signals';
 import { createApplicationBackend } from '@chronolog/peer-session/browser';
 import { browserProfileId } from '@tendriller/kit/helpers/browser-profile';
 import { mountCallRoom } from '@tendriller/kit/ui/call-room';
-import type { MediaRoomOptions } from '@tendriller/kit/ui/call-room';
 import { mountDevices } from '@tendriller/kit/helpers/devices-view';
 import { openPageStorage } from '@tendriller/kit/helpers/page-storage';
 import { loadPublicConfiguration } from '@tendriller/kit/helpers/boot-fetch';
@@ -67,10 +63,9 @@ async function connect(): Promise<void> {
     });
     const session = attachment.session;
     shell.bindSession?.(session);
-    // The casts bridge shipped declarations that disagree with each other.
-    pageForks = mountPageForks({ root: pageElement('#forks'), session, configuration: configuration as BrowserForkConfiguration });
-    window.tendril.application.install(createApplicationBackend(session as unknown as Parameters<typeof createApplicationBackend>[0]) as ApplicationBackend);
-    window.tendril.signals.install(session.signals as unknown as Signals);
+    pageForks = mountPageForks({ root: pageElement('#forks'), session, configuration });
+    window.tendril.application.install(createApplicationBackend(session));
+    window.tendril.signals.install(session.signals);
     window.tendril.transport.install(session);
     // Who may join the call is the page's admission: invite, approve and remove devices here.
     devices = mountDevices({
@@ -86,7 +81,7 @@ async function connect(): Promise<void> {
     callUi = await mountCallRoom({
       runtime: window.tendril,
       session,
-      attachment: attachment as MediaRoomOptions['attachment'],
+      attachment,
       container: root,
       title: document.title || 'Call room',
       transcription: 'model',

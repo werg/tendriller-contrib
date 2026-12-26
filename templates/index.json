@@ -26,18 +26,19 @@
         }
       },
       "archive": "call.tgz",
-      "digest": "40d8e7973da89efd7797326011ba414ca97019b863ca09644029d0bb367be738",
+      "digest": "934b378ae4760ed69bfe32919fff3f8ab9bc20b2430ecb878ca00c01b44d819c",
       "files": {
-        "agent.ts": "8c9596380066424dae7736b0725a53cd1a45bb025d872147dca2b0b28b75e4e2",
+        "agent.ts": "2681100baa8478b6bc74c0279d2975b3c8127e1844f350f51f13e1bf93fbf1cb",
         "domain.ts": "c5bd59d88c43dc3ed2e03273fbc3f20bdad11e6f65f826fac67169c3c2483632",
         "facets.json": "ea1d859c514b18ccd617f5180a647306a86536daae565c81dba354121525c5c4",
-        "facets/browser.ts": "aa212e31a0e0768d9dc12dcba9f2477b8b97eea661978f8f5b7fb79ec781027e",
-        "facets/notes.ts": "76f6a67ea9de0174621c22c3f5be7ad243a2c2a6b3db2aced715013d854aedd5",
-        "facets/stage.ts": "71d3f1af287f18647d535aa0c8b06860fe83cf575c605e346c5a69faced2ce87",
+        "facets/browser.ts": "701130685a7410b3afda53c3e3fd02dbf8e8d3fe940eed5a2909e594fc370aba",
+        "facets/notes.ts": "c4bf31d10f2afb4a5e1f50513f11cd649107e2eaebc3f1c1fac1748bcca0e1b7",
+        "facets/stage.ts": "dea204be301b45ca6fce2ddf813f81cd15761b563df8bf2f955d009bd528d11b",
         "index.html": "c945d0926648a51617099e34b3e68c0958f3b07402d766e3fcf54b707d30a0c1",
-        "page.ts": "e3a937c1c891e38710e76ffb3b062d24a15205d25f2c33bbc86862447b094906",
+        "page.ts": "36fd452eca83f57773f0d19406410aa456cb2bb3f59da7e17f9f0867210b112f",
         "template.json": "1bb51d672443f586120021d9115061eb22e8d9970705d729dc8dc78c97715948",
-        "tendril.json": "0ea7089fe2cd44792dc0abd729faa259cf35d07dbfbe26015bca4632ddbf2587"
+        "tendril.json": "0ea7089fe2cd44792dc0abd729faa259cf35d07dbfbe26015bca4632ddbf2587",
+        "types.ts": "d58fb1d36d41c110a9c68a2c792b50845c4ab19b0d36653973eea874a41c286c"
       }
     },
     {
@@ -150,18 +151,18 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "205b42f6b162e297473e2f18c92efd500667b7b68277eecc574b54dc47ce0cc0",
+      "digest": "5b1b520bc4d0eb6e4f7a8195c990df93026ff6d2f8a93323ee66b1c27268936e",
       "files": {
         "README.md": "9805cb94c905452b8ca2bda4cc7dc4f2c5915e05e43385942cd2a6ef7b86500d",
         "demo.ts": "330c84a568ee71e254f46abb266a6604ce16509f87e142819b82f95535d4c7d1",
         "domain.ts": "ec688a6147f278074ebcf69652bec429fc56523d8efd5b293188ab0a145fbe00",
         "engine.ts": "1a7aec82f62985c5a4e748bd50d476fb1f5153dbe4ac9a36cbb881edad18c59c",
         "index.html": "e1258bed933f85f336f1eda0dfac3a9f5e39ad5efa2f87c769ca5c72ee03a19e",
-        "page.ts": "218fa695166a779cac5f9d847093d02cab8865ee97cf9034c833b20771682176",
+        "page.ts": "fb8f0eba8f3450615f89f989253f00896e7b5f1404793b45a7ce584d0e550935",
         "program.ts": "0590f81947e03fc634db19228d56f8fd8eaac77b005591b21b65c0bb83d9926e",
         "template.json": "e8e8e180550233a494888ecfe0bd94f48eac6ce90962848b808d599a226477db",
         "tendril.json": "d908b091c6d1687a0aac676c4579c75fd473d9ec3982ad288f691fb4c585d99f",
-        "ui-state.ts": "5d139341ba7f0f07762c7c9aa713821dd3703b9a7c7f2c0d6a887798a76697cc"
+        "ui-state.ts": "ce4549bb8c64a1e89dd69c65e7190efd44e6acbfa45342d1f509910a4bc6f872"
       }
     },
     {
@@ -188,12 +189,12 @@
         }
       },
       "archive": "knowledge.tgz",
-      "digest": "d5865ab8feb786c140c7e76a802ed33ee4ea12cb171d981cfb8313cd2dad572f",
+      "digest": "a32a2e437ee30a7d9ab7a9d9340a50416707f269bf40fce8cb0a05a030c7ffab",
       "files": {
         "README.md": "42401fa26fdd2216b3a9c6b96aa651e47ddd91b14f4bf9e606ea7f6ba51f1f8f",
         "domain.ts": "f250c4fc689dbe6e696283412a5ee15750d2e1fba0e24daad801dbd46ff58725",
         "index.html": "a4bd641ff4da4c71b6abacb2c2c92afbfc927395c0e5cd3e307dce165c975866",
-        "page.ts": "77d036bbbdae10ca078491e9b8acf0fb18975fb9f8c5966bd3d38108e3b0b7cc",
+        "page.ts": "33cb7841aeaf50199f9fc4202d6d992e2ddfd69e5bc7574ec0f5bcad23371f74",
         "template.json": "813913e6323d8dac6fdcbe0c5d3fd0a6c7afd10e63656a39f542818c2b7caa6e",
         "tendril.json": "0a28273f98408164aa8620768484575967c5c2149924bf6169bad1bb6cab34a5"
       }

@@ -1,9 +1,8 @@
 // Hot-swappable live stage facet. An agent can edit this file and publish mid-call: Tendriller diffs the
 // manifest and swaps this module live inside its Shadow DOM without reloading the call or dropping media.
 // Design tokens (--ds-*) inherit into the shadow root, so this view matches the page in light and dark.
-import type { BrowserPageSession } from '@tendriller/core/browser-owner';
 import type { SlotContext } from '@tendriller/core/contract';
-import type { CallNote, MediaRoom } from '@tendriller/kit/ui/call-room';
+import type { CallNote } from '@tendriller/kit/ui/call-room';
 
 const CSS = `
   :host{display:block;color:var(--ds-ink,#162022);font:inherit}
@@ -33,12 +32,9 @@ function h<K extends keyof HTMLElementTagNameMap>(
   return n;
 }
 
-/** What the call page hands a shared view as `ctx.app`. */
-export interface CallApp {
-  session?: BrowserPageSession;
-  room?: MediaRoom;
-  callId?: string;
-}
+import type { CallApp } from '../types.ts';
+
+export type { CallApp };
 
 export interface CallState {
   notes?: CallNote[];

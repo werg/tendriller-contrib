@@ -111,7 +111,8 @@ export async function observeLiveRun(
       signal,
     })) {
       if (signal?.aborted) break;
-      run.update(event, now());
+      if (typeof event.expiresAtMs !== 'number') continue;
+      run.update({ ...event, expiresAtMs: event.expiresAtMs }, now());
       paint();
     }
   } finally {

@@ -4,10 +4,7 @@ import { mountDevTelemetry } from '@tendriller/kit/helpers/dev-telemetry';
 import { createOperationView } from '@tendriller/kit/helpers/operation-view';
 import { openBrowserOwner } from '@tendriller/core/browser-owner';
 import type { BrowserOwnerAttachment, BrowserPageSession } from '@tendriller/core/browser-owner';
-import type { ApplicationBackend } from '@tendriller/core/application';
-import type { BrowserForkConfiguration } from '@tendriller/core/browser-forks';
 import type { AdmissionState } from '@tendriller/core/log-admission';
-import type { Signals } from '@tendriller/core/signals';
 import type { LogOperationInspection, LogReadView } from '@chronolog/peer-session';
 import { createLiveView, createViewStore, createApplicationBackend, applicationCommand, openPictures } from '@chronolog/peer-session/browser';
 import type { LiveView } from '@chronolog/peer-session/browser';
@@ -29,8 +26,6 @@ import {
   adoptDesign, mountAppShell, mountSheet, mountCollection, mountSmartInput, localSuggestions,
   emptyState, setIdentityResolver, toast, confirmInPlace, whatsThis, chip, el, icon, renderValue,
 } from '@tendriller/kit/ui/design';
-
-type Session = BrowserPageSession;
 
 interface CommandInput {
   id?: string;
@@ -79,10 +74,10 @@ const save = (key: string, value: unknown): void => {
 };
 const intents: Record<string, Intent> = read('intents', {});
 const attention: Record<string, { kind: string; text: string }> = read('attention', {});
-let session: Session | undefined;
+let session: BrowserPageSession | undefined;
 let attachment: BrowserOwnerAttachment | undefined;
 let live: LiveView<Inventory> | undefined;
-let reads: ReturnType<typeof currentSnapshotReads<LogReadView, Session['status']>> | undefined;
+let reads: ReturnType<typeof currentSnapshotReads<LogReadView, BrowserPageSession['status']>> | undefined;
 let devices: ReturnType<typeof mountDevices> | undefined;
 let pageForks: ReturnType<typeof mountPageForks> | undefined;
 let stopAdmission: (() => void) | undefined;
@@ -90,8 +85,8 @@ let snapshot: Shown | null = null;
 let stale = false;
 let operationView: ReturnType<typeof createOperationView> | undefined;
 let observedOperationId: string | undefined;
-let syncStatus: Session['status'] | null = null;
-let lastStatus: Session['status'] | null = null;
+let syncStatus: BrowserPageSession['status'] | null = null;
+let lastStatus: BrowserPageSession['status'] | null = null;
 let admissionState: AdmissionState | null = null;
 let me: string | null = null;
 let myPublicKey: string | null = null;
@@ -640,9 +635,8 @@ try {
     if (next) { admissionState = next; submission.admission(admissionState); renderConnection(); }
   }).catch(() => {});
 
-  // The casts bridge shipped declarations that disagree with each other.
-  window.tendril.application.install(createApplicationBackend(session as unknown as Parameters<typeof createApplicationBackend>[0]) as ApplicationBackend);
-  window.tendril.signals.install(session.signals as unknown as Signals);
+  window.tendril.application.install(createApplicationBackend(session));
+  window.tendril.signals.install(session.signals);
   window.tendril.transport.install(session);
   telemetry = mountDevTelemetry({ session, runtime: window.tendril });
   unregisterFlush = registerLifecycleFlush(() => telemetry?.sendSnapshot());
@@ -651,7 +645,7 @@ try {
     onAttention: () => { if (!document.querySelector('dialog[open] #devices')) { autoOpenedDevices = true; system.open('devices'); } },
     onAttentionEnd: () => { if (autoOpenedDevices && document.querySelector('dialog[open] #devices')) { autoOpenedDevices = false; system.close(); } },
   });
-  pageForks = mountPageForks({ root: $('#forks'), session, configuration: configuration as BrowserForkConfiguration });
+  pageForks = mountPageForks({ root: $('#forks'), session, configuration });
   const onViewError = (error: unknown): void => {
     stale = true; viewError.hidden = false;
     viewError.replaceChildren(icon('alert'), el('p', 'Couldn’t refresh the inventory. What you see may be out of date; you can keep making changes.', el('small', reason(error))),
@@ -659,8 +653,7 @@ try {
     shell.setSubtitle(snapshot ? `${snapshot.value.stock.length} bins · not current` : 'Not loaded yet');
     if (!snapshot) collection.setItems([]);
   };
-  // The shipped types of the reads and the live view disagree about onChange's argument.
-  live = createLiveView(current as unknown as Parameters<typeof createLiveView<Inventory>>[0], deriveInventory, {
+  live = createLiveView(current, deriveInventory, {
     watchTopics: ['inventory'],
     pictures: openPictures({ profileId, logId: configuration.applicationId, account: me }),
     onError: onViewError,

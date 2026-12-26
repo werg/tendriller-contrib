@@ -1,7 +1,6 @@
 import { mountPageForks } from '@tendriller/kit/helpers/forks-view';
 import { openBrowserOwner } from '@tendriller/core/browser-owner';
 import type { BrowserOwnerAttachment, BrowserPageSession } from '@tendriller/core/browser-owner';
-import type { BrowserForkConfiguration } from '@tendriller/core/browser-forks';
 import type { AdmissionState } from '@tendriller/core/log-admission';
 import type { LogReadView } from '@chronolog/peer-session';
 import { createLiveView, createViewStore, openPictures } from '@chronolog/peer-session/browser';
@@ -23,8 +22,6 @@ import {
 import type { Sheet } from '@tendriller/kit/ui/design';
 import { loadPublicConfiguration } from '@tendriller/kit/helpers/boot-fetch';
 import { pageElement, untilLocalOpen } from '@tendriller/kit/helpers/page-element';
-
-type Session = BrowserPageSession;
 
 /** What `render` shows: a live or queried snapshot, or the persisted one. */
 interface Shown {
@@ -54,10 +51,10 @@ const writeDraft = (k: string, v: unknown): void => {
   try { local.writeDraft(v, k); } catch { /* storage closed */ }
 };
 
-let session: Session | undefined;
+let session: BrowserPageSession | undefined;
 let attachment: BrowserOwnerAttachment | undefined;
 let live: LiveView<Knowledge> | undefined;
-let reads: ReturnType<typeof currentSnapshotReads<LogReadView, Session['status']>> | undefined;
+let reads: ReturnType<typeof currentSnapshotReads<LogReadView, BrowserPageSession['status']>> | undefined;
 let devices: ReturnType<typeof mountDevices> | undefined;
 let pageForks: ReturnType<typeof mountPageForks> | undefined;
 let govBanner: ReturnType<typeof mountGovernanceBanner> | undefined;
@@ -71,7 +68,7 @@ const isMe = (key: string | null | undefined): boolean => {
   return Boolean(normalized && (normalized === me?.toLowerCase() || normalized === myPublicKey?.toLowerCase()));
 };
 let canWrite = false, canReadPersonal = false;
-let syncStatus: Session['status'] | null = null;
+let syncStatus: BrowserPageSession['status'] | null = null;
 let lastSnapshot: Shown | null = null;
 let members: AdmissionState['members'] = [];
 let openError: string | null = null;
@@ -525,7 +522,7 @@ try {
     onAttention: () => { if (!document.querySelector('dialog[open] #devices')) { autoOpenedDevices = true; system.open('devices'); } },
     onAttentionEnd: () => { if (autoOpenedDevices && document.querySelector('dialog[open] #devices')) { autoOpenedDevices = false; system.close(); } },
   });
-  pageForks = mountPageForks({ root: $('#forks'), session, configuration: configuration as BrowserForkConfiguration });
+  pageForks = mountPageForks({ root: $('#forks'), session, configuration });
   session.onStatus?.(status => {
     const changed = syncState(status).kind !== syncState(syncStatus).kind || (status.extensions?.history ?? null) !== (syncStatus?.extensions?.history ?? null);
     syncStatus = status;
@@ -535,8 +532,7 @@ try {
     if ((changed || historyChanged) && lastSnapshot) render(lastSnapshot);
   });
   // The first result renders as soon as the session can read it; nothing here waits for admission.
-  // The shipped types of the reads and the live view disagree about onChange's argument.
-  live = createLiveView(current as unknown as Parameters<typeof createLiveView<Knowledge>>[0], view => deriveKnowledge(view, { topic: 'memory', query: '', tag: '', mode: 'hybrid', limit: 60 }), {
+  live = createLiveView(current, view => deriveKnowledge(view, { topic: 'memory', query: '', tag: '', mode: 'hybrid', limit: 60 }), {
     pictures: openPictures({ profileId, logId: configuration.applicationId, account: me }), onError: showViewError,
   });
   live.subscribe(snapshot => { if (params.topic === 'memory' && !params.query && !params.tag && params.mode === 'hybrid') render(snapshot); else void refreshSearch(); });

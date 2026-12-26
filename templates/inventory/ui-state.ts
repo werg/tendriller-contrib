@@ -2,8 +2,6 @@
 import type { BrowserPageSession } from '@tendriller/core/browser-owner';
 import type { Inventory } from './domain.ts';
 
-type Session = BrowserPageSession;
-
 export interface Pending {
   operationId: string;
   command: string;
@@ -33,7 +31,7 @@ export function transferIntent(
   });
 }
 
-function isSessionAuthor(session: Pick<Session, 'identity'>, author: string | null | undefined): boolean {
+function isSessionAuthor(session: Pick<BrowserPageSession, 'identity'>, author: string | null | undefined): boolean {
   const normalized = author?.toLowerCase();
   if (!normalized) return false;
   const sessionIdentity = session.identity as { id?: string; publicKey: string };
@@ -42,7 +40,7 @@ function isSessionAuthor(session: Pick<Session, 'identity'>, author: string | nu
   return normalized === principal.toLowerCase() || normalized === session.identity.publicKey.toLowerCase();
 }
 
-export function checkIntentSession(session: Pick<Session, 'applicationId' | 'identity'>, pending: Pending): Pending {
+export function checkIntentSession(session: Pick<BrowserPageSession, 'applicationId' | 'identity'>, pending: Pending): Pending {
   const reference = pending.reference;
   if (reference && (reference.applicationId !== session.applicationId || !isSessionAuthor(session, reference.author))) {
     throw Error('Original intent belongs to another application or signer');
@@ -53,7 +51,7 @@ export function checkIntentSession(session: Pick<Session, 'applicationId' | 'ide
   return pending;
 }
 
-export async function retryIntent(session: Pick<Session, 'applicationId' | 'identity' | 'operations' | 'command'>, pending: Pending) {
+export async function retryIntent(session: Pick<BrowserPageSession, 'applicationId' | 'identity' | 'operations' | 'command'>, pending: Pending) {
   checkIntentSession(session, pending);
   const retained = await session.operations.get(pending.operationId);
   const operation = retained

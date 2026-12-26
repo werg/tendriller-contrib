@@ -4,9 +4,8 @@
 // member without a name shows as "Anonymous · <alias>".
 import { anonymousLabel, memberLabels } from '@tendriller/kit/helpers/member-names';
 import type { NamedMember } from '@tendriller/kit/helpers/member-names';
-import type { BrowserPageSession } from '@tendriller/core/browser-owner';
 import type { SlotContext } from '@tendriller/core/contract';
-import type { CallNote, MediaRoom } from '@tendriller/kit/ui/call-room';
+import type { CallNote } from '@tendriller/kit/ui/call-room';
 import type { CallUtterance } from '@tendriller/kit/media/call-room';
 
 const CSS = `
@@ -44,12 +43,9 @@ function h<K extends keyof HTMLElementTagNameMap>(
 const LANES = [['decision', 'Decisions', '✅'], ['action', 'Action items', '🎯'], ['note', 'Notes', '📝']] as const;
 const when = (ms: number): string => new Date(ms).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 
-/** What the call page hands a shared view as `ctx.app`. */
-export interface CallApp {
-  session?: BrowserPageSession;
-  room?: MediaRoom;
-  callId?: string;
-}
+import type { CallApp } from '../types.ts';
+
+export type { CallApp };
 
 export interface CallState {
   notes?: CallNote[];

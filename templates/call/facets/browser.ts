@@ -3,16 +3,10 @@
 // people do is kept in the call's log. The view and topic come from the public @chronolog/browser package.
 import { mountSharedBrowser } from '@chronolog/browser/viewer';
 import { BROWSER_TOPIC } from '@chronolog/browser/domain';
-import type { BrowserOwnerAttachment, BrowserPageSession } from '@tendriller/core/browser-owner';
 import type { SlotContext } from '@tendriller/core/contract';
-import type { MediaRoom } from '@tendriller/kit/ui/call-room';
+import type { CallApp } from '../types.ts';
 
-/** What the call page hands a shared view as `ctx.app`. */
-export interface CallApp {
-  session?: BrowserPageSession;
-  rtc?: BrowserOwnerAttachment['rtc'];
-  room?: MediaRoom;
-}
+export type { CallApp };
 
 export function mount(root: HTMLElement | ShadowRoot, ctx: SlotContext<CallApp>): () => void {
   const { session, rtc, room } = ctx.app ?? {};

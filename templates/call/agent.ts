@@ -1,7 +1,6 @@
 import { openNativePage } from '@tendriller/kit/native-page';
 import type { PageContext } from '@tendriller/kit/native-page';
 import { followCall } from '@tendriller/kit/media/call-agent';
-import type { FollowSession } from '@tendriller/kit/media/call-agent';
 import { definition, imports, topics } from './domain.ts';
 
 /**
@@ -16,8 +15,7 @@ export async function openPage(context: PageContext) {
   // The page is open from here on: a failure to follow the call must close it again, or the
   // next start finds this page's device store still held (BYTES_STORE_IN_USE).
   try {
-    // The shipped type omits `command`, which openNativePage binds from `definition`.
-    call = followCall(owner.session as unknown as FollowSession, {
+    call = followCall(owner.session, {
       rtc: owner.rtc,
       handle: context.agent?.handle ?? 'scribe',
       mode,
