@@ -2,7 +2,8 @@
 // manifest and swaps this module live inside its Shadow DOM without reloading the call or dropping media.
 // Design tokens (--ds-*) inherit into the shadow root, so this view matches the page in light and dark.
 import type { SlotContext } from '@tendriller/core/contract';
-import type { CallNote } from '@tendriller/kit/ui/call-room';
+import type { CallState } from '../domain.ts';
+import type { CallApp } from '../types.ts';
 
 const CSS = `
   :host{display:block;color:var(--ds-ink,#162022);font:inherit}
@@ -32,14 +33,7 @@ function h<K extends keyof HTMLElementTagNameMap>(
   return n;
 }
 
-import type { CallApp } from '../types.ts';
-
-export type { CallApp };
-
-export interface CallState {
-  notes?: CallNote[];
-  utterances?: unknown[];
-}
+export type { CallApp, CallState };
 
 export function mount(root: HTMLElement | ShadowRoot, ctx: SlotContext<CallApp>): () => void {
   const people = h('b', {}, '–'), notes = h('b', {}, '–'), saved = h('b', {}, '–');
@@ -63,7 +57,7 @@ export function mount(root: HTMLElement | ShadowRoot, ctx: SlotContext<CallApp>)
   const refresh = async (): Promise<void> => {
     if (ctx.signal.aborted || typeof session?.query !== 'function') return;
     try {
-      const reply = (await session.query('callState', { callId })) as { value?: CallState } | undefined;
+      const reply = await session.query<{ value?: CallState } | undefined>('callState', { callId });
       const state = reply?.value;
       if (ctx.signal.aborted) return;
       const items = (state?.notes ?? []).filter(n => n.kind !== 'note');

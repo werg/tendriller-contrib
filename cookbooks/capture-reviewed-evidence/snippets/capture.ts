@@ -230,7 +230,7 @@ export function createAudioClip({
           settled = true;
           const blob = new Blob(chunks, { type: active.mimeType || mimeType });
           chunks = [];
-          if (failure || !blob.size || blob.size > maxBytes || !(AUDIO_TYPES as readonly string[]).includes(blob.type.split(';', 1)[0])) {
+          if (failure || !blob.size || blob.size > maxBytes || !(AUDIO_TYPES as readonly string[]).includes(blob.type.split(';', 1)[0] ?? '')) {
             reject(failure ?? Error('No usable audio was captured.'));
           } else { onStatus('review'); finish(blob); }
         }, { once: true });

@@ -44,6 +44,19 @@ export interface CreateObservationReviewOptions {
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value);
 const encoder = new TextEncoder();
+
+function referencePayload(ref: ContentReference): SignalPayload {
+  return {
+    profile: ref.profile,
+    applicationId: ref.applicationId,
+    id: ref.id,
+    epoch: ref.epoch,
+    bytes: ref.bytes,
+    mediaType: ref.mediaType,
+    ...(ref.releaseKey !== undefined ? { releaseKey: ref.releaseKey } : {}),
+    ...(ref.group !== undefined ? { group: ref.group } : {}),
+  };
+}
 // Includes a 3,904-character ML-DSA-65 recipient plus the bounded question.
 const MAX_REQUEST_BYTES = 8 * 1024;
 // Leave space for the ML-DSA-65 public key and signature in the 16 KiB frame.
@@ -111,7 +124,7 @@ export function createObservationReview({ session, request, retainEvidence, onSt
       if (observedAt !== null && (!Number.isFinite(observedAt) || observedAt < 0 || observedAt > now() + 1000)) throw Error('Invalid observation time. Imported media may use null.');
       if (owner) throw Error('Wait for the current send.');
       if (!(blob instanceof Blob) || !blob.size || blob.size > 8 * 1024 * 1024
-        || !['image/jpeg', 'image/png', 'image/webp', 'audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav'].includes(blob.type.split(';', 1)[0])) throw Error('Choose a supported image/audio file up to 8 MiB.');
+        || !['image/jpeg', 'image/png', 'image/webp', 'audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav'].includes(blob.type.split(';', 1)[0] ?? '')) throw Error('Choose a supported image/audio file up to 8 MiB.');
       candidate = blob.slice(0, blob.size, blob.type);
       candidateAt = observedAt;
       status('review');
@@ -132,7 +145,7 @@ export function createObservationReview({ session, request, retainEvidence, onSt
         if (captured) {
           // Content references use a type/subtype. MediaRecorder's codec
           // parameters remain encoded in the exact container bytes.
-          upload = await session.content.stage({ bytes: captured.size, mediaType: captured.type.split(';', 1)[0].trim().toLowerCase() });
+          upload = await session.content.stage({ bytes: captured.size, mediaType: (captured.type.split(';', 1)[0] ?? '').trim().toLowerCase() });
           current.signal.throwIfAborted();
           // Blob slices bound the transient upload buffer to 64 KiB.
           for (let offset = 0; offset < captured.size; offset += 65_536) {
@@ -168,7 +181,15 @@ export function createObservationReview({ session, request, retainEvidence, onSt
         current.signal.throwIfAborted();
         dispatched = true;
         status('sending');
-        await session.signals.send('evidence/response', response as unknown as SignalPayload, { ttlMs: 20_000, signal: current.signal });
+        const signalPayload: SignalPayload = {
+          requestId: response.requestId,
+          recipient: response.recipient,
+          operationId: response.operationId,
+          text: response.text,
+          reference: response.reference ? referencePayload(response.reference) : null,
+          observedAt: response.observedAt,
+        };
+        await session.signals.send('evidence/response', signalPayload, { ttlMs: 20_000, signal: current.signal });
         status('sent');
         return response;
       } catch (error) {

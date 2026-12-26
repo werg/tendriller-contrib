@@ -19,8 +19,8 @@ const REDACTIONS: [RegExp, string | ((match: string, ...groups: string[]) => str
   // or unclosed value runs to the end of the line.
   [/(Authorization\s*[:=]\s*)(?:(["'])((?:(?!\2)[^\r\n])*)\2|(["']?)([^\r\n]*))/gi,
     (_match, head, quote, quoted, openQuote, rest) => quote
-      ? `${head}${quote}${redactAuthorizationValue(quoted)}${quote}`
-      : `${head}${openQuote}${redactAuthorizationValue(rest)}`],
+      ? `${head ?? ''}${quote}${redactAuthorizationValue(quoted ?? '')}${quote}`
+      : `${head ?? ''}${openQuote ?? ''}${redactAuthorizationValue(rest ?? '')}`],
   [/(Bearer\s+)(?!\[redacted\])[A-Za-z0-9._~+/=-]+/gi, '$1[redacted]'],
   // A Tendriller page URL carries its capability key in /s/<key>/; stack traces repeat it.
   [/(\/s\/)[a-z0-9]{12,}(?![a-z0-9])/gi, '$1[redacted]'],
@@ -71,7 +71,7 @@ export function createDiagnosticForwarder({
   const stamps: number[] = [];
 
   const allowSend = (now: number): boolean => {
-    while (stamps.length && now - stamps[0] > 60_000) stamps.shift();
+    while (stamps[0] !== undefined && now - stamps[0] > 60_000) stamps.shift();
     if (stamps.length >= maxPerMinute) return false;
     stamps.push(now);
     return true;

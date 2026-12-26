@@ -10,22 +10,14 @@ import {
   badge, confirmInPlace, toast, el, icon,
 } from '@tendriller/kit/ui/design';
 import './domain.ts';
+import type { Decision, DecisionListResult, DecisionStatus } from './domain.ts';
 
 adoptDesign(document);
 document.getElementById('boot')?.remove();
 
-interface Decision {
-  id: string;
-  title: string;
-  status: string;
-  context?: string;
-  decision?: string;
-  alternatives?: string;
-  updated_at?: number;
-}
-
-const STATUS_TONE: Record<string, string> = { accepted: 'ok', proposed: 'info', superseded: 'warn', rejected: 'danger' };
-const STATUS_LABELS: Record<string, string> = { proposed: 'Proposed', accepted: 'Accepted', superseded: 'Superseded', rejected: 'Rejected' };
+const STATUSES: readonly DecisionStatus[] = ['proposed', 'accepted', 'superseded', 'rejected'];
+const STATUS_TONE: Record<DecisionStatus, string> = { accepted: 'ok', proposed: 'info', superseded: 'warn', rejected: 'danger' };
+const STATUS_LABELS: Record<DecisionStatus, string> = { proposed: 'Proposed', accepted: 'Accepted', superseded: 'Superseded', rejected: 'Rejected' };
 
 let session: BrowserPageSession | null = null;
 let configuration: PageConfiguration | null = null;
@@ -76,7 +68,7 @@ const detailSheet = mountSheet({
     if (row.alternatives) stack.append(el('div.adr-section', el('small', 'Alternatives considered'), el('p', row.alternatives)));
 
     const transitionRow = el('div.adr-status-row');
-    for (const next of ['proposed', 'accepted', 'superseded', 'rejected']) {
+    for (const next of STATUSES) {
       if (next === row.status) continue;
       transitionRow.append(el('button.ds-btn.secondary.sm', {
         type: 'button',
@@ -171,7 +163,7 @@ const list = mountCollection(shell.main, {
 
 async function render(): Promise<void> {
   if (!session) return;
-  const { value: result } = (await session.query('list', {})) as { value?: { decisions?: Decision[] } };
+  const { value: result } = await session.query<{ value?: DecisionListResult }>('list', {});
   decisions = result?.decisions ?? [];
   list.setItems(decisions);
 }

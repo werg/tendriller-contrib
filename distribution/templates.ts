@@ -85,7 +85,19 @@ export function validateTemplateManifest(value: unknown, name: string): Template
       throw Error(`${where} param "${key}" has invalid spec`);
     }
   }
-  return manifest as unknown as TemplateManifest;
+  return {
+    format: 'tendriller-template/v1',
+    name,
+    version: manifest.version,
+    title: manifest.title as string,
+    description: manifest.description as string,
+    ...(typeof manifest.icon === 'string' ? { icon: manifest.icon } : {}),
+    ...(manifest.tags !== undefined ? { tags: manifest.tags as string[] } : {}),
+    ...(manifest.choose !== undefined ? { choose: manifest.choose as string[] } : {}),
+    ...(manifest.page !== undefined ? { page: manifest.page } : {}),
+    ...(manifest.groups !== undefined ? { groups: manifest.groups } : {}),
+    ...(manifest.params !== undefined ? { params: manifest.params as Record<string, TemplateParamSpec> } : {}),
+  };
 }
 
 /**

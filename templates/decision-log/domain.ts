@@ -2,11 +2,35 @@ import { pinApplicationInterface } from '@tendriller/kit/helpers/pinned-interfac
 import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session/browser';
 import type { ApplicationInputSchema } from '@chronolog/peer-session/browser';
 
-const commandInputs: Record<string, ApplicationInputSchema> = {
+export type DecisionStatus = 'proposed' | 'accepted' | 'superseded' | 'rejected';
+
+export interface Decision {
+  id: string;
+  title: string;
+  status: DecisionStatus;
+  context?: string;
+  decision?: string;
+  alternatives?: string;
+  owner?: string;
+  updated_at?: number;
+}
+
+export interface DecisionListResult {
+  decisions: Decision[];
+}
+
+const commandInputs = {
   upsert: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 }, title: { type: 'string', maxLength: 200 }, status: { type: 'string', enum: ['proposed', 'accepted', 'superseded', 'rejected'] }, context: { type: 'string', maxLength: 8000 }, decision: { type: 'string', maxLength: 8000 }, alternatives: { type: 'string', maxLength: 8000 }, owner: { type: 'string', maxLength: 120 } }, required: ['id', 'title'], additionalProperties: false },
   set_status: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 }, status: { type: 'string', enum: ['proposed', 'accepted', 'superseded', 'rejected'] } }, required: ['id', 'status'], additionalProperties: false },
   delete: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 } }, required: ['id'], additionalProperties: false },
-};
+} as const satisfies Record<string, ApplicationInputSchema>;
+
+const listInput = {
+  anyOf: [
+    { type: 'null' },
+    { type: 'object', properties: { q: { type: 'string', maxLength: 200 }, status: { type: 'string', maxLength: 24 } }, additionalProperties: false },
+  ],
+} as const satisfies ApplicationInputSchema;
 
 const REDUCER = `
 import { rowsToObjects, withDb } from 'chronolog/sqlite-helpers';
@@ -139,9 +163,9 @@ export const definition = defineApplication({
     }),
   },
   queries: {
-    list: defineQuery({
+    list: defineQuery<typeof listInput, DecisionListResult>({
       description: 'Read the decision-log page.',
-      input: { anyOf: [{ type: 'null' }, { type: 'object', properties: { q: { type: 'string', maxLength: 200 }, status: { type: 'string', maxLength: 24 } }, additionalProperties: false }] },
+      input: listInput,
       topic: 'decisions', query: 'list',
     }),
   },

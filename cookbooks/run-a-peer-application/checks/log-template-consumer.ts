@@ -137,8 +137,9 @@ async function exercise(name: string, verify: (context: Exercise) => Promise<voi
       assert.equal(await topicStateRoot(session, topic), before);
       return result.rejectionCode;
     };
-    const query = (name: string, input: JsonValue = null): Promise<Answer> => {
-      const route = definition.queries[name];
+    const query = (queryName: string, input: JsonValue = null): Promise<Answer> => {
+      const route = definition.queries[queryName];
+      assert.ok(route, `${name} does not declare query ${queryName}`);
       return session.query(route.topic, { query: route.query, arguments: input }) as Promise<Answer>;
     };
     await verify({ session, identity, definition, accepted, rejected, query, host, genesis });
@@ -166,8 +167,10 @@ await exercise('inventory', async ({ session, definition, accepted, rejected, qu
   await rejected('inventory', 'setUnits', { id: 'source', units: -1, expectedUnits: 7 });
   assert.deepEqual((await query('inventory')).stock, inventory.stock);
   const before = session.revision.digest;
+  const setUnits = definition.commands.setUnits;
+  assert.ok(setUnits, 'inventory must declare setUnits');
   const simulation = await session.simulate({
-    updates: [update('inventory', definition.commands.setUnits.command, { id: 'source', units: 8, expectedUnits: 7 })],
+    updates: [update('inventory', setUnits.command, { id: 'source', units: 8, expectedUnits: 7 })],
   });
   assert.deepEqual(simulation.outcomes.map(outcome => outcome.outcome), ['accepted']);
   assert.equal(session.revision.digest, before);
@@ -181,7 +184,9 @@ await exercise('inventory', async ({ session, definition, accepted, rejected, qu
   const member = await LogApplicationSession.open({ host, genesis, identity: writer, store: new MemoryBytesStore(), syncIntervalMs: 0 });
   try {
     const submit = async (who: Session, command: string, input: JsonValue) => {
-      const operation = await who.submit({ updates: [update('inventory', definition.commands[command].command, input)] });
+      const route = definition.commands[command];
+      assert.ok(route, `inventory does not declare ${command}`);
+      const operation = await who.submit({ updates: [update('inventory', route.command, input)] });
       const result = await operation.materialized();
       await Promise.all([session.caughtUp(), member.caughtUp()]);
       return result;
@@ -232,7 +237,7 @@ await exercise('inventory', async ({ session, definition, accepted, rejected, qu
 await exercise('decision-log', async ({ accepted, rejected, query }) => {
   await accepted('upsert', { id: 'architecture', title: 'Pinned programs', context: 'One source of meaning' });
   await accepted('setStatus', { id: 'architecture', status: 'accepted' });
-  assert.equal((await query('list')).decisions[0].status, 'accepted');
+  assert.equal((await query('list')).decisions[0]?.status, 'accepted');
   await rejected('decisions', 'set_status', { id: 'architecture', status: 'invented-status' });
   await rejected('decisions', 'upsert', { id: 'corrupt', title: { injected: true } });
   assert.equal((await query('list')).decisions.length, 1);
@@ -276,10 +281,10 @@ await exercise('call', async ({ session, accepted, rejected, query }) => {
   });
   await accepted('callNoteAdd', { callId: 'review', kind: 'decision', text: 'Keep one owner' });
   const call = await query('callState', { callId: 'review' });
-  assert.equal(call.utterances[0].author, session.id);
-  assert.equal(call.notes[0].author, session.id);
-  assert.equal(call.utterances[0].text, 'Ready to review');
-  assert.equal(call.notes[0].kind, 'decision');
+  assert.equal(call.utterances[0]?.author, session.id);
+  assert.equal(call.notes[0]?.author, session.id);
+  assert.equal(call.utterances[0]?.text, 'Ready to review');
+  assert.equal(call.notes[0]?.kind, 'decision');
   await rejected('call', 'callTranscriptAppend', {
     callId: 'review', utteranceId: 'bad', seq: 2, text: 'Invalid interval', startedAtMs: 200, endedAtMs: 100,
   });

@@ -18,7 +18,9 @@ interface Device {
   identity: ReturnType<typeof createLogIdentity>;
 }
 
-const output = process.argv[2];
+const outputArg = process.argv[2];
+assert.ok(outputArg, 'Supply output directory as first argument');
+const output: string = outputArg;
 const bytes = (text: string): Uint8Array => new TextEncoder().encode(text);
 const hex = (data: Uint8Array): string => Buffer.from(data).toString('hex');
 
@@ -101,7 +103,11 @@ try {
   }
   for (const [domain, topic, module] of [
     ['shared', 'conversation', 'app/conversation'], ['shared', 'tasks', 'app/tasks'], ['personal', 'personal', 'app/conversation'],
-  ] as const) await a.bindTopic({ domain, topic, module: imports[module], imports });
+  ] as const) {
+    const moduleRef = imports[module];
+    assert.ok(moduleRef, `Missing CAS module for ${module}`);
+    await a.bindTopic({ domain, topic, module: moduleRef, imports });
+  }
   await a.admitMember({ principalHex: writer.publicKeyHex, role: 'writer', wrapKeyHex: hex(writer.wrapPublicKey) });
   await a.caughtUp();
   b = await open(bob, { checkpoints: { trust: 'none' } });
@@ -111,7 +117,7 @@ try {
   await accepted(submit(a, 'personal', 'postMessage', { text: 'Owner only' }, 'private-message'));
   await a.caughtUp();
   await b.caughtUp();
-  assert.equal((await conversation(a)).messages[0].text, 'Owner only');
+  assert.equal((await conversation(a)).messages[0]?.text, 'Owner only');
   assert.deepEqual((await conversation(b)).messages, []);
 
   const schema = await accepted(submit(a, 'tasks', 'initializeTaskBoard', null, 'schema'));
@@ -131,17 +137,22 @@ try {
   const winningApp = [a, b][winningIndex];
   const losingApp = [a, b][1 - winningIndex];
   const winningClaim = claims[winningIndex];
+  assert.ok(winner && winningApp && losingApp && winningClaim, 'Exactly one claim must win');
   assert.deepEqual(await query(a, 'tasks', 'board'), [{ id: 'shared', title: 'Review the evidence', claimant: winner.id, status: 'open' }]);
   const beforeRetry = await winningApp.exportHistory({ factIds: [winningClaim.id] });
   assert.equal(beforeRetry.facts.length, 1);
-  assert.equal(beforeRetry.facts[0].domain, 'shared');
-  assert.ok(beforeRetry.facts[0].entry instanceof Uint8Array && beforeRetry.facts[0].entry.length > MLDSA65_SIGNATURE_BYTES);
+  const [firstFact] = beforeRetry.facts;
+  assert.ok(firstFact);
+  assert.equal(firstFact.domain, 'shared');
+  assert.ok(firstFact.entry instanceof Uint8Array && firstFact.entry.length > MLDSA65_SIGNATURE_BYTES);
   const entries = beforeRetry.runs.flatMap(run => run.entries);
   assert.equal(entries.length, 1);
-  assert.equal(entries[0].id.length, 64);
-  assert.notEqual(entries[0].id, winningClaim.id);
-  assert.equal(entries[0].at, 0);
-  assert.ok(entries[0].entry instanceof Uint8Array && entries[0].entry.length > MLDSA65_SIGNATURE_BYTES);
+  const [firstEntry] = entries;
+  assert.ok(firstEntry);
+  assert.equal(firstEntry.id.length, 64);
+  assert.notEqual(firstEntry.id, winningClaim.id);
+  assert.equal(firstEntry.at, 0);
+  assert.ok(firstEntry.entry instanceof Uint8Array && firstEntry.entry.length > MLDSA65_SIGNATURE_BYTES);
   assert.equal((await winningApp.operations.retry(winningClaim.operationId))?.id, winningClaim.id);
   const afterRetry = await winningApp.exportHistory({ factIds: [winningClaim.id] });
   assert.deepEqual(afterRetry.facts, beforeRetry.facts);
@@ -163,20 +174,23 @@ try {
   const shownA = await a.show('shared', [{ path: ['topic', 'tasks'], taker: null }]);
   assert.ok(shownA && shownA.rows.length === 1);
   const [part] = shownA.rows;
+  assert.ok(part);
   const packShown = (row: typeof part) => encodeKernelCbor([['shown/0', row.of, row.root, row.word, row.rows.map(r => [r.path, r.taker]), row.proof], shownA.keys]);
   const verified = checkShown(packShown(part), null);
   assert.equal(verified.given.rows.length, 1);
-  assert.notEqual(verified.given.rows[0].found, false);
+  assert.notEqual(verified.given.rows[0]?.found, false);
   await a.publishCheckpoint('shared');
   await b.caughtUp();
   const shownB = await b.show('shared', [{ path: ['topic', 'tasks'], taker: null }]);
   assert.ok(shownB && shownB.rows.length === 1);
-  assert.deepEqual(shownB.rows[0].root, part.root);
+  assert.deepEqual(shownB.rows[0]?.root, part.root);
   const badProof = part.proof.slice();
-  badProof[badProof.length - 1] ^= 1;
+  assert.ok(badProof.length > 0);
+  badProof[badProof.length - 1] = (badProof[badProof.length - 1] ?? 0) ^ 1;
   assert.throws(() => checkShown(packShown({ ...part, proof: badProof }), null), /shown:proof/u);
   const badRoot = part.root.slice();
-  badRoot[0] ^= 1;
+  assert.ok(badRoot.length > 0);
+  badRoot[0] = (badRoot[0] ?? 0) ^ 1;
   assert.throws(() => checkShown(packShown({ ...part, root: badRoot }), null), /shown:word/u);
   const heldEntries = a.session.heldEntries('shared');
   assert.ok(heldEntries?.length && decodeKernelCbor(encodeKernelCbor(heldEntries.length)) === heldEntries.length);
@@ -185,7 +199,7 @@ try {
   await a.caughtUp();
   await b.caughtUp();
   assert.equal(b.holdsGroup(personalGroup), true);
-  assert.equal((await conversation(b)).messages[0].text, 'Owner only');
+  assert.equal((await conversation(b)).messages[0]?.text, 'Owner only');
   await a.revokeGrant({ subject: writer.publicKeyHex, role: 'reader', target: `keys:${personalGroup}` });
   await a.caughtUp();
   const newPrivate = await accepted(submit(a, 'personal', 'postMessage', { text: 'After removal' }, 'after-removal'));

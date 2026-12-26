@@ -4,11 +4,20 @@ import { attachPage } from '@tendriller/tools/workspace';
 import { workspace, slugOf } from '@tendriller/kit/local';
 import type { Inventory } from './domain.ts';
 
+function readInventorySnapshot(raw: unknown): { revision: unknown; value: Inventory } {
+  if (!raw || typeof raw !== 'object' || !('value' in raw)) {
+    throw new Error('Unexpected inventory query response');
+  }
+  const record = raw as { revision?: unknown; value?: Inventory };
+  if (!record.value) throw new Error('Inventory snapshot missing value');
+  return { revision: record.revision, value: record.value };
+}
+
 let attached: Awaited<ReturnType<typeof attachPage>> | undefined;
 let primary: unknown;
 try {
   attached = await attachPage(await workspace(), slugOf(import.meta.url), { signal: AbortSignal.timeout(30000) });
-  const snapshot = (await attached.session.query('inventory', null)) as { revision: unknown; value: Inventory };
+  const snapshot = readInventorySnapshot(await attached.session.query('inventory', null));
   console.log(JSON.stringify({
     applicationId: attached.session.applicationId,
     revision: snapshot.revision,

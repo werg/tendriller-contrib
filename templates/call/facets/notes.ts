@@ -5,8 +5,8 @@
 import { anonymousLabel, memberLabels } from '@tendriller/kit/helpers/member-names';
 import type { NamedMember } from '@tendriller/kit/helpers/member-names';
 import type { SlotContext } from '@tendriller/core/contract';
-import type { CallNote } from '@tendriller/kit/ui/call-room';
-import type { CallUtterance } from '@tendriller/kit/media/call-room';
+import type { CallState } from '../domain.ts';
+import type { CallApp } from '../types.ts';
 
 const CSS = `
   :host{display:block;color:var(--ds-ink,#162022);font:inherit}
@@ -43,14 +43,7 @@ function h<K extends keyof HTMLElementTagNameMap>(
 const LANES = [['decision', 'Decisions', '✅'], ['action', 'Action items', '🎯'], ['note', 'Notes', '📝']] as const;
 const when = (ms: number): string => new Date(ms).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 
-import type { CallApp } from '../types.ts';
-
-export type { CallApp };
-
-export interface CallState {
-  notes?: CallNote[];
-  utterances?: CallUtterance[];
-}
+export type { CallApp, CallState };
 
 export function mount(root: HTMLElement | ShadowRoot, ctx: SlotContext<CallApp>): () => void {
   const meta = h('span', { className: 'meta' }, 'Opening…');
@@ -63,13 +56,13 @@ export function mount(root: HTMLElement | ShadowRoot, ctx: SlotContext<CallApp>)
     if (ctx.signal.aborted || typeof session?.query !== 'function') return;
     try {
       const [reply, members] = await Promise.all([
-        session.query('callState', { callId }),
+        session.query<{ value?: CallState } | undefined>('callState', { callId }),
         typeof session.members === 'function' ? Promise.resolve(session.members()).catch(() => []) : [],
       ]);
       if (ctx.signal.aborted) return;
       const labels = memberLabels(members as NamedMember[]);
       const nameOf = (key: string | null | undefined): string => labels.get(String(key ?? '').toLowerCase()) ?? anonymousLabel(key);
-      const state = (reply as { value?: CallState } | undefined)?.value;
+      const state = reply?.value;
       const notes = state?.notes ?? [], lines = state?.utterances ?? [];
       meta.textContent = notes.length || lines.length ? `${notes.length} noted · ${lines.length} saved lines` : 'Nothing yet';
       if (!notes.length && !lines.length) {

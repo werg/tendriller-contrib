@@ -26,7 +26,11 @@
         "Chronolog application session",
         "Tendriller page log"
       ],
-      "evidence": "explained",
+      "related": [
+        "choose-page-governance",
+        "encrypt-rows-and-scale-group-keys",
+        "run-a-peer-application"
+      ],
       "sources": [
         "tendriller:tools/cli/lib/page-derivation.ts",
         "tendriller:session/log-page.ts",
@@ -57,11 +61,7 @@
         "chronolog:packages/peer-session/src/log-anchors.ts",
         "chronolog:packages/peer-session/src/log-session-sync.ts"
       ],
-      "related": [
-        "choose-page-governance",
-        "encrypt-rows-and-scale-group-keys",
-        "run-a-peer-application"
-      ],
+      "evidence": "explained",
       "path": "cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -86,7 +86,6 @@
         "Author-owned RLS vs shared collaborative memory grants"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "choose-data-model",
         "run-a-peer-application"
@@ -94,6 +93,7 @@
       "sources": [
         "tendriller:docs/STATE_MODELS.md"
       ],
+      "evidence": "explained",
       "path": "cookbooks/build-local-hybrid-memory/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -108,7 +108,6 @@
         "Use the Desktop template or provision a page-owned sandbox",
         "Use the shell for tools, named SQL routes for shared records"
       ],
-      "evidence": "exercised",
       "related": [
         "fork-workspaces-and-processes",
         "choose-page-governance",
@@ -143,6 +142,7 @@
         "chronolog:packages/materializer/src/wasi-chronolog-fs.ts",
         "tendriller:docs/APPLICATION_SIGNALS.md"
       ],
+      "evidence": "exercised",
       "path": "cookbooks/build-with-wasm-os/COOKBOOK.md",
       "runnable": true,
       "snippets": [],
@@ -167,7 +167,6 @@
         "application content",
         "durable commands"
       ],
-      "evidence": "exercised",
       "related": [
         "discover-capabilities"
       ],
@@ -175,6 +174,7 @@
         "tendriller-contrib:cookbooks/capture-reviewed-evidence/snippets/observation.ts",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md"
       ],
+      "evidence": "exercised",
       "path": "cookbooks/capture-reviewed-evidence/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -202,7 +202,6 @@
         "One log with reducer topics versus separate logs for independent owners"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "export-and-restore-work",
         "run-a-peer-application",
@@ -217,6 +216,7 @@
         "chronolog:docs/SHOWN.md",
         "chronolog:docs/CROSS_DOMAIN.md"
       ],
+      "evidence": "explained",
       "path": "cookbooks/choose-data-model/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -245,7 +245,6 @@
         "Ordinary mode or paranoid mode"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "boot-and-reconnect-private-pages",
         "encrypt-rows-and-scale-group-keys",
@@ -288,6 +287,7 @@
         "tendriller:session/page-compute.ts",
         "chronolog:docs/AUTHORITY_MODEL.md"
       ],
+      "evidence": "explained",
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -311,11 +311,11 @@
       "capabilities": [
         "optional voice adapter"
       ],
-      "evidence": "exercised",
       "related": [
         "capture-reviewed-evidence",
         "discover-capabilities"
       ],
+      "evidence": "exercised",
       "path": "cookbooks/choose-voice-interaction/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -339,11 +339,11 @@
         "Read-only access versus explicit physical commands"
       ],
       "capabilities": [],
-      "evidence": "exercised",
       "related": [
         "ingest-bounded-telemetry",
         "discover-capabilities"
       ],
+      "evidence": "exercised",
       "path": "cookbooks/connect-instrument/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -397,13 +397,13 @@
         "run-a-peer-application",
         "share-live-signals"
       ],
-      "evidence": "explained",
       "sources": [
         "tendriller:docs/MULTIPARTICIPANT.md",
         "tendriller:docs/STATE_MODELS.md",
         "chronolog:packages/materializer/src/std/programs/reducer.mjs",
         "chronolog:packages/materializer/src/std/programs/schema.mjs"
       ],
+      "evidence": "explained",
       "path": "cookbooks/coordinate-participants/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -430,7 +430,6 @@
         "Optional two-way GitHub mirror"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "produce-pages-from-templates",
         "fork-workspaces-and-processes",
@@ -452,6 +451,7 @@
         "tendriller:tools/cli/lib/sandbox-build.ts",
         "tendriller:session/log-public-reader.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -473,7 +473,6 @@
         "Fallbacks that complete the same task"
       ],
       "capabilities": [],
-      "evidence": "exercised",
       "related": [
         "capture-reviewed-evidence",
         "choose-voice-interaction",
@@ -482,6 +481,7 @@
       "sources": [
         "tendriller:docs/BROWSER_API.md"
       ],
+      "evidence": "exercised",
       "path": "cookbooks/discover-capabilities/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -509,7 +509,6 @@
         "Plain text or bounded inline formatting"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "choose-data-model",
         "choose-page-governance",
@@ -522,6 +521,7 @@
         "tendriller:docs/tutorial/templates/desktop/index.html",
         "tendriller:scripts/copy-editor-app/page.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/edit-page-copy-inline/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -544,7 +544,6 @@
         "Mandatory ML-KEM-768 lockboxes, the only suite"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "choose-page-governance",
         "safeguard-invariants-and-preview-edits"
@@ -557,6 +556,7 @@
         "chronolog:docs/SHOWN.md",
         "chronolog:packages/peer-session/src/wrap-keys.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -585,7 +585,6 @@
         "Pre-flight session.simulate() and the reducer dry run before signing"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "choose-data-model",
         "run-a-peer-application",
@@ -601,6 +600,7 @@
         "chronolog:docs/WASI_PROCESSES.md",
         "chronolog:packages/peer-session/src/definition.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -615,7 +615,6 @@
         "Portable named-query snapshot or same-log repair",
         "Manual data import or true restore with a full replica"
       ],
-      "evidence": "explained",
       "related": [
         "fork-workspaces-and-processes",
         "boot-and-reconnect-private-pages"
@@ -628,6 +627,7 @@
         "chronolog:packages/peer-session/src/log-session-recovery.ts",
         "tendriller:server/src/notary-log.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/export-and-restore-work/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -667,7 +667,6 @@
         "Clean app/source remix or live-data copy with optional family follow/merge",
         "Process checkpoint fork or ephemeral scratchpad"
       ],
-      "evidence": "explained",
       "related": [
         "choose-page-governance",
         "export-and-restore-work",
@@ -691,6 +690,7 @@
         "chronolog:packages/peer-session/src/log-application-derive.test.ts",
         "tendriller:docs/APPLICATION_SIGNALS.md"
       ],
+      "evidence": "explained",
       "path": "cookbooks/fork-workspaces-and-processes/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -712,10 +712,10 @@
         "Bounded spool, backpressure, and explicit loss"
       ],
       "capabilities": [],
-      "evidence": "exercised",
       "related": [
         "present-live-measurements"
       ],
+      "evidence": "exercised",
       "path": "cookbooks/ingest-bounded-telemetry/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -739,11 +739,11 @@
         "Raw diagnostics, corrections, and summary uncertainty"
       ],
       "capabilities": [],
-      "evidence": "exercised",
       "related": [
         "present-live-measurements",
         "discover-capabilities"
       ],
+      "evidence": "exercised",
       "path": "cookbooks/interpret-motion/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -772,7 +772,6 @@
         "Offline Escrow CRDT allowances via chronolog/accounts instead of a final check per spend"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "choose-page-governance",
         "safeguard-invariants-and-preview-edits",
@@ -788,6 +787,7 @@
         "chronolog:docs/FINALITY.md",
         "chronolog:packages/peer-session/src/log-anchors.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/make-results-final/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -811,11 +811,11 @@
       "capabilities": [
         "streams"
       ],
-      "evidence": "exercised",
       "related": [
         "choose-data-model",
         "ingest-bounded-telemetry"
       ],
+      "evidence": "exercised",
       "path": "cookbooks/present-live-measurements/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -844,7 +844,6 @@
         "session-pages",
         "page-lifecycle"
       ],
-      "evidence": "explained",
       "sources": [
         "tendriller:tools/cli/lib/page-derivation.ts",
         "tendriller:docs/tutorial/templates/home/dashboard.ts",
@@ -867,6 +866,7 @@
         "tendriller:tools/cli/lib/sandbox-build.ts",
         "tendriller:docs/MEMBERSHIP.md"
       ],
+      "evidence": "explained",
       "path": "cookbooks/produce-pages-from-templates/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -888,11 +888,11 @@
         "Exact authored assets and a verified receiver"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "connect-resuming-agent",
         "test-adaptive-page"
       ],
+      "evidence": "explained",
       "path": "cookbooks/publish-smallest-page/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -917,11 +917,11 @@
       "capabilities": [
         "signals"
       ],
-      "evidence": "exercised",
       "related": [
         "share-live-signals",
         "ingest-bounded-telemetry"
       ],
+      "evidence": "exercised",
       "path": "cookbooks/report-page-diagnostics/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -948,7 +948,6 @@
         "Local durability and the log service's copy"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "choose-data-model",
         "make-results-final",
@@ -971,6 +970,7 @@
         "tendriller:server/src/self-host.ts",
         "chronolog:packages/peer-session/src/log-application.test.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -988,7 +988,6 @@
         "Hosted MCP with opt-in or a blind native participant",
         "Wait task, on-demand catch-up or a supported resuming worker"
       ],
-      "evidence": "explained",
       "related": [
         "connect-resuming-agent",
         "build-with-wasm-os",
@@ -1003,6 +1002,7 @@
         "tendriller:server/src/mcp-events.ts",
         "tendriller:docs/tutorial/shared/helpers/agent-connect.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/run-mcp-agent-workflows/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -1025,7 +1025,6 @@
         "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@6) proofs"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "evolve-live-schema-and-reducers",
         "choose-page-governance",
@@ -1038,6 +1037,7 @@
         "chronolog:docs/AUTHORITY_MODEL.md",
         "chronolog:packages/peer-session/src/datalog-authority.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/safeguard-invariants-and-preview-edits/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -1064,7 +1064,6 @@
       "capabilities": [
         "@chronolog/browser companion"
       ],
-      "evidence": "explained",
       "related": [
         "share-live-signals",
         "coordinate-participants",
@@ -1074,6 +1073,7 @@
         "tendriller-contrib:templates/call/facets/browser.ts",
         "tendriller-contrib:templates/call/domain.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/share-a-browser-together/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -1096,7 +1096,6 @@
         "Standalone authorization or database membership"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "choose-data-model",
         "present-live-measurements",
@@ -1110,6 +1109,7 @@
         "tendriller:docs/PEER_CONNECTIONS.md",
         "chronolog:packages/peer-session/src/log-signals.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/share-live-signals/COOKBOOK.md",
       "runnable": true,
       "snippets": [
@@ -1136,7 +1136,6 @@
         "Pin on this device or fetch on open"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "capture-reviewed-evidence",
         "choose-data-model"
@@ -1150,6 +1149,7 @@
         "chronolog:packages/peer-session/src/content.ts",
         "tendriller:server/src/log-r2-store.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/store-lazy-peer-media/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -1179,7 +1179,6 @@
         "Chronolog application session",
         "Cross-log delegation views"
       ],
-      "evidence": "explained",
       "related": [
         "upstream-templates-and-cross-log-updates",
         "coordinate-participants",
@@ -1209,6 +1208,7 @@
         "tendriller:docs/WASM_OS_INTEGRATION.md",
         "chronolog:packages/peer-session/src/log-anchors.ts"
       ],
+      "evidence": "explained",
       "path": "cookbooks/teams-and-cross-log-delegation/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -1230,10 +1230,10 @@
         "Behavioral freedom without pixel or component identity"
       ],
       "capabilities": [],
-      "evidence": "explained",
       "related": [
         "capture-reviewed-evidence"
       ],
+      "evidence": "explained",
       "path": "cookbooks/test-adaptive-page/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
@@ -1262,7 +1262,6 @@
         "Chronolog application session",
         "Self-hosted source topic"
       ],
-      "evidence": "explained",
       "related": [
         "boot-and-reconnect-private-pages",
         "run-a-peer-application"
@@ -1289,6 +1288,7 @@
         "tendriller:session/log-public-reader.ts",
         "chronolog:docs/SHOWN.md"
       ],
+      "evidence": "explained",
       "path": "cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md",
       "runnable": false,
       "snippets": [],

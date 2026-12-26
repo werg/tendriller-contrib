@@ -1,15 +1,16 @@
 import { defineApplication, defineCommand, defineQuery, MLDSA65_PUBLIC_KEY_BYTES } from '@chronolog/peer-session/browser';
+import type { ApplicationInputSchema } from '@chronolog/peer-session/browser';
 import type { LogReadView } from '@chronolog/peer-session';
 import { pinApplicationInterface } from '@tendriller/kit/helpers/pinned-interface';
 import { DEFAULT_EMBED_DIMS, HYBRID_MEMORY_REDUCER_SOURCE } from '@tendriller/kit/helpers/hybrid-memory';
 
-const idSchema = { type: 'string', minLength: 1, maxLength: 128 };
+const idSchema = { type: 'string', minLength: 1, maxLength: 128 } as const;
 const signerKeySchema = {
   anyOf: [
     { type: 'string', minLength: 64, maxLength: 64 },
     { type: 'string', minLength: MLDSA65_PUBLIC_KEY_BYTES * 2, maxLength: MLDSA65_PUBLIC_KEY_BYTES * 2 },
   ],
-};
+} as const;
 const dims = DEFAULT_EMBED_DIMS;
 const commands = {
   initialize: {
@@ -57,7 +58,7 @@ const commands = {
     description: 'Grant another peer update/delete rights over memories via memory_grants RLS table.',
     input: { type: 'object', properties: { publicKey: signerKeySchema }, required: ['publicKey'], additionalProperties: false },
   },
-};
+} as const satisfies Record<string, { readonly description: string; readonly input: ApplicationInputSchema }>;
 const queries = {
   overview: {
     description: 'List memories and tag counts from one coherent local snapshot.',
@@ -90,7 +91,7 @@ const queries = {
       additionalProperties: false,
     },
   },
-};
+} as const satisfies Record<string, { readonly description: string; readonly input: ApplicationInputSchema }>;
 
 const program = pinApplicationInterface(`import memory from '@app/memory-core';
 const applicationProgram = {
@@ -128,7 +129,7 @@ export const groups = Object.freeze({
 
 // The owner is a visible part of each route. No argument can redirect a signed command.
 export function knowledgeCommandName(name: string, topic: string): string {
-  return topic === 'personal' ? 'personal' + name[0].toUpperCase() + name.slice(1) : name;
+  return topic === 'personal' ? 'personal' + (name[0] ?? '').toUpperCase() + name.slice(1) : name;
 }
 
 export interface Memory {
@@ -152,18 +153,31 @@ export interface Knowledge {
   total: number;
 }
 
-function routes<Defined>(
-  contracts: Record<string, { readonly description: string; readonly input: Parameters<typeof defineCommand>[0]['input'] }>,
-  define: (options: { readonly description: string; readonly input: Parameters<typeof defineCommand>[0]['input']; readonly topic: string; readonly command: string; readonly query: string }) => Defined,
-  method: 'command' | 'query',
-): Record<string, Defined> {
-  return Object.fromEntries(
-    ['memory', 'personal'].flatMap(topic => Object.entries(contracts).map(([name, contract]) => [
-      knowledgeCommandName(name, topic),
-      define({ ...contract, description: (topic === 'personal' ? 'Personal: ' : 'Shared: ') + contract.description, topic, command: name, query: name }),
-    ])),
-  );
+export interface KnowledgeSchemaResult {
+  readonly tables?: readonly { readonly name: string; readonly type?: string }[];
+  readonly dbRoot?: string | null;
 }
+
+export interface KnowledgeSqlResult {
+  readonly columns?: readonly string[];
+  readonly rows?: readonly Record<string, unknown>[];
+}
+
+const commandFor = <K extends keyof typeof commands>(topic: 'memory' | 'personal', name: K) =>
+  defineCommand({
+    description: (topic === 'personal' ? 'Personal: ' : 'Shared: ') + commands[name].description,
+    input: commands[name].input,
+    topic,
+    command: name,
+  });
+
+const queryFor = <K extends keyof typeof queries, Result>(topic: 'memory' | 'personal', name: K) =>
+  defineQuery<(typeof queries)[K]['input'], Result>({
+    description: (topic === 'personal' ? 'Personal: ' : 'Shared: ') + queries[name].description,
+    input: queries[name].input,
+    topic,
+    query: name,
+  });
 
 export const deriveKnowledge = (
   view: LogReadView,
@@ -171,11 +185,31 @@ export const deriveKnowledge = (
 ): Promise<Knowledge> => {
   const { topic = 'memory', ...args } = params;
   if (topic !== 'memory' && topic !== 'personal') throw new Error('Unknown knowledge topic');
-  return view.query(topic, { query: 'search', arguments: args }) as Promise<Knowledge>;
+  return view.query<Knowledge>(topic, { query: 'search', arguments: args });
 };
 
 export const definition = defineApplication({
   id: 'shared-knowledge', version: '2',
-  commands: routes(commands as Record<string, { readonly description: string; readonly input: Parameters<typeof defineCommand>[0]['input'] }>, defineCommand, 'command'),
-  queries: routes(queries as Record<string, { readonly description: string; readonly input: Parameters<typeof defineCommand>[0]['input'] }>, defineQuery, 'query'),
+  commands: {
+    initialize: commandFor('memory', 'initialize'),
+    upsertMemory: commandFor('memory', 'upsertMemory'),
+    upsertEmbedding: commandFor('memory', 'upsertEmbedding'),
+    deleteMemory: commandFor('memory', 'deleteMemory'),
+    grantMemoryWrites: commandFor('memory', 'grantMemoryWrites'),
+    personalInitialize: commandFor('personal', 'initialize'),
+    personalUpsertMemory: commandFor('personal', 'upsertMemory'),
+    personalUpsertEmbedding: commandFor('personal', 'upsertEmbedding'),
+    personalDeleteMemory: commandFor('personal', 'deleteMemory'),
+    personalGrantMemoryWrites: commandFor('personal', 'grantMemoryWrites'),
+  },
+  queries: {
+    overview: queryFor<'overview', Knowledge>('memory', 'overview'),
+    search: queryFor<'search', Knowledge>('memory', 'search'),
+    schema: queryFor<'schema', KnowledgeSchemaResult>('memory', 'schema'),
+    sql: queryFor<'sql', KnowledgeSqlResult>('memory', 'sql'),
+    personalOverview: queryFor<'overview', Knowledge>('personal', 'overview'),
+    personalSearch: queryFor<'search', Knowledge>('personal', 'search'),
+    personalSchema: queryFor<'schema', KnowledgeSchemaResult>('personal', 'schema'),
+    personalSql: queryFor<'sql', KnowledgeSqlResult>('personal', 'sql'),
+  },
 });

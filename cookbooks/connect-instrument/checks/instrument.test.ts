@@ -42,7 +42,7 @@ test('serial Stop during open awaits it and then closes exactly once', async () 
   const start = controller.start(gesture);
   await tick();
   runtime.sensors.stopAll();
-  assert.equal([...runtime.resources][0].state, 'stopping');
+  assert.equal([...runtime.resources][0]?.state, 'stopping');
   opened.resolve();
   await assert.rejects(start, { name: 'AbortError' });
   await tick();

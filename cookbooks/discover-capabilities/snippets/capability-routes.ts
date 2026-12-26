@@ -55,9 +55,9 @@ export async function configureInputRoutes(
   }
   for (const [key, button] of Object.entries(buttons)) {
     const capability = summary[key];
-    button.hidden = !capability.available;
-    button.disabled = capability.permission === 'denied';
-    button.title = capability.permission === 'denied'
+    button.hidden = !capability?.available;
+    button.disabled = capability?.permission === 'denied';
+    button.title = capability?.permission === 'denied'
       ? 'Access is denied here. Use a file or text, or change browser permissions deliberately.'
       : 'Available to try after you choose it. Hardware and capture quality are still unknown.';
   }

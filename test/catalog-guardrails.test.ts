@@ -103,7 +103,7 @@ test('validateSourcesFormat and scanBannedTerms catch malformed sources and lega
 test('inventory checkIntentSession accepts 64-hex principal ID and full ML-DSA-65 publicKey', () => {
   const principal = 'a'.repeat(64);
   const fullKey = 'b'.repeat(3904);
-  const session = { applicationId: 'app-1', id: principal, identity: { id: principal, publicKey: fullKey } } as unknown as Parameters<typeof checkIntentSession>[0];
+  const session = { applicationId: 'app-1', id: principal, identity: { id: principal, principalId: principal, publicKey: fullKey } };
   const pendingPrincipal = { operationId: 'op-1', command: 'transfer', input: {}, reference: { applicationId: 'app-1', author: principal } };
   const pendingFullKey = { operationId: 'op-2', command: 'transfer', input: {}, reference: { applicationId: 'app-1', author: fullKey } };
   const pendingOther = { operationId: 'op-3', command: 'transfer', input: {}, reference: { applicationId: 'app-1', author: 'c'.repeat(64) } };

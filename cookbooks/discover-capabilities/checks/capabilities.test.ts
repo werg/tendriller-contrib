@@ -43,7 +43,7 @@ test('general task summaries share only bounded permission/availability after ex
   const runtime = runtimeFixture({ device: 'private', capabilities: { serial: { available: true, permission: 'prompt', active: true } } });
   const summary = await inspectInputs(runtime, ['serial']);
   const sends: { topic: string; payload: unknown; options: { stream: { streamId: string } } }[] = [];
-  assert.equal(summary.capabilities.serial.active, true);
+  assert.equal(summary.capabilities.serial?.active, true);
   assert.deepEqual(summary.fallbacks, ['file', 'text']);
   const session = standIn<{ signals: Pick<Signals, 'send'> }>({
     signals: {
@@ -54,6 +54,6 @@ test('general task summaries share only bounded permission/availability after ex
   });
   await assert.rejects(shareInputChoices(session, summary, { isTrusted: false }, { streamId: 'task' }), /Share capabilities/);
   await shareInputChoices(session, summary, { isTrusted: true }, { streamId: 'task' });
-  assert.deepEqual(sends[0].payload, { capabilities: { serial: { available: true, permission: 'prompt' } } });
-  assert.equal(sends[0].options.stream.streamId, 'task');
+  assert.deepEqual(sends[0]?.payload, { capabilities: { serial: { available: true, permission: 'prompt' } } });
+  assert.equal(sends[0]?.options.stream.streamId, 'task');
 });

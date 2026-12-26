@@ -2,11 +2,32 @@ import { pinApplicationInterface } from '@tendriller/kit/helpers/pinned-interfac
 import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session/browser';
 import type { ApplicationInputSchema } from '@chronolog/peer-session/browser';
 
-const commandInputs: Record<string, ApplicationInputSchema> = {
+export interface Habit {
+  id: string;
+  name: string;
+  created_at?: number;
+}
+
+export interface Checkin {
+  habit_id: string;
+  day: string;
+  done?: number;
+}
+
+export interface HabitBoardResult {
+  habits: Habit[];
+  checkins: Checkin[];
+}
+
+const commandInputs = {
   add_habit: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 }, name: { type: 'string', maxLength: 120 } }, required: ['id', 'name'], additionalProperties: false },
   toggle: { type: 'object', properties: { habitId: { type: 'string', minLength: 1, maxLength: 64 }, day: { type: 'string', maxLength: 10 }, done: { type: 'boolean' } }, required: ['habitId', 'day'], additionalProperties: false },
   archive: { type: 'object', properties: { id: { type: 'string', minLength: 1, maxLength: 64 } }, required: ['id'], additionalProperties: false },
-};
+} as const satisfies Record<string, ApplicationInputSchema>;
+
+const boardInput = {
+  anyOf: [{ type: 'null' }, { type: 'object', properties: {}, additionalProperties: false }],
+} as const satisfies ApplicationInputSchema;
 
 const REDUCER = `
 import { rowsToObjects, withDb } from 'chronolog/sqlite-helpers';
@@ -112,9 +133,9 @@ export const definition = defineApplication({
     }),
   },
   queries: {
-    board: defineQuery({
+    board: defineQuery<typeof boardInput, HabitBoardResult>({
       description: 'Read the habit-tracker page.',
-      input: { anyOf: [{ type: 'null' }, { type: 'object', properties: {  }, additionalProperties: false }] },
+      input: boardInput,
       topic: 'habits', query: 'board',
     }),
   },

@@ -343,8 +343,9 @@ const system = mountSheet({
   onClose(id) { if (id === 'devices') autoOpenedDevices = false; },
   path: '/system', title: id => SYSTEM[id]?.[0] ?? 'Not found',
   render(id, body, sheet) {
-    if (!SYSTEM[id]) { body.append(emptyState({ icon: 'search', title: 'Nothing here', body: 'This link points to a part of the app that doesn’t exist.' })); return; }
-    sheet.setSubtitle(SYSTEM[id][1]);
+    const entry = SYSTEM[id];
+    if (!entry) { body.append(emptyState({ icon: 'search', title: 'Nothing here', body: 'This link points to a part of the app that doesn’t exist.' })); return; }
+    sheet.setSubtitle(entry[1]);
     if (id === 'search') {
       body.append(
         el('div.sheet-section', el('h3', 'Exact words'), el('p', { style: 'margin:0' }, 'A full-text index finds memories that contain what you typed, ranked so the best fits come first.')),

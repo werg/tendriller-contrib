@@ -10,19 +10,10 @@ import {
   badge, chip, confirmInPlace, toast, el, icon,
 } from '@tendriller/kit/ui/design';
 import './domain.ts';
+import type { Checkin, Habit, HabitBoardResult } from './domain.ts';
 
 adoptDesign(document);
 document.getElementById('boot')?.remove();
-
-interface Habit {
-  id: string;
-  name: string;
-}
-
-interface Checkin {
-  habit_id: string;
-  day: string;
-}
 
 const STARTERS = ['Walk 30 minutes', 'Read 20 pages', 'Drink 2L water', 'Stretch 10 minutes'];
 let session: BrowserPageSession | null = null;
@@ -137,9 +128,9 @@ function lastSevenDays(): { iso: string; label: string; dayNum: number }[] {
 
 async function render(): Promise<void> {
   if (!session) return;
-  const { value: res } = (await session.query('board')) as { value: { habits?: Habit[]; checkins?: Checkin[] } };
-  habits = res.habits ?? [];
-  checkins = res.checkins ?? [];
+  const { value: res } = await session.query<{ value?: HabitBoardResult }>('board');
+  habits = res?.habits ?? [];
+  checkins = res?.checkins ?? [];
   const doneSet = new Set(checkins.map(c => `${c.habit_id}:${c.day}`));
   boardCard.replaceChildren();
   if (!habits.length) {

@@ -28,7 +28,7 @@ test('diagnostic forwarder redacts secrets, buffers offline errors, flushes on c
   peers = 1;
   assert.equal(diag.flush(2_000), 1);
   assert.equal(sent.length, 1);
-  assert.equal(sent[0].topic, 'dev/telemetry');
+  assert.equal(sent[0]?.topic, 'dev/telemetry');
 
   // Second error sends; third within same minute is rate-limited.
   diag.record({ id: 'e2', message: 'Second error' }, 2_500);

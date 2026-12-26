@@ -11,7 +11,7 @@ const streamOf = (track: unknown): MediaStream => standIn<MediaStream>({ getTrac
 
 function screenDocument(track: { readyState: string }) {
   const document = pageFixture();
-  document.createElement = ((tag: string) =>
+  document.createElement = standIn<Document['createElement']>((tag: string) =>
     tag === 'video'
       ? { muted: false, videoWidth: 1920, videoHeight: 1080, play: async () => {}, pause() {} }
       : {
@@ -20,7 +20,7 @@ function screenDocument(track: { readyState: string }) {
             assert.equal(track.readyState, 'ended');
             callback(new Blob(['frame'], { type: 'image/jpeg' }));
           },
-        }) as unknown as Document['createElement'];
+        });
   return document;
 }
 
@@ -265,7 +265,7 @@ test('retention is an explicit declared callback with stable operation identity;
   session.signals.send = async () => { throw Error('lost route'); };
   await assert.rejects(review.send(gesture, { text: 'typed alternative', keep: true }), /lost route/);
   assert.equal(retained.length, 1);
-  assert.equal(retained[0].operationId, review.snapshot().operationId);
+  assert.equal(retained[0]?.operationId, review.snapshot().operationId);
   assert.equal(review.snapshot().phase, 'uncertain');
   assert.equal(review.snapshot().retained, true);
   await assert.rejects(review.send(gesture, { text: 'duplicate', keep: true }), /dispatched/);

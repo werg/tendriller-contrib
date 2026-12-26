@@ -61,7 +61,8 @@ function copiedSnapshotMatches(root: string, commit: string | null, copiedRoot: 
     .split('\0').filter(Boolean).map(row => {
       const tab = row.indexOf('\t'), [mode, type, oid] = row.slice(0, tab).split(' ');
       assert.equal(type, 'blob', 'Snapshot content must be regular Git files');
-      assert(['100644', '100755'].includes(mode), 'Snapshot content must not contain symlinks');
+      assert(mode !== undefined && ['100644', '100755'].includes(mode), 'Snapshot content must not contain symlinks');
+      assert(oid !== undefined, 'Snapshot content must have a Git object ID');
       return [row.slice(tab + 1), oid];
     }));
   const files: string[] = [];

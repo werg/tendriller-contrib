@@ -41,7 +41,10 @@ export function ema(
 // Exact shared-x inspection. A duplicate coordinate uses the last admitted value.
 // No interpolation or independent nearest-neighbour substitution is implied.
 export function exactAtX(points: Point[], x: number): number | null {
-  for (let i = points.length - 1; i >= 0; i--) if (points[i].x === x) return points[i].y;
+  for (let i = points.length - 1; i >= 0; i--) {
+    const point = points[i];
+    if (point && point.x === x) return point.y;
+  }
   return null;
 }
 

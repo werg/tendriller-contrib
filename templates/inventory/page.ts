@@ -353,9 +353,10 @@ const system = mountSheet({
   onClose(id) { if (id === 'devices') autoOpenedDevices = false; },
   path: '/system', title: id => SYSTEM[id]?.[0] ?? 'Not found',
   render(id, body, sheet) {
-    const node = SYSTEM[id] ? $(SYSTEM[id][2]) : null;
-    if (!node) { body.append(emptyState({ icon: 'search', title: 'Nothing here', body: 'This link points to a part of the app that doesn’t exist.' })); return; }
-    sheet.setSubtitle(SYSTEM[id][1]);
+    const entry = SYSTEM[id];
+    const node = entry ? $(entry[2]) : null;
+    if (!entry || !node) { body.append(emptyState({ icon: 'search', title: 'Nothing here', body: 'This link points to a part of the app that doesn’t exist.' })); return; }
+    sheet.setSubtitle(entry[1]);
     if (id === 'developer') renderGranteePicks();
     if (id === 'proposals' || id === 'recovery') void refreshReviewPanels();
     body.append(node);
@@ -435,14 +436,16 @@ function renderConnection(): void {
 }
 let outboxSignature = '';
 function renderOutbox(): void {
-  const entries = Object.entries(attention).filter(([id]) => intents[id]);
+  const entries = Object.entries(attention).flatMap(([id, a]) => {
+    const intent = intents[id];
+    return intent ? [[id, a, intent] as const] : [];
+  });
   // Rebuild only when the list changed (a button is never swapped out mid-click); availability updates in place.
   for (const button of outboxList.querySelectorAll('[data-retry]')) (button as HTMLButtonElement).disabled = !sub().canSubmit;
   const signature = entries.map(([id, a]) => `${id}|${a.kind}|${a.text}`).join('\n');
   if (signature === outboxSignature) return;
   outboxSignature = signature;
-  outboxList.replaceChildren(...entries.map(([id, a]) => {
-    const intent = intents[id];
+  outboxList.replaceChildren(...entries.map(([id, a, intent]) => {
     const retry = el('button.ds-btn.sm', { type: 'button', dataset: { retry: id }, disabled: !sub().canSubmit, onclick: () => void command(intent.command, intent.input, intent) }, icon('refresh'), 'Try again');
     const fix = intent.command === 'transfer' ? el('button.ds-btn.secondary.sm', { type: 'button', onclick: () => { const input = intent.input ?? {}; save('move', { from: input.from, to: input.to, units: String(input.units) }); forget(id); move.open(String(input.from)); } }, icon('edit'), 'Review') : null;
     const dismiss = el('button.ds-btn.ghost.sm', { type: 'button', dataset: { dismiss: id }, 'aria-label': 'Dismiss', onclick: () => forget(id) }, icon('close'));

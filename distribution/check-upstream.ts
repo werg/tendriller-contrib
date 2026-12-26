@@ -50,11 +50,13 @@ export function checkUpstream(root: string, checkouts: UpstreamCheckouts): Upstr
   for (const entry of entries) {
     for (const source of entry.sources || []) {
       const match = /^([a-z0-9-]+):([^\s#]+)(?:#([^\s]+))?$/.exec(source);
-      if (!match) {
+      const repo = match?.[1];
+      const targetPath = match?.[2];
+      const fragment = match?.[3];
+      if (!repo || !targetPath) {
         errors.push(`${entry.path}: malformed source "${source}"`);
         continue;
       }
-      const [, repo, targetPath, fragment] = match;
       const base = repos[repo];
       if (!base) continue;
       checkedSources++;
@@ -86,6 +88,7 @@ export function checkUpstream(root: string, checkouts: UpstreamCheckouts): Upstr
     const text = stripCodeFences(readFileSync(path, 'utf8'));
     for (const match of text.matchAll(GH_LINK_RE)) {
       const [, url, repo, rawTarget, rawFragment] = match;
+      if (!url || !repo || !rawTarget) continue;
       const base = repos[repo];
       if (!base) continue;
       checkedLinks++;

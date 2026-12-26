@@ -127,7 +127,7 @@ test('producer coalesces to one in-flight and one latest fix with explicit strea
   timer();
   await tick();
   assert.deepEqual(sends.map(value => value.payload.value), [1, 3]);
-  assert.equal(sends[0].options.stream.streamId, 'route-run');
+  assert.equal(sends[0]?.options.stream.streamId, 'route-run');
   publisher.stop();
   offer({ sampledAtMs: clock, value: 4 });
   assert.equal(sends.length, 2);

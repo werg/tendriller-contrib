@@ -2,7 +2,7 @@ import { CANONICAL_GROUPS, agentPrompt } from './catalog.ts';
 import type { ListedCookbook } from './catalog.ts';
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-export const escapeHtml = (value: unknown): string => String(value).replace(/[&<>"']/g, c => ENTITIES[c]);
+export const escapeHtml = (value: unknown): string => String(value).replace(/[&<>"']/g, c => ENTITIES[c] ?? c);
 
 export function gallery(entries: ListedCookbook[], sourceBase?: string): string {
   const groups = CANONICAL_GROUPS.filter(group => entries.some(e => e.group === group));

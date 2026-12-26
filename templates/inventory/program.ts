@@ -2,22 +2,22 @@ import { pinApplicationInterface } from '@tendriller/kit/helpers/pinned-interfac
 import { MLDSA65_PUBLIC_KEY_BYTES } from '@chronolog/peer-session/browser';
 import type { ApplicationInputSchema } from '@chronolog/peer-session/browser';
 
-const id: ApplicationInputSchema = { type: 'string', minLength: 1, maxLength: 128 };
-const signerKeySchema: ApplicationInputSchema = {
+const id = { type: 'string', minLength: 1, maxLength: 128 } as const satisfies ApplicationInputSchema;
+const signerKeySchema = {
   anyOf: [
     { type: 'string', minLength: 64, maxLength: 64 },
     { type: 'string', minLength: MLDSA65_PUBLIC_KEY_BYTES * 2, maxLength: MLDSA65_PUBLIC_KEY_BYTES * 2 },
   ],
-};
-const quantity: ApplicationInputSchema = { type: 'integer', minimum: 0, maximum: 1_000_000 };
+} as const satisfies ApplicationInputSchema;
+const quantity = { type: 'integer', minimum: 0, maximum: 1_000_000 } as const satisfies ApplicationInputSchema;
 
 export interface InventoryContract {
-  description: string;
-  input: ApplicationInputSchema;
+  readonly description: string;
+  readonly input: ApplicationInputSchema;
 }
 
 // These schemas are embedded in the pinned program and used by generated clients.
-export const inventoryCommands: Record<string, InventoryContract> = {
+export const inventoryCommands = {
   initialize: {
     description: 'Create inventory tables, RLS triggers, and initial rows as an atomic SQLite-CAS migration.',
     input: { type: 'null' },
@@ -59,9 +59,9 @@ export const inventoryCommands: Record<string, InventoryContract> = {
     description: 'Allow any writer to create, index, alter, or drop their own personal SQLite tables safely.',
     input: { type: 'object', properties: { sql: { type: 'string', minLength: 1, maxLength: 4096 } }, required: ['sql'], additionalProperties: false },
   },
-};
+} as const satisfies Record<string, InventoryContract>;
 
-export const inventoryQueries: Record<string, InventoryContract> = {
+export const inventoryQueries = {
   inventory: {
     description: 'Derive rows, balances, details and schema from one coherent current local snapshot.',
     input: { type: 'null' },
@@ -83,7 +83,7 @@ export const inventoryQueries: Record<string, InventoryContract> = {
       additionalProperties: false,
     },
   },
-};
+} as const satisfies Record<string, InventoryContract>;
 
 const inventoryProgramSource = `import { sqlDatabaseComponent as sql } from 'chronolog/sql';
 const isSigningPublicKeyHex = value => typeof value === 'string' && /^(?:[0-9a-f]{64}|[0-9a-f]{__KEY_LENGTH__})$/.test(value);

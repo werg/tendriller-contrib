@@ -40,9 +40,10 @@ const system = mountSheet({
   onClose(id) { if (id === 'devices') autoOpenedDevices = false; },
   path: '/system', title: id => SYSTEM[id]?.[0] ?? 'Not found',
   render(id, body, sheet) {
-    const node = SYSTEM[id] ? document.querySelector(SYSTEM[id][2]) : null;
-    if (!node) { body.append(emptyState({ icon: 'search', title: 'Nothing here', body: 'This link points to a part of the call that doesn’t exist.' })); return; }
-    sheet.setSubtitle(SYSTEM[id][1]);
+    const entry = SYSTEM[id];
+    const node = entry ? document.querySelector(entry[2]) : null;
+    if (!entry || !node) { body.append(emptyState({ icon: 'search', title: 'Nothing here', body: 'This link points to a part of the call that doesn’t exist.' })); return; }
+    sheet.setSubtitle(entry[1]);
     body.append(node);
     return () => document.getElementById('parking')?.append(node);
   },
