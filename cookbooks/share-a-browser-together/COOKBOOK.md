@@ -8,7 +8,7 @@ choices: ["Shared browser or screen share", "Everyone may act or only watch", "R
 capabilities: ["@chronolog/browser companion"]
 evidence: "explained"
 related: ["share-live-signals", "coordinate-participants", "choose-page-governance"]
-sources: ["tendriller-contrib:templates/call/facets/browser.mjs", "tendriller-contrib:templates/call/domain.mjs"]
+sources: ["tendriller-contrib:templates/call/facets/browser.ts", "tendriller-contrib:templates/call/domain.ts"]
 ---
 
 # Share a browser in a call or room

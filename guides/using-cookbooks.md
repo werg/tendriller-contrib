@@ -34,7 +34,7 @@ wake and no restoration of lost private storage.
 Import `createLiveView` from `@chronolog/peer-session/browser` (or `@chronolog/peer-session`); use its
 bounded `ready()` for the first coherent read so ordinary recovery does not
 tear down a healthy connection. Import or adapt the starter's
-`shared/helpers/operation-view.mjs` and, when needed, `shared/helpers/reviewed-input.mjs` as
+`shared/helpers/operation-view.ts` and, when needed, `shared/helpers/reviewed-input.ts` as
 described in [Application patterns](https://github.com/werg/tendriller/blob/HEAD/docs/APP_PATTERNS.md).
 The [media guide](https://github.com/werg/tendriller/blob/HEAD/docs/AI_INPUT.md)
 supplies the camera/voice controllers and explicit native inference example.

@@ -7,7 +7,7 @@ tags: ["templates", "pages", "volume", "upgrades"]
 choices: ["Thin instance or copied source", "Variant or new template", "Sync every instance or one"]
 capabilities: ["session-pages", "page-lifecycle"]
 evidence: "explained"
-sources: ["tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:tools/cli/lib/template-registry.mjs", "tendriller:tools/cli/lib/page-publish.mjs", "tendriller:docs/tutorial/shared/helpers/private-shell.mjs", "tendriller:docs/tutorial/shared/helpers/browser-os-setup.mjs", "tendriller:tools/cli/lib/page-config.mjs", "tendriller:contract/sdk-importmap.mjs", "tendriller:contract/sandbox-package.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts", "tendriller:docs/BUILD_AN_APP.md", "tendriller:tools/cli/lib/sandbox-build.mjs", "tendriller:docs/MEMBERSHIP.md"]
+sources: ["tendriller:tools/cli/lib/page-derivation.ts", "tendriller:docs/tutorial/templates/home/dashboard.ts", "tendriller:scripts/test/browser/home-template.test.ts", "tendriller:tools/cli/lib/template-registry.ts", "tendriller:tools/cli/lib/page-publish.ts", "tendriller:docs/tutorial/shared/helpers/private-shell.ts", "tendriller:docs/tutorial/shared/helpers/browser-os-setup.ts", "tendriller:tools/cli/lib/page-config.ts", "tendriller:contract/sdk-importmap.ts", "tendriller:contract/sandbox-package.ts", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.ts", "tendriller:docs/tutorial/templates/home/page.ts", "tendriller:docs/tutorial/templates/home/first-run.ts", "tendriller:server/src/steward.ts", "tendriller:docs/BUILD_AN_APP.md", "tendriller:tools/cli/lib/sandbox-build.ts", "tendriller:docs/MEMBERSHIP.md"]
 ---
 
 # Produce pages in volume from templates
@@ -139,7 +139,7 @@ runtime migration or a reviewed new-log transfer, with matching hosts and peers.
 
 Exercised on the local release host: instances created in about 3.3 to 5.4 seconds each
 (publishing the page files dominates), three instances synced after a template change.
-Unit tests: `tools/cli/test/templates.test.mjs`.
+Unit tests: `tools/cli/test/templates.test.ts`.
 
 ## Verified cross-log sharing
 

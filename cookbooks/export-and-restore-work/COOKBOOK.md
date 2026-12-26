@@ -6,7 +6,7 @@ group: "Verification and operations"
 choices: ["Portable named-query snapshot or same-log repair", "Manual data import or true restore with a full replica"]
 evidence: "explained"
 related: ["fork-workspaces-and-processes", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/page-export.mjs", "chronolog:packages/peer-session/src/log-history.test.ts", "chronolog:packages/peer-session/src/log-restore.test.ts", "chronolog:packages/peer-session/src/log-session-recovery.ts", "tendriller:server/src/notary-log.ts"]
+sources: ["tendriller:tools/cli/lib/cli.ts", "tendriller:tools/cli/lib/page-export.ts", "chronolog:packages/peer-session/src/log-history.test.ts", "chronolog:packages/peer-session/src/log-restore.test.ts", "chronolog:packages/peer-session/src/log-session-recovery.ts", "tendriller:server/src/notary-log.ts"]
 ---
 
 # Export readable work or restore a lost log

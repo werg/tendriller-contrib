@@ -8,23 +8,23 @@ choices: ["File or typed fallback versus a live sensor", "Inline review versus a
 capabilities: ["application content", "durable commands"]
 evidence: "exercised"
 related: ["discover-capabilities"]
-sources: ["tendriller-contrib:cookbooks/capture-reviewed-evidence/snippets/observation.mjs", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md"]
+sources: ["tendriller-contrib:cookbooks/capture-reviewed-evidence/snippets/observation.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md"]
 ---
 
 # Capture, review, and send evidence
 
 ## Runnable observation card
 
-The [observation.mjs](snippets/observation.mjs), [card.mjs](snippets/card.mjs),
-and [capture.mjs](snippets/capture.mjs) form a runnable agent-requested observation
+The [observation.ts](snippets/observation.ts), [card.ts](snippets/card.ts),
+and [capture.ts](snippets/capture.ts) form a runnable agent-requested observation
 flow on the page's existing public runtime/session. A signed, addressed, bounded
 request renders a card; it never opens a sensor. The card presents typed/file
 fallbacks, optional screen-frame/audio capture, preview, Discard, Send, and an
 optional application-declared retention choice.
 
 ```js
-import { observeRequests } from './snippets/observation.mjs';
-import { mountObservationCard } from './snippets/card.mjs';
+import { observeRequests } from './snippets/observation.ts';
+import { mountObservationCard } from './snippets/card.ts';
 const lifetime = new AbortController();
 let card;
 void observeRequests({
@@ -89,8 +89,8 @@ declared command flow in its [first-app source](https://github.com/werg/tendrill
 The route needs a matching released host/package composition; its source alone
 does not establish deployed availability.
 
-Use the supplied `shared/media/panel.mjs` composition and import or adapt
-`shared/media/camera.mjs`, `shared/media/voice.mjs` and `shared/helpers/reviewed-input.mjs` for the task.
+Use the supplied `shared/media/panel.ts` composition and import or adapt
+`shared/media/camera.ts`, `shared/media/voice.ts` and `shared/helpers/reviewed-input.ts` for the task.
 The [application patterns](https://github.com/werg/tendriller/blob/HEAD/docs/APP_PATTERNS.md)
 keep coherent views and uncertain operation identity attached to the same session.
 Optional inference uses `media/inference-client.mjs` and a deliberately enabled

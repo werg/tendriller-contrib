@@ -49,13 +49,13 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: tendriller/package-lock.json
-      - run: node scripts/fetch-artifacts.mjs && npm ci --ignore-scripts && npm run build && npm run build:tools
+      - run: node scripts/fetch-artifacts.ts && npm ci --ignore-scripts && npm run build && npm run build:tools
         working-directory: tendriller
       - name: Type-check against the declarations the built packages ship
-        run: npm ci --ignore-scripts && node distribution/typecheck.mjs --tendriller ../tendriller
+        run: npm ci --ignore-scripts && node distribution/typecheck.ts --tendriller ../tendriller
         working-directory: tendriller-contrib
       - name: Verify upstream Tendriller sources and links
-        run: node distribution/check-upstream.mjs --tendriller ../tendriller
+        run: node distribution/check-upstream.ts --tendriller ../tendriller
         working-directory: tendriller-contrib
 
   packed-peer:
@@ -79,7 +79,7 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: tendriller/package-lock.json
-      - run: node scripts/fetch-artifacts.mjs && npm ci --ignore-scripts
+      - run: node scripts/fetch-artifacts.ts && npm ci --ignore-scripts
         working-directory: tendriller
       - run: npm run build
         working-directory: tendriller
@@ -99,7 +99,7 @@ jobs:
             return pin.startsWith('file:') ? resolve(root, pin.slice(5)) : `${name}@${pin}`;
           };
           execFileSync(process.execPath, [
-            'tendriller-contrib/cookbooks/run-a-peer-application/checks/run-packed.mjs',
+            'tendriller-contrib/cookbooks/run-a-peer-application/checks/run-packed.ts',
             '--artifact', resolveDep('@chronolog/peer-session'),
             '--sdk', built('@tendriller/core'), '--kit', built('@tendriller/kit'),
             '--os-image', resolveDep('@chronolog/wasm-os-nixpkgs'),

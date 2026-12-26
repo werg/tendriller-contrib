@@ -28,17 +28,17 @@
       ],
       "evidence": "explained",
       "sources": [
-        "tendriller:tools/cli/lib/page-derivation.mjs",
-        "tendriller:session/log-page.mjs",
-        "tendriller:session/log-admission.mjs",
-        "tendriller:session/log-groups.mjs",
-        "tendriller:session/log-home-keyring.mjs",
-        "tendriller:session/log-invite-keyring.mjs",
-        "tendriller:session/page-session.mjs",
-        "tendriller:session/browser.mjs",
-        "tendriller:docs/tutorial/shared/helpers/page-worker.mjs",
-        "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs",
-        "tendriller:docs/tutorial/shared/helpers/boot-fetch.mjs",
+        "tendriller:tools/cli/lib/page-derivation.ts",
+        "tendriller:session/log-page.ts",
+        "tendriller:session/log-admission.ts",
+        "tendriller:session/log-groups.ts",
+        "tendriller:session/log-home-keyring.ts",
+        "tendriller:session/log-invite-keyring.ts",
+        "tendriller:session/page-session.ts",
+        "tendriller:session/browser.ts",
+        "tendriller:docs/tutorial/shared/helpers/page-worker.ts",
+        "tendriller:docs/tutorial/shared/helpers/persisted-view.ts",
+        "tendriller:docs/tutorial/shared/helpers/boot-fetch.ts",
         "tendriller:runtime/src/device.ts",
         "tendriller:server/src/log-service.ts",
         "tendriller:server/src/self-host.ts",
@@ -49,7 +49,7 @@
         "chronolog:packages/peer-session/src/log-session.ts",
         "chronolog:packages/peer-session/src/log-session-store.ts",
         "chronolog:packages/peer-session/src/log-service.ts",
-        "tendriller:tools/cli/lib/proc-timers.mjs",
+        "tendriller:tools/cli/lib/proc-timers.ts",
         "tendriller:server/src/notary-log.ts",
         "tendriller:server/src/log-r2-store.ts",
         "tendriller:server/src/do-quotas.ts",
@@ -115,30 +115,30 @@
         "build-local-hybrid-memory"
       ],
       "sources": [
-        "tendriller:docs/tutorial/shared/helpers/native-jets.mjs",
-        "tendriller:docs/tutorial/shared/helpers/gui-runtime.mjs",
-        "tendriller:docs/tutorial/shared/helpers/simulation-runtime.mjs",
-        "tendriller:docs/tutorial/shared/helpers/process-scheduler.mjs",
-        "tendriller:docs/tutorial/shared/helpers/wasm-builder.mjs",
-        "tendriller:docs/tutorial/shared/helpers/build-plan.mjs",
-        "tendriller:docs/tutorial/shared/helpers/derived-command.mjs",
-        "tendriller:docs/tutorial/shared/helpers/derived-binding.mjs",
-        "tendriller:docs/tutorial/shared/helpers/browser-os-setup.mjs",
-        "tendriller:docs/tutorial/templates/desktop/step-program.mjs",
-        "tendriller:docs/tutorial/templates/desktop/gui-catalog.mjs",
-        "tendriller:docs/tutorial/templates/desktop/app-frame.mjs",
-        "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs",
-        "tendriller:docs/tutorial/templates/desktop/setup.mjs",
-        "tendriller:docs/tutorial/templates/desktop/domain.mjs",
-        "tendriller:docs/tutorial/templates/desktop/package-view.mjs",
-        "tendriller:docs/tutorial/templates/desktop/workspace-apps.mjs",
-        "tendriller:docs/tutorial/templates/desktop/egress-approval.mjs",
-        "tendriller:docs/tutorial/shared/helpers/agent-pipe.mjs",
-        "tendriller:session/os-bridge.mjs",
-        "tendriller:session/sandbox-build.mjs",
-        "tendriller:contract/view-protocol.mjs",
-        "tendriller:scripts/test/desktop-domain.test.mjs",
-        "tendriller-contrib:cookbooks/build-with-wasm-os/checks/os-consumer.mjs",
+        "tendriller:docs/tutorial/shared/helpers/native-jets.ts",
+        "tendriller:docs/tutorial/shared/helpers/gui-runtime.ts",
+        "tendriller:docs/tutorial/shared/helpers/simulation-runtime.ts",
+        "tendriller:docs/tutorial/shared/helpers/process-scheduler.ts",
+        "tendriller:docs/tutorial/shared/helpers/wasm-builder.ts",
+        "tendriller:docs/tutorial/shared/helpers/build-plan.ts",
+        "tendriller:docs/tutorial/shared/helpers/derived-command.ts",
+        "tendriller:docs/tutorial/shared/helpers/derived-binding.ts",
+        "tendriller:docs/tutorial/shared/helpers/browser-os-setup.ts",
+        "tendriller:docs/tutorial/templates/desktop/step-program.ts",
+        "tendriller:docs/tutorial/templates/desktop/gui-catalog.ts",
+        "tendriller:docs/tutorial/templates/desktop/app-frame.ts",
+        "tendriller:docs/tutorial/templates/desktop/portable-apps.ts",
+        "tendriller:docs/tutorial/templates/desktop/setup.ts",
+        "tendriller:docs/tutorial/templates/desktop/domain.ts",
+        "tendriller:docs/tutorial/templates/desktop/package-view.ts",
+        "tendriller:docs/tutorial/templates/desktop/workspace-apps.ts",
+        "tendriller:docs/tutorial/templates/desktop/egress-approval.ts",
+        "tendriller:docs/tutorial/shared/helpers/agent-pipe.ts",
+        "tendriller:session/os-bridge.ts",
+        "tendriller:session/sandbox-build.ts",
+        "tendriller:contract/view-protocol.ts",
+        "tendriller:scripts/test/desktop-domain.test.ts",
+        "tendriller-contrib:cookbooks/build-with-wasm-os/checks/os-consumer.ts",
         "chronolog:packages/materializer/src/std/programs/vfs.mjs",
         "chronolog:packages/materializer/src/wasi-chronolog-fs.ts",
         "tendriller:docs/APPLICATION_SIGNALS.md"
@@ -172,15 +172,15 @@
         "discover-capabilities"
       ],
       "sources": [
-        "tendriller-contrib:cookbooks/capture-reviewed-evidence/snippets/observation.mjs",
+        "tendriller-contrib:cookbooks/capture-reviewed-evidence/snippets/observation.ts",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md"
       ],
       "path": "cookbooks/capture-reviewed-evidence/COOKBOOK.md",
       "runnable": true,
       "snippets": [
-        "cookbooks/capture-reviewed-evidence/snippets/capture.mjs",
-        "cookbooks/capture-reviewed-evidence/snippets/card.mjs",
-        "cookbooks/capture-reviewed-evidence/snippets/observation.mjs"
+        "cookbooks/capture-reviewed-evidence/snippets/capture.ts",
+        "cookbooks/capture-reviewed-evidence/snippets/card.ts",
+        "cookbooks/capture-reviewed-evidence/snippets/observation.ts"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/capture-reviewed-evidence/COOKBOOK.md. Design permission, review, durable submission, and recovery around evidence the person actually intends to send. Reading this cookbook does not install software or activate a trusted capability."
     },
@@ -213,7 +213,7 @@
         "tendriller:docs/BROWSER_API.md",
         "tendriller:docs/PROTOCOL.md",
         "chronolog:docs/ARCHITECTURE.md",
-        "chronolog:examples/seat-log.mjs",
+        "chronolog:examples/seat-log.ts",
         "chronolog:docs/SHOWN.md",
         "chronolog:docs/CROSS_DOMAIN.md"
       ],
@@ -255,24 +255,24 @@
       "sources": [
         "tendriller:docs/PROTECTED_MERGES.md",
         "tendriller:docs/design/HOME_KEYRING.md",
-        "tendriller:session/log-home-delegation.mjs",
-        "tendriller:session/log-admission.mjs",
-        "tendriller:session/log-governance.mjs",
-        "tendriller:session/log-page.mjs",
-        "tendriller:session/log-home.mjs",
-        "tendriller:session/log-central-access.mjs",
+        "tendriller:session/log-home-delegation.ts",
+        "tendriller:session/log-admission.ts",
+        "tendriller:session/log-governance.ts",
+        "tendriller:session/log-page.ts",
+        "tendriller:session/log-home.ts",
+        "tendriller:session/log-central-access.ts",
         "tendriller:server/src/central-access.ts",
         "tendriller:server/src/groups/org-groups.ts",
-        "tendriller:docs/tutorial/shared/helpers/home-access.mjs",
-        "tendriller:docs/tutorial/shared/helpers/home-setup.mjs",
-        "tendriller:docs/tutorial/shared/helpers/page-data.mjs",
-        "tendriller:docs/tutorial/templates/home/dashboard.mjs",
-        "tendriller:docs/tutorial/templates/desktop/setup.mjs",
-        "tendriller:scripts/test/desktop-domain.test.mjs",
-        "tendriller:scripts/test/home-page-access.test.mjs",
-        "tendriller:scripts/test/browser/home-access.test.mjs",
-        "tendriller:scripts/test/browser/home-setup.test.mjs",
-        "tendriller:scripts/test/log-page.test.mjs",
+        "tendriller:docs/tutorial/shared/helpers/home-access.ts",
+        "tendriller:docs/tutorial/shared/helpers/home-setup.ts",
+        "tendriller:docs/tutorial/shared/helpers/page-data.ts",
+        "tendriller:docs/tutorial/templates/home/dashboard.ts",
+        "tendriller:docs/tutorial/templates/desktop/setup.ts",
+        "tendriller:scripts/test/desktop-domain.test.ts",
+        "tendriller:scripts/test/home-page-access.test.ts",
+        "tendriller:scripts/test/browser/home-access.test.ts",
+        "tendriller:scripts/test/browser/home-setup.test.ts",
+        "tendriller:scripts/test/log-page.test.ts",
         "tendriller:docs/VERIFIED_CHECKPOINTS.md",
         "tendriller:docs/OPERATIONS.md",
         "tendriller:server/test/central-access.public.test.ts",
@@ -285,7 +285,7 @@
         "tendriller:server/src/home-account-api.ts",
         "tendriller:server/src/accounts/access.ts",
         "tendriller:docs/WASM_OS_INTEGRATION.md",
-        "tendriller:session/page-compute.mjs",
+        "tendriller:session/page-compute.ts",
         "chronolog:docs/AUTHORITY_MODEL.md"
       ],
       "path": "cookbooks/choose-page-governance/COOKBOOK.md",
@@ -319,7 +319,7 @@
       "path": "cookbooks/choose-voice-interaction/COOKBOOK.md",
       "runnable": true,
       "snippets": [
-        "cookbooks/choose-voice-interaction/snippets/voice-chat.mjs"
+        "cookbooks/choose-voice-interaction/snippets/voice-chat.ts"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/choose-voice-interaction/COOKBOOK.md. Compare typed input, push-to-talk, energy detection, and explicit wake engines with consent and reliable stop behavior. Reading this cookbook does not install software or activate a trusted capability."
     },
@@ -347,7 +347,7 @@
       "path": "cookbooks/connect-instrument/COOKBOOK.md",
       "runnable": true,
       "snippets": [
-        "cookbooks/connect-instrument/snippets/instrument.mjs"
+        "cookbooks/connect-instrument/snippets/instrument.ts"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/connect-instrument/COOKBOOK.md. Separate permission, packet framing, command policy, and bounded telemetry from a task-specific hardware interface. Reading this cookbook does not install software or activate a trusted capability."
     },
@@ -438,19 +438,19 @@
       ],
       "sources": [
         "tendriller:docs/PROTECTED_MERGES.md",
-        "tendriller:session/log-public-source.mjs",
+        "tendriller:session/log-public-source.ts",
         "tendriller:docs/SELF_HOSTED_SOURCE.md",
-        "tendriller:contract/source.mjs",
-        "tendriller:tools/cli/lib/source-git.mjs",
-        "tendriller:tools/cli/bin/git-remote-tendril.mjs",
+        "tendriller:contract/source.ts",
+        "tendriller:tools/cli/lib/source-git.ts",
+        "tendriller:tools/cli/bin/git-remote-tendril.ts",
         "tendriller:server/src/mcp-participant.ts",
-        "tendriller:contract/source-tools.mjs",
+        "tendriller:contract/source-tools.ts",
         "chronolog:packages/materializer/src/std/programs/source.mjs",
         "chronolog:packages/records/src/git-source.ts",
         "chronolog:packages/materializer/src/wasi-chronolog-fs.ts",
         "tendriller:docs/WASM_OS_INTEGRATION.md",
-        "tendriller:tools/cli/lib/sandbox-build.mjs",
-        "tendriller:session/log-public-reader.mjs"
+        "tendriller:tools/cli/lib/sandbox-build.ts",
+        "tendriller:session/log-public-reader.ts"
       ],
       "path": "cookbooks/develop-self-hosted-tendrils-with-git/COOKBOOK.md",
       "runnable": false,
@@ -485,8 +485,8 @@
       "path": "cookbooks/discover-capabilities/COOKBOOK.md",
       "runnable": true,
       "snippets": [
-        "cookbooks/discover-capabilities/snippets/capabilities.mjs",
-        "cookbooks/discover-capabilities/snippets/capability-routes.mjs"
+        "cookbooks/discover-capabilities/snippets/capabilities.ts",
+        "cookbooks/discover-capabilities/snippets/capability-routes.ts"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/discover-capabilities/COOKBOOK.md. Distinguish API presence from usable permission and offer a task-completing alternative before requesting access. Reading this cookbook does not install software or activate a trusted capability."
     },
@@ -517,10 +517,10 @@
         "build-with-wasm-os"
       ],
       "sources": [
-        "tendriller:docs/tutorial/shared/helpers/inline-copy.mjs",
-        "tendriller:docs/tutorial/templates/desktop/page.mjs",
+        "tendriller:docs/tutorial/shared/helpers/inline-copy.ts",
+        "tendriller:docs/tutorial/templates/desktop/page.ts",
         "tendriller:docs/tutorial/templates/desktop/index.html",
-        "tendriller:scripts/copy-editor-app/page.mjs"
+        "tendriller:scripts/copy-editor-app/page.ts"
       ],
       "path": "cookbooks/edit-page-copy-inline/COOKBOOK.md",
       "runnable": false,
@@ -551,8 +551,8 @@
       ],
       "sources": [
         "tendriller:docs/MEMBERSHIP.md",
-        "tendriller:session/log-groups.mjs",
-        "tendriller:docs/tutorial/shared/helpers/visibility.mjs",
+        "tendriller:session/log-groups.ts",
+        "tendriller:docs/tutorial/shared/helpers/visibility.ts",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:docs/SHOWN.md",
         "chronolog:packages/peer-session/src/wrap-keys.ts"
@@ -621,8 +621,8 @@
         "boot-and-reconnect-private-pages"
       ],
       "sources": [
-        "tendriller:tools/cli/lib/cli.mjs",
-        "tendriller:tools/cli/lib/page-export.mjs",
+        "tendriller:tools/cli/lib/cli.ts",
+        "tendriller:tools/cli/lib/page-export.ts",
         "chronolog:packages/peer-session/src/log-history.test.ts",
         "chronolog:packages/peer-session/src/log-restore.test.ts",
         "chronolog:packages/peer-session/src/log-session-recovery.ts",
@@ -653,7 +653,7 @@
       "path": "cookbooks/follow-location-progress/COOKBOOK.md",
       "runnable": true,
       "snippets": [
-        "cookbooks/follow-location-progress/snippets/location.mjs"
+        "cookbooks/follow-location-progress/snippets/location.ts"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/follow-location-progress/COOKBOOK.md. Filter uncertain fixes, choose arrival semantics, and keep a route usable when foreground location stops. Reading this cookbook does not install software or activate a trusted capability."
     },
@@ -675,18 +675,18 @@
         "upstream-templates-and-cross-log-updates"
       ],
       "sources": [
-        "tendriller:docs/tutorial/templates/desktop/app-timeline.mjs",
-        "tendriller:docs/tutorial/templates/desktop/package-view.mjs",
-        "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs",
-        "tendriller:docs/tutorial/templates/desktop/shared-rooms.mjs",
+        "tendriller:docs/tutorial/templates/desktop/app-timeline.ts",
+        "tendriller:docs/tutorial/templates/desktop/package-view.ts",
+        "tendriller:docs/tutorial/templates/desktop/portable-apps.ts",
+        "tendriller:docs/tutorial/templates/desktop/shared-rooms.ts",
         "tendriller:docs/PAGE_FORKS.md",
-        "tendriller:docs/tutorial/shared/helpers/forks-view.mjs",
-        "tendriller:session/log-forks.mjs",
-        "tendriller:session/log-public-reader.mjs",
-        "tendriller:docs/tutorial/templates/desktop/process-views.mjs",
-        "tendriller:scripts/test/desktop-domain.test.mjs",
-        "tendriller:tools/cli/test/page-forks.test.mjs",
-        "tendriller:tools/cli/test/page-forks-family.test.mjs",
+        "tendriller:docs/tutorial/shared/helpers/forks-view.ts",
+        "tendriller:session/log-forks.ts",
+        "tendriller:session/log-public-reader.ts",
+        "tendriller:docs/tutorial/templates/desktop/process-views.ts",
+        "tendriller:scripts/test/desktop-domain.test.ts",
+        "tendriller:tools/cli/test/page-forks.test.ts",
+        "tendriller:tools/cli/test/page-forks-family.test.ts",
         "chronolog:packages/peer-session/src/log-branch.ts",
         "chronolog:packages/peer-session/src/log-application-derive.test.ts",
         "tendriller:docs/APPLICATION_SIGNALS.md"
@@ -719,7 +719,7 @@
       "path": "cookbooks/ingest-bounded-telemetry/COOKBOOK.md",
       "runnable": true,
       "snippets": [
-        "cookbooks/ingest-bounded-telemetry/snippets/private-api-feed.mjs"
+        "cookbooks/ingest-bounded-telemetry/snippets/private-api-feed.ts"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/ingest-bounded-telemetry/COOKBOOK.md. Choose acquisition and spool behavior while making backpressure, retention, and data loss explicit. Reading this cookbook does not install software or activate a trusted capability."
     },
@@ -747,7 +747,7 @@
       "path": "cookbooks/interpret-motion/COOKBOOK.md",
       "runnable": true,
       "snippets": [
-        "cookbooks/interpret-motion/snippets/motion.mjs"
+        "cookbooks/interpret-motion/snippets/motion.ts"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/interpret-motion/COOKBOOK.md. Calibrate simple motion heuristics and describe their uncertainty before treating an event as progress. Reading this cookbook does not install software or activate a trusted capability."
     },
@@ -780,7 +780,7 @@
       ],
       "sources": [
         "tendriller:docs/TIME_AND_FINALITY.md",
-        "tendriller:docs/tutorial/shared/ui/finality.mjs",
+        "tendriller:docs/tutorial/shared/ui/finality.ts",
         "chronolog:packages/materializer/src/std/programs/accounts.mjs",
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:packages/peer-session/src/effect-release.ts",
@@ -819,8 +819,8 @@
       "path": "cookbooks/present-live-measurements/COOKBOOK.md",
       "runnable": true,
       "snippets": [
-        "cookbooks/present-live-measurements/snippets/dashboard-card.mjs",
-        "cookbooks/present-live-measurements/snippets/measurements.mjs"
+        "cookbooks/present-live-measurements/snippets/dashboard-card.ts",
+        "cookbooks/present-live-measurements/snippets/measurements.ts"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/present-live-measurements/COOKBOOK.md. Choose a bounded data model, rendering approach, and recovery policy without hiding gaps or mixing runs. Reading this cookbook does not install software or activate a trusted capability."
     },
@@ -846,25 +846,25 @@
       ],
       "evidence": "explained",
       "sources": [
-        "tendriller:tools/cli/lib/page-derivation.mjs",
-        "tendriller:docs/tutorial/templates/home/dashboard.mjs",
-        "tendriller:scripts/test/browser/home-template.test.mjs",
-        "tendriller:tools/cli/lib/template-registry.mjs",
-        "tendriller:tools/cli/lib/page-publish.mjs",
-        "tendriller:docs/tutorial/shared/helpers/private-shell.mjs",
-        "tendriller:docs/tutorial/shared/helpers/browser-os-setup.mjs",
-        "tendriller:tools/cli/lib/page-config.mjs",
-        "tendriller:contract/sdk-importmap.mjs",
-        "tendriller:contract/sandbox-package.mjs",
+        "tendriller:tools/cli/lib/page-derivation.ts",
+        "tendriller:docs/tutorial/templates/home/dashboard.ts",
+        "tendriller:scripts/test/browser/home-template.test.ts",
+        "tendriller:tools/cli/lib/template-registry.ts",
+        "tendriller:tools/cli/lib/page-publish.ts",
+        "tendriller:docs/tutorial/shared/helpers/private-shell.ts",
+        "tendriller:docs/tutorial/shared/helpers/browser-os-setup.ts",
+        "tendriller:tools/cli/lib/page-config.ts",
+        "tendriller:contract/sdk-importmap.ts",
+        "tendriller:contract/sandbox-package.ts",
         "tendriller:docs/SESSION_PAGES.md",
         "chronolog:docs/TEMPLATES.md",
         "tendriller:docs/tutorial/templates/home/tendril.json",
-        "tendriller:docs/tutorial/templates/home/domain.mjs",
-        "tendriller:docs/tutorial/templates/home/page.mjs",
-        "tendriller:docs/tutorial/templates/home/first-run.mjs",
+        "tendriller:docs/tutorial/templates/home/domain.ts",
+        "tendriller:docs/tutorial/templates/home/page.ts",
+        "tendriller:docs/tutorial/templates/home/first-run.ts",
         "tendriller:server/src/steward.ts",
         "tendriller:docs/BUILD_AN_APP.md",
-        "tendriller:tools/cli/lib/sandbox-build.mjs",
+        "tendriller:tools/cli/lib/sandbox-build.ts",
         "tendriller:docs/MEMBERSHIP.md"
       ],
       "path": "cookbooks/produce-pages-from-templates/COOKBOOK.md",
@@ -925,7 +925,7 @@
       "path": "cookbooks/report-page-diagnostics/COOKBOOK.md",
       "runnable": true,
       "snippets": [
-        "cookbooks/report-page-diagnostics/snippets/page-diagnostics.mjs"
+        "cookbooks/report-page-diagnostics/snippets/page-diagnostics.ts"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/report-page-diagnostics/COOKBOOK.md. Capture boot-to-runtime browser errors in a redacted ring buffer and stream live diagnostics over ephemeral signals. Reading this cookbook does not install software or activate a trusted capability."
     },
@@ -958,8 +958,8 @@
         "chronolog:docs/CRDT_CONTRACT.md",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
         "chronolog:packages/peer-session/src/wrap-keys.ts",
-        "chronolog:examples/playground/peer.mjs",
-        "chronolog:examples/playground/policies.mjs",
+        "chronolog:examples/playground/peer.ts",
+        "chronolog:examples/playground/policies.ts",
         "chronolog:packages/peer-session/src/runtime.ts",
         "chronolog:docs/ARCHITECTURE.md",
         "chronolog:docs/DATALOG_SPEC.md",
@@ -974,8 +974,8 @@
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
       "runnable": true,
       "snippets": [
-        "cookbooks/run-a-peer-application/snippets/peer-conversation.mjs",
-        "cookbooks/run-a-peer-application/snippets/peer-task-board.mjs"
+        "cookbooks/run-a-peer-application/snippets/peer-conversation.ts",
+        "cookbooks/run-a-peer-application/snippets/peer-task-board.ts"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/run-a-peer-application/COOKBOOK.md. Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare and self-hosted services. Reading this cookbook does not install software or activate a trusted capability."
     },
@@ -998,10 +998,10 @@
         "tendriller:docs/MCP_AGENT_GUIDE.md",
         "tendriller:docs/CONVERSATION_DELIVERY.md",
         "tendriller:server/test/integration-oauth.public.test.ts",
-        "tendriller:tools/cli/lib/studio-tools.mjs",
+        "tendriller:tools/cli/lib/studio-tools.ts",
         "tendriller:server/src/mcp-wait.ts",
         "tendriller:server/src/mcp-events.ts",
-        "tendriller:docs/tutorial/shared/helpers/agent-connect.mjs"
+        "tendriller:docs/tutorial/shared/helpers/agent-connect.ts"
       ],
       "path": "cookbooks/run-mcp-agent-workflows/COOKBOOK.md",
       "runnable": false,
@@ -1071,8 +1071,8 @@
         "choose-page-governance"
       ],
       "sources": [
-        "tendriller-contrib:templates/call/facets/browser.mjs",
-        "tendriller-contrib:templates/call/domain.mjs"
+        "tendriller-contrib:templates/call/facets/browser.ts",
+        "tendriller-contrib:templates/call/domain.ts"
       ],
       "path": "cookbooks/share-a-browser-together/COOKBOOK.md",
       "runnable": false,
@@ -1113,8 +1113,8 @@
       "path": "cookbooks/share-live-signals/COOKBOOK.md",
       "runnable": true,
       "snippets": [
-        "cookbooks/share-live-signals/snippets/live-run.mjs",
-        "cookbooks/share-live-signals/snippets/token-preview.mjs"
+        "cookbooks/share-live-signals/snippets/live-run.ts",
+        "cookbooks/share-live-signals/snippets/token-preview.ts"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/share-live-signals/COOKBOOK.md. Send typing, presence, cursors, progress and transient messages through a bounded live channel with explicit expiry and delivery policy. Reading this cookbook does not install software or activate a trusted capability."
     },
@@ -1142,11 +1142,11 @@
         "choose-data-model"
       ],
       "sources": [
-        "tendriller:docs/tutorial/shared/helpers/lazy-media.mjs",
-        "tendriller:session/log-admission.mjs",
-        "tendriller:scripts/test/lazy-media.test.mjs",
-        "tendriller:session/private-publication.mjs",
-        "tendriller:session/publication-blobs.mjs",
+        "tendriller:docs/tutorial/shared/helpers/lazy-media.ts",
+        "tendriller:session/log-admission.ts",
+        "tendriller:scripts/test/lazy-media.test.ts",
+        "tendriller:session/private-publication.ts",
+        "tendriller:session/publication-blobs.ts",
         "chronolog:packages/peer-session/src/content.ts",
         "tendriller:server/src/log-r2-store.ts"
       ],
@@ -1186,20 +1186,20 @@
         "boot-and-reconnect-private-pages"
       ],
       "sources": [
-        "tendriller:session/log-home-delegation.mjs",
-        "tendriller:session/log-home.mjs",
-        "tendriller:session/log-home-keyring.mjs",
-        "tendriller:session/log-page.mjs",
+        "tendriller:session/log-home-delegation.ts",
+        "tendriller:session/log-home.ts",
+        "tendriller:session/log-home-keyring.ts",
+        "tendriller:session/log-page.ts",
         "tendriller:server/src/home-delegation.ts",
         "tendriller:server/src/log-service.ts",
         "tendriller:docs/design/HOME_KEYRING.md",
-        "tendriller:docs/tutorial/shared/helpers/home-access.mjs",
-        "tendriller:scripts/test/home-delegation.test.mjs",
+        "tendriller:docs/tutorial/shared/helpers/home-access.ts",
+        "tendriller:scripts/test/home-delegation.test.ts",
         "tendriller:server/test/home-delegation.public.test.ts",
-        "tendriller:session/log-admission.mjs",
+        "tendriller:session/log-admission.ts",
         "tendriller:server/src/teams.ts",
         "tendriller:server/src/team-roster.ts",
-        "tendriller:scripts/bench/home-scale.mjs",
+        "tendriller:scripts/bench/home-scale.ts",
         "tendriller:server/src/access.ts",
         "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md",
         "chronolog:docs/ARCHITECTURE.md",
@@ -1268,25 +1268,25 @@
         "run-a-peer-application"
       ],
       "sources": [
-        "tendriller:session/log-public-source.mjs",
-        "tendriller:session/upstream.mjs",
-        "tendriller:session/upstream-proof.mjs",
-        "tendriller:session/publication.mjs",
-        "tendriller:session/private-publication.mjs",
-        "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs",
+        "tendriller:session/log-public-source.ts",
+        "tendriller:session/upstream.ts",
+        "tendriller:session/upstream-proof.ts",
+        "tendriller:session/publication.ts",
+        "tendriller:session/private-publication.ts",
+        "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.ts",
         "tendriller:server/src/upstream-hints.ts",
         "tendriller:server/src/log-service.ts",
         "tendriller:server/src/branch-delivery.ts",
-        "tendriller:tools/cli/lib/cli.mjs",
-        "tendriller:tools/cli/lib/upstream-merge.mjs",
-        "tendriller:tools/cli/bin/git-remote-tendril.mjs",
-        "tendriller:scripts/publish-official-templates.mjs",
-        "tendriller:scripts/test/upstream-upgrades.test.mjs",
-        "tendriller:scripts/test/upstream-proof.test.mjs",
+        "tendriller:tools/cli/lib/cli.ts",
+        "tendriller:tools/cli/lib/upstream-merge.ts",
+        "tendriller:tools/cli/bin/git-remote-tendril.ts",
+        "tendriller:scripts/publish-official-templates.ts",
+        "tendriller:scripts/test/upstream-upgrades.test.ts",
+        "tendriller:scripts/test/upstream-proof.test.ts",
         "tendriller:server/test/upstream-hints.public.test.ts",
         "tendriller:docs/PAGE_FORKS.md",
-        "tendriller:tools/cli/lib/runtime-bundle.mjs",
-        "tendriller:session/log-public-reader.mjs",
+        "tendriller:tools/cli/lib/runtime-bundle.ts",
+        "tendriller:session/log-public-reader.ts",
         "chronolog:docs/SHOWN.md"
       ],
       "path": "cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md",

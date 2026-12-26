@@ -14,7 +14,7 @@ related: ["ingest-bounded-telemetry", "discover-capabilities"]
 
 ## Runnable snippets
 
-[instrument.mjs](snippets/instrument.mjs) contains a bounded UTF-8 newline framer,
+[instrument.ts](snippets/instrument.ts) contains a bounded UTF-8 newline framer,
 an example reading validator, and read-only `createSerialReader` /
 `createBluetoothReader` adapters. The fixed carry buffer rejects an oversized
 record and resynchronizes at the next newline. A malformed UTF-8 frame is reported
@@ -22,7 +22,7 @@ and discarded. This framing is appropriate only when the instrument's documented
 protocol actually uses newline-delimited UTF-8.
 
 ```js
-import { createSerialReader, parseReading } from './snippets/instrument.mjs';
+import { createSerialReader, parseReading } from './snippets/instrument.ts';
 const reader = createSerialReader({
   tendril, baudRate: 9600,
   onFrame(line) {

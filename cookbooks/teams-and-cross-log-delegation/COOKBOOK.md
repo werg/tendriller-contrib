@@ -8,7 +8,7 @@ choices: ["Follow Home's list or keep a page's own access only", "Cap what Home 
 capabilities: ["Chronolog application session", "Cross-log delegation views"]
 evidence: "explained"
 related: ["upstream-templates-and-cross-log-updates", "coordinate-participants", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:session/log-home-delegation.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-page.mjs", "tendriller:server/src/home-delegation.ts", "tendriller:server/src/log-service.ts", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:scripts/test/home-delegation.test.mjs", "tendriller:server/test/home-delegation.public.test.ts", "tendriller:session/log-admission.mjs", "tendriller:server/src/teams.ts", "tendriller:server/src/team-roster.ts", "tendriller:scripts/bench/home-scale.mjs", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:docs/SHOWN.md", "tendriller:docs/WASM_OS_INTEGRATION.md", "chronolog:packages/peer-session/src/log-anchors.ts"]
+sources: ["tendriller:session/log-home-delegation.ts", "tendriller:session/log-home.ts", "tendriller:session/log-home-keyring.ts", "tendriller:session/log-page.ts", "tendriller:server/src/home-delegation.ts", "tendriller:server/src/log-service.ts", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/tutorial/shared/helpers/home-access.ts", "tendriller:scripts/test/home-delegation.test.ts", "tendriller:server/test/home-delegation.public.test.ts", "tendriller:session/log-admission.ts", "tendriller:server/src/teams.ts", "tendriller:server/src/team-roster.ts", "tendriller:scripts/bench/home-scale.ts", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:docs/SHOWN.md", "tendriller:docs/WASM_OS_INTEGRATION.md", "chronolog:packages/peer-session/src/log-anchors.ts"]
 ---
 
 # Teams and access through Home
@@ -242,7 +242,7 @@ out of anything public.
   that its pages take the empty cut.
 - Change one person on a Home that lists 1,000, and again on one that lists 10,000: the publish
   carries one entry, and a following page reads and writes in proportion to the change, not to the list
-  (`scripts/bench/home-scale.mjs`).
+  (`scripts/bench/home-scale.ts`).
 - Read Home's view anonymously on Home's origin and confirm the refusal.
 
 Include a reconnect in the removal test. Wait for `caughtUp()` on each log

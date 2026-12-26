@@ -8,7 +8,7 @@ choices: ["Current value versus ordered history", "Authority, privacy, and recor
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "run-a-peer-application", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:examples/seat-log.mjs", "chronolog:docs/SHOWN.md", "chronolog:docs/CROSS_DOMAIN.md"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:examples/seat-log.ts", "chronolog:docs/SHOWN.md", "chronolog:docs/CROSS_DOMAIN.md"]
 ---
 
 # Choose the right home for application data
@@ -70,7 +70,7 @@ stream. Missing state suspends execution instead of becoming an absent receipt.
 Keep any feed, audit trail or revision record needed by the application in its
 domain state so selected topics remain useful after a fork.
 
-A field-value guard permits unrelated edits and may permit change-and-change-back. A record version can reject every relevant intervening mutation if the definition advances it consistently. Choose the domain policy deliberately. The editing guide and [guarded SQL definition](../run-a-peer-application/snippets/peer-task-board.mjs) show that common boundary.
+A field-value guard permits unrelated edits and may permit change-and-change-back. A record version can reject every relevant intervening mutation if the definition advances it consistently. Choose the domain policy deliberately. The editing guide and [guarded SQL definition](../run-a-peer-application/snippets/peer-task-board.ts) show that common boundary.
 
 A command can assert prerequisites, change SQL and emit its domain event atomically. An event-only definition can make its chosen deterministic transition through the same command contract. Independent commands, membership changes, content retention and external effects are not automatically one transaction. Model an explicit intermediate state and recovery when a decision crosses those boundaries.
 

@@ -15,14 +15,14 @@ sources: ["tendriller:docs/BROWSER_API.md"]
 
 ## Runnable snippet
 
-Use [capabilities.mjs](snippets/capabilities.mjs) for a task-selected, bounded
-summary and explicit diagnostic sharing. [capability-routes.mjs](snippets/capability-routes.mjs)
+Use [capabilities.ts](snippets/capabilities.ts) for a task-selected, bounded
+summary and explicit diagnostic sharing. [capability-routes.ts](snippets/capability-routes.ts)
 is a smaller form-specific variant that gates authored camera/microphone buttons
 while leaving file and typed inputs usable. Both call the current public
 `tendril.capabilities(filter)`; neither opens a device.
 
 ```js
-import { inspectInputs, applyInputChoices } from './snippets/capabilities.mjs';
+import { inspectInputs, applyInputChoices } from './snippets/capabilities.ts';
 const summary = await inspectInputs(tendril, ['camera', 'microphone']);
 applyInputChoices(summary, {
   buttons: { camera: document.querySelector('#photo'), microphone: document.querySelector('#record') },

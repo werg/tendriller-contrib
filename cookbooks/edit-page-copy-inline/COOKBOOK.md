@@ -8,7 +8,7 @@ choices: ["Admin-only VFS file or dedicated copy topic", "Live instant publish o
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "choose-page-governance", "safeguard-invariants-and-preview-edits", "build-with-wasm-os"]
-sources: ["tendriller:docs/tutorial/shared/helpers/inline-copy.mjs", "tendriller:docs/tutorial/templates/desktop/page.mjs", "tendriller:docs/tutorial/templates/desktop/index.html", "tendriller:scripts/copy-editor-app/page.mjs"]
+sources: ["tendriller:docs/tutorial/shared/helpers/inline-copy.ts", "tendriller:docs/tutorial/templates/desktop/page.ts", "tendriller:docs/tutorial/templates/desktop/index.html", "tendriller:scripts/copy-editor-app/page.ts"]
 ---
 
 # Edit page copy inline as the page owner

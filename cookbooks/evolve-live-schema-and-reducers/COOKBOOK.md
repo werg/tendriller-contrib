@@ -114,7 +114,7 @@ and the installed CLI's capabilities before taking an irreversible action.
 
 ## Surface live schema changes reactively
 
-Never hard-code assumptions that a table's columns are immutable forever. Subscribe to session changes and re-query `session.query('db:schema', null)` (or mount `shared/ui/schema-explorer.mjs`) so newly added columns, tables, and topic bindings appear immediately without losing local unsent drafts.
+Never hard-code assumptions that a table's columns are immutable forever. Subscribe to session changes and re-query `session.query('db:schema', null)` (or mount `shared/ui/schema-explorer.ts`) so newly added columns, tables, and topic bindings appear immediately without losing local unsent drafts.
 
 ## Verify
 

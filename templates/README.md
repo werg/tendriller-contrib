@@ -9,7 +9,7 @@ Each manifest uses `tendriller-template/v1`: the name matches its folder, the
 version is semantic, and `choose` gives short use cases. Keep metadata in
 `template.json`; `page.name` can substitute `{{title}}` and the title parameter
 is bounded to 200 characters. Keep named data routes in `domain.mjs` and
-runtime settings in `tendril.json` (declarative) or `setup.mjs` (scripted).
+runtime settings in `tendril.json` (declarative) or `setup.ts` (scripted).
 For instance behavior and update choices see [the template cookbook](../cookbooks/produce-pages-from-templates/COOKBOOK.md).
 
 Run `npm run build` at the collection root to generate the catalog and

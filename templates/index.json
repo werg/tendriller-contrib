@@ -26,16 +26,16 @@
         }
       },
       "archive": "call.tgz",
-      "digest": "fcbae1f7b6e0b1578d49dbf713cfe48151fe03167d1c1823b5f945ecf4b24d66",
+      "digest": "40d8e7973da89efd7797326011ba414ca97019b863ca09644029d0bb367be738",
       "files": {
-        "agent.mjs": "2c534727fd9d59ddf520acfa82b0648a6de6bff6e1374be9084e5da72251e934",
-        "domain.mjs": "c5bd59d88c43dc3ed2e03273fbc3f20bdad11e6f65f826fac67169c3c2483632",
+        "agent.ts": "8c9596380066424dae7736b0725a53cd1a45bb025d872147dca2b0b28b75e4e2",
+        "domain.ts": "c5bd59d88c43dc3ed2e03273fbc3f20bdad11e6f65f826fac67169c3c2483632",
         "facets.json": "ea1d859c514b18ccd617f5180a647306a86536daae565c81dba354121525c5c4",
-        "facets/browser.mjs": "1c27d4fcd9de915f153371d8824c86dc45ec1d2d7471d5fde2cb334284ec3f40",
-        "facets/notes.mjs": "1e17fc2276b92823ecc834a60a66089f74e5174c1335b0ae71a7a3ac85adc336",
-        "facets/stage.mjs": "5f0ff632eb43c02f7c9c648d5c81eab2e4019b8d3fd05425d5e4bc45f2c7bc3b",
+        "facets/browser.ts": "aa212e31a0e0768d9dc12dcba9f2477b8b97eea661978f8f5b7fb79ec781027e",
+        "facets/notes.ts": "76f6a67ea9de0174621c22c3f5be7ad243a2c2a6b3db2aced715013d854aedd5",
+        "facets/stage.ts": "71d3f1af287f18647d535aa0c8b06860fe83cf575c605e346c5a69faced2ce87",
         "index.html": "c945d0926648a51617099e34b3e68c0958f3b07402d766e3fcf54b707d30a0c1",
-        "page.mjs": "da5697e3b2d15429189cb5b086ed0b0d6004dfac365469bac2cd2ffb21194b35",
+        "page.ts": "e3a937c1c891e38710e76ffb3b062d24a15205d25f2c33bbc86862447b094906",
         "template.json": "1bb51d672443f586120021d9115061eb22e8d9970705d729dc8dc78c97715948",
         "tendril.json": "0ea7089fe2cd44792dc0abd729faa259cf35d07dbfbe26015bca4632ddbf2587"
       }
@@ -77,11 +77,11 @@
         }
       },
       "archive": "decision-log.tgz",
-      "digest": "473f09550fdd69d5c3d93eff42fb80efb59588b7be921cfd41c0c28b08bef66b",
+      "digest": "b1e1c5550aa6128c54e7b99842897ae91cb6f7565f82e4ca2d94d511c8f96abf",
       "files": {
-        "domain.mjs": "a46d6ef90e360bb97f1fe533809886365f50593540f82bd65bd5fe86c3ee0b65",
+        "domain.ts": "890231e2798bb47c180581a736d7ce86d5be441941ef985f09851b9b93a8da99",
         "index.html": "d0f382c3d2593a74408b6649537eb38dc5d69f5e71cfe1762cdad101b7d913bd",
-        "page.mjs": "9a9aada098db2d2b8fb9c5c9594871abbda9a548ff61aabf2ed09a9cba6b795a",
+        "page.ts": "825b04b6615d21620ab5a14e08d0994f2173f2663610b29690bae4977666e301",
         "template.json": "f9dc3adbdae35a3fa692de45eca6f504218bc128a63f67e873b5461668208a3b",
         "tendril.json": "b84ff03a6fb2e0374fe1d2c02a0a38ee99b785cfc829a1aa19080e8dd87e59bd"
       }
@@ -117,11 +117,11 @@
         }
       },
       "archive": "habit-tracker.tgz",
-      "digest": "0a523c7cbc747099381ac310d26acd2ad16c2e471fcebbcfbbbdf19e492312bc",
+      "digest": "1a6c015ef79747e4ebd1d6e26900e824a63fec24244b53d894ade40770146b3c",
       "files": {
-        "domain.mjs": "58e4bcaa4e95ffb4c174ea49d0f2759767b6a2d4f5885ad1d9b9f6a588231b95",
+        "domain.ts": "5e89bea796aa417b05ee386c4c5e2af7214c703dcff81819068dd4b980bc00ee",
         "index.html": "124e4baf2214b4951e921fa91de7f71e2ee553c38c0111cc5d7559e72c9d9a86",
-        "page.mjs": "8697abb20e2ad828cece9c76364c09e001889fcdf95b7450c4df6f3b907902f7",
+        "page.ts": "a590a4841105e2d882ff489193cfcfc0e548becc2315649b02037ecc4fe40fb7",
         "template.json": "8d8f2c8a0f5e01c79321955f2c7dae0eb9c39309e3a7b40570ef0c675d0e4961",
         "tendril.json": "e43c9f85ed1a8604dec9bde62a6c538c3be576227869a8824b743e6fa0c1c164"
       }
@@ -150,18 +150,18 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "212abcb27bfa70571c6171d887b590777d45d572c3b7cc4c9c24c9947e58b0a1",
+      "digest": "205b42f6b162e297473e2f18c92efd500667b7b68277eecc574b54dc47ce0cc0",
       "files": {
         "README.md": "9805cb94c905452b8ca2bda4cc7dc4f2c5915e05e43385942cd2a6ef7b86500d",
-        "demo.mjs": "4f303bffa0466de4a68f07c6b8098d19d883bbed12aa0151a3bfc5f5ff59cf4a",
-        "domain.mjs": "5314bf79d20ad52f387893a215154e5becee8e855c7d1ec15673bea2ad8ede76",
-        "engine.mjs": "ff9ea3ce9b15f9a15c2b99cb6d66f8509915a127ceab55874b5d22e08093bce8",
+        "demo.ts": "330c84a568ee71e254f46abb266a6604ce16509f87e142819b82f95535d4c7d1",
+        "domain.ts": "ec688a6147f278074ebcf69652bec429fc56523d8efd5b293188ab0a145fbe00",
+        "engine.ts": "1a7aec82f62985c5a4e748bd50d476fb1f5153dbe4ac9a36cbb881edad18c59c",
         "index.html": "e1258bed933f85f336f1eda0dfac3a9f5e39ad5efa2f87c769ca5c72ee03a19e",
-        "page.mjs": "6dd2b32af60986bb16dacf7fdf39ba9406205c5fa5172d1d9cfc825b46223805",
-        "program.mjs": "2119263b13eb9ef55bdea3c8aaec7f84c39f0648c9411ad66ee6529965f4d2e9",
+        "page.ts": "218fa695166a779cac5f9d847093d02cab8865ee97cf9034c833b20771682176",
+        "program.ts": "0590f81947e03fc634db19228d56f8fd8eaac77b005591b21b65c0bb83d9926e",
         "template.json": "e8e8e180550233a494888ecfe0bd94f48eac6ce90962848b808d599a226477db",
         "tendril.json": "d908b091c6d1687a0aac676c4579c75fd473d9ec3982ad288f691fb4c585d99f",
-        "ui-state.mjs": "1e712846a93be2107591a08600a2a5491b0b0f2348f5f0ca2eff46a8eb92319c"
+        "ui-state.ts": "5d139341ba7f0f07762c7c9aa713821dd3703b9a7c7f2c0d6a887798a76697cc"
       }
     },
     {
@@ -188,12 +188,12 @@
         }
       },
       "archive": "knowledge.tgz",
-      "digest": "31fa9c03819ada789621e597dde5c20ca00ce1278435e49ae10e4b89dfb54607",
+      "digest": "d5865ab8feb786c140c7e76a802ed33ee4ea12cb171d981cfb8313cd2dad572f",
       "files": {
         "README.md": "42401fa26fdd2216b3a9c6b96aa651e47ddd91b14f4bf9e606ea7f6ba51f1f8f",
-        "domain.mjs": "bf896cac537112dc6f6108a765a10f19251a208b40379675d2e353f16700ace3",
+        "domain.ts": "f250c4fc689dbe6e696283412a5ee15750d2e1fba0e24daad801dbd46ff58725",
         "index.html": "a4bd641ff4da4c71b6abacb2c2c92afbfc927395c0e5cd3e307dce165c975866",
-        "page.mjs": "e0a79d58379e6b6cd8bdd0951d16514e9193c0fe22301aff68376419ea885c9e",
+        "page.ts": "77d036bbbdae10ca078491e9b8acf0fb18975fb9f8c5966bd3d38108e3b0b7cc",
         "template.json": "813913e6323d8dac6fdcbe0c5d3fd0a6c7afd10e63656a39f542818c2b7caa6e",
         "tendril.json": "0a28273f98408164aa8620768484575967c5c2149924bf6169bad1bb6cab34a5"
       }

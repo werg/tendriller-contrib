@@ -13,7 +13,7 @@ evidence: "exercised"
 
 ## Runnable snippet
 
-[location.mjs](snippets/location.mjs) supplies `admitFix`, great-circle distance in
+[location.ts](snippets/location.ts) supplies `admitFix`, great-circle distance in
 metres, an uncertainty-aware inner/outer `createArrivalTracker`, one-shot/watch
 `createLocationController`, and a coalescing `createFixPublisher`.
 Coordinates are degrees, accuracy/distances are metres, and `sampledAtMs` is the
@@ -21,7 +21,7 @@ browser's observation timestamp. The example limits fix age to 10 seconds and
 accuracy to 50 metres; choose values for the actual task.
 
 ```js
-import { createArrivalTracker, createLocationController, createFixPublisher } from './snippets/location.mjs';
+import { createArrivalTracker, createLocationController, createFixPublisher } from './snippets/location.ts';
 const arrival = createArrivalTracker({ latitude: 52.52, longitude: 13.405 }, { innerM: 30, outerM: 70 });
 let publisher;
 const location = createLocationController({

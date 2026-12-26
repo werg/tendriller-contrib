@@ -3,12 +3,13 @@
     "target": "es2023",
     "module": "esnext",
     "moduleResolution": "bundler",
-    "allowJs": true,
-    "checkJs": true,
+    "allowJs": false,
+    "checkJs": false,
     "noEmit": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "strict": true,
     "types": []
   }

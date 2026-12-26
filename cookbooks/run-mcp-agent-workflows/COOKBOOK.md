@@ -6,7 +6,7 @@ group: "Coordination and agents"
 choices: ["Hosted MCP with opt-in or a blind native participant", "Wait task, on-demand catch-up or a supported resuming worker"]
 evidence: "explained"
 related: ["connect-resuming-agent", "build-with-wasm-os", "choose-page-governance"]
-sources: ["tendriller:docs/MCP_AGENT_GUIDE.md", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:server/test/integration-oauth.public.test.ts", "tendriller:tools/cli/lib/studio-tools.mjs", "tendriller:server/src/mcp-wait.ts", "tendriller:server/src/mcp-events.ts", "tendriller:docs/tutorial/shared/helpers/agent-connect.mjs"]
+sources: ["tendriller:docs/MCP_AGENT_GUIDE.md", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:server/test/integration-oauth.public.test.ts", "tendriller:tools/cli/lib/studio-tools.ts", "tendriller:server/src/mcp-wait.ts", "tendriller:server/src/mcp-events.ts", "tendriller:docs/tutorial/shared/helpers/agent-connect.ts"]
 ---
 
 # Run MCP agent workflows with a review and wake boundary

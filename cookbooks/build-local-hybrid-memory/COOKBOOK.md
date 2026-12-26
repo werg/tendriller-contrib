@@ -17,7 +17,7 @@ With Chronolog's `chronolog-db` (`sqlite-cas.wasm` compiled with both **FTS5** a
 
 ## Choose an embedding strategy honestly
 
-1. **Deterministic local hashing embeddings (`embedTextLocal`):** The starter helper `shared/helpers/hybrid-memory.mjs` produces L2-normalized word-token + character-trigram vectors with zero external APIs, zero model downloads, and bit-exact determinism across browsers, Node, and Cloudflare Workers.
+1. **Deterministic local hashing embeddings (`embedTextLocal`):** The starter helper `shared/helpers/hybrid-memory.ts` produces L2-normalized word-token + character-trigram vectors with zero external APIs, zero model downloads, and bit-exact determinism across browsers, Node, and Cloudflare Workers.
 2. **Agent or local-model enrichment (`upsertEmbedding`):** When higher-precision semantic recall matters, let a local agent (Ollama, OpenAI, or browser WebGPU model) compute semantic vectors and write them back via a normal signed transaction. Keep the `embed_model` column visible so people know which notes are locally indexed vs model-enriched.
 
 ## Keep FTS5, `sqlite-vec`, and base tables atomic

@@ -20,14 +20,14 @@
     "SOURCES.md"
   ],
   "scripts": {
-    "build": "node distribution/build.mjs",
-    "check:generated": "node distribution/build.mjs --check",
-    "check:content": "node distribution/check.mjs",
-    "check:upstream": "node distribution/check-upstream.mjs",
-    "typecheck": "node distribution/typecheck.mjs",
-    "test": "node --test test/*.test.mjs cookbooks/*/checks/*.test.mjs",
+    "build": "node distribution/build.ts",
+    "check:generated": "node distribution/build.ts --check",
+    "check:content": "node distribution/check.ts",
+    "check:upstream": "node distribution/check-upstream.ts",
+    "typecheck": "node distribution/typecheck.ts",
+    "test": "node --test test/*.test.ts cookbooks/*/checks/*.test.ts",
     "check": "npm run check:generated && npm run check:content && npm test",
-    "test:packed-peer": "node cookbooks/run-a-peer-application/checks/run-packed.mjs"
+    "test:packed-peer": "node cookbooks/run-a-peer-application/checks/run-packed.ts"
   },
   "devDependencies": {
     "@chronolog/browser": "0.1.1",

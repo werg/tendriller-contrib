@@ -7,9 +7,9 @@
   },
   "include": [
     "./*.d.ts",
-    "../templates/**/*.mjs",
-    "../cookbooks/*/snippets/**/*.mjs",
-    "../cookbooks/run-a-peer-application/checks/shared/**/*.mjs"
+    "../templates/**/*.ts",
+    "../cookbooks/*/snippets/**/*.ts",
+    "../cookbooks/run-a-peer-application/checks/shared/**/*.ts"
   ],
-  "exclude": ["../templates/call/agent.mjs", "../templates/inventory/engine.mjs"]
+  "exclude": ["../templates/call/agent.ts", "../templates/inventory/engine.ts"]
 }

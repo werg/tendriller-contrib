@@ -3,7 +3,7 @@
 Run from the collection root:
 
 ```sh
-node --test cookbooks/follow-location-progress/checks/location.test.mjs
+node --test cookbooks/follow-location-progress/checks/location.test.ts
 npm run check
 ```
 

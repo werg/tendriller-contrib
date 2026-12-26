@@ -32,8 +32,8 @@ durable telemetry stream merely to observe this failure.
 
 ## Runnable snippet and check
 
-- [Bounded error buffer and signal forwarder](snippets/page-diagnostics.mjs)
-- [Executable check](checks/page-diagnostics.test.mjs)
+- [Bounded error buffer and signal forwarder](snippets/page-diagnostics.ts)
+- [Executable check](checks/page-diagnostics.test.ts)
 
 ## Verify the failure cases
 

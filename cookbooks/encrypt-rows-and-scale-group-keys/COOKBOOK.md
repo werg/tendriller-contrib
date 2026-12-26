@@ -8,7 +8,7 @@ choices: ["Separate private log vs declared key group", "Which people and roles 
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "safeguard-invariants-and-preview-edits"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/log-groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SHOWN.md", "chronolog:packages/peer-session/src/wrap-keys.ts"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/log-groups.ts", "tendriller:docs/tutorial/shared/helpers/visibility.ts", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SHOWN.md", "chronolog:packages/peer-session/src/wrap-keys.ts"]
 ---
 
 # Encrypt topics with declared key groups

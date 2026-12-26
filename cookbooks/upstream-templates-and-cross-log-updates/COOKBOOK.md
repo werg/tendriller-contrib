@@ -8,7 +8,7 @@ choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
 evidence: "explained"
 related: ["boot-and-reconnect-private-pages", "run-a-peer-application"]
-sources: ["tendriller:session/log-public-source.mjs", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:session/publication.mjs", "tendriller:session/private-publication.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/upstream-merge.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:scripts/publish-official-templates.mjs", "tendriller:scripts/test/upstream-upgrades.test.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "tendriller:tools/cli/lib/runtime-bundle.mjs", "tendriller:session/log-public-reader.mjs", "chronolog:docs/SHOWN.md"]
+sources: ["tendriller:session/log-public-source.ts", "tendriller:session/upstream.ts", "tendriller:session/upstream-proof.ts", "tendriller:session/publication.ts", "tendriller:session/private-publication.ts", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.ts", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.ts", "tendriller:tools/cli/lib/upstream-merge.ts", "tendriller:tools/cli/bin/git-remote-tendril.ts", "tendriller:scripts/publish-official-templates.ts", "tendriller:scripts/test/upstream-upgrades.test.ts", "tendriller:scripts/test/upstream-proof.test.ts", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "tendriller:tools/cli/lib/runtime-bundle.ts", "tendriller:session/log-public-reader.ts", "chronolog:docs/SHOWN.md"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
@@ -251,7 +251,7 @@ attachment. A page whose upstream is a private Tendril page this workspace does 
 appears in the graph with an `error` status carrying `UPSTREAM_PRIVATE`.
 
 Maintainers publish the official templates with
-`scripts/publish-official-templates.mjs`, which writes a pinned
+`scripts/publish-official-templates.ts`, which writes a pinned
 `official-templates.json` (URL, 64-hex `logId`, branch, version, commit).
 
 ## Recovery and review

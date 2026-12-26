@@ -3,7 +3,7 @@
 Run from the collection root:
 
 ```sh
-node --test cookbooks/connect-instrument/checks/instrument.test.mjs
+node --test cookbooks/connect-instrument/checks/instrument.test.ts
 npm run check
 ```
 

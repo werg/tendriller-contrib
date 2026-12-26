@@ -8,7 +8,7 @@ choices: ["Private or public media", "Who can decrypt the selected key group", "
 capabilities: []
 evidence: "explained"
 related: ["capture-reviewed-evidence", "choose-data-model"]
-sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.mjs", "tendriller:session/log-admission.mjs", "tendriller:scripts/test/lazy-media.test.mjs", "tendriller:session/private-publication.mjs", "tendriller:session/publication-blobs.mjs", "chronolog:packages/peer-session/src/content.ts", "tendriller:server/src/log-r2-store.ts"]
+sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.ts", "tendriller:session/log-admission.ts", "tendriller:scripts/test/lazy-media.test.ts", "tendriller:session/private-publication.ts", "tendriller:session/publication-blobs.ts", "chronolog:packages/peer-session/src/content.ts", "tendriller:server/src/log-r2-store.ts"]
 ---
 
 # Keep attachments available across devices

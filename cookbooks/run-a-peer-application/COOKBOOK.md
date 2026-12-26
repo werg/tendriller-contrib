@@ -8,7 +8,7 @@ choices: ["Events or permissioned SQL", "Local-only outcome or an outcome the lo
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:examples/playground/peer.mjs", "chronolog:examples/playground/policies.mjs", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/src/self-host.ts", "chronolog:packages/peer-session/src/log-application.test.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:examples/playground/peer.ts", "chronolog:examples/playground/policies.ts", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/src/self-host.ts", "chronolog:packages/peer-session/src/log-application.test.ts"]
 ---
 
 # Build a local-first peer application
@@ -48,8 +48,8 @@ For an existing log, [choose a first-read boundary](../../guides/application-pri
 | Need | Starting point | Important boundary |
 | --- | --- | --- |
 | Typing, cursors, disposable progress | [Live signals](../share-live-signals/COOKBOOK.md) | No durable history or finality. |
-| Durable conversation or observations | [Conversation definition](snippets/peer-conversation.mjs) | Lazy event materialization; no SQL engine required. |
-| Guarded tasks or schema/data programs | [Task-board definition](snippets/peer-task-board.mjs) | The pinned task program owns schema, SQL guards, writes and its board projection. |
+| Durable conversation or observations | [Conversation definition](snippets/peer-conversation.ts) | Lazy event materialization; no SQL engine required. |
+| Guarded tasks or schema/data programs | [Task-board definition](snippets/peer-task-board.ts) | The pinned task program owns schema, SQL guards, writes and its board projection. |
 
 Ordinary offline-first applications need no finality: every valid operation merges
 in authored order however late it arrives, and `operation.finalized()` is an opt-in

@@ -14,14 +14,14 @@ related: ["present-live-measurements", "discover-capabilities"]
 
 ## Runnable snippet
 
-[motion.mjs](snippets/motion.mjs) implements `createMotionController` and a pure
+[motion.ts](snippets/motion.ts) implements `createMotionController` and a pure
 `createMagnitudeDetector`. It uses gravity-free `event.acceleration` in m/s²,
 explicit high/low thresholds, and an elapsed-time refractory period. It rejects
 missing/nonfinite values and requires a new quiet sample after an observation
 gap. These parameters are a rehearsal heuristic, not calibrated movement counts.
 
 ```js
-import { createMotionController } from './snippets/motion.mjs';
+import { createMotionController } from './snippets/motion.ts';
 const motion = createMotionController({
   tendril,
   detector: { high: 12, low: 4, refractoryMs: 600, gapMs: 2000 },

@@ -3,7 +3,7 @@
 Run from the collection root:
 
 ```sh
-node --test cookbooks/interpret-motion/checks/motion.test.mjs
+node --test cookbooks/interpret-motion/checks/motion.test.ts
 npm run check
 ```
 

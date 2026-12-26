@@ -202,7 +202,7 @@ independently of durable reducers.
 
 ## Use the same primitive for progress, previews and attention
 
-The small [live-run snippet](snippets/live-run.mjs) consumes only the public
+The small [live-run snippet](snippets/live-run.ts) consumes only the public
 `Signals` port. It has no durable backend, database, transaction or finality
 request. `observeLiveRun` shows independently expiring progress and complete
 preview snapshots for one run and selected publisher. Use a run ID that identifies
@@ -261,7 +261,7 @@ Chronolog opens the database only when a data operation needs it. No second
 signal client or application lifecycle is needed. The page lifetime cancels
 observation when the person leaves.
 
-The [focused checks](checks/live-run.test.mjs) exercise payload selection,
+The [focused checks](checks/live-run.test.ts) exercise payload selection,
 independent expiry, replaceable previews and local attention policy. They establish
 page-owned behavior, not network delivery or deployed authorization.
 

@@ -8,7 +8,7 @@ choices: ["Local coding agent with git-remote-tendril or git-less MCP source too
 capabilities: []
 evidence: "explained"
 related: ["produce-pages-from-templates", "fork-workspaces-and-processes", "evolve-live-schema-and-reducers"]
-sources: ["tendriller:docs/PROTECTED_MERGES.md", "tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts", "chronolog:packages/materializer/src/wasi-chronolog-fs.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:tools/cli/lib/sandbox-build.mjs", "tendriller:session/log-public-reader.mjs"]
+sources: ["tendriller:docs/PROTECTED_MERGES.md", "tendriller:session/log-public-source.ts", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.ts", "tendriller:tools/cli/lib/source-git.ts", "tendriller:tools/cli/bin/git-remote-tendril.ts", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.ts", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts", "chronolog:packages/materializer/src/wasi-chronolog-fs.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:tools/cli/lib/sandbox-build.ts", "tendriller:session/log-public-reader.ts"]
 ---
 
 # Develop self-hosted Tendrils with Git, two-way GitHub mirror, or MCP source tools

@@ -8,7 +8,7 @@ choices: ["Show the local outcome or wait for a final one", "Release an external
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "safeguard-invariants-and-preview-edits", "fork-workspaces-and-processes"]
-sources: ["tendriller:docs/TIME_AND_FINALITY.md", "tendriller:docs/tutorial/shared/ui/finality.mjs", "chronolog:packages/materializer/src/std/programs/accounts.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:docs/FINALITY.md", "chronolog:packages/peer-session/src/log-anchors.ts"]
+sources: ["tendriller:docs/TIME_AND_FINALITY.md", "tendriller:docs/tutorial/shared/ui/finality.ts", "chronolog:packages/materializer/src/std/programs/accounts.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:docs/FINALITY.md", "chronolog:packages/peer-session/src/log-anchors.ts"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline
