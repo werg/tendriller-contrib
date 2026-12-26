@@ -9,6 +9,8 @@ component library, complete starter catalog, or application schema.
 ## Featured patterns
 
 - **[Build local-first encrypted AI memory with FTS5 and sqlite-vec](cookbooks/build-local-hybrid-memory/COOKBOOK.md)** — combined keyword + semantic vector search with Postgres-style write RLS and zero cloud vector DB.
+- **[Add stateless Page AI Compute to a Tendril](cookbooks/add-page-ai-compute/COOKBOOK.md)** — opt-in `/_tendril/ai/*` via `@tendriller/kit/helpers/ai` for JSON extraction, `decide` classifiers, FLUX/BYOK images staged to Chronolog CAS, `sqlite-vec` embeddings, streaming chat, and speech transcription with honest offline fallback.
+- **[Configure account-owned cross-tendril Cloud Agents](cookbooks/configure-cloud-agents/COOKBOOK.md)** — durable `@earendil-works/pi-durable` agents in SQLite-backed Durable Objects with Workers AI or encrypted BYOK keys, scoped per-tendril capabilities and trigger policies, and idempotent `/_tendril/agents/cloud/:handle` turns.
 - **[Open a private page quickly and reconnect without losing work](cookbooks/boot-and-reconnect-private-pages/COOKBOOK.md)** — 1-RTT boot with prolly-tree `authorityRoot` proofs and new-device self-admission, derivations/claims, sequenced cursor catch-up plus intrinsic-keyed Negentropy, offline `minWriteEpoch` rewrap retry, and Layer-1 epoch-rotation wakeups.
 - **[Choose who governs a page and say plainly who can get in](cookbooks/choose-page-governance/COOKBOOK.md)** — the page log's five roles, sign-in, approval, invite, open-role and org-group admission, an optional M-of-N quorum for access changes (`setQuorum`, `propose`, `endorse`), paranoid mode, and managing linked pages from Home.
 - **[Safeguard topic invariants and preview edits with `simulate()`](cookbooks/safeguard-invariants-and-preview-edits/COOKBOOK.md)** — `defineReducer`, `ctx.can()`/`ctx.reject()`, `session.simulate()`, and WebAuthn P-256 (`crypto@5`).
@@ -190,6 +192,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 ### Coordinate participants
 
+- [Configure account-owned cross-tendril Cloud Agents](cookbooks/configure-cloud-agents/COOKBOOK.md) *(runnable snippets)* — Run durable @earendil-works/pi-durable agents in SQLite-backed Durable Objects with Workers AI or encrypted BYOK keys, scoped per-tendril capabilities and trigger policies, and idempotent /_tendril/agents/cloud/:handle turns.
 - [Run MCP agent workflows with a review and wake boundary](cookbooks/run-mcp-agent-workflows/COOKBOOK.md) — Use a real grant, an owner-write task or an explicit fallback, and previewed writes reviewed by an authorized publisher rather than giving an agent publication rights.
 - [Teams, directory URLs, and access through Home](cookbooks/teams-and-cross-log-delegation/COOKBOOK.md) — Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut (for a team removal, before the request returns), members move paranoid pages, and a page's own removal always wins.
 
@@ -226,6 +229,7 @@ boundaries, correction and recovery paths, and scenarios with expected outcomes.
 
 ### Make sense of information
 
+- [Add stateless Page AI Compute to a Tendril](cookbooks/add-page-ai-compute/COOKBOOK.md) *(runnable snippets)* — Use opt-in /_tendril/ai/* via @tendriller/kit/helpers/ai for structured JSON extraction, decision routing, image generation saved to Chronolog CAS, sqlite-vec embeddings, streaming chat, and speech transcription—with honest offline fallback, reviewed-input UX, and BYOK or cost-proportional Workers AI metering.
 - [Build local-first encrypted AI memory and hybrid search](cookbooks/build-local-hybrid-memory/COOKBOOK.md) — Combine chronolog-db FTS5 full-text search, sqlite-vec vector similarity, and write RLS inside Merkle-paged CAS for zero-infrastructure offline semantic search.
 - [Present live measurements honestly](cookbooks/present-live-measurements/COOKBOOK.md) *(runnable snippets)* — Choose a bounded data model, rendering approach, and recovery policy without hiding gaps or mixing runs.
 <!-- cookbook-index:end -->

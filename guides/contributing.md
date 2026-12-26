@@ -98,7 +98,9 @@ registry topic. One account-level agent (one credential, one ML-DSA-65 signer an
 one ML-KEM-768 `wrapKey`) maintains many granted pages; its optional
 program carries control traffic only. Facts reach the host over one sync-v3
 link per session. The host is blind on every path except opt-in hosted MCP,
-which is host-trusted; never describe hosted MCP as blind.
+opt-in Cloud Agents (`pi-durable`), and opt-in stateless Page AI Compute
+(`/_tendril/ai/*`), which are host-trusted and always disabled on Paranoid
+pages; never describe them as blind.
 
 Participant public keys are full 1,952-byte ML-DSA-65 values (3,904 hex
 characters), distinct from 32-byte log/content hashes. The 1,184-byte ML-KEM-768

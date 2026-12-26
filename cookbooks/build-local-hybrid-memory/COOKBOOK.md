@@ -4,10 +4,10 @@ title: "Build local-first encrypted AI memory and hybrid search"
 summary: "Combine chronolog-db FTS5 full-text search, sqlite-vec vector similarity, and write RLS inside Merkle-paged CAS for zero-infrastructure offline semantic search."
 group: "Make sense of information"
 tags: ["search", "memory", "sqlite-vec", "fts5", "ai", "sql"]
-choices: ["Deterministic local embeddings vs agent-supplied external vectors", "Hybrid RRF fusion vs keyword-only or semantic-only ranking", "Author-owned RLS vs shared collaborative memory grants"]
+choices: ["Deterministic local embeddings vs Page AI Compute embeddings vs local-agent enrichment", "Hybrid RRF fusion vs keyword-only or semantic-only ranking", "Author-owned RLS vs shared collaborative memory grants"]
 capabilities: []
 evidence: "explained"
-related: ["choose-data-model", "run-a-peer-application"]
+related: ["add-page-ai-compute", "choose-data-model", "run-a-peer-application"]
 sources: ["tendriller:docs/STATE_MODELS.md"]
 ---
 
@@ -17,8 +17,9 @@ With Chronolog's `chronolog-db` (`sqlite-cas.wasm` compiled with both **FTS5** a
 
 ## Choose an embedding strategy honestly
 
-1. **Deterministic local hashing embeddings (`embedTextLocal`):** The starter helper `shared/helpers/hybrid-memory.mjs` produces L2-normalized word-token + character-trigram vectors with zero external APIs, zero model downloads, and bit-exact determinism across browsers, Node, and Cloudflare Workers.
-2. **Agent or local-model enrichment (`upsertEmbedding`):** When higher-precision semantic recall matters, let a local agent (Ollama, OpenAI, or browser WebGPU model) compute semantic vectors and write them back via a normal signed transaction. Keep the `embed_model` column visible so people know which notes are locally indexed vs model-enriched.
+1. **Deterministic local hashing embeddings (`embedTextLocal`):** The starter helper `shared/helpers/hybrid-memory.mjs` produces L2-normalized word-token + character-trigram vectors with zero external APIs, zero model downloads, and bit-exact determinism across browsers, Node, and Cloudflare Workers. Works offline and in Paranoid mode.
+2. **Opt-in stateless Page AI Compute (`ai.embed` via `/_tendril/ai/embed`):** On Pro, Team, or Self-Hosted non-Paranoid pages with Page AI enabled, browsers can call `createPageAi().embed(texts)` (`@cf/baai/bge-m3` 1024-dim, `@cf/baai/bge-small-en-v1.5` 384-dim, or BYOK OpenAI `text-embedding-3-small` at 0 hosted units) in batches of up to 32 strings and fall back to `embedTextLocal` whenever offline or capped. See [Add stateless Page AI Compute](../add-page-ai-compute/COOKBOOK.md).
+3. **Agent or local-model enrichment (`upsertEmbedding`):** When higher-precision semantic recall matters on a Paranoid page or without hosted compute, let a local agent (Ollama, OpenAI, or browser WebGPU model) compute semantic vectors and write them back via a normal signed transaction. Keep the `embed_model` column visible so people know which notes are locally indexed vs model-enriched, and keep each `vec0` table matched to one vector dimension.
 
 ## Keep FTS5, `sqlite-vec`, and base tables atomic
 

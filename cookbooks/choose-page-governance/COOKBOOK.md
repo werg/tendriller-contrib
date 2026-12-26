@@ -144,7 +144,7 @@ policy again after a pardon.
 
 Paranoid mode is for pages whose admission should trust no host. `admission.paranoid(true)` (`tendril page paranoid <slug> on`) sets approval mode with scope `every`, so even the owner's own new device waits for an approved device. It also removes every keyring (passkey, invite, Home and central access, rotating the keys), and the host keeps no key. Any admitter may require approval. Only an owner's own device, never an agent, lifts it. Under a quorum, lifting it is a proposal.
 
-Tell the owner what they give up: no instant opening on new devices, no central access, and no management from Home (Home lists the page's requests and sends the owner to the page).
+Tell the owner what they give up: no instant opening on new devices, no central access, no hosted `/mcp`, no Cloud Agents, no stateless Page AI Compute (`/_tendril/ai/*`), and no management from Home (Home lists the page's requests and sends the owner to the page). Local `tendril agent run` and local peer inference (`servePeerInference`) remain available.
 
 ## Manage pages from Home
 

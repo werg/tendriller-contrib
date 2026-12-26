@@ -62,10 +62,33 @@ Chronolog’s direct peer links. The log service remains the durable record and
 catch-up path for devices without a link. Agent wake adapters consume that session without adding another
 application event log, cursor HTTP service or WebSocket command protocol.
 
-The host stays blind on every path except opt-in hosted MCP. Hosted MCP is
-host-trusted: the server generates each grant's wrap key and seals it under its
-own OAuth signing key, so the host operator could unwrap a connected page's
-keys. Guides must say so wherever they offer it.
+The host stays blind on every path except opt-in **Hosted MCP**, opt-in
+**Cloud Agents** (`pi-durable`), and opt-in **Page AI Compute**
+(`/_tendril/ai/*`). Hosted MCP and Cloud Agents are host-trusted: the server
+generates or seals their grant/agent keys under host key custody, so the host
+operator could unwrap a connected page's keys. Stateless Page AI Compute never
+receives page log keys, but does process the specific prompt/input bytes sent
+by the browser. All three are disabled on Paranoid pages. Guides must say so
+wherever they offer them.
+
+## Three-tier AI execution model
+
+Applications choose the smallest AI tier that fits their privacy and workflow
+needs:
+
+1. **Local Peer Inference & Local Agents** (`servePeerInference`, `tendril agent run`):
+   runs on the user's own machine, keeps the host blind, works on Paranoid
+   pages, and stays free on every plan.
+2. **Stateless Page AI Compute** (`@tendriller/kit/helpers/ai`, `/_tendril/ai/*`):
+   opt-in single-shot LLM JSON extraction, `decide` classifiers, image
+   generation, `sqlite-vec` embeddings, and audio transcription backed by
+   hosted Workers AI or encrypted account BYOK keys (0 hosted units). See
+   [Add stateless Page AI Compute](../cookbooks/add-page-ai-compute/COOKBOOK.md).
+3. **Durable Cloud Agents** (`@earendil-works/pi-durable`, `/dashboard/cloud-agents`):
+   account-owned SQLite-backed Durable Object agents attached across multiple
+   tendrils with scoped Chronolog OS, SQL, Git source, and Desktop tools,
+   per-tendril trigger policies, and Workers AI or encrypted BYOK keys. See
+   [Configure Cloud Agents](../cookbooks/configure-cloud-agents/COOKBOOK.md).
 
 ## Unified workspace namespace and execution modes
 

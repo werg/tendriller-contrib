@@ -7,7 +7,7 @@ tags: ["capture", "privacy", "drafts"]
 choices: ["File or typed fallback versus a live sensor", "Inline review versus a separate capture route", "Local draft lifetime and late rejection behavior"]
 capabilities: ["application content", "durable commands"]
 evidence: "exercised"
-related: ["discover-capabilities"]
+related: ["discover-capabilities", "add-page-ai-compute"]
 sources: ["tendriller-contrib:cookbooks/capture-reviewed-evidence/snippets/observation.mjs", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md"]
 ---
 
@@ -91,10 +91,14 @@ Use the supplied `shared/media/panel.mjs` composition and import or adapt
 `shared/media/camera.mjs`, `shared/media/voice.mjs` and `shared/helpers/reviewed-input.mjs` for the task.
 The [application patterns](https://github.com/werg/tendriller/blob/HEAD/docs/APP_PATTERNS.md)
 keep coherent views and uncertain operation identity attached to the same session.
-Optional inference uses `media/inference-client.mjs` and a deliberately enabled
-native peer with provider disclosure, device allowlisting and a request budget;
-provider credentials stay in that process and its result is only a suggestion.
-The person separately reviews and submits the declared command.
+Optional inference has two paths that share the same reviewed-input boundary:
+local native peer inference (`media/inference-client.mjs` with a deliberately
+enabled native peer—free on every plan, blind to the host, and available on
+Paranoid pages) or opt-in stateless [Page AI Compute](../add-page-ai-compute/COOKBOOK.md)
+(`@tendriller/kit/helpers/ai`, Pro/Team/Self-Hosted, always disabled in
+Paranoid mode, supporting Workers AI or encrypted BYOK keys). In both cases,
+credentials stay off the browser and the model's output is only an editable
+suggestion; the person separately reviews and submits the declared command.
 
 Follow [Build an app](https://github.com/werg/tendriller/blob/HEAD/docs/BUILD_AN_APP.md)
 to deliver and verify the connected hosted flow, then exercise the task-specific

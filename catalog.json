@@ -4,6 +4,54 @@
   "guidance": "Inspect the task and existing page before choosing an approach. Explain consequential tradeoffs and a plausible alternative. Implement in the page's own style, structure, and ordinary web technology. Treat example state paths, markup, and parameters as choices. Preserve platform guarantees and verify relevant failure cases. Reading a cookbook does not install software or activate a trusted capability.",
   "cookbooks": [
     {
+      "id": "add-page-ai-compute",
+      "title": "Add stateless Page AI Compute to a Tendril",
+      "summary": "Use opt-in /_tendril/ai/* via @tendriller/kit/helpers/ai for structured JSON extraction, decision routing, image generation saved to Chronolog CAS, sqlite-vec embeddings, streaming chat, and speech transcription—with honest offline fallback, reviewed-input UX, and BYOK or cost-proportional Workers AI metering.",
+      "group": "Make sense of information",
+      "tags": [
+        "ai",
+        "compute",
+        "byok",
+        "workers-ai",
+        "sqlite-vec",
+        "cas",
+        "offline"
+      ],
+      "choices": [
+        "Local peer inference vs stateless Page AI Compute vs durable Cloud Agents",
+        "Hosted Workers AI shared units vs encrypted BYOK keys (0 hosted units)",
+        "Caller policy (owner_only, members, visitors) and daily circuit breaker"
+      ],
+      "capabilities": [
+        "application content",
+        "durable commands"
+      ],
+      "evidence": "exercised",
+      "related": [
+        "configure-cloud-agents",
+        "build-local-hybrid-memory",
+        "capture-reviewed-evidence",
+        "store-lazy-peer-media",
+        "choose-page-governance"
+      ],
+      "sources": [
+        "tendriller-contrib:cookbooks/add-page-ai-compute/snippets/page-ai-flows.mjs",
+        "tendriller:docs/tutorial/shared/helpers/ai.mjs",
+        "tendriller:server/src/page-ai/service.ts",
+        "tendriller:server/src/page-ai/compute.ts",
+        "tendriller:server/src/page-ai/pricing.ts",
+        "tendriller:server/src/page-ai/types.ts",
+        "tendriller:server/test/page-ai.public.test.ts",
+        "tendriller:docs/PRICING.md"
+      ],
+      "path": "cookbooks/add-page-ai-compute/COOKBOOK.md",
+      "runnable": true,
+      "snippets": [
+        "cookbooks/add-page-ai-compute/snippets/page-ai-flows.mjs"
+      ],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/add-page-ai-compute/COOKBOOK.md. Use opt-in /_tendril/ai/* via @tendriller/kit/helpers/ai for structured JSON extraction, decision routing, image generation saved to Chronolog CAS, sqlite-vec embeddings, streaming chat, and speech transcription—with honest offline fallback, reviewed-input UX, and BYOK or cost-proportional Workers AI metering. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "boot-and-reconnect-private-pages",
       "title": "Open a private page quickly and reconnect without losing work",
       "summary": "Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify each signed fact and anchor statement, wait for keys without blocking, and handle removal and an expired sign-in.",
@@ -80,13 +128,14 @@
         "sql"
       ],
       "choices": [
-        "Deterministic local embeddings vs agent-supplied external vectors",
+        "Deterministic local embeddings vs Page AI Compute embeddings vs local-agent enrichment",
         "Hybrid RRF fusion vs keyword-only or semantic-only ranking",
         "Author-owned RLS vs shared collaborative memory grants"
       ],
       "capabilities": [],
       "evidence": "explained",
       "related": [
+        "add-page-ai-compute",
         "choose-data-model",
         "run-a-peer-application"
       ],
@@ -168,7 +217,8 @@
       ],
       "evidence": "exercised",
       "related": [
-        "discover-capabilities"
+        "discover-capabilities",
+        "add-page-ai-compute"
       ],
       "sources": [
         "tendriller-contrib:cookbooks/capture-reviewed-evidence/snippets/observation.mjs",
@@ -310,6 +360,53 @@
         "cookbooks/choose-voice-interaction/snippets/voice-chat.mjs"
       ],
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/choose-voice-interaction/COOKBOOK.md. Compare typed input, push-to-talk, energy detection, and explicit wake engines with consent and reliable stop behavior. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
+      "id": "configure-cloud-agents",
+      "title": "Configure account-owned cross-tendril Cloud Agents",
+      "summary": "Run durable @earendil-works/pi-durable agents in SQLite-backed Durable Objects with Workers AI or encrypted BYOK keys, scoped per-tendril capabilities and trigger policies, and idempotent /_tendril/agents/cloud/:handle turns.",
+      "group": "Coordinate participants",
+      "tags": [
+        "agents",
+        "cloud-agents",
+        "pi-durable",
+        "byok",
+        "workers-ai",
+        "multi-tendril"
+      ],
+      "choices": [
+        "Local workspace agent (tendril agent run) vs hosted Cloud Agent vs stateless Page AI Compute",
+        "Hosted Workers AI models vs encrypted BYOK provider keys",
+        "Per-attachment capabilities and trigger policy (owner_only, members, public_demo)"
+      ],
+      "capabilities": [
+        "Chronolog application session"
+      ],
+      "evidence": "exercised",
+      "related": [
+        "add-page-ai-compute",
+        "run-mcp-agent-workflows",
+        "connect-resuming-agent",
+        "coordinate-participants",
+        "choose-page-governance"
+      ],
+      "sources": [
+        "tendriller-contrib:cookbooks/configure-cloud-agents/snippets/cloud-agent-client.mjs",
+        "tendriller:docs/design/CLOUD_AGENTS.md",
+        "tendriller:server/src/cloud-agents/service.ts",
+        "tendriller:server/src/cloud-agents/routes.ts",
+        "tendriller:server/src/cloud-agents/models.ts",
+        "tendriller:server/src/cloud-agents/tools.ts",
+        "tendriller:server/src/cloud-agents/types.ts",
+        "tendriller:server/test/cloud-agent.public.test.ts",
+        "tendriller:docs/PRICING.md"
+      ],
+      "path": "cookbooks/configure-cloud-agents/COOKBOOK.md",
+      "runnable": true,
+      "snippets": [
+        "cookbooks/configure-cloud-agents/snippets/cloud-agent-client.mjs"
+      ],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/configure-cloud-agents/COOKBOOK.md. Run durable @earendil-works/pi-durable agents in SQLite-backed Durable Objects with Workers AI or encrypted BYOK keys, scoped per-tendril capabilities and trigger policies, and idempotent /_tendril/agents/cloud/:handle turns. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "connect-instrument",
@@ -1059,6 +1156,7 @@
       ],
       "evidence": "exercised",
       "related": [
+        "configure-cloud-agents",
         "connect-resuming-agent",
         "build-with-wasm-os",
         "choose-page-governance"
