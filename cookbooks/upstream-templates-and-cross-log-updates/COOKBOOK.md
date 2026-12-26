@@ -2,13 +2,13 @@
 id: upstream-templates-and-cross-log-updates
 title: Upstream templates, agent-free upgrades, and cross-log awareness
 summary: Follow a pinned home-bundle upstream with SHA-256-verified, agent-free fast-forward upgrades published on the page log, roll back from the log's own release history, review diverged updates on a preview branch, and learn of new releases through untrusted hints or direct polling.
-group: Keep work dependable
+group: "Build and evolve"
 tags: ["templates", "upstream", "cross-log", "paranoid", "git", "preview-branches", "releases"]
 choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge into a preview branch", "Untrusted host wake-up hints or Paranoid direct client polling", "Pinned home bundle or a public Tendril page with explicitly trusted release signers"]
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
-evidence: exercised
+evidence: "explained"
 related: ["boot-and-reconnect-private-pages", "run-a-peer-application"]
-sources: ["tendriller:session/log-public-source.mjs", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:session/publication.mjs", "tendriller:session/private-publication.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/upstream-merge.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:scripts/publish-official-templates.mjs", "tendriller:scripts/test/upstream-upgrades.test.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "tendriller:tools/cli/lib/runtime-bundle.mjs", "tendriller:session/log-public-reader.mjs", "chronolog:docs/PAGE_OBSERVATIONS.md"]
+sources: ["tendriller:session/log-public-source.mjs", "tendriller:session/upstream.mjs", "tendriller:session/upstream-proof.mjs", "tendriller:session/publication.mjs", "tendriller:session/private-publication.mjs", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.mjs", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/upstream-merge.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:scripts/publish-official-templates.mjs", "tendriller:scripts/test/upstream-upgrades.test.mjs", "tendriller:scripts/test/upstream-proof.test.mjs", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "tendriller:tools/cli/lib/runtime-bundle.mjs", "tendriller:session/log-public-reader.mjs", "chronolog:docs/SHOWN.md"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
@@ -188,7 +188,7 @@ source diff:
 - **Discard preview** withdraws the branch's release (`unpublishRelease`, or
   `privatePub.unpublish` for a private page) and deletes the preview source ref.
 
-On an eligible public page with the [Wasm OS integration](https://github.com/werg/tendriller/pull/197),
+On an eligible public page with the [Wasm OS integration](https://github.com/werg/tendriller/blob/HEAD/docs/WASM_OS_INTEGRATION.md),
 omit `--publish-preview` to review a merged branch before sharing it. Use local
 MCP `page_build` on that branch and record `commitSha` and `treeRoot`. Supply
 both to `page_preview` for the same non-default branch. Rebuild and review again
@@ -268,5 +268,3 @@ manifest that does not match its pin, an older manifest, an upgrade from a
 device without `bind`, a rollback after the host evicted the old files, a boot
 failure inside the watchdog window, and a paranoid page that must never contact
 the hint routes.
-
-## Run the checks

@@ -67,6 +67,12 @@ let stale = false;
 /** @type {Session['status'] | null} */ let lastStatus = null;
 /** @type {import('@tendriller/core/log-admission').AdmissionState | null} */ let admissionState = null;
 /** @type {string | null} */ let me = null;
+/** @type {string | null} */ let myPublicKey = null;
+/** @param {string | null | undefined} key */
+const isMe = key => {
+  const normalized = key?.toLowerCase();
+  return Boolean(normalized && (normalized === me?.toLowerCase() || normalized === myPublicKey?.toLowerCase()));
+};
 /** @type {string | null} */ let openError = null;
 let retryNotice = '';
 const MAX_INTENTS = 50;
@@ -329,7 +335,7 @@ const system = mountSheet({
 // Both fields are inputs in index.html.
 const opIdInput = /** @type {HTMLInputElement} */ ($('#op-id')), granteeInput = /** @type {HTMLInputElement} */ ($('#sql-grantee'));
 function renderGranteePicks() {
-  const picks = (admissionState?.members ?? []).filter(m => m.publicKey && m.publicKey !== me);
+  const picks = (admissionState?.members ?? []).filter(m => m.publicKey && !m.self && !isMe(m.publicKey));
   $('#grantee-picks')?.replaceChildren(...picks.map(m => chip(m.label && !/^browser device$/i.test(m.label) ? m.label : `${m.subject === 'agent' ? 'Agent' : 'Device'} ${m.publicKey.slice(0, 6)}`,
     { icon: m.subject === 'agent' ? 'sparkle' : 'user', onClick: () => { granteeInput.value = m.publicKey; } })));
 }
@@ -542,7 +548,7 @@ $('#add-labels').addEventListener('click', () => void command('addLabels', null)
 $('#initialize').addEventListener('click', () => void command('initialize', null));
 $('#sql-grant').addEventListener('click', () => {
   const key = granteeInput.value.trim().toLowerCase();
-  if (!isSigningPublicKeyHex(key)) { toast('Pick someone above, or paste their complete device key.', { tone: 'danger' }); return; }
+  if (!/^[0-9a-f]{64}$/i.test(key) && !isSigningPublicKeyHex(key)) { toast('Pick someone above, or paste their 64-character principal ID or device key.', { tone: 'danger' }); return; }
   void command('grantBinWrites', { publicKey: key }).then(ok => { if (ok) toast('They can change counts now.'); });
 });
 renderOutbox();
@@ -557,11 +563,17 @@ try {
     onRetry: ({ delayMs }) => { retryNotice = `Can’t reach the server. Trying again in ${Math.ceil(delayMs / 1000)} s; your drafts stay on this device.`; renderConnection(); },
   });
   retryNotice = '';
-  session = attachment.session; me = session.identity.publicKey;
+  session = attachment.session;
+  const sessionIdentity = /** @type {{ id?: string, publicKey: string }} */ (session.identity);
+  const sessionId = /** @type {{ id?: string }} */ (session).id;
+  me = sessionIdentity.id ?? sessionId ?? session.identity.publicKey;
+  myPublicKey = session.identity.publicKey;
   const current = reads = currentSnapshotReads(session);
   setIdentityResolver(key => {
-    if (key === me) return { name: 'You' };
-    const m = admissionState?.members?.find(x => x.publicKey?.toLowerCase() === key);
+    const normalized = key?.toLowerCase();
+    if (isMe(normalized)) return { name: 'You' };
+    const m = admissionState?.members?.find(x => x.publicKey?.toLowerCase() === normalized);
+    if (m?.self) return { name: 'You' };
     return m ? { name: m.label && !/^browser device$/i.test(m.label) ? m.label : undefined, kind: m.subject === 'agent' ? 'agent' : 'person' } : null;
   });
   syncStatus = session.status ?? null; lastStatus = session.status;

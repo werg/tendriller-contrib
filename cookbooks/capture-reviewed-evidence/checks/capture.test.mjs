@@ -102,6 +102,19 @@ test('agent requests are bounded, addressed, expiring, authenticated and only re
   const cards = []; await observeRequests({ session, requester: nativeId, now: () => 1000, onRequest: card => cards.push(card) });
   assert.equal(cards.length, 1); assert.equal(session.sends.length, 0); assert.equal(session.writes.length, 0);
 });
+test('agent requests accept a matching 64-hex principal ID when session.identity.id is present', () => {
+  const principalId = 'aa'.repeat(32);
+  const requesterId = 'bb'.repeat(32);
+  const session = { ...sessionFixture(), identity: { id: principalId, publicKey: pageId } };
+  const payload = { requestId: 'ask-principal', recipient: principalId, question: 'Read the gauge.', expiresAt: 20000 };
+  const base = { authorId: requesterId, scope: session.applicationId, expiresAtMs: 20000, payload };
+  const accepted = validateObservationRequest(base, { session, requester: requesterId, now: 1000 });
+  assert.ok(accepted);
+  assert.equal(accepted.recipient, principalId);
+  assert.ok(validateObservationRequest({ ...base, payload: { ...payload, recipient: pageId } }, { session, requester: requesterId, now: 1000 }));
+  assert.equal(validateObservationRequest({ ...base, payload: { ...payload, recipient: 'cc'.repeat(32) } }, { session, requester: requesterId, now: 1000 }), null);
+  assert.equal(validateObservationRequest({ ...base, payload: { ...payload, recipient: pageId.slice(0, 64) } }, { session, requester: requesterId, now: 1000 }), null);
+});
 test('review sends exact bounded chunks only after trusted Send and preserves sample time', async () => {
   const session = sessionFixture(); let now = 1000;
   const review = createObservationReview({ session, request, now: () => now });

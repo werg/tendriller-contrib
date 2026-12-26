@@ -12,21 +12,24 @@ key importer, classical-only fallback, or algorithm negotiation to configure.
 
 ## Author application logic
 
-- Treat signer and wrap keys as opaque identifiers from the session. A signer
-  is no longer a 32-byte value: ML-DSA-65 public keys are 1,952 bytes and signatures
-  are 3,309 bytes. The ML-KEM-768 public key is 1,184 bytes. Hex encoding doubles
-  those lengths. Keep a log/content hash distinct from a participant key.
+- Keep **principal IDs** and **raw public keys** distinct. Programs, storage,
+  authority and branch policies name every participant by its **64-hex (32-byte)
+  principal ID** (`tx.author`, SQL `actor()`, `session.id`), derived from the
+  key. Wire envelopes, device proofs and signature checks use the full
+  **1,952-byte (3,904-hex) ML-DSA-65 public key** (`publicKey`), **3,309-byte
+  (6,618-hex) signature**, and **1,184-byte (2,368-hex) ML-KEM-768 `wrapKey`**.
+  Never truncate a public key at a signature boundary or validate a raw key with a
+  32-byte hash check.
 - Preserve the original signed operation for retries. Fresh ML-DSA signatures
   can differ even when their message is identical. Use the retained operation
   APIs; do not generate another signature and label it the same delivery.
-- Put custom verified evidence under `chronolog:crypto`'s `crypto@5`
+- Put custom verified evidence under `chronolog:crypto`'s `crypto@6`
   `verifyMLDSA65(publicKeyHex, message, signatureHex)`. Bind the purpose,
   destination log and reviewed payload in the signed message, and check the
   signer's actual authority. Signature validity alone grants no role.
 - Keep `minSuite: 'hpke-mlkem768-aes256gcm'` when spelling out a group's policy.
-  It is also the default. Tree distribution uses `hpke-tree-mlkem768-aes256gcm`.
-  Padding, author hiding, history sharing and removal rotation remain separate
-  policy choices.
+  It is the default and sole recipient encapsulation suite. Padding, author
+  hiding, history sharing and removal rotation remain separate policy choices.
 
 ## Describe the actual protection
 

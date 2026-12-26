@@ -2,9 +2,9 @@
 id: "safeguard-invariants-and-preview-edits"
 title: "Safeguard topic invariants and preview edits with simulate()"
 summary: "Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate()."
-group: "Keep work dependable"
+group: "Data and state"
 tags: ["invariants", "admission", "reducers", "simulate", "webauthn"]
-choices: ["Topic authorization and candidate postconditions vs explicit workflows between independent owners", "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@5) proofs"]
+choices: ["Topic authorization and candidate postconditions vs explicit workflows between independent owners", "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@6) proofs"]
 capabilities: []
 evidence: "explained"
 related: ["evolve-live-schema-and-reducers", "choose-page-governance", "make-results-final"]
@@ -69,14 +69,16 @@ atomicity. Private operations remain confined to their authorized key group.
 Foreign reads name immutable dependency views; deterministic execution must not
 consult an ambient latest database or authority value.
 
-## 3. Verify WebAuthn P-256 passkeys and HMAC proofs inside reducers (`crypto@5`)
+## 3. Verify WebAuthn P-256 passkeys and HMAC proofs inside reducers (`crypto@6`)
 
-`chronolog:crypto` (`crypto@5`) exposes deterministic SHA-256, HMAC-SHA256 (`hmacSha256(keyHex, messageBytes)`), strict ML-DSA-65 verification (`verifyMLDSA65(publicKeyHex, messageBytes, signatureHex)`) and `verifyP256(publicKeyHex, messageBytes, signatureHex, 'der' | 'compact')` inside QuickJS-NG reducers. Name the signature format explicitly: WebAuthn assertions are DER, raw 64-byte signatures are `compact`. These helpers are deterministic across browsers, Node and hosts that hold only public keys.
+`chronolog:crypto` (`crypto@6`) exposes deterministic SHA-256, HMAC-SHA256 (`hmacSha256(keyHex, messageBytes)`), strict ML-DSA-65 verification (`verifyMLDSA65(publicKeyHex, messageBytes, signatureHex)`) and `verifyP256(publicKeyHex, messageBytes, signatureHex, 'der' | 'compact')` inside QuickJS-NG reducers. Name the signature format explicitly: WebAuthn assertions are DER, raw 64-byte signatures are `compact`. These helpers are deterministic across browsers, Node and hosts that hold only public keys.
 ML-DSA verification uses the fixed FIPS context `chronolog/ML-DSA-65/v1`;
 application messages must still bind their purpose, log, subject and expiry.
-Public keys contain 1,952 bytes and signatures 3,309 bytes, so their hex
-encodings are 3,904 and 6,618 characters respectively. Use the complete key
-for authorization, including SQL `actor()`, without truncation.
+Keep **64-hex (32-byte) principal IDs** (`tx.author`, SQL `actor()`, `session.id`)
+distinct from raw wire keys: `verifyMLDSA65` requires the complete 1,952-byte
+(3,904-hex) ML-DSA-65 public key and 3,309-byte (6,618-hex) signature without
+truncation, while reducer and SQL authorization compare the 64-hex principal ID
+derived from that key.
 
 `verifyP256` is only an explicit external WebAuthn helper. It is not a
 post-quantum identity algorithm; a policy authorizing exclusively from that
@@ -106,9 +108,9 @@ if (!preview.ok) {
 
 ## Verified cross-log sharing
 
-Pinned projection semantics and strict replay ancestry protect cross-log assumptions. A target reducer reads ctx.observe only after kernel verification; a caller-supplied verified flag is not evidence. Source export withdrawal revokes reliance but cannot retract data already disclosed to another participant. See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
+Pinned projection semantics and strict state-root checks protect cross-log assumptions. A sender proves rows from a source log with `app.show(...)` and attaches them to a target write; a target reducer reads `tx.shown` only after kernel verification against the declared `setSource` rule—a caller-supplied verified flag is not evidence. Source withdrawal revokes reliance but cannot retract data already disclosed to another participant. See [showing state across logs](https://github.com/werg/chronolog/blob/HEAD/docs/SHOWN.md) and [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
-Sequence verification pins the guest images, source identity and requested program. An administrator-signed state root or caller-supplied verifier cannot substitute for the complete sequence-authentication and computation proof chain. See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
+For verifiable compute, a `posix/v1` [WASI process proof](https://github.com/werg/chronolog/blob/HEAD/docs/WASI_PROCESS_PROOFS.md) pins the guest image, inputs and command run. An administrator-signed state root or caller-supplied verifier cannot substitute for checking the proof receipt itself.
 
 Lost-device removal records any outstanding group rotation in signed key state. Replay enforces the minimum write epoch while the next authorized group holder is offline.
 

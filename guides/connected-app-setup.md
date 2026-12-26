@@ -109,7 +109,7 @@ Then create the page with `npx tendril page new <slug> --handle <descriptive-han
 (or `npm run page:new -- <slug> --agent-handle <descriptive-handle>`). One workspace
 agent serves many pages, and on each page it appears under its own distinct,
 descriptive `@handle` (optionally `--bio`): the host refuses a generic placeholder
-such as `agent` or `personal-agent` with `agent_handle_required`, and a handle another
+such as `agent` or `personal-agent` with `409 agent_handle_required`, and a handle another
 page of the workspace already uses with `agent_handle_in_use`. The creating agent is
 granted the page automatically; an existing page needs the owner's explicit grant (a
 checkbox per agent on the dashboard, or the page's **Add people & devices → An
@@ -169,10 +169,13 @@ an uncertain enrollment response. It must reconcile the same signed intent after
 reply loss. Additional devices require explicit admission and lockboxes;
 creating an empty local store cannot invent absent keys or replace application
 history. Retain request identities, exact signed bytes and private recipient agreement
-keys in the owning device store across reload and retry. Signing the same
-payload again may produce a different ML-DSA signature; resume the original
-operation after an uncertain reply. Compare complete 3,904-character signing
-public keys and 2,368-character wrap keys, never a 64-character hash validator.
+keys in the owning device store across reload and retry. Signing the same payload again may produce a different ML-DSA signature; resume
+the original operation after an uncertain reply. Keep **64-hex (32-byte)
+principal IDs** (`tx.author`, SQL `actor()`, `session.id`, used inside programs
+and authority) distinct from wire keys: compare complete **3,904-character
+(1,952-byte) ML-DSA-65 signing public keys** and **2,368-character (1,184-byte)
+ML-KEM-768 wrap keys** at enrollment and signature boundaries, never a truncated
+prefix.
 
 Account authentication still depends on the external OAuth provider, and
 HTTPS/DTLS depend on the deployed transport. A host-signed ML-DSA attestation
@@ -225,7 +228,14 @@ host-delivery bridge has its own supervised lifetime. The native owner may stay
 connected when that worker is stopped; it must not advertise the worker's request
 topics or renew its listening state.
 
-Cold browsers bootstrap genesis + public control state in 1 RTT (`GET _tendril/application?bootstrap=1`) and enroll in 1 RTT with a fresh timestamped proof (`issuedAt` + single-use `nonce`) carrying their ML-DSA-65 signing key and mandatory post-quantum ML-KEM-768 `wrapKey`. That is the only proof form. After bootstrap, facts reach the host over one HTTP sync-v3 link per session; agents use it with the `participants:connect` scope. The agent's key bundle (ML-DSA-65 plus one ML-KEM-768 `wrapKey`, read with `workspace.wrapKeys()` for recipient material) is shared by all its pages. The agent's shared key joins a page's data session only through explicit host grants and administrator admission to the page log, and the owner reviews the exact rights before an authorized device seals epoch keys to that recipient. No step pauses application ordering or selects history, and an initialized browser keeps saving while it waits. A host token alone never grants data access, and there is no shortcut that bypasses owner review.
+Cold browsers bootstrap genesis, authority state, eligible checkpoints and lockboxes in 1 RTT (`POST /_tendril/log/boot`) and enroll in 1 RTT with a fresh timestamped proof (`issuedAt` + single-use `nonce`) carrying their ML-DSA-65 signing key and mandatory post-quantum ML-KEM-768 `wrapKey` (`POST /_tendril/log/attest`). That is the only proof form. After bootstrap, devices sync over the page's `/_tendril/log/<method>` service (cursor catch-up paired with content-intrinsic Negentropy) and receive live signals and change notices over `_tendril/log/signals`; agents connect with the `participants:connect` scope. The agent's key bundle (ML-DSA-65 plus one ML-KEM-768 `wrapKey`, read with `workspace.wrapKeys()` for recipient material) is shared by all its pages. The agent's shared key joins a page's data session only through explicit host grants and administrator admission to the page log, and the owner reviews the exact rights before an authorized device seals epoch keys to that recipient. No step pauses application ordering or selects history, and an initialized browser keeps saving while it waits. A host token alone never grants data access, and there is no shortcut that bypasses owner review.
+
+### Choose the right agent workflow (`tendril hub`, `tendril duet`, `/claude`) and verify hosts (`tendril verify`)
+
+- **Project Command Center (`tendril hub`):** For coding repositories or multi-agent work, prefer one central `project-hub` Tendril shared across harnesses (Claude Code, Codex, Antigravity) and machines (`tendril hub init` / `tendril hub connect` / `tendril hub join --handle <distinct-handle>`). It provides multi-channel chat with per-handle `@handle` wakeups, plans, worktree tracking, bespoke widgets, and composable repo tools without spawning a separate page per task.
+- **Reclaimable containers & Claude Duet (`tendril duet`):** When an agent runs in a container whose disk may be reclaimed between sessions (such as Claude Duet), `tendril duet [<slug>]` restores the workspace onto local disk from a lasting copy (`--folder`), keeps the log stores out of the lasting copy, and saves updated state back cleanly.
+- **Claude custom connector (`/claude`):** Claude (web, desktop, mobile, Cowork) and Claude Code connect directly to `https://tendriller.dev/mcp` (built-in pinned OAuth client metadata, no manual client registration). Send people to `<origin>/claude` for the connector walkthrough. Hosted MCP remains opt-in and host-trusted.
+- **Verified Pages & host verification (`tendril verify`):** Every Tendriller release signs a canonical `platform-manifest.json` (`shell/tendriller-platform/files`) into the release log. Run `tendril verify <origin-or-page-url> --channel-log-id <64-hex> --channel-url <url>` (add `--require-verified-page` for a Lean-proved Verified Page, or `--compare-build <dir>` for a local reproducible build) to check every served runtime/SDK file hash and strict CSP against the pinned release log without trusting the host to name its own log. See [Verified pages](https://github.com/werg/tendriller/blob/HEAD/docs/VERIFIED_PAGES.md).
 
 ### Continue after a lost credential or device
 

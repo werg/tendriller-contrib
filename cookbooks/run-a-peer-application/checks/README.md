@@ -2,9 +2,9 @@
 
 Install the Chronolog session archive into a fresh consumer directory and run the
 cookbook. Supply the SDK archive from the same Tendriller build to check the SDK
-in that directory too. Add the matching kit archive and the Wasm OS image to
-execute the five Contrib template domains and the Wasm OS bridge against real
-installed sessions.
+in that directory too. Add the matching kit archive, the Wasm OS image and the
+Chronolog browser package (`--browser`) to execute the five Contrib template
+domains and the Wasm OS bridge against real installed sessions.
 
 ```sh
 npm run test:packed-peer -- \
@@ -12,6 +12,7 @@ npm run test:packed-peer -- \
   --sdk /exact/tendriller-sdk.tgz \
   --kit /exact/tendriller-kit.tgz \
   --os-image /exact/chronolog-wasm-os-nixpkgs.tgz \
+  --browser /exact/chronolog-browser.tgz \
   --output /new/peer-check
 ```
 
@@ -25,14 +26,6 @@ group rotation, and an offline reopen from the original SQLite file. The
 template consumers inspect the schemas of the on-log bound programs and
 execute the original success and rejection cases. The Wasm OS check uses the
 image named by the pinned Tendriller checkout's `test/artifacts/external.json`.
-
-For local implementation work, add `--development`. This accepts a dirty
-Chronolog archive while still checking every file digest and records
-`qualified: false`, the source state, archive hashes and exact fixture hashes.
-Development reports never qualify a release. Development can also run from a
-dirty Contrib checkout; its observed source state remains explicit. The default
-gate requires a clean Contrib checkout, a clean Chronolog archive and, when Tendriller packages are supplied, a clean matching
-Tendriller composition. `--composition` is optional only for development runs.
 
 The template scenario checks reviewed inventory transfers and side-effect-free
 simulation, the administrator-only `bin_grants` policies (an ordinary writer's

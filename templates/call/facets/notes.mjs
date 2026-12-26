@@ -1,5 +1,9 @@
 // The meeting record (?view=notes): decisions, action items, notes and the saved transcript, over the same
 // Chronolog state as the call. Readable after the call too: share this view's link with anyone on the page.
+// Entries carry their author's key; people are named by the page's members (the name each chose), and a
+// member without a name shows as "Anonymous · <alias>".
+import { anonymousLabel, memberLabels } from '@tendriller/kit/helpers/member-names';
+
 const CSS = `
   :host{display:block;color:var(--ds-ink,#162022);font:inherit}
   .notes{padding:16px;display:grid;gap:16px}
@@ -51,8 +55,14 @@ export function mount(root, ctx) {
   const refresh = async () => {
     if (ctx.signal.aborted || typeof session?.query !== 'function') return;
     try {
-      const state = /** @type {CallState | undefined} */ (await session.query('callState', { callId }));
+      const [reply, members] = await Promise.all([
+        session.query('callState', { callId }),
+        typeof session.members === 'function' ? Promise.resolve(session.members()).catch(() => []) : [],
+      ]);
       if (ctx.signal.aborted) return;
+      const labels = memberLabels(/** @type {import('@tendriller/kit/helpers/member-names').NamedMember[]} */ (members));
+      const nameOf = (/** @type {string | null | undefined} */ key) => labels.get(String(key ?? '').toLowerCase()) ?? anonymousLabel(key);
+      const state = /** @type {{ value?: CallState } | undefined} */ (reply)?.value;
       const notes = state?.notes ?? [], lines = state?.utterances ?? [];
       meta.textContent = notes.length || lines.length ? `${notes.length} noted · ${lines.length} saved lines` : 'Nothing yet';
       if (!notes.length && !lines.length) {
@@ -64,10 +74,10 @@ export function mount(root, ctx) {
       body.replaceChildren(...[
         ...LANES.map(([kind, title, mark]) => {
           const items = notes.filter(n => n.kind === kind);
-          return items.length ? h('section', {}, h('h4', {}, `${mark} ${title}`), h('ul', {}, ...items.map(n => h('li', {}, h('span', { className: 'k' }, mark), h('span', { className: 't' }, n.text), h('span', { className: 'm' }, `${n.author?.slice(0, 8) || 'Someone'} · ${when(n.atMs)}`))))) : null;
+          return items.length ? h('section', {}, h('h4', {}, `${mark} ${title}`), h('ul', {}, ...items.map(n => h('li', {}, h('span', { className: 'k' }, mark), h('span', { className: 't' }, n.text), h('span', { className: 'm' }, `${nameOf(n.author)} · ${when(n.atMs)}`))))) : null;
         }),
         lines.length ? h('details', {}, h('summary', {}, `Saved transcript (${lines.length} lines)`),
-          ...lines.slice(-200).map(u => h('div', { className: 'line' }, h('b', {}, u.displayName || u.author?.slice(0, 8) || 'Someone'), h('span', {}, when(u.startedAtMs)), h('div', {}, u.text)))) : null,
+          ...lines.slice(-200).map(u => h('div', { className: 'line' }, h('b', {}, nameOf(u.author)), h('span', {}, when(u.startedAtMs)), h('div', {}, u.text)))) : null,
       ].filter(part => part !== null));
     } catch { /* the snapshot is still opening */ }
   };

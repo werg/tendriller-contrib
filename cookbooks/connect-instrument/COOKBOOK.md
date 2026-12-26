@@ -2,7 +2,7 @@
 id: "connect-instrument"
 title: "Connect an instrument and interpret its protocol"
 summary: "Separate permission, packet framing, command policy, and bounded telemetry from a task-specific hardware interface."
-group: "Choose inputs and algorithms"
+group: "Media, sensors and live views"
 tags: ["hardware", "protocols", "telemetry"]
 choices: ["Direct device, remote collector, or uploaded/simulated data", "Packet framing and bounded carry buffers", "Read-only access versus explicit physical commands"]
 capabilities: []

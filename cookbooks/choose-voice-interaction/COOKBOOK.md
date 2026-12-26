@@ -2,7 +2,7 @@
 id: "choose-voice-interaction"
 title: "Choose a voice interaction"
 summary: "Compare typed input, push-to-talk, energy detection, and explicit wake engines with consent and reliable stop behavior."
-group: "Choose inputs and algorithms"
+group: "Media, sensors and live views"
 tags: ["voice", "consent", "engines"]
 choices: ["Typed input, push-to-talk, VAD, or wake engine", "Local processing and explicit resource installation", "Review recognized text and control output independently"]
 capabilities: ["optional voice adapter"]

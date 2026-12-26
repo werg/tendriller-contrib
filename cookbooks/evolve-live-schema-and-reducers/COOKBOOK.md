@@ -2,7 +2,7 @@
 id: "evolve-live-schema-and-reducers"
 title: "Evolve live schemas, RLS rules, and ES Module reducers without redeploys"
 summary: "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and bind topics to the new module on the page log."
-group: "Keep work dependable"
+group: "Data and state"
 tags: ["schema", "reducers", "sql", "rls", "evolution", "simulate", "packages", "determinism", "wasm"]
 choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single ES Module imports vs chronolog-pkg/v1 packages built by @chronolog/pack", "Binding a topic to a new module at once vs reviewing the change on an isolated copy first", "Pre-flight session.simulate() and the reducer dry run before signing"]
 capabilities: []

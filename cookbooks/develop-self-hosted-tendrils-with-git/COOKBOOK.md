@@ -7,7 +7,7 @@ tags: ["source", "git", "github", "mirror", "mcp", "kit", "self-hosted", "forks"
 choices: ["Local coding agent with git-remote-tendril or git-less MCP source tools", "Standalone Tendril repo with tendril.json + @tendriller/kit or workspace template instance", "Optional two-way GitHub mirror"]
 capabilities: []
 evidence: "explained"
-related: ["produce-pages-from-templates", "remix-and-snapshot-apps", "evolve-live-schema-and-reducers"]
+related: ["produce-pages-from-templates", "fork-workspaces-and-processes", "evolve-live-schema-and-reducers"]
 sources: ["tendriller:docs/PROTECTED_MERGES.md", "tendriller:session/log-public-source.mjs", "tendriller:docs/SELF_HOSTED_SOURCE.md", "tendriller:contract/source.mjs", "tendriller:tools/cli/lib/source-git.mjs", "tendriller:tools/cli/bin/git-remote-tendril.mjs", "tendriller:server/src/mcp-participant.ts", "tendriller:contract/source-tools.mjs", "chronolog:packages/materializer/src/std/programs/source.mjs", "chronolog:packages/records/src/git-source.ts", "chronolog:packages/materializer/src/wasi-chronolog-fs.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:tools/cli/lib/sandbox-build.mjs", "tendriller:session/log-public-reader.mjs"]
 ---
 
@@ -97,7 +97,7 @@ tendril source publish notes --ref supervisor --branch supervisor --publication 
 
 ## Review an exact public build before sharing it
 
-With the matching [Wasm OS and Tendriller updates](https://github.com/werg/tendriller/pull/197), a conventional public `page.mjs` entry and standard Worker build with Oxc Wasm and the SDK served by the page host. Keep your review tied to an immutable commit.
+With the matching [Wasm OS and Tendriller updates](https://github.com/werg/tendriller/blob/HEAD/docs/WASM_OS_INTEGRATION.md), a conventional public `page.mjs` entry and standard Worker build with Oxc Wasm and the SDK served by the page host. Keep your review tied to an immutable commit.
 
 1. On local MCP, call `page_build` with the page and the source ref. Keep its `commitSha` and `treeRoot`.
 2. Review that commit. To share it with collaborators, pass both pins and a non-default branch to `page_preview`. The publisher checks the output tree before signing. If it changes, review the new build.

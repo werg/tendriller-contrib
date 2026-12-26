@@ -10,8 +10,8 @@ const { values } = parseArgs({ options: { artifact: { type: 'string' }, sdk: { t
   'os-image': { type: 'string' }, browser: { type: 'string' }, output: { type: 'string' } } });
 assert.ok(values.artifact && values.output, 'Supply --artifact /exact/chronolog-peer-session.tgz (or @chronolog/peer-session@version) --output /new/directory');
 const output = resolve(values.output);
-assert.ok(values.kit === undefined || (values.sdk !== undefined && values['os-image'] !== undefined),
-  '--kit requires the matching --sdk and --os-image archives');
+assert.ok(values.kit === undefined || (values.sdk !== undefined && values['os-image'] !== undefined && values.browser !== undefined),
+  '--kit requires the matching --sdk, --os-image and --browser archives');
 await mkdir(output);
 const installSpecs = [];
 for (const [name, spec] of /** @type {const} */ ([['session', values.artifact], ['sdk', values.sdk], ['kit', values.kit], ['os-image', values['os-image']], ['browser', values.browser]])) {

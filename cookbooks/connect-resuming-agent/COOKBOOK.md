@@ -2,7 +2,7 @@
 id: "connect-resuming-agent"
 title: "Connect an agent that actually resumes"
 summary: "Route requests into an active turn or resume the intended idle conversation, and acknowledge only handled work."
-group: "Keep work dependable"
+group: "Coordination and agents"
 tags: ["agents", "delivery", "recovery"]
 choices: ["Active-turn steering or idle queue/resume", "Exact receiver identity and reference-only notices", "Delivered versus handled checkpoints and rearming"]
 capabilities: []
@@ -47,6 +47,13 @@ The agent is an application participant using the same owned session as browsers
 The [native session CLI](https://github.com/werg/tendriller/blob/HEAD/docs/tools/CLI.md) loads an explicit module that opens the actual session. Use its query, events, watch and operation inspection commands for that application. A watcher that prints a line cannot itself arrange a future agent turn; inspect and test the actual host's admission mechanism.
 
 Choose process ownership deliberately. A bounded task must be rearmed when it finishes; an ongoing participant needs durable device storage, a named owner, restart policy and teardown. Device identity and the command journal belong to the session. A measurement process continuing to run does not prove an agent conversation can resume.
+
+Every connected page requires a descriptive, distinct lowercase `--handle` (generic placeholders like `agent` or `personal-agent` are refused with `409 agent_handle_required`). Choose the workflow that matches your harness and lifetime:
+
+- **Project Hub (`tendril hub`):** For coding repositories shared across harnesses and machines, join one central `project-hub` page (`tendril hub join --handle <distinct-handle>`) and arm `tendril hub wait --handle <name>` so only messages addressing that handle wake its session, without waking sibling agents sharing the workspace key.
+- **Claude Duet (`tendril duet`):** In a reclaimable container, `tendril duet [<slug>]` restores the workspace from a lasting copy onto local disk, syncs the page, and writes updated workspace metadata back so the next turn resumes the same identity.
+- **Claude custom connector (`/claude`):** Claude (web, desktop, mobile, Cowork) and Claude Code connect to `https://tendriller.dev/mcp` via `<origin>/claude` with built-in OAuth client metadata; Hosted MCP remains host-trusted and uses `wait_for_messages` / `agent_message`.
+- **Verify hosts and Verified Pages (`tendril verify`):** Before trusting a host or Verified Page with sensitive approvals, check its served `platform-manifest.json` against an independently pinned release log via `tendril verify <url> --channel-log-id <64-hex> --channel-url <url>`.
 
 ### Codex mechanisms require an exact host binding
 

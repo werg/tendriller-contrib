@@ -2,10 +2,10 @@
 id: "build-with-wasm-os"
 title: "Build a shared Wasm OS workspace"
 summary: "Run shell tools and resumable apps from a real page session; enforce filesystem policy and record signed decisions without turning a file into an authority grant."
-group: "Build on the session"
+group: "Build and evolve"
 choices: ["Use the Desktop template or provision a page-owned sandbox", "Use the shell for tools, named SQL routes for shared records"]
 evidence: "exercised"
-related: ["fork-workspaces-and-processes", "govern-guests-and-derivations", "build-local-hybrid-memory"]
+related: ["fork-workspaces-and-processes", "choose-page-governance", "build-local-hybrid-memory"]
 sources: ["tendriller:docs/tutorial/shared/helpers/native-jets.mjs", "tendriller:docs/tutorial/shared/helpers/gui-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/simulation-runtime.mjs", "tendriller:docs/tutorial/shared/helpers/process-scheduler.mjs", "tendriller:docs/tutorial/shared/helpers/wasm-builder.mjs", "tendriller:docs/tutorial/shared/helpers/build-plan.mjs", "tendriller:docs/tutorial/shared/helpers/derived-command.mjs", "tendriller:docs/tutorial/shared/helpers/derived-binding.mjs", "tendriller:docs/tutorial/shared/helpers/browser-os-setup.mjs", "tendriller:docs/tutorial/templates/desktop/step-program.mjs", "tendriller:docs/tutorial/templates/desktop/gui-catalog.mjs", "tendriller:docs/tutorial/templates/desktop/app-frame.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/tutorial/templates/desktop/setup.mjs", "tendriller:docs/tutorial/templates/desktop/domain.mjs", "tendriller:docs/tutorial/templates/desktop/package-view.mjs", "tendriller:docs/tutorial/templates/desktop/workspace-apps.mjs", "tendriller:docs/tutorial/templates/desktop/egress-approval.mjs", "tendriller:docs/tutorial/shared/helpers/agent-pipe.mjs", "tendriller:session/os-bridge.mjs", "tendriller:session/sandbox-build.mjs", "tendriller:contract/view-protocol.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller-contrib:cookbooks/build-with-wasm-os/checks/os-consumer.mjs", "chronolog:packages/materializer/src/std/programs/vfs.mjs", "chronolog:packages/materializer/src/wasi-chronolog-fs.ts", "tendriller:docs/APPLICATION_SIGNALS.md"]
 ---
 
@@ -69,8 +69,9 @@ Desktop, run `node scripts/bench/desktop.mjs https://YOUR-DESKTOP/` in Tendrille
 import { createOsBridge } from '@tendriller/core/os-bridge';
 
 // session is the opened Desktop page session, not a raw Worker or LogService.
+// New Desktop pages unify OS topics under domain: 'app' (use domain: 'os' on legacy split-domain pages).
 const os = createOsBridge(session, {
-  domain: 'os', topic: 'os/desktop', vfsTopic: 'vfs', procTopic: 'procs',
+  domain: 'app', topic: 'os/desktop', vfsTopic: 'vfs', procTopic: 'procs',
 });
 const listing = await os.run('ls /mnt/shared', { mode: 'ephemeral' });
 if (!listing.ok) throw Error(listing.stderr || 'Drive listing failed');
@@ -100,6 +101,13 @@ These foreground jobs use the bound CPython image. Separate one-shot calls
 start fresh interpreters. Check that the job accepts input and that Ctrl-C
 returns control. For C and C++ check for the image's Clang with `cc --version`.
 A fork uses copy-on-write memory. Later writes diverge between processes.
+
+### WASI 0.14+ capabilities & packages
+
+- **Packages (`tendril os env add` / `pkg add`):** Install packages from the CLI (`tendril os env add nixpkgs:figlet pypi:rich --page <slug>` or `tendril os env apply` with `chronolog.env.json`) or inside a Shared VM terminal (`pkg search`, `pkg add`, `pkg list`, `pkg remove`, subject to member vote or admin approval).
+- **Deterministic POSIX, threads & memory:** WASI processes support `mmap`, copy-on-write `fork`/`exec`, pipes/sockets, shared memory, and `wasm32-wasip1-threads` lowered deterministically onto cooperative turns (`chronolog-wasm-threads-lowering/v1`) so threaded C/C++/Rust/Python programs replay identically across devices.
+- **Single-pass pausing & 128-bit SIMD (no Asyncify overhead):** Stoppable programs, dynamically loaded libraries, and forks compile through Chronolog's single-pass pausing/metering pass rather than Binaryen Asyncify, with fixed-width 128-bit Wasm SIMD enabled (`-msimd128`).
+- **Scientific Python & native toolchains:** The full OS image ships OpenBLAS-backed `numpy` (with Wasm SIMD kernels), `matplotlib` (Agg backend rendering plots inline in notebooks), and Clang + `make`/`cc` (`cc`/`c++`) for reproducible in-browser compilation.
 
 For an editor, keep the version, writing intent ID and page root from the same read as the text. Pass that snapshot to a guarded save or delete. A delete followed by recreation can reuse a version number. After saving, check the new revision before editing further. A signed fact ID can differ from the writing intent ID.
 

@@ -2,13 +2,13 @@
 id: "encrypt-rows-and-scale-group-keys"
 title: "Encrypt topics with declared key groups"
 summary: "Give confidential topics their own declared key group by person and role, require ML-KEM-768 key distribution, test the boundary with an excluded device, and know what a page log does not do: row-level private groups, envelope padding and tree rotation."
-group: "Access and identity"
+group: "Access, privacy and governance"
 tags: ["encryption", "key-groups", "post-quantum", "privacy"]
 choices: ["Separate private log vs declared key group", "Which people and roles hold the group, and whether agents do", "Mandatory ML-KEM-768 lockboxes, the only suite"]
 capabilities: []
 evidence: "explained"
 related: ["choose-page-governance", "safeguard-invariants-and-preview-edits"]
-sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/log-groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/VERIFIED_SHARING.md", "chronolog:packages/peer-session/src/wrap-keys.ts"]
+sources: ["tendriller:docs/MEMBERSHIP.md", "tendriller:session/log-groups.mjs", "tendriller:docs/tutorial/shared/helpers/visibility.mjs", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:docs/SHOWN.md", "chronolog:packages/peer-session/src/wrap-keys.ts"]
 ---
 
 # Encrypt topics with declared key groups
@@ -33,18 +33,22 @@ adapters retain their separately documented classical trust boundaries.
 
 | Value | Bytes | Hex characters |
 | --- | ---: | ---: |
-| ML-DSA-65 participant public key | 1,952 | 3,904 |
+| Participant principal ID (`tx.author`, SQL `actor()`, `session.id`) | 32 | 64 |
+| ML-DSA-65 participant public key (`publicKey`) | 1,952 | 3,904 |
 | ML-DSA-65 signature, including `mailboxTag` | 3,309 | 6,618 |
 | ML-KEM-768 public `wrapKey` | 1,184 | 2,368 |
 | ML-KEM-768 encapsulated key | 1,088 | 2,176 |
 | Log/content hash or symmetric key | 32 | 64 |
 
-Use the SDK's public validators and constants for wire data. Participant
-identities remain complete public keys in rosters, operation authors, SQL
-`actor()`, authorization and map keys. A short display label or hash must not
-replace the authenticated identity. Signing uses fresh randomness; retain the
-original signed operation and retry those exact bytes after an uncertain reply.
-Keep private signing handles and ML-KEM-768 secrets in the owning device store.
+Use the SDK's public validators and constants for wire data. Programs, storage,
+authority, rosters, SQL `actor()` and `tx.author` name every participant by its
+64-hex (32-byte) principal ID derived from its key, while the log retains each
+full 3,904-hex (1,952-byte) ML-DSA-65 public key once and checks every signature
+against that complete key. A short display label must never replace the
+authenticated principal ID or full public key. Signing uses fresh randomness;
+retain the original signed operation and retry those exact bytes after an
+uncertain reply. Keep private signing handles and ML-KEM-768 secrets in the
+owning device store.
 
 This changes application cryptography only. OAuth, external JOSE, WebAuthn,
 Web Push and TLS/DTLS retain their own authentication and transport rules.
@@ -129,7 +133,8 @@ and are not worth designing around:
 - **Per-group envelope policy** (padding buckets, hidden envelope authors, an
   epoch operation budget, a minimum suite). Every lockbox is ML-KEM-768, and a
   `tendril.json` group `policy` is refused.
-- **Key-Tagged TreeKEM and PQ-MLS distribution.** Each epoch seals one lockbox
+- **Tree-based or group-key-agreement distribution.** Flat ML-KEM-768 lockboxes
+  (`hpke-mlkem768-aes256gcm`) are the sole suite: each epoch seals one lockbox
   per member on the authority domain, and admitters seal every epoch they hold,
   so a device admitted after a rotation reads from the first fact. Budget
   rotation cost by member count, and qualify the actual per-page quota against
@@ -163,7 +168,7 @@ An administrator of an owned private Tendril can start a Home connection in that
 
 A maintained cross-log permission can disappear after keys were delivered. Sharing-enabled sessions retain independently authenticated key-exposure facts, derive rotation debt from current authorization, and repair affected groups before ordinary encrypted authoring. Rolling back a membership operation cannot erase an exposed key. Do not retain an unconditional recovery keyring as a hidden route to fresh epochs. See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
-Sequence proof witnesses hide data from the proof recipient, not from the prover. The initial programmable profiles reject encrypted operation contexts; they do not prove that supplied plaintext opens a source ciphertext. See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
+A `posix/v1` [WASI process proof](https://github.com/werg/chronolog/blob/HEAD/docs/WASI_PROCESS_PROOFS.md) proves one deterministic WASI command run against its declared inputs; it does not prove that supplied plaintext opens a source ciphertext. Cross-log row disclosure uses `app.show(...)` and `tx.shown` against the source's signed state root; see [showing state across logs](https://github.com/werg/chronolog/blob/HEAD/docs/SHOWN.md).
 
 ## Revocation and concurrent key grants
 

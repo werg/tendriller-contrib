@@ -28,7 +28,7 @@ Chronolog's architecture separates on-log meaning by what coordination it actual
 - **`@chronolog/kernel`:** Fact/content codecs, the encryption flow rule (a service with no keys is simply a zero-key participant—no separate blind-host mode), domain folds, sovereign `SovereignFuelMeter` (`UsageVector` + `CostSchedule`), intrinsic-keyed Negentropy, and deterministic pure-WASM reducers such as **`rich-doc.wasm`**.
 - **`@chronolog/derivations`:** Unified ML-DSA-65 derivation records, claims, challenges, sanctions, checkpoints, rewraps, and disclosure-scoped clean-fork SQLite-CAS reconstruction.
 
-**Execution tiers (one Chronolog `LogService` across Workers and self-hosted Node):** Browsers and Node participants execute any pinned pure-WASM module dynamically under `chronolog:wasm` with deterministic fuel metering, NaN canonicalization, and stack caps. Within a domain, `DomainFoldEngine` automatically parallelizes speculative folding across disjoint topic updates (falling back to sequential replay on cross-topic read or fuel collisions), so applications can keep related topics in one atomic domain without head-of-line stalling. On Cloudflare Workers, a stateless Worker hosts each page's Chronolog `LogService` (`@chronolog/peer-session/log-service`) over an R2 log and R2 CAS behind a conditional manifest, so ordinary log calls wake no Durable Object (the page object only relays ephemeral live signals), plus static `quickjs-ng` and `sqlite-cas.wasm` for public-domain checkpoints and opt-in hosted MCP. `server/node-service.mjs` hosts the identical `LogService` and wire protocol on Node 24+ (`node:sqlite`) for self-hosted deployments. Application reducers, custom Datalog rulesets, predicate programs, and dynamic WASM crypto suites (such as PQ-MLS) run on the participants, so both service tiers enforce identical rules.
+**Execution tiers (one Chronolog `LogService` across Workers and self-hosted workerd):** Browsers and Node participants execute any pinned pure-WASM module dynamically under `chronolog:wasm` with deterministic fuel metering, NaN canonicalization, and stack caps. Within a domain, `DomainFoldEngine` automatically parallelizes speculative folding across disjoint topic updates (falling back to sequential replay on cross-topic read or fuel collisions), so applications can keep related topics in one atomic domain without head-of-line stalling. On Cloudflare Workers, a stateless Worker hosts each page's Chronolog `LogService` (`@chronolog/peer-session/log-service`) over an R2 log and R2 CAS behind a conditional manifest, so ordinary log calls wake no Durable Object (the page object only relays ephemeral live signals), plus static `quickjs-ng` and `sqlite-cas.wasm` for public-domain checkpoints and opt-in hosted MCP. `tendril host` runs the identical Worker and wire protocol on one machine with standalone workerd for self-hosted deployments. Application reducers, custom Datalog rulesets, and predicate programs run on the participants, so both service tiers enforce identical rules.
 
 ## Give every invariant one owner
 
@@ -269,8 +269,9 @@ obligations needed for every continuation the program permits. A descriptor,
 its available pages and the evidence authenticating it are separate objects.
 
 A thin reader can avoid replay only when a qualified proof profile covers its
-exact requested claim. The bounded records and signed-update profiles do not
-prove arbitrary application execution. Ordinary session snapshot verification
+exact requested claim (for example, a `posix/v1` [WASI process proof](https://github.com/werg/chronolog/blob/HEAD/docs/WASI_PROCESS_PROOFS.md)
+for a single deterministic WASI command run); such profiles do not prove arbitrary
+application SQL or QuickJS execution. Ordinary session snapshot verification
 still replays original signed facts; an administrator or admission signature
 does not substitute for that computation. An executor retains whatever its
 retrospective program needs to continue.

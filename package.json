@@ -23,6 +23,7 @@
     "build": "node distribution/build.mjs",
     "check:generated": "node distribution/build.mjs --check",
     "check:content": "node distribution/check.mjs",
+    "check:upstream": "node distribution/check-upstream.mjs",
     "typecheck": "node distribution/typecheck.mjs",
     "test": "node --test test/*.test.mjs cookbooks/*/checks/*.test.mjs",
     "check": "npm run check:generated && npm run check:content && npm test",

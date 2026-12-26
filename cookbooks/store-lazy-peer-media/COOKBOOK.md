@@ -2,13 +2,13 @@
 id: "store-lazy-peer-media"
 title: "Keep attachments available across devices"
 summary: "Store compact references in the log, keep the bytes as the page log's content, and fetch verified media only when someone opens it."
-group: "Collect evidence"
+group: "Data and state"
 tags: ["media", "content", "blobs", "publications"]
 choices: ["Private or public media", "Who can decrypt the selected key group", "Deduplication or randomized encryption", "Pin on this device or fetch on open"]
 capabilities: []
 evidence: "explained"
 related: ["capture-reviewed-evidence", "choose-data-model"]
-sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.mjs", "tendriller:session/log-admission.mjs", "tendriller:scripts/test/lazy-media.test.mjs", "tendriller:session/private-publication.mjs", "tendriller:session/publication-blobs.mjs", "chronolog:packages/peer-session/src/content.ts", "chronolog:packages/materializer/src/std/programs/retention.mjs", "tendriller:server/src/log-r2-store.ts"]
+sources: ["tendriller:docs/tutorial/shared/helpers/lazy-media.mjs", "tendriller:session/log-admission.mjs", "tendriller:scripts/test/lazy-media.test.mjs", "tendriller:session/private-publication.mjs", "tendriller:session/publication-blobs.mjs", "chronolog:packages/peer-session/src/content.ts", "tendriller:server/src/log-r2-store.ts"]
 ---
 
 # Keep attachments available across devices

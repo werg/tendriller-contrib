@@ -5,8 +5,9 @@
 //
 // DIR is a Tendriller checkout with built packages (`npm run build && npm run build:tools`). The
 // @tendriller/* imports resolve to DIR/dist through each package's `exports`. Every import of
-// @chronolog/peer-session, the packages' own included, resolves to the copy installed here, so
-// their types and this repository's are the same types.
+// @chronolog/peer-session and @chronolog/browser resolves to DIR/node_modules first (falling back
+// to local node_modules only when absent in DIR), so the built packages' types and this
+// repository's are always the exact same copy.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
@@ -50,9 +51,9 @@ export function exportPaths(directory) {
 
 /**
  * A compiler host that resolves `/// <reference types>` of peer-session, which `paths` does not map,
- * from this repository as well.
+ * from the directory that owns the chosen `@chronolog/peer-session` package.
  * @param {ts.CompilerOptions} options
- * @param {string} from a file of this repository
+ * @param {string} from a file inside the directory that owns the chosen `@chronolog/peer-session`
  */
 function compilerHost(options, from) {
   const host = ts.createCompilerHost(options);
@@ -66,18 +67,33 @@ function compilerHost(options, from) {
 }
 
 /**
+ * Resolve a shared `@chronolog/*` package from the upstream Tendriller checkout first so its
+ * declarations match the built `@tendriller/*` packages, falling back to this repository only when
+ * absent there.
+ * @param {string} tendriller
+ * @param {string} root
+ * @param {string} name
+ */
+function resolveSharedPackage(tendriller, root, name) {
+  const upstream = resolve(tendriller, 'node_modules', name);
+  const chosen = existsSync(upstream) ? upstream : resolve(root, 'node_modules', name);
+  return { dir: realpathSync(chosen), fromUpstream: existsSync(upstream) };
+}
+
+/**
  * Type-check one project with the package mappings added.
  * @param {string} project
  * @param {Record<string, string[]>} paths
+ * @param {string} peerFrom
  */
-function check(project, paths) {
+function check(project, paths, peerFrom) {
   const host = { ...ts.sys, onUnRecoverableConfigFileDiagnostic: (/** @type {ts.Diagnostic} */ diagnostic) => {
     throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
   } };
   const config = ts.getParsedCommandLineOfConfigFile(project, {}, host);
   if (!config) throw new Error(`Cannot read ${project}`);
   const options = { ...config.options, paths };
-  const program = ts.createProgram({ rootNames: config.fileNames, options, host: compilerHost(options, project) });
+  const program = ts.createProgram({ rootNames: config.fileNames, options, host: compilerHost(options, peerFrom) });
   return {
     diagnostics: [...config.errors, ...ts.getPreEmitDiagnostics(program)],
     files: program.getSourceFiles().map(file => resolve(file.fileName)),
@@ -88,14 +104,17 @@ function main() {
   const { values } = parseArgs({ options: { tendriller: { type: 'string' } } });
   if (!values.tendriller) throw new Error(USAGE);
   const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
-  const peer = realpathSync(resolve(root, 'node_modules/@chronolog/peer-session'));
   const tendriller = resolve(values.tendriller);
-  const paths = Object.assign(exportPaths(peer),
+  const peerPkg = resolveSharedPackage(tendriller, root, '@chronolog/peer-session');
+  const browserPkg = resolveSharedPackage(tendriller, root, '@chronolog/browser');
+  const peer = peerPkg.dir;
+  const peerFrom = peerPkg.fromUpstream ? join(tendriller, 'package.json') : join(root, 'package.json');
+  const paths = Object.assign(exportPaths(peer), exportPaths(browserPkg.dir),
     ...['sdk', 'kit', 'tools'].map(name => exportPaths(join(tendriller, 'dist', name))));
   const checked = new Set();
   let failed = false;
   for (const project of PROJECTS) {
-    const { diagnostics, files } = check(resolve(root, project), paths);
+    const { diagnostics, files } = check(resolve(root, project), paths, peerFrom);
     if (diagnostics.length) {
       process.stderr.write(ts.formatDiagnostics(diagnostics, {
         getCurrentDirectory: () => root, getCanonicalFileName: name => name, getNewLine: () => '\n',

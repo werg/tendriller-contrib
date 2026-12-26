@@ -2,7 +2,7 @@
 id: "interpret-motion"
 title: "Turn noisy motion into useful events"
 summary: "Calibrate simple motion heuristics and describe their uncertainty before treating an event as progress."
-group: "Choose inputs and algorithms"
+group: "Media, sensors and live views"
 tags: ["motion", "calibration", "heuristics"]
 choices: ["Manual marking or heuristic events", "Rising edge/refractory period or low/high hysteresis", "Raw diagnostics, corrections, and summary uncertainty"]
 capabilities: []

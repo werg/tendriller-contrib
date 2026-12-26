@@ -9,7 +9,7 @@ export const imports = Object.freeze({ ...callImports, ...pipe.imports, ...brows
 export const topics = Object.freeze({ ...callBindings, ...pipe.topics, ...browserTopics });
 
 export const definition = defineApplication({
-  id: 'tendriller.call-room', version: '3',
+  id: 'tendriller.call-room', version: '4',
   commands: { ...callCommands, ...pipe.commands },
   queries: { ...callQueries, ...pipe.queries },
 });

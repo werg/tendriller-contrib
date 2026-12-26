@@ -2,13 +2,13 @@
 id: boot-and-reconnect-private-pages
 title: "Open a private page quickly and reconnect without losing work"
 summary: "Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify each signed fact and anchor statement, wait for keys without blocking, and handle removal and an expired sign-in."
-group: Keep work dependable
+group: "Access, privacy and governance"
 tags: ["offline", "admission", "encryption", "sync", "keys", "performance"]
 choices: ["Retained profile or fresh enrollment", "Attested join, invite or administrator approval", "Passkey, Home or invite keyring, or a member online, for keys", "Pushed change notices or timer sync"]
 capabilities: ["Chronolog application session", "Tendriller page log"]
-evidence: exercised
+evidence: "explained"
 sources: ["tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-groups.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-invite-keyring.mjs", "tendriller:session/page-session.mjs", "tendriller:session/browser.mjs", "tendriller:docs/tutorial/shared/helpers/page-worker.mjs", "tendriller:docs/tutorial/shared/helpers/persisted-view.mjs", "tendriller:docs/tutorial/shared/helpers/boot-fetch.mjs", "tendriller:runtime/src/device.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/self-host.ts", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/MEMBERSHIP.md", "tendriller:docs/MULTI_TAB.md", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/log-session.ts", "chronolog:packages/peer-session/src/log-session-store.ts", "chronolog:packages/peer-session/src/log-service.ts", "tendriller:tools/cli/lib/proc-timers.mjs", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/src/do-quotas.ts", "chronolog:packages/peer-session/src/log-session-checkpoints.ts", "chronolog:packages/peer-session/src/log-anchors.ts", "chronolog:packages/peer-session/src/log-session-sync.ts"]
-related: ["encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
+related: ["choose-page-governance", "encrypt-rows-and-scale-group-keys", "run-a-peer-application"]
 ---
 
 # Open a private page quickly and reconnect without losing work
@@ -130,14 +130,19 @@ more but supplies no advancing cursor is an incomplete read, not an empty log.
 | --- | --- |
 | `PULL_UNAUTHORIZED` | The principal may not read that domain. |
 
-Finality is separate evidence. The log's settlement signers publish anchor
-statements, and the session verifies each against the signer keys the genesis
-names (see [make results final](../make-results-final/COOKBOOK.md)). A fast
+Finality is separate evidence. The log's settlement signers publish signed
+votes listing the entries they hold, and the session verifies each against the
+signer keys the genesis names: an entry is final once signers move `quietMs`
+past its author time with it listed (see
+[make results final](../make-results-final/COOKBOOK.md)). A fast
 open trusts the fold of an owner or admin, not a snapshot signed by the host:
 a checkpoint binds the domain's state root and the authority position it was
 taken at, and the reader verifies the claim, the signer's role at that cut and
 the referenced content. Without an acceptable checkpoint it replays the
 available history; Paranoid pages require replay.
+
+To verify the host's served platform code or a Lean-proved Verified Page with `tendril verify`, see
+[Paranoid mode, "Only I hold the key", and Verified Pages](../choose-page-governance/COOKBOOK.md#paranoid-mode-only-i-hold-the-key-and-verified-pages).
 
 ## Write locally, deliver in order
 
@@ -180,24 +185,26 @@ failing. Keys arrive in one of five ways, none needing a particular device to be
 online:
 
 - **Central access** (`keyring:central`, on by default) is a key courier the host
-  keeps: it seals the page's keys to a new device as it joins. The host can read
-  the page while it is on; the owner can turn it off.
+  keeps so new devices receive keys immediately (turning it off per page or via
+  **Only I hold the key** in Home keeps keys off the host).
 - **A member online** seals the current epoch key to the new device's wrap key.
   Admitters seal every epoch they hold.
 - **A passkey keyring** (`keyring:<scope>`) is a reader member whose keys derive
   from a passkey secret; a device that unlocks it adopts the keys sealed to it.
-- **Home** keeps a keyring for each private page (`keyring:home`): the page's
-  administrator seals the keyring to Home's inbox key, the host stores the seal
-  (`_tendril/log/home-seal`), and a new device of the account opens the page
+- **Home** keeps a keyring for each private page (`keyring:home`, stored via
+  `_tendril/log/home-seal`) so a new device of the account opens the page
   through Home. See [Home as keyring](https://github.com/werg/tendriller/blob/HEAD/docs/design/HOME_KEYRING.md).
 - **An invite keyring** (`keyring:invite:<id>`) derives from the token in the
   link, so the invitee's device adopts keys that were sealed to it beforehand.
   The keyring is retired when the invite is withdrawn, expires or is used up.
 
-Paranoid pages have no keyrings. A device there waits for an administrator to
-approve it and a member to seal the keys, and shows that wait. Put confidential
-topics in their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md)
-and say who holds it in `tendril.json` `groups`.
+In paranoid mode, central access, Home, passkey and invite keyrings are removed
+so new devices wait for an approved administrator (or use an owner-generated
+recovery code); see
+[Paranoid mode, "Only I hold the key", and Verified Pages](../choose-page-governance/COOKBOOK.md#paranoid-mode-only-i-hold-the-key-and-verified-pages).
+Put confidential topics in their own
+[key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md) and say who holds
+it in `tendril.json` `groups`.
 
 ## Sync: pushed notices, with a timer behind them
 
@@ -220,7 +227,7 @@ reopening the socket in a loop. A failed signal stream does not lose log history
 
 ### Recover an overdue process
 
-In the [Wasm OS integration](https://github.com/werg/tendriller/pull/197), the
+In the [Wasm OS integration](https://github.com/werg/tendriller/blob/HEAD/docs/WASM_OS_INTEGRATION.md), the
 host knows the earliest wake time registered by each managing
 agent, even for a private page. Consider whether that timing reveals activity
 you want to keep private. Automatic wakes are opt-in.
@@ -359,7 +366,7 @@ A reconnect can change a result that looked settled offline: an earlier signed
 operation may arrive and reorder history. Keep the signed operation id of a
 changed local result and inspect it again after the sync, so the UI can explain a
 conflict with the application's own data. A copy of a page is a new log; follow
-[the copy workflow](../remix-and-snapshot-apps/COOKBOOK.md) rather than treating
+[the copy workflow](../fork-workspaces-and-processes/COOKBOOK.md#remix-an-app-copy-readable-data-or-follow-and-merge) rather than treating
 it as a renamed local snapshot.
 
 ## Run the checks

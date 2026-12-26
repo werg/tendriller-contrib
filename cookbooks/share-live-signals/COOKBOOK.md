@@ -2,7 +2,7 @@
 id: "share-live-signals"
 title: "Share live signals without recording history"
 summary: "Send typing, presence, cursors, progress and transient messages through a bounded live channel with explicit expiry and delivery policy."
-group: "Guide and coordinate work"
+group: "Coordination and agents"
 tags: ["signals", "presence", "ephemeral", "progress"]
 choices: ["Live signal or durable event", "Every transient message or latest value", "Standalone authorization or database membership"]
 capabilities: []
@@ -58,25 +58,26 @@ after the newest value has been consumed. Give independent runs distinct
 `streamId` values and select `streams` in the subscription: selection happens
 before coalescing. A payload's `runId` alone cannot establish this identity.
 
-On a page log, a device signs each frame and sends it to the page's log
-service, which relays it over the `_tendril/log/signals` WebSocket to the other
-members listening on the page (`session.signals.delivery` is `'relay'`). On a
-private log the frame is sealed under the page's key group, so the service relays
-ciphertext. On hosted pages that relay is an ephemeral Durable Object room that
-keeps recent signals in memory for at most two minutes and never stores them.
-Its socket cursor is only for live delivery; use the Worker's R2-backed log for
-facts that must survive a room restart. A topic is not a read grant: every member
-listening on the page can see its signals, and `to` (a device key) addresses one
-member. The [multi-participant reference](../coordinate-participants/COOKBOOK.md)
-uses one stream per agent run for disposable progress, and keeps the durable
-result in the page log.
+On a page log, a device signs each frame and exchanges it over direct Chronolog
+mesh links (`connectLogPeer`) with linked members that joined the topic (with
+single-hop forwarding for topic groups), falling back automatically to the page's
+log service (`_tendril/log/signals` WebSocket) for members without a direct link
+and for `rtc` rendezvous. On a private log the frame is sealed under the page's
+key group, so the relay forwards only ciphertext. On hosted pages that relay is
+an ephemeral Durable Object room that keeps recent signals in memory for at most
+two minutes and never stores them. Its socket cursor is only for live delivery;
+use the Worker's R2-backed log for facts that must survive a room restart. A
+topic is not a read grant: every member listening on the page can see its
+signals, and `to` (a recipient principal ID) addresses one member. The
+[multi-participant reference](../coordinate-participants/COOKBOOK.md) uses one
+stream per agent run for disposable progress, and keeps the durable result in
+the page log.
 
-Signals and facts do not travel over direct links today. Media and custom
-`app:*` streams can go over a direct WebRTC link between two members
-(Chronolog's `connectLogPeer`), which both ask for (`attachment.rtc.connect(peerKey)`
-in a browser, `owner.rtc` in a native agent); its rendezvous is ML-DSA-65 signed
-and nonce-bound and is carried over the log's signals. A member without a link
-stays on the log service, which carries its signals but no media.
+Facts, live signals, presence, media tracks and custom `app:*` streams all travel
+over direct WebRTC peer links when established (`attachment.rtc.connect(peerKey)`
+in a browser, `owner.rtc` in a native agent); rendezvous is ML-DSA-65 signed and
+nonce-bound over the log's signal relay. A member without a direct link stays on
+the log service, which carries its facts and signals (but not media tracks).
 
 For chunked previews, a missing chunk means the preview is incomplete. Include a
 stream/request ID and chunk index, detect gaps, and replace the preview from the
@@ -193,13 +194,11 @@ live topic policy. Give any required final answer a durable companion, and
 publish irreversible work as final durable intent before dispatch. An agent's
 presence alone does not turn every live interaction into a transaction.
 
-The standard governed adapter uses an active publisher capability, represented
-by a writer-kind grant with explicit signal topics. For a participant who may
-send typing but no durable changes, its program rights can be
-`{ sql: false, topics: [], signals: ['typing'] }`. That grants no SQL or durable
-event publication. An ordinary read grant alone does not authorize sending.
-The database peer connection also requires its reader capability to exchange
-group data.
+Sending live signals requires an admitted participant on the page log whose
+current authority allows sending on the channel (ordinary account sign-in or
+holding a link alone is not enough, and sending a signal never grants SQL or
+durable topic write authority). The session checks membership and topic policy
+independently of durable reducers.
 
 ## Use the same primitive for progress, previews and attention
 
@@ -276,11 +275,10 @@ The transport must provide the required confidentiality and connection access.
 Do not assume a signed signal is encrypted or that a direct link grants
 permission to read a database.
 
-In a governed Chronolog group, a signal-only writer grant explicitly declares
-`program: { sql: false, topics: [], signals: ['typing', 'job-progress'] }`.
-Writer permission does not imply SQL, durable topics or forwarding. The standard
-peer link independently requires reader admission. No membership or
-schema administration role is required to send live information.
+On a page log, signal sending follows the log's admitted membership and channel
+policy rather than SQL or schema administration roles: no membership or schema
+administration role is required to send live information, and sending signals
+never implies durable write permission on application topics or SQL tables.
 
 The log service refuses a payload larger than 64 KiB (`SIGNAL_TOO_LARGE`). A
 resolved send means the service took the frame, not that a member received it.

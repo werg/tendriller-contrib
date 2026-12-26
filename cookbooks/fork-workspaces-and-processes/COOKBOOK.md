@@ -1,12 +1,12 @@
 ---
 id: "fork-workspaces-and-processes"
 title: "Fork a workspace, split an app, or try it privately"
-summary: "Choose between a named page fork, a constant-size historical continuation fork and an isolated local scratchpad."
-group: "Build on the session"
-choices: ["Public named fork or private workspace copy", "Process checkpoint fork or ephemeral scratchpad"]
-evidence: "exercised"
-related: ["publish-forkable-public-starters", "remix-and-snapshot-apps", "build-with-wasm-os"]
-sources: ["tendriller:docs/tutorial/templates/desktop/app-timeline.mjs", "tendriller:docs/tutorial/templates/desktop/package-view.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/tutorial/templates/desktop/shared-rooms.mjs", "tendriller:docs/PAGE_FORKS.md", "tendriller:session/log-forks.mjs", "tendriller:docs/tutorial/templates/desktop/process-views.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller:tools/cli/test/page-forks.test.mjs", "tendriller:tools/cli/test/page-forks-family.test.mjs", "chronolog:packages/peer-session/src/log-branch.ts", "tendriller:docs/APPLICATION_SIGNALS.md"]
+summary: "Choose between a forkable public starter, a named page fork or remix, signed follow/merge, a constant-size historical continuation fork, and an isolated local scratchpad."
+group: "Build and evolve"
+choices: ["Public starter or private workspace copy", "Clean app/source remix or live-data copy with optional family follow/merge", "Process checkpoint fork or ephemeral scratchpad"]
+evidence: "explained"
+related: ["choose-page-governance", "export-and-restore-work", "build-with-wasm-os", "upstream-templates-and-cross-log-updates"]
+sources: ["tendriller:docs/tutorial/templates/desktop/app-timeline.mjs", "tendriller:docs/tutorial/templates/desktop/package-view.mjs", "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs", "tendriller:docs/tutorial/templates/desktop/shared-rooms.mjs", "tendriller:docs/PAGE_FORKS.md", "tendriller:docs/tutorial/shared/helpers/forks-view.mjs", "tendriller:session/log-forks.mjs", "tendriller:session/log-public-reader.mjs", "tendriller:docs/tutorial/templates/desktop/process-views.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller:tools/cli/test/page-forks.test.mjs", "tendriller:tools/cli/test/page-forks-family.test.mjs", "chronolog:packages/peer-session/src/log-branch.ts", "chronolog:packages/peer-session/src/log-application-derive.test.ts", "tendriller:docs/APPLICATION_SIGNALS.md"]
 ---
 
 # Fork a workspace, split an app, or try it privately
@@ -37,11 +37,27 @@ discard the old draft and review the current prompt before entering more text.
 “Local draft” means the current line is still on this device. “Shared · Confirming”
 means the session has saved input here and the shared log can still revise it.
 
+## Publish a forkable public starter
+
+Publish with `--access read` and share the clean `bare_url`, not the owner's keyed page URL. Confirm live content and source have no credentials, private attachments or data you cannot disclose, and try the primary interaction while signed out before handing over the link. A public reader can verify receipted entries against the genesis notary key without joining the page; this grants no write role. Add a visible copy option instead of making the source editable by strangers.
+
+Use the supplied starter bar (`@tendriller/kit/starter-bar`) or Named Forks panel (`@tendriller/kit/helpers/forks-view`). **Try locally** needs no access to the shared write path. **Fork to my Tendriller** uses the provider for a separate, signed-in page; a temporary tryout has `lifetime: 'ephemeral'` (24 h), while a permanent named fork has independent ownership. A public-readable announced fork can be opened in the Gallery by signed-out visitors, but announcing and granting public read are separate settings. Keep the two-tab handoff open until it reports the copied log ready.
+
+Try both a populated public workspace and an unused signed inbox so bindings survive in both. Verify the source is unchanged, and attempt a copy with a private reference or an oversized public closure: it must fail rather than return a partially restored workspace. If you also let visitors write on the source, make that a separate, visible [guest policy](../choose-page-governance/COOKBOOK.md#govern-guests-and-derivations).
+
+## Remix an app, copy readable data, or follow and merge
+
+Use **Remix Workspace** to make a new page with its own log and authorities. **Start clean** carries published app and source but not live state, device keys or private files. **Copy current data** captures only the data the copying participant can read.
+
+The source Worker seals the capture to the new device's ML-KEM key, and the new page verifies and seeds it with a command under its own authority (never as plaintext in an authority fact). SQLite transfers schema and logical rows, not free pages; an FTS5 external-content index is rebuilt. Public OS CAS is pulled by hash, verified, and copied only from **public domains** (not merely from a public-looking topic name or page), capped at 16,384 CAS nodes and 64 MiB of encoded bytes including cached nodes. Empty public bindings (e.g. Mail) are still retained. Private attachment references are refused; choose **Start clean** when they cannot be ported. An interrupted handoff can resume.
+
+When reading family history from a checkpoint, use `fetchFamilyFacts` to page through earlier facts (a page may advance only the settlement cursor); continue to the end and check returned fact IDs for duplicates.
+
+For public family logs, use `tendril page fork <source> <child> --follow-parent`, then `tendril page follow <child> --dry-run` or `tendril page merge <child> <source> --dry-run` before moving signed commands. A following copy records its parent's public-domain watermarks when seeded and keeps `{ receivedAtMs, factId }` per public domain so a page boundary inside one millisecond skips no facts (this cursor is unrelated to a process checkpoint). Each destination checks the original signer under target policy, and neither seed state nor subject keys are merged: an unauthorized signer must fail under target policy. Family-targeted commands that emit execution claims keep their original family target; eligible claims use a separate log-targeted fact.
+
 ## Publish a named fork deliberately
 
-Mount `mountPageForks` from `@tendriller/kit/helpers/forks-view` for the browser's two-tab handoff. Give the copy a name and short description; announce it only when you want it listed on the parent. For workspace copies use `tendril page fork <src> <new> --name "Experiment" --description "Try an alternative" --announce`. Keep the original and new tabs open through seeding. A public copy can advertise public read as a separate opt-in; a gallery entry is not a grant. For signed follow/merge, the receiver still evaluates the original signer's commands under its own authority. A following copy records its parent’s public-domain watermarks when seeded and resumes by receipt time and fact id; this cursor is unrelated to a process checkpoint.
-
-Public OS CAS is pulled by hash and verified; it is copied only from **public domains**, not merely from a public-looking topic name or page. Empty public bindings (e.g. Mail) are still retained. Traversal is capped at 16,384 CAS nodes and 64 MiB of encoded bytes including cached nodes. Private references are refused; choose clean when they cannot be ported. Clean copies keep app/source but do not claim to provision every missing runtime asset.
+Mount `mountPageForks` from `@tendriller/kit/helpers/forks-view` for the browser's two-tab handoff. Give the copy a name and short description; announce it only when you want it listed on the parent. For workspace copies use `tendril page fork <src> <new> --name "Experiment" --description "Try an alternative" --announce`. Keep the original and new tabs open through seeding. A public copy can advertise public read as a separate opt-in; a gallery entry is not a grant. Clean copies keep app/source but do not claim to provision every missing runtime asset.
 
 ## Split without replay
 
@@ -61,4 +77,4 @@ For a new interactive Desktop window, `roomProcessPermissions` includes guests i
 
 ## Run the checks
 
-Use `tendril ps --all` to find the qualified `ROOT/PID` of a process on a separate tree. Pass the same name to `tendril inspect`. A local save prompt can return before the fork source has reached another reader.
+Use `tendril ps --all` to find the qualified `ROOT/PID` of a process on a separate tree, and pass the same name to `tendril inspect`. If a restored snapshot includes a process window, check the tree topic and PID together because two different trees can each have a child with the same PID. For a public starter with a running editor, try a save from a fresh visitor session and verify the file and process exit on a second device before publishing; a local save prompt can return before the fork source has reached another reader.

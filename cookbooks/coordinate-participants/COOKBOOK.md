@@ -2,7 +2,7 @@
 id: coordinate-participants
 title: Coordinate people, views and independent agents
 summary: "Coordinate people, views and agent runs as an ordinary reducer on the page log: per-tab Workers, independently admitted signers, addressed requests, fenced claims and frozen contribution slots."
-group: Coordinate people and tools
+group: "Coordination and agents"
 tags: ["collaboration", "agents", "claims", "finality", "participants"]
 choices: ["Shared local owner or independently enrolled signer", "One executor or frozen contribution slots", "Durable outcome or disposable progress"]
 capabilities: ["Chronolog application session"]

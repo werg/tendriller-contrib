@@ -2,10 +2,10 @@
 id: "export-and-restore-work"
 title: "Export readable work or restore a lost log"
 summary: "Separate a portable query snapshot, a historical evidence export and a verified service restore; none is a copy of the device’s secrets."
-group: "Build on the session"
+group: "Verification and operations"
 choices: ["Portable named-query snapshot or same-log repair", "Manual data import or true restore with a full replica"]
-evidence: "exercised"
-related: ["remix-and-snapshot-apps", "boot-and-reconnect-private-pages"]
+evidence: "explained"
+related: ["fork-workspaces-and-processes", "boot-and-reconnect-private-pages"]
 sources: ["tendriller:tools/cli/lib/cli.mjs", "tendriller:tools/cli/lib/page-export.mjs", "chronolog:packages/peer-session/src/log-history.test.ts", "chronolog:packages/peer-session/src/log-restore.test.ts", "chronolog:packages/peer-session/src/log-session-recovery.ts", "tendriller:server/src/notary-log.ts"]
 ---
 
@@ -48,5 +48,3 @@ including production. A missing pin stops the command before any download.
 After restoring, check both notice feeds. Use `tendril broadcasts --ack-advisory ID` for a release advisory and `--ack ID` for a host notice.
 
 For a kit workspace, run `tendril workspace upgrade --plan` to verify the live channel. The npm CLI’s `workspace upgrade --check` checks the local composition. A standalone executable also checks its signed binary channel unless `--no-binary` is set. An online upgrade verifies the signed kit digest and source commit.
-
-## Run the checks

@@ -2,11 +2,11 @@
 id: "produce-pages-from-templates"
 title: "Produce pages in volume from templates"
 summary: "Keep a per-repo template set, create thin instances in one call, add manifest-only variants, and roll template changes out to every instance."
-group: "Keep work dependable"
+group: "Build and evolve"
 tags: ["templates", "pages", "volume", "upgrades"]
 choices: ["Thin instance or copied source", "Variant or new template", "Sync every instance or one"]
 capabilities: ["session-pages", "page-lifecycle"]
-evidence: "exercised"
+evidence: "explained"
 sources: ["tendriller:tools/cli/lib/page-derivation.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/browser/home-template.test.mjs", "tendriller:tools/cli/lib/template-registry.mjs", "tendriller:tools/cli/lib/page-publish.mjs", "tendriller:docs/tutorial/shared/helpers/private-shell.mjs", "tendriller:docs/tutorial/shared/helpers/browser-os-setup.mjs", "tendriller:tools/cli/lib/page-config.mjs", "tendriller:contract/sdk-importmap.mjs", "tendriller:contract/sandbox-package.mjs", "tendriller:docs/SESSION_PAGES.md", "chronolog:docs/TEMPLATES.md", "tendriller:docs/tutorial/templates/home/tendril.json", "tendriller:docs/tutorial/templates/home/domain.mjs", "tendriller:docs/tutorial/templates/home/page.mjs", "tendriller:docs/tutorial/templates/home/first-run.mjs", "tendriller:server/src/steward.ts", "tendriller:docs/BUILD_AN_APP.md", "tendriller:tools/cli/lib/sandbox-build.mjs", "tendriller:docs/MEMBERSHIP.md"]
 ---
 
@@ -96,7 +96,7 @@ A legacy custom `buildPage` still publishes a public, trust-only release. When
 publishing a specific source commit, the CLI runs that commit's build and
 publish declaration.
 
-With the [Wasm OS integration](https://github.com/werg/tendriller/pull/197),
+With the [Wasm OS integration](https://github.com/werg/tendriller/blob/HEAD/docs/WASM_OS_INTEGRATION.md),
 new Commons instances include a shell, the Oxc compiler and a Processes panel.
 Try the panel at phone width and confirm that the selected PID survives a live
 update. The owner must assign runnable descriptors before starting a process.
@@ -152,7 +152,7 @@ When adapting the Home dashboard, keep the account deletion disclosure, typed co
 
 For new Home instances, the host prepares a setup shell and the owner browser creates the authority genesis. Organization setup requires explicit controller keys and threshold. Keep the template's private `homeAccess` directory in an agents-excluded access group; use owner membership for personal Home and administrator membership for organization Home. Store target bridge descriptors, never child secrets. Connecting a new target requires its administrator's approval and a separate explicit device grant before peerless admission.
 
-For applications that need private record predicates, Chronolog supplies a page-sequence proof with a `records` profile over one topic's bounded records fold and programmable narrow outputs (count, sum, tally, snapshot). Its reducer semantics are pinned; changing them requires a new qualified proof profile. See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
+For verifiable compute over pinned WASI runs, Chronolog supplies `posix/v1` [WASI process proofs](https://github.com/werg/chronolog/blob/HEAD/docs/WASI_PROCESS_PROOFS.md), verified automatically via `receipt-verifier-metered.wasm`. Their guest images and lowering are pinned; changing semantics requires a new pinned image and proof profile.
 
 
 ## Review invariants
@@ -164,4 +164,4 @@ For a template with confidential branches, publish once for each change to its f
 
 ## Identify the private bundle builder
 
-Inspect `tendriller-build.json` inside the unlocked encrypted application files. The release publisher identifies the compiler, version and output digests. Native esbuild can produce ordinary private releases when its version matches the pin. Paranoid builds use the pinned Wasm compiler. Reopening the signed release does not require the viewer to repeat compilation. Keep the receipt and its private paths out of public configuration. This bundle receipt identifies the build; the page notary’s timestamp receipt authenticates a log entry, not its compiler or output.
+Inspect `tendriller-build.json` inside the unlocked encrypted application files. The release publisher identifies the compiler, version, protocol, and output digests. Private encrypted releases—paranoid or not—default to the pinned Wasm Oxc compiler (`tendril-build.wasm`), with native esbuild used only as a fallback when explicitly selected. Reopening the signed release does not require the viewer to repeat compilation. Keep the receipt and its private paths out of public configuration. This bundle receipt identifies the build; the page log's settlement votes authenticate a log entry, not its compiler or output.

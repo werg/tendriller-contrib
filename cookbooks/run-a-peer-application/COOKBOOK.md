@@ -2,7 +2,7 @@
 id: "run-a-peer-application"
 title: "Build a local-first peer application"
 summary: "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare and self-hosted services."
-group: "Keep work dependable"
+group: "Verification and operations"
 tags: ["peers", "events", "sql", "offline", "finality", "key-groups"]
 choices: ["Events or permissioned SQL", "Local-only outcome or an outcome the log's anchors made final", "Local durability and the log service's copy"]
 capabilities: []
@@ -58,7 +58,7 @@ hook for the few transactions that must be settled (see
 provisional reads do not depend on any provider.
 
 For separate lines of work, copy the page or branch it; see
-[Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
+[Remix or fork](../fork-workspaces-and-processes/COOKBOOK.md#remix-an-app-copy-readable-data-or-follow-and-merge).
 
 ## Separate device, host, and application permissions
 
@@ -86,7 +86,7 @@ Four cleanly factored engine packages sit beneath `@chronolog/peer-session`:
 
 - **`@chronolog/prolly`:** Content-defined, history-independent prolly trees for canonical sets, authority roots (`authorityRoot`), exported lookup views, $O(\Delta)$ diffs, and pure-JS selective-disclosure inclusion/absence proofs.
 - **`@chronolog/datalog`:** One stratifiable Biscuit-style Datalog authority engine with two parity-tested evaluators: the Reference Interpreter and the incremental SQL/DBSP + DRed evaluator (for standard and custom rulesets and recursive revocations). A Rust jet was measured against the incremental evaluator and removed.
-- **`@chronolog/kernel`:** Fact/content codecs, flow-rule enforcement, domain fold execution, deterministic fuel (`UsageVector` weighted by the one protocol `CostSchedule` in `SovereignFuelMeter`, identical on every replica), the crypto suite registry (ML-DSA-65, TreeKEM), and intrinsic-keyed Negentropy reconciliation. CRDTs live in the standard programs (`chronolog/crdt`, `chronolog/text`).
+- **`@chronolog/kernel`:** Fact/content codecs, flow-rule enforcement, domain fold execution, deterministic fuel (`UsageVector` weighted by the one protocol `CostSchedule` in `SovereignFuelMeter`, identical on every replica), the crypto suite registry (ML-DSA-65 and ML-KEM-768 via `hpke-mlkem768-aes256gcm`, the sole suite), and intrinsic-keyed Negentropy reconciliation. CRDTs live in the standard programs (`chronolog/crdt`, `chronolog/text`).
 - **`@chronolog/derivations`:** Unified ML-DSA-65 signed derivation records, claims, challenges, sanctions, checkpoint ladders, rewraps, and disclosure-scoped clean-fork SQLite-CAS reconstruction.
 
 **Page upgrades.** An atomic upgrade part belongs to the lower-level kernel. A page client should use the declared migration routes and binding tools, verify each result and test with an older client. See [choose the update](../../guides/application-primitives.md#choose-the-update).
@@ -141,10 +141,9 @@ a new command.
 
 ## Render snapshots, preserve local drafts
 
-The [board page](checks/peer-ui/board.html) and compact layout render coherent
-materialized snapshots plus separate local view state. `createLiveView`
-(typed by the session it follows, so it also follows a page's
-`LogApplicationSession` and its port client) invalidation re-derives lists, counts, and details. It does not append transport
+Views built with `createLiveView` (typed by the session it follows, so it also follows a page's
+`LogApplicationSession` and its port client) render coherent materialized snapshots plus separate
+local view state. Invalidation re-derives lists, counts, and details. It does not append transport
 arrivals to another mutable UI database. Stable `opId`s preserve selection
 and links while earlier facts revise the view. Unsent text and keyboard focus
 remain local. Schema invalidation exposes an explicit view error without
@@ -181,7 +180,7 @@ No page residency promise implies wake-up of an existing assistant conversation.
 
 Use `app.show(domain, rows)` (`session.observations.show(...)` on a page) to prove rows from a source log under its signed state root, and attach them as `shown` on a target log write whose domain names the source via `setSource(name, { logId, domain, topics }, { for: domain })`. Target programs read verified rows directly from `tx.shown` (docs/SHOWN.md §2). See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
-Process proofs verify automatically when a run or proof needs them (Cloudflare Workers install `receipt-verifier-metered.wasm` via `installReceiptVerifierModule` from `@chronolog/peer-session/proofs`). See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
+Process proofs verify automatically when a run or proof needs them (Cloudflare Workers install `receipt-verifier-metered.wasm` via `installReceiptVerifierModule` from `@chronolog/peer-session/proofs`). See [WASI process proofs](https://github.com/werg/chronolog/blob/HEAD/docs/WASI_PROCESS_PROOFS.md).
 
 Non-paranoid `createLiveView` and browser reads may use provisional snapshot data
 immediately; native sessions opt in with `{ provisional: true }`. Owners can open

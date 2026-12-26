@@ -2,7 +2,7 @@
 id: "capture-reviewed-evidence"
 title: "Capture, review, and send evidence"
 summary: "Design permission, review, durable submission, and recovery around evidence the person actually intends to send."
-group: "Collect evidence"
+group: "Media, sensors and live views"
 tags: ["capture", "privacy", "drafts"]
 choices: ["File or typed fallback versus a live sensor", "Inline review versus a separate capture route", "Local draft lifetime and late rejection behavior"]
 capabilities: ["application content", "durable commands"]
@@ -46,13 +46,15 @@ record capture completion, and Send never replaces that timestamp. This is an
 editable example schema, not a required platform protocol. Signal audiences are
 application members; a recipient field is routing metadata.
 
-The request's 8 KiB encoded-byte budget includes the full 3,904-character
-ML-DSA-65 recipient identifier and the bounded question. Keep the 1,000-character
-question and expiry limits; do not shrink the byte budget to the former
-32-byte signer size or silently truncate the recipient.
+Keep **64-hex (32-byte) principal IDs** (`tx.author`, `actor()`, `session.id`)
+distinct from raw ML-DSA-65 wire keys (1,952 bytes / 3,904 hex characters). The
+request's 8 KiB encoded-byte budget accommodates a full 3,904-character ML-DSA-65
+key or a 64-character principal ID plus the bounded question. Keep the
+1,000-character question and expiry limits; do not shrink the byte budget to a
+32-byte wire assumption or silently truncate a raw public key.
 Responses have a combined 10,000-byte JSON limit, including the complete recipient,
-reviewed description and content reference, to leave room for the signing key and
-signature in a 16 KiB signal. The 2,000-character description limit is an additional
+reviewed description and content reference, to leave room for the 3,904-hex
+signing key and 6,618-hex signature in a 16 KiB signal. The 2,000-character description limit is an additional
 bound; a long multibyte description may need shortening. Check the combined limit
 before retention or dispatch and preserve the reviewed text exactly.
 

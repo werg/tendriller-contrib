@@ -2,11 +2,11 @@
 id: "share-a-browser-together"
 title: "Share a browser in a call or room"
 summary: "Let everyone in a page see and use one live website that loads through one person's computer."
-group: "Guide and coordinate work"
+group: "Media, sensors and live views"
 tags: ["browser", "call", "collaboration", "consent"]
 choices: ["Shared browser or screen share", "Everyone may act or only watch", "Recorded or not", "Together or just me", "Private or public room"]
 capabilities: ["@chronolog/browser companion"]
-evidence: "exercised"
+evidence: "explained"
 related: ["share-live-signals", "coordinate-participants", "choose-page-governance"]
 sources: ["tendriller-contrib:templates/call/facets/browser.mjs", "tendriller-contrib:templates/call/domain.mjs"]
 ---
@@ -19,7 +19,7 @@ The `call` template includes it as the **Shared browser** view (`?view=browser`)
 
 ## Start sharing
 
-One person needs `tendril` and Node.js 22 or later. The shared page itself is the public `@chronolog/browser` package: the call imports `@chronolog/browser/viewer` and `@chronolog/browser/domain`.
+One person needs the standalone `tendril` binary (no Node.js required) or the npm kit on Node.js 24 or later. The shared page itself is the public `@chronolog/browser` package: the call imports `@chronolog/browser/viewer` and `@chronolog/browser/domain`.
 
 1. Run `tendril share https://example.com`. The terminal prints an eight-digit code.
 2. In the call, open **Shared browser**, enter the code, choose **Record it** or **Do not record**, and then **Start sharing**. Your browser may ask whether this page can connect to a program on your computer. Allow it.

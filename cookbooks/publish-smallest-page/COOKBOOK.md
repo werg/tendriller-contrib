@@ -2,7 +2,7 @@
 id: "publish-smallest-page"
 title: "Publish the smallest useful page"
 summary: "Start with ordinary authored files and one useful event/reply loop, then add structure only when the task needs it."
-group: "Guide and coordinate work"
+group: "Build and evolve"
 tags: ["publishing", "plain-files", "first-page"]
 choices: ["One file, modules, or nested pages", "Event/reply interaction or a dashboard without conversation", "Exact authored assets and a verified receiver"]
 capabilities: []

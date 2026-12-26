@@ -2,13 +2,13 @@
 id: "choose-data-model"
 title: "Choose the right home for application data"
 summary: "Match authority, ordering, lifetime, and privacy to each kind of information instead of putting everything in shared state."
-group: "Keep work dependable"
+group: "Data and state"
 tags: ["data-model", "authority", "retention", "multi-owner"]
 choices: ["Current value versus ordered history", "Authority, privacy, and record lifetime", "View checkpoints versus handled-agent-work checkpoints", "One log with reducer topics versus separate logs for independent owners"]
 capabilities: []
 evidence: "explained"
 related: ["export-and-restore-work", "run-a-peer-application", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:examples/seat-log.mjs", "chronolog:docs/VERIFIED_SHARING.md"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "tendriller:docs/BROWSER_API.md", "tendriller:docs/PROTOCOL.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:examples/seat-log.mjs", "chronolog:docs/SHOWN.md"]
 ---
 
 # Choose the right home for application data
@@ -44,7 +44,7 @@ arbitrary strings. Sharing storage does not grant access to a log.
 
 A Git preview can still share live data. For an isolated change, verify the
 destination log ID, copied topics, membership and keys before writing.
-See [Remix or fork](../remix-and-snapshot-apps/COOKBOOK.md).
+See [Remix or fork](../fork-workspaces-and-processes/COOKBOOK.md#remix-an-app-copy-readable-data-or-follow-and-merge).
 
 ## Declare the transaction in the definition
 
@@ -56,7 +56,7 @@ SQL write predicates and preconditions can read the operation context determinis
 
 | Function or table | Returns |
 | --- | --- |
-| `actor()`, `op_id()`, `op_time()` | The signing key, stable `opId` and signed author time of the executing operation |
+| `actor()`, `op_id()`, `op_time()` | The 64-hex (32-byte) principal ID of the signer (derived from its full 3,904-hex ML-DSA-65 public key), stable `opId` and signed author time of the executing operation |
 | `chronolog_can('writer')` | Whether the actor has the specified capability. Inspect which capability names the page runtime supports before relying on a custom scope. |
 | `chronolog_topic(name)`, `chronolog_topic_last_op(name)`, `chronolog_topic_query(name, input)` | Another visible component's state, last committed operation ID or pure query result |
 | `chronolog_op(opId)`, `chronolog_author_last_op(author)` | A committed outcome receipt or author-head register from explicit execution state |
@@ -105,9 +105,9 @@ Race independent sessions on the same guarded record. Lose a reply and reopen th
 
 ## Verified cross-log sharing
 
-For a limited result from another log, use a verified JSON-path or deterministic query projection rather than copying foreign rows as authoritative local state. Replay exports disclose their complete verification history. Authority and outbox queries execute through the same pinned programs and full replay as other application queries; message openings add a ciphertext inclusion check. The unified sequence ZK profile covers only its qualified authored-update and bounded-record programs. Consult the current sequence implementation report for qualified receipts and verifier environments. It is not an arbitrary SQL or QuickJS prover. See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
+For a limited result from another log, prove rows from the source log under its signed state root (`app.show` / `session.observations.show`) and attach them as `shown` on a target write whose domain names the source via `setSource`; target programs read verified rows from `tx.shown` rather than copying foreign rows as authoritative local state. See [showing state across logs](https://github.com/werg/chronolog/blob/HEAD/docs/SHOWN.md) and [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
-The first programmable ZK snapshot profile uses bounded flat scalar records with puts/removes and exact sequence replay. It does not prove arbitrary SQLite or QuickJS execution; choose the source data model according to the proof profile you actually need. See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
+For verifiable compute over pinned inputs, Chronolog's `posix/v1` process proofs cover individual deterministic WASI command runs (verified automatically via `receipt-verifier-metered.wasm`). They do not prove arbitrary SQLite or QuickJS reducer execution; choose the data model and verification boundary that match your requirement. See [WASI process proofs](https://github.com/werg/chronolog/blob/HEAD/docs/WASI_PROCESS_PROOFS.md).
 
 State/SQL views can render provisional snapshot data while original history
 verifies in the background. Covered historical events still need their originals.

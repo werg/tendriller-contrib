@@ -2,7 +2,7 @@
 id: "report-page-diagnostics"
 title: "Report live page errors and diagnostics to your agent"
 summary: "Capture boot-to-runtime browser errors in a redacted ring buffer and stream live diagnostics over ephemeral signals."
-group: "Keep work dependable"
+group: "Verification and operations"
 tags: ["diagnostics", "errors", "telemetry", "debugging"]
 choices: ["Redacted local error ring buffer", "Ephemeral dev/telemetry signal stream", "Rate-limited console forwarding and copyable report"]
 capabilities: ["signals"]

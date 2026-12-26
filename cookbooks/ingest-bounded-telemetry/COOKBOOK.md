@@ -2,7 +2,7 @@
 id: "ingest-bounded-telemetry"
 title: "Ingest telemetry with a bounded budget"
 summary: "Choose acquisition and spool behavior while making backpressure, retention, and data loss explicit."
-group: "Keep work dependable"
+group: "Media, sensors and live views"
 tags: ["telemetry", "spool", "retention"]
 choices: ["File tail, snapshot command, or remote source", "Scoped producer identity and stable retry records", "Bounded spool, backpressure, and explicit loss"]
 capabilities: []

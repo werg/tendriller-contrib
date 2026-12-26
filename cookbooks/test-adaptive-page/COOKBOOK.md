@@ -2,7 +2,7 @@
 id: "test-adaptive-page"
 title: "Test an adaptive page honestly"
 summary: "Use exact authored files and explicit fixtures, then verify authority and transactions at the real service boundary."
-group: "Keep work dependable"
+group: "Verification and operations"
 tags: ["testing", "fixtures", "evidence"]
 choices: ["Numerical, browser, publication, or actual-service evidence", "Explicit fixture capability and missing-capability cases", "Behavioral freedom without pixel or component identity"]
 capabilities: []

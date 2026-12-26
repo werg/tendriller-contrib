@@ -1,11 +1,11 @@
-import { agentPrompt } from './catalog.mjs';
+import { CANONICAL_GROUPS, agentPrompt } from './catalog.mjs';
 /** @type {Record<string, string>} */
 const ENTITIES = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 export const escapeHtml = (/** @type {unknown} */ value) => String(value).replace(/[&<>"']/g, c => ENTITIES[c]);
 /** @param {import('./catalog.mjs').ListedCookbook[]} entries
  * @param {string} [sourceBase] */
 export function gallery(entries, sourceBase) {
-  const groups = [...new Set(entries.map(e => e.group || 'Other approaches'))].sort();
+  const groups = CANONICAL_GROUPS.filter(group => entries.some(e => e.group === group));
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Adaptable decision guides for agent-authored Tendriller pages."><title>Tendriller cookbooks · Find an approach</title>
 <style>

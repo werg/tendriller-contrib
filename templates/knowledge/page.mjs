@@ -50,6 +50,12 @@ const writeDraft = (/** @type {string} */ k, /** @type {unknown} */ v) => { try 
 /** @type {(() => void) | undefined} */ let offChange;
 /** @type {ReturnType<typeof createAgentSuggestions> | null} */ let agent = null;
 /** @type {string | null} */ let me = null;
+/** @type {string | null} */ let myPublicKey = null;
+/** @param {string | null | undefined} key */
+const isMe = key => {
+  const normalized = key?.toLowerCase();
+  return Boolean(normalized && (normalized === me?.toLowerCase() || normalized === myPublicKey?.toLowerCase()));
+};
 let canWrite = false, canReadPersonal = false;
 /** @type {Session['status'] | null} */ let syncStatus = null;
 /** @type {Shown | null} */ let lastSnapshot = null;
@@ -92,8 +98,10 @@ const slug = (/** @type {string} */ text) => text.toLowerCase().normalize('NFKD'
 /** What an error says, whatever was thrown. */
 const reason = (/** @type {unknown} */ error) => /** @type {{ message?: string }} */ (error).message ?? String(error);
 const nameOf = (/** @type {string} */ key) => {
-  if (key === me) return 'You';
-  const m = members.find(x => x.publicKey?.toLowerCase() === key);
+  const normalized = key?.toLowerCase();
+  if (isMe(normalized)) return 'You';
+  const m = members.find(x => x.publicKey?.toLowerCase() === normalized);
+  if (m?.self) return 'You';
   return m?.label && !/^(?:browser device|page creator)$/i.test(m.label) ? m.label : m?.subject === 'agent' ? 'An agent' : 'Someone';
 };
 
@@ -448,7 +456,7 @@ async function run(name, input, { quiet = false } = {}) {
     const op = await session.command(knowledgeCommandName(name, topic), input === null ? null : args, { operationId: crypto.randomUUID() });
     const inspected = await op.inspect();
     if (inspected.materialized?.outcome === 'rejected' && !quiet) {
-      toast(inspected.materialized.rejectionCode === 'RLS_DENIED' || /RLS/.test(inspected.materialized.rejectionCode ?? '') ? 'Only the person who wrote it (or someone they allowed) can change that.' : 'That change didn’t go through. Nothing was lost.', { tone: 'danger' });
+      toast(/rls/i.test(inspected.materialized.rejectionCode ?? '') ? 'Only the person who wrote it (or someone they allowed) can change that.' : 'That change didn’t go through. Nothing was lost.', { tone: 'danger' });
       return false;
     }
     await refreshSearch();
@@ -470,11 +478,17 @@ try {
     onRetry: ({ delayMs }) => { retryNotice = `Can’t reach the server. Trying again in ${Math.ceil(delayMs / 1000)} s.`; renderConnection(); },
   });
   retryNotice = '';
-  session = attachment.session; me = session.identity.publicKey;
+  session = attachment.session;
+  const sessionIdentity = /** @type {{ id?: string, publicKey: string }} */ (session.identity);
+  const sessionId = /** @type {{ id?: string }} */ (session).id;
+  me = sessionIdentity.id ?? sessionId ?? session.identity.publicKey;
+  myPublicKey = session.identity.publicKey;
   const current = reads = currentSnapshotReads(session);
   setIdentityResolver(key => {
-    if (key === me) return { name: 'You' };
-    const m = members.find(x => x.publicKey?.toLowerCase() === key);
+    const normalized = key?.toLowerCase();
+    if (isMe(normalized)) return { name: 'You' };
+    const m = members.find(x => x.publicKey?.toLowerCase() === normalized);
+    if (m?.self) return { name: 'You' };
     return m ? { name: nameOf(key) === 'Someone' ? undefined : nameOf(key), kind: m.subject === 'agent' ? 'agent' : 'person' } : null;
   });
   syncStatus = session.status ?? null;

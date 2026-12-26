@@ -7,7 +7,7 @@
       "id": "boot-and-reconnect-private-pages",
       "title": "Open a private page quickly and reconnect without losing work",
       "summary": "Open a page's log from the device first, join with a host attestation or an invite, write locally and let an ordered outbox deliver, verify each signed fact and anchor statement, wait for keys without blocking, and handle removal and an expired sign-in.",
-      "group": "Keep work dependable",
+      "group": "Access, privacy and governance",
       "tags": [
         "offline",
         "admission",
@@ -26,7 +26,7 @@
         "Chronolog application session",
         "Tendriller page log"
       ],
-      "evidence": "exercised",
+      "evidence": "explained",
       "sources": [
         "tendriller:tools/cli/lib/page-derivation.mjs",
         "tendriller:session/log-page.mjs",
@@ -58,6 +58,7 @@
         "chronolog:packages/peer-session/src/log-session-sync.ts"
       ],
       "related": [
+        "choose-page-governance",
         "encrypt-rows-and-scale-group-keys",
         "run-a-peer-application"
       ],
@@ -70,7 +71,7 @@
       "id": "build-local-hybrid-memory",
       "title": "Build local-first encrypted AI memory and hybrid search",
       "summary": "Combine chronolog-db FTS5 full-text search, sqlite-vec vector similarity, and write RLS inside Merkle-paged CAS for zero-infrastructure offline semantic search.",
-      "group": "Make sense of information",
+      "group": "Data and state",
       "tags": [
         "search",
         "memory",
@@ -102,7 +103,7 @@
       "id": "build-with-wasm-os",
       "title": "Build a shared Wasm OS workspace",
       "summary": "Run shell tools and resumable apps from a real page session; enforce filesystem policy and record signed decisions without turning a file into an authority grant.",
-      "group": "Build on the session",
+      "group": "Build and evolve",
       "choices": [
         "Use the Desktop template or provision a page-owned sandbox",
         "Use the shell for tools, named SQL routes for shared records"
@@ -110,7 +111,7 @@
       "evidence": "exercised",
       "related": [
         "fork-workspaces-and-processes",
-        "govern-guests-and-derivations",
+        "choose-page-governance",
         "build-local-hybrid-memory"
       ],
       "sources": [
@@ -151,7 +152,7 @@
       "id": "capture-reviewed-evidence",
       "title": "Capture, review, and send evidence",
       "summary": "Design permission, review, durable submission, and recovery around evidence the person actually intends to send.",
-      "group": "Collect evidence",
+      "group": "Media, sensors and live views",
       "tags": [
         "capture",
         "privacy",
@@ -187,7 +188,7 @@
       "id": "choose-data-model",
       "title": "Choose the right home for application data",
       "summary": "Match authority, ordering, lifetime, and privacy to each kind of information instead of putting everything in shared state.",
-      "group": "Keep work dependable",
+      "group": "Data and state",
       "tags": [
         "data-model",
         "authority",
@@ -213,7 +214,7 @@
         "tendriller:docs/PROTOCOL.md",
         "chronolog:docs/ARCHITECTURE.md",
         "chronolog:examples/seat-log.mjs",
-        "chronolog:docs/VERIFIED_SHARING.md"
+        "chronolog:docs/SHOWN.md"
       ],
       "path": "cookbooks/choose-data-model/COOKBOOK.md",
       "runnable": false,
@@ -224,26 +225,30 @@
       "id": "choose-page-governance",
       "title": "Choose who governs a page and say plainly who can get in",
       "summary": "Pick the page log's roles, how devices join (sign-in, approval, invite, an open role, an org group), whether one owner device acts alone or M of N approvers must agree, and when to turn on paranoid mode, and show visitors honestly whenever a page is not private.",
-      "group": "Keep work dependable",
+      "group": "Access, privacy and governance",
       "tags": [
         "authority",
         "governance",
         "public",
         "quorum",
         "privacy",
-        "admission"
+        "admission",
+        "guests",
+        "derivations"
       ],
       "choices": [
         "Private page or public page (and which access level)",
         "Admit signed-in accounts directly or require approval",
         "Roles alone or an M-of-N quorum for access changes",
+        "Members only, signed-in guests, or anonymous guests — and whose execution claims count",
         "Ordinary mode or paranoid mode"
       ],
       "capabilities": [],
-      "evidence": "exercised",
+      "evidence": "explained",
       "related": [
         "boot-and-reconnect-private-pages",
         "encrypt-rows-and-scale-group-keys",
+        "teams-and-cross-log-delegation",
         "safeguard-invariants-and-preview-edits"
       ],
       "sources": [
@@ -261,6 +266,8 @@
         "tendriller:docs/tutorial/shared/helpers/home-setup.mjs",
         "tendriller:docs/tutorial/shared/helpers/page-data.mjs",
         "tendriller:docs/tutorial/templates/home/dashboard.mjs",
+        "tendriller:docs/tutorial/templates/desktop/setup.mjs",
+        "tendriller:scripts/test/desktop-domain.test.mjs",
         "tendriller:scripts/test/home-page-access.test.mjs",
         "tendriller:scripts/test/browser/home-access.test.mjs",
         "tendriller:scripts/test/browser/home-setup.test.mjs",
@@ -268,8 +275,12 @@
         "tendriller:docs/VERIFIED_CHECKPOINTS.md",
         "tendriller:docs/OPERATIONS.md",
         "tendriller:server/test/central-access.public.test.ts",
+        "tendriller:server/src/notary-log.ts",
         "chronolog:packages/peer-session/src/log-application.ts",
         "chronolog:packages/peer-session/src/datalog-authority.ts",
+        "chronolog:packages/peer-session/src/log-guest-writes.test.ts",
+        "chronolog:packages/verify/src/derivation-deciders.test.ts",
+        "chronolog:packages/verify/src/guest-write-budget.test.ts",
         "tendriller:server/src/home-account-api.ts",
         "tendriller:server/src/accounts/access.ts",
         "tendriller:docs/WASM_OS_INTEGRATION.md",
@@ -285,7 +296,7 @@
       "id": "choose-voice-interaction",
       "title": "Choose a voice interaction",
       "summary": "Compare typed input, push-to-talk, energy detection, and explicit wake engines with consent and reliable stop behavior.",
-      "group": "Choose inputs and algorithms",
+      "group": "Media, sensors and live views",
       "tags": [
         "voice",
         "consent",
@@ -315,7 +326,7 @@
       "id": "connect-instrument",
       "title": "Connect an instrument and interpret its protocol",
       "summary": "Separate permission, packet framing, command policy, and bounded telemetry from a task-specific hardware interface.",
-      "group": "Choose inputs and algorithms",
+      "group": "Media, sensors and live views",
       "tags": [
         "hardware",
         "protocols",
@@ -343,7 +354,7 @@
       "id": "connect-resuming-agent",
       "title": "Connect an agent that actually resumes",
       "summary": "Route requests into an active turn or resume the intended idle conversation, and acknowledge only handled work.",
-      "group": "Keep work dependable",
+      "group": "Coordination and agents",
       "tags": [
         "agents",
         "delivery",
@@ -365,7 +376,7 @@
       "id": "coordinate-participants",
       "title": "Coordinate people, views and independent agents",
       "summary": "Coordinate people, views and agent runs as an ordinary reducer on the page log: per-tab Workers, independently admitted signers, addressed requests, fenced claims and frozen contribution slots.",
-      "group": "Coordinate people and tools",
+      "group": "Coordination and agents",
       "tags": [
         "collaboration",
         "agents",
@@ -421,7 +432,7 @@
       "evidence": "explained",
       "related": [
         "produce-pages-from-templates",
-        "remix-and-snapshot-apps",
+        "fork-workspaces-and-processes",
         "evolve-live-schema-and-reducers"
       ],
       "sources": [
@@ -449,7 +460,7 @@
       "id": "discover-capabilities",
       "title": "Discover capabilities and design around them",
       "summary": "Distinguish API presence from usable permission and offer a task-completing alternative before requesting access.",
-      "group": "Choose inputs and algorithms",
+      "group": "Media, sensors and live views",
       "tags": [
         "capabilities",
         "permissions",
@@ -482,7 +493,7 @@
       "id": "edit-page-copy-inline",
       "title": "Edit page copy inline as the page owner",
       "summary": "Let page owners and administrators edit headlines, descriptions, and cards directly in place while enforcing admin-only writes in Chronolog and syncing changes live to every visitor.",
-      "group": "Guide and coordinate work",
+      "group": "Build and evolve",
       "tags": [
         "copy",
         "cms",
@@ -519,7 +530,7 @@
       "id": "encrypt-rows-and-scale-group-keys",
       "title": "Encrypt topics with declared key groups",
       "summary": "Give confidential topics their own declared key group by person and role, require ML-KEM-768 key distribution, test the boundary with an excluded device, and know what a page log does not do: row-level private groups, envelope padding and tree rotation.",
-      "group": "Access and identity",
+      "group": "Access, privacy and governance",
       "tags": [
         "encryption",
         "key-groups",
@@ -542,7 +553,7 @@
         "tendriller:session/log-groups.mjs",
         "tendriller:docs/tutorial/shared/helpers/visibility.mjs",
         "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md",
-        "chronolog:docs/VERIFIED_SHARING.md",
+        "chronolog:docs/SHOWN.md",
         "chronolog:packages/peer-session/src/wrap-keys.ts"
       ],
       "path": "cookbooks/encrypt-rows-and-scale-group-keys/COOKBOOK.md",
@@ -554,7 +565,7 @@
       "id": "evolve-live-schema-and-reducers",
       "title": "Evolve live schemas, RLS rules, and ES Module reducers without redeploys",
       "summary": "Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and bind topics to the new module on the page log.",
-      "group": "Keep work dependable",
+      "group": "Data and state",
       "tags": [
         "schema",
         "reducers",
@@ -598,14 +609,14 @@
       "id": "export-and-restore-work",
       "title": "Export readable work or restore a lost log",
       "summary": "Separate a portable query snapshot, a historical evidence export and a verified service restore; none is a copy of the device’s secrets.",
-      "group": "Build on the session",
+      "group": "Verification and operations",
       "choices": [
         "Portable named-query snapshot or same-log repair",
         "Manual data import or true restore with a full replica"
       ],
-      "evidence": "exercised",
+      "evidence": "explained",
       "related": [
-        "remix-and-snapshot-apps",
+        "fork-workspaces-and-processes",
         "boot-and-reconnect-private-pages"
       ],
       "sources": [
@@ -625,7 +636,7 @@
       "id": "follow-location-progress",
       "title": "Follow location changes and route progress",
       "summary": "Filter uncertain fixes, choose arrival semantics, and keep a route usable when foreground location stops.",
-      "group": "Choose inputs and algorithms",
+      "group": "Media, sensors and live views",
       "tags": [
         "location",
         "uncertainty",
@@ -648,17 +659,19 @@
     {
       "id": "fork-workspaces-and-processes",
       "title": "Fork a workspace, split an app, or try it privately",
-      "summary": "Choose between a named page fork, a constant-size historical continuation fork and an isolated local scratchpad.",
-      "group": "Build on the session",
+      "summary": "Choose between a forkable public starter, a named page fork or remix, signed follow/merge, a constant-size historical continuation fork, and an isolated local scratchpad.",
+      "group": "Build and evolve",
       "choices": [
-        "Public named fork or private workspace copy",
+        "Public starter or private workspace copy",
+        "Clean app/source remix or live-data copy with optional family follow/merge",
         "Process checkpoint fork or ephemeral scratchpad"
       ],
-      "evidence": "exercised",
+      "evidence": "explained",
       "related": [
-        "publish-forkable-public-starters",
-        "remix-and-snapshot-apps",
-        "build-with-wasm-os"
+        "choose-page-governance",
+        "export-and-restore-work",
+        "build-with-wasm-os",
+        "upstream-templates-and-cross-log-updates"
       ],
       "sources": [
         "tendriller:docs/tutorial/templates/desktop/app-timeline.mjs",
@@ -666,54 +679,27 @@
         "tendriller:docs/tutorial/templates/desktop/portable-apps.mjs",
         "tendriller:docs/tutorial/templates/desktop/shared-rooms.mjs",
         "tendriller:docs/PAGE_FORKS.md",
+        "tendriller:docs/tutorial/shared/helpers/forks-view.mjs",
         "tendriller:session/log-forks.mjs",
+        "tendriller:session/log-public-reader.mjs",
         "tendriller:docs/tutorial/templates/desktop/process-views.mjs",
         "tendriller:scripts/test/desktop-domain.test.mjs",
         "tendriller:tools/cli/test/page-forks.test.mjs",
         "tendriller:tools/cli/test/page-forks-family.test.mjs",
         "chronolog:packages/peer-session/src/log-branch.ts",
+        "chronolog:packages/peer-session/src/log-application-derive.test.ts",
         "tendriller:docs/APPLICATION_SIGNALS.md"
       ],
       "path": "cookbooks/fork-workspaces-and-processes/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/fork-workspaces-and-processes/COOKBOOK.md. Choose between a named page fork, a constant-size historical continuation fork and an isolated local scratchpad. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
-      "id": "govern-guests-and-derivations",
-      "title": "Govern guest writes and execution claims separately",
-      "summary": "Let members, signed-in visitors and anonymous visitors contribute with different rights; independently decide whose proof-backed execution claims can count.",
-      "group": "Keep work dependable",
-      "choices": [
-        "Members only, signed-in guests, or anonymous guests",
-        "Writer-plus deciders or a narrower rule"
-      ],
-      "evidence": "exercised",
-      "related": [
-        "choose-page-governance",
-        "teams-and-cross-log-delegation",
-        "build-with-wasm-os"
-      ],
-      "sources": [
-        "tendriller:docs/tutorial/templates/desktop/setup.mjs",
-        "tendriller:scripts/test/desktop-domain.test.mjs",
-        "chronolog:packages/peer-session/src/log-application.ts",
-        "chronolog:packages/peer-session/src/datalog-authority.ts",
-        "chronolog:packages/peer-session/src/log-guest-writes.test.ts",
-        "chronolog:packages/verify/src/derivation-deciders.test.ts",
-        "chronolog:packages/verify/src/guest-write-budget.test.ts",
-        "tendriller:server/src/notary-log.ts"
-      ],
-      "path": "cookbooks/govern-guests-and-derivations/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/govern-guests-and-derivations/COOKBOOK.md. Let members, signed-in visitors and anonymous visitors contribute with different rights; independently decide whose proof-backed execution claims can count. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/fork-workspaces-and-processes/COOKBOOK.md. Choose between a forkable public starter, a named page fork or remix, signed follow/merge, a constant-size historical continuation fork, and an isolated local scratchpad. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "ingest-bounded-telemetry",
       "title": "Ingest telemetry with a bounded budget",
       "summary": "Choose acquisition and spool behavior while making backpressure, retention, and data loss explicit.",
-      "group": "Keep work dependable",
+      "group": "Media, sensors and live views",
       "tags": [
         "telemetry",
         "spool",
@@ -740,7 +726,7 @@
       "id": "interpret-motion",
       "title": "Turn noisy motion into useful events",
       "summary": "Calibrate simple motion heuristics and describe their uncertainty before treating an event as progress.",
-      "group": "Choose inputs and algorithms",
+      "group": "Media, sensors and live views",
       "tags": [
         "motion",
         "calibration",
@@ -768,7 +754,7 @@
       "id": "make-results-final",
       "title": "Make bookings, checkouts and payouts final while editing stays offline",
       "summary": "Distinguish a write that shows locally from one the log's anchors made final; release irreversible effects from the final prefix or give agents offline allowances to match the decision.",
-      "group": "Coordinate state",
+      "group": "Data and state",
       "tags": [
         "settlement",
         "finality",
@@ -789,7 +775,7 @@
       "related": [
         "choose-page-governance",
         "safeguard-invariants-and-preview-edits",
-        "remix-and-snapshot-apps"
+        "fork-workspaces-and-processes"
       ],
       "sources": [
         "tendriller:docs/TIME_AND_FINALITY.md",
@@ -799,8 +785,7 @@
         "chronolog:packages/peer-session/src/effect-release.ts",
         "chronolog:packages/peer-session/src/effect-delivery.ts",
         "chronolog:docs/FINALITY.md",
-        "chronolog:packages/peer-session/src/log-anchors.ts",
-        "chronolog:packages/peer-session/src/log-anchors.test.ts"
+        "chronolog:packages/peer-session/src/log-anchors.ts"
       ],
       "path": "cookbooks/make-results-final/COOKBOOK.md",
       "runnable": false,
@@ -811,7 +796,7 @@
       "id": "present-live-measurements",
       "title": "Present live measurements honestly",
       "summary": "Choose a bounded data model, rendering approach, and recovery policy without hiding gaps or mixing runs.",
-      "group": "Make sense of information",
+      "group": "Media, sensors and live views",
       "tags": [
         "streams",
         "visualization",
@@ -842,7 +827,7 @@
       "id": "produce-pages-from-templates",
       "title": "Produce pages in volume from templates",
       "summary": "Keep a per-repo template set, create thin instances in one call, add manifest-only variants, and roll template changes out to every instance.",
-      "group": "Keep work dependable",
+      "group": "Build and evolve",
       "tags": [
         "templates",
         "pages",
@@ -858,7 +843,7 @@
         "session-pages",
         "page-lifecycle"
       ],
-      "evidence": "exercised",
+      "evidence": "explained",
       "sources": [
         "tendriller:tools/cli/lib/page-derivation.mjs",
         "tendriller:docs/tutorial/templates/home/dashboard.mjs",
@@ -887,38 +872,10 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/produce-pages-from-templates/COOKBOOK.md. Keep a per-repo template set, create thin instances in one call, add manifest-only variants, and roll template changes out to every instance. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
-      "id": "publish-forkable-public-starters",
-      "title": "Publish a public starter people can try privately",
-      "summary": "Publish a read-only public source and offer a named, temporary or permanent copy without equating a public link with editor access.",
-      "group": "Build on the session",
-      "choices": [
-        "Local scratchpad or separate page",
-        "Read-only starter or explicit guest contribution"
-      ],
-      "evidence": "exercised",
-      "related": [
-        "fork-workspaces-and-processes",
-        "govern-guests-and-derivations",
-        "remix-and-snapshot-apps"
-      ],
-      "sources": [
-        "tendriller:docs/PAGE_FORKS.md",
-        "tendriller:docs/tutorial/shared/helpers/forks-view.mjs",
-        "tendriller:session/log-forks.mjs",
-        "tendriller:scripts/test/desktop-domain.test.mjs",
-        "tendriller:tools/cli/test/page-forks.test.mjs",
-        "tendriller:session/log-public-reader.mjs"
-      ],
-      "path": "cookbooks/publish-forkable-public-starters/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/publish-forkable-public-starters/COOKBOOK.md. Publish a read-only public source and offer a named, temporary or permanent copy without equating a public link with editor access. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
       "id": "publish-smallest-page",
       "title": "Publish the smallest useful page",
       "summary": "Start with ordinary authored files and one useful event/reply loop, then add structure only when the task needs it.",
-      "group": "Guide and coordinate work",
+      "group": "Build and evolve",
       "tags": [
         "publishing",
         "plain-files",
@@ -941,37 +898,10 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/publish-smallest-page/COOKBOOK.md. Start with ordinary authored files and one useful event/reply loop, then add structure only when the task needs it. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
-      "id": "remix-and-snapshot-apps",
-      "title": "Remix an app or copy the data you can read",
-      "summary": "Choose a clean source reuse, a separate live-data copy, or signed follow/merge; know what will not be transferred.",
-      "group": "Build on the session",
-      "choices": [
-        "Clean app/source or current readable data",
-        "Independent copy or public family follow and merge"
-      ],
-      "evidence": "exercised",
-      "related": [
-        "fork-workspaces-and-processes",
-        "export-and-restore-work",
-        "upstream-templates-and-cross-log-updates"
-      ],
-      "sources": [
-        "tendriller:docs/PAGE_FORKS.md",
-        "tendriller:session/log-forks.mjs",
-        "tendriller:tools/cli/test/page-forks-family.test.mjs",
-        "tendriller:scripts/test/desktop-domain.test.mjs",
-        "chronolog:packages/peer-session/src/log-application-derive.test.ts"
-      ],
-      "path": "cookbooks/remix-and-snapshot-apps/COOKBOOK.md",
-      "runnable": false,
-      "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/remix-and-snapshot-apps/COOKBOOK.md. Choose a clean source reuse, a separate live-data copy, or signed follow/merge; know what will not be transferred. Reading this cookbook does not install software or activate a trusted capability."
-    },
-    {
       "id": "report-page-diagnostics",
       "title": "Report live page errors and diagnostics to your agent",
       "summary": "Capture boot-to-runtime browser errors in a redacted ring buffer and stream live diagnostics over ephemeral signals.",
-      "group": "Keep work dependable",
+      "group": "Verification and operations",
       "tags": [
         "diagnostics",
         "errors",
@@ -1002,7 +932,7 @@
       "id": "run-a-peer-application",
       "title": "Build a local-first peer application",
       "summary": "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare and self-hosted services.",
-      "group": "Keep work dependable",
+      "group": "Verification and operations",
       "tags": [
         "peers",
         "events",
@@ -1052,12 +982,12 @@
       "id": "run-mcp-agent-workflows",
       "title": "Run MCP agent workflows with a review and wake boundary",
       "summary": "Use a real grant, an owner-write task or an explicit fallback, and previewed writes reviewed by an authorized publisher rather than giving an agent publication rights.",
-      "group": "Coordinate participants",
+      "group": "Coordination and agents",
       "choices": [
         "Hosted MCP with opt-in or a blind native participant",
         "Wait task, on-demand catch-up or a supported resuming worker"
       ],
-      "evidence": "exercised",
+      "evidence": "explained",
       "related": [
         "connect-resuming-agent",
         "build-with-wasm-os",
@@ -1081,7 +1011,7 @@
       "id": "safeguard-invariants-and-preview-edits",
       "title": "Safeguard topic invariants and preview edits with simulate()",
       "summary": "Write self-describing reducers with defineReducer, keep shared invariants under one application owner and validate complete candidate state, verify WebAuthn P-256 proofs, and dry-run mutations with session.simulate().",
-      "group": "Keep work dependable",
+      "group": "Data and state",
       "tags": [
         "invariants",
         "admission",
@@ -1091,7 +1021,7 @@
       ],
       "choices": [
         "Topic authorization and candidate postconditions vs explicit workflows between independent owners",
-        "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@5) proofs"
+        "ML-DSA-65 device signers vs external WebAuthn P-256 (crypto@6) proofs"
       ],
       "capabilities": [],
       "evidence": "explained",
@@ -1116,7 +1046,7 @@
       "id": "share-a-browser-together",
       "title": "Share a browser in a call or room",
       "summary": "Let everyone in a page see and use one live website that loads through one person's computer.",
-      "group": "Guide and coordinate work",
+      "group": "Media, sensors and live views",
       "tags": [
         "browser",
         "call",
@@ -1133,7 +1063,7 @@
       "capabilities": [
         "@chronolog/browser companion"
       ],
-      "evidence": "exercised",
+      "evidence": "explained",
       "related": [
         "share-live-signals",
         "coordinate-participants",
@@ -1152,7 +1082,7 @@
       "id": "share-live-signals",
       "title": "Share live signals without recording history",
       "summary": "Send typing, presence, cursors, progress and transient messages through a bounded live channel with explicit expiry and delivery policy.",
-      "group": "Guide and coordinate work",
+      "group": "Coordination and agents",
       "tags": [
         "signals",
         "presence",
@@ -1191,7 +1121,7 @@
       "id": "store-lazy-peer-media",
       "title": "Keep attachments available across devices",
       "summary": "Store compact references in the log, keep the bytes as the page log's content, and fetch verified media only when someone opens it.",
-      "group": "Collect evidence",
+      "group": "Data and state",
       "tags": [
         "media",
         "content",
@@ -1217,7 +1147,6 @@
         "tendriller:session/private-publication.mjs",
         "tendriller:session/publication-blobs.mjs",
         "chronolog:packages/peer-session/src/content.ts",
-        "chronolog:packages/materializer/src/std/programs/retention.mjs",
         "tendriller:server/src/log-r2-store.ts"
       ],
       "path": "cookbooks/store-lazy-peer-media/COOKBOOK.md",
@@ -1228,8 +1157,8 @@
     {
       "id": "teams-and-cross-log-delegation",
       "title": "Teams, directory URLs, and access through Home",
-      "summary": "Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut (for a team removal, before the request returns), members move paranoid pages, and a page's own removal always wins.",
-      "group": "Coordinate participants",
+      "summary": "Keep Team directory ownership on the host while linked pages follow Home or a team roster via setSource, from:<alias>/<audience> grants, seat proofs, and per-page caps.",
+      "group": "Access, privacy and governance",
       "tags": [
         "teams",
         "authority",
@@ -1249,7 +1178,7 @@
         "Chronolog application session",
         "Cross-log delegation views"
       ],
-      "evidence": "exercised",
+      "evidence": "explained",
       "related": [
         "upstream-templates-and-cross-log-updates",
         "coordinate-participants",
@@ -1275,20 +1204,20 @@
         "chronolog:docs/ARCHITECTURE.md",
         "chronolog:packages/peer-session/src/datalog-authority.ts",
         "chronolog:packages/peer-session/src/log-application.ts",
-        "chronolog:packages/verify/src/authority-delegation.property.test.ts",
+        "chronolog:docs/SHOWN.md",
         "tendriller:docs/WASM_OS_INTEGRATION.md",
         "chronolog:packages/peer-session/src/log-anchors.ts"
       ],
       "path": "cookbooks/teams-and-cross-log-delegation/COOKBOOK.md",
       "runnable": false,
       "snippets": [],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/teams-and-cross-log-delegation/COOKBOOK.md. Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut (for a team removal, before the request returns), members move paranoid pages, and a page's own removal always wins. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/teams-and-cross-log-delegation/COOKBOOK.md. Keep Team directory ownership on the host while linked pages follow Home or a team roster via setSource, from:<alias>/<audience> grants, seat proofs, and per-page caps. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "test-adaptive-page",
       "title": "Test an adaptive page honestly",
       "summary": "Use exact authored files and explicit fixtures, then verify authority and transactions at the real service boundary.",
-      "group": "Keep work dependable",
+      "group": "Verification and operations",
       "tags": [
         "testing",
         "fixtures",
@@ -1313,7 +1242,7 @@
       "id": "upstream-templates-and-cross-log-updates",
       "title": "Upstream templates, agent-free upgrades, and cross-log awareness",
       "summary": "Follow a pinned home-bundle upstream with SHA-256-verified, agent-free fast-forward upgrades published on the page log, roll back from the log's own release history, review diverged updates on a preview branch, and learn of new releases through untrusted hints or direct polling.",
-      "group": "Keep work dependable",
+      "group": "Build and evolve",
       "tags": [
         "templates",
         "upstream",
@@ -1332,7 +1261,7 @@
         "Chronolog application session",
         "Self-hosted source topic"
       ],
-      "evidence": "exercised",
+      "evidence": "explained",
       "related": [
         "boot-and-reconnect-private-pages",
         "run-a-peer-application"
@@ -1357,7 +1286,7 @@
         "tendriller:docs/PAGE_FORKS.md",
         "tendriller:tools/cli/lib/runtime-bundle.mjs",
         "tendriller:session/log-public-reader.mjs",
-        "chronolog:docs/PAGE_OBSERVATIONS.md"
+        "chronolog:docs/SHOWN.md"
       ],
       "path": "cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md",
       "runnable": false,

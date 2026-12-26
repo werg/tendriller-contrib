@@ -2,7 +2,7 @@
 id: "edit-page-copy-inline"
 title: "Edit page copy inline as the page owner"
 summary: "Let page owners and administrators edit headlines, descriptions, and cards directly in place while enforcing admin-only writes in Chronolog and syncing changes live to every visitor."
-group: "Guide and coordinate work"
+group: "Build and evolve"
 tags: ["copy", "cms", "inline-edit", "admin", "vfs", "welcome"]
 choices: ["Admin-only VFS file or dedicated copy topic", "Live instant publish or export back to source", "Plain text or bounded inline formatting"]
 capabilities: []

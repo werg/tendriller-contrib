@@ -2,7 +2,7 @@
 id: "present-live-measurements"
 title: "Present live measurements honestly"
 summary: "Choose a bounded data model, rendering approach, and recovery policy without hiding gaps or mixing runs."
-group: "Make sense of information"
+group: "Media, sensors and live views"
 tags: ["streams", "visualization", "recovery"]
 choices: ["Latest reading, trend, or run comparison", "Raw values, EMA, or time-aware smoothing", "Replay or an atomic view-and-cursor checkpoint"]
 capabilities: ["streams"]

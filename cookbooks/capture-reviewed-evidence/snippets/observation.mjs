@@ -5,7 +5,7 @@
  * @typedef {Pick<import('@chronolog/peer-session').ApplicationContent, 'stage' | 'discard'>} EvidenceContent staged, bounded uploads
  * @typedef {import('@chronolog/peer-session').ContentUpload} ContentUpload
  * @typedef {Pick<import('@chronolog/peer-session').ContentReference, keyof import('@chronolog/peer-session').ContentReference>} ContentReference
- * @typedef {{ applicationId: string, identity: { readonly publicKey: string } }} SessionIdentity
+ * @typedef {{ applicationId: string, identity: { readonly id?: string, readonly publicKey: string } }} SessionIdentity
  * @typedef {{ content: EvidenceContent, signals: Pick<Signals, 'send'> }} ReviewSession
  * @typedef {Readonly<{ requestId: string, requester: string, recipient: string, question: string, expiresAt: number }>} ObservationRequest
  * @typedef {Readonly<{ requestId: string, recipient: string, operationId: string, text: string,
@@ -26,12 +26,15 @@ const MAX_RESPONSE_BYTES = 10_000;
 export function validateObservationRequest(event, { session, requester, now = Date.now() }) {
   // The claimed shape of an untrusted payload; every field is checked below.
   const value = /** @type {{ requestId?: unknown, recipient?: unknown, question?: unknown, expiresAt?: unknown } | null | undefined} */ (event?.payload);
+  const recipient = value?.recipient;
+  const matchesRecipient = recipient === session.identity.publicKey
+    || (typeof session.identity.id === 'string' && session.identity.id.length > 0 && recipient === session.identity.id);
   if (event?.authorId !== requester || event.scope !== session.applicationId || typeof event.expiresAtMs !== 'number' || !Number.isFinite(event.expiresAtMs) || event.expiresAtMs <= now
-    || !value || !id(value.requestId) || value.recipient !== session.identity.publicKey
+    || !value || !id(value.requestId) || typeof recipient !== 'string' || !matchesRecipient
     || typeof value.question !== 'string' || !value.question.trim() || value.question.length > 1000
     || typeof value.expiresAt !== 'number' || !Number.isSafeInteger(value.expiresAt) || value.expiresAt <= now || value.expiresAt > now + 60_000
     || encoder.encode(JSON.stringify(value)).length > MAX_REQUEST_BYTES) return null;
-  return Object.freeze({ requestId: value.requestId, requester, recipient: value.recipient, question: value.question, expiresAt: value.expiresAt });
+  return Object.freeze({ requestId: value.requestId, requester, recipient, question: value.question, expiresAt: value.expiresAt });
 }
 /**
  * @param {{ session: SessionIdentity & { signals: Pick<Signals, 'subscribe'> }, requester: string,

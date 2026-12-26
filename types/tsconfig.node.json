@@ -16,6 +16,5 @@
     "../cookbooks/*/checks/**/*.mjs",
     "../templates/call/agent.mjs",
     "../templates/inventory/engine.mjs"
-  ],
-  "exclude": ["../cookbooks/run-a-peer-application/checks/peer-ui"]
+  ]
 }

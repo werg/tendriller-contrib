@@ -2,7 +2,7 @@
 id: "build-local-hybrid-memory"
 title: "Build local-first encrypted AI memory and hybrid search"
 summary: "Combine chronolog-db FTS5 full-text search, sqlite-vec vector similarity, and write RLS inside Merkle-paged CAS for zero-infrastructure offline semantic search."
-group: "Make sense of information"
+group: "Data and state"
 tags: ["search", "memory", "sqlite-vec", "fts5", "ai", "sql"]
 choices: ["Deterministic local embeddings vs agent-supplied external vectors", "Hybrid RRF fusion vs keyword-only or semantic-only ranking", "Author-owned RLS vs shared collaborative memory grants"]
 capabilities: []

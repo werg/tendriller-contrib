@@ -2,13 +2,13 @@
 id: "choose-page-governance"
 title: "Choose who governs a page and say plainly who can get in"
 summary: "Pick the page log's roles, how devices join (sign-in, approval, invite, an open role, an org group), whether one owner device acts alone or M of N approvers must agree, and when to turn on paranoid mode, and show visitors honestly whenever a page is not private."
-group: "Keep work dependable"
-tags: ["authority", "governance", "public", "quorum", "privacy", "admission"]
-choices: ["Private page or public page (and which access level)", "Admit signed-in accounts directly or require approval", "Roles alone or an M-of-N quorum for access changes", "Ordinary mode or paranoid mode"]
+group: "Access, privacy and governance"
+tags: ["authority", "governance", "public", "quorum", "privacy", "admission", "guests", "derivations"]
+choices: ["Private page or public page (and which access level)", "Admit signed-in accounts directly or require approval", "Roles alone or an M-of-N quorum for access changes", "Members only, signed-in guests, or anonymous guests — and whose execution claims count", "Ordinary mode or paranoid mode"]
 capabilities: []
-evidence: exercised
-related: ["boot-and-reconnect-private-pages", "encrypt-rows-and-scale-group-keys", "safeguard-invariants-and-preview-edits"]
-sources: ["tendriller:docs/PROTECTED_MERGES.md", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:session/log-home-delegation.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-governance.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-central-access.mjs", "tendriller:server/src/central-access.ts", "tendriller:server/src/groups/org-groups.ts", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:docs/tutorial/shared/helpers/page-data.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:scripts/test/home-page-access.test.mjs", "tendriller:scripts/test/browser/home-access.test.mjs", "tendriller:scripts/test/browser/home-setup.test.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/OPERATIONS.md", "tendriller:server/test/central-access.public.test.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/datalog-authority.ts", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/accounts/access.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:session/page-compute.mjs", "chronolog:docs/AUTHORITY_MODEL.md"]
+evidence: "explained"
+related: ["boot-and-reconnect-private-pages", "encrypt-rows-and-scale-group-keys", "teams-and-cross-log-delegation", "safeguard-invariants-and-preview-edits"]
+sources: ["tendriller:docs/PROTECTED_MERGES.md", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:session/log-home-delegation.mjs", "tendriller:session/log-admission.mjs", "tendriller:session/log-governance.mjs", "tendriller:session/log-page.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-central-access.mjs", "tendriller:server/src/central-access.ts", "tendriller:server/src/groups/org-groups.ts", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:docs/tutorial/shared/helpers/home-setup.mjs", "tendriller:docs/tutorial/shared/helpers/page-data.mjs", "tendriller:docs/tutorial/templates/home/dashboard.mjs", "tendriller:docs/tutorial/templates/desktop/setup.mjs", "tendriller:scripts/test/desktop-domain.test.mjs", "tendriller:scripts/test/home-page-access.test.mjs", "tendriller:scripts/test/browser/home-access.test.mjs", "tendriller:scripts/test/browser/home-setup.test.mjs", "tendriller:scripts/test/log-page.test.mjs", "tendriller:docs/VERIFIED_CHECKPOINTS.md", "tendriller:docs/OPERATIONS.md", "tendriller:server/test/central-access.public.test.ts", "tendriller:server/src/notary-log.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-guest-writes.test.ts", "chronolog:packages/verify/src/derivation-deciders.test.ts", "chronolog:packages/verify/src/guest-write-budget.test.ts", "tendriller:server/src/home-account-api.ts", "tendriller:server/src/accounts/access.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "tendriller:session/page-compute.mjs", "chronolog:docs/AUTHORITY_MODEL.md"]
 ---
 
 # Choose who governs a page and say plainly who can get in
@@ -115,13 +115,42 @@ While a quorum is set, every change that only an owner may make (`app.can('admin
 - Approver `roles` are `owner` or `admin` only. Making a device an approver is a proposal too: binding a key to an approver account directly is refused (`AUTHORITY_QUORUM_REQUIRED`). A device counts for an approver account when the sign-in service attests that account for it (its own sign-in, or an approved join request). The quorum therefore trusts the host's sign-in attestations; to trust no host for votes, name approvers by device key (`principals`). A delegated role makes an approver only of a device signed in with an account.
 - `describeAssertion` gives each proposal a plain sentence. Keep the exact assertions under a **Technical details** disclosure.
 
+## Govern guest writes and execution claims separately
+
+<a id="govern-guests-and-derivations"></a>
+
 Guest admission does not grant `ctx.can('writer')`, and open guest writes do not enable guest execution claims.
-Use the [guest and derivation policy recipe](../govern-guests-and-derivations/COOKBOOK.md)
-for limits, claim deciders and testing revocation against cached claims.
+
+| Actor | Source of standing | Reducer boundary |
+| --- | --- | --- |
+| Member | Admitted device and log role | Normal `ctx.can(...)` roles; explicit capability checks still apply. |
+| Signed-in guest | Visitor key plus host sign-in attestation in the fact | Guest standing on opted-in topics; account bans, ingress limits and reducer policy apply. |
+| Anonymous guest | Visitor signature with no attested account | Only where `anyone` is configured; key/log limits still apply. |
+
+A guest is **not** a member, a `writer` or an administrator. A standard VFS, SQL or proc-tree command can accept kernel-admitted `tx.guest` writes while RLS, path ACLs and explicit admin checks still apply. A caller-provided `account`, role or display name is not a credential; let a signed-in visitor hide their display name without treating that as anonymous admission. Start with one public topic and separate per-key, per-account and whole-log budgets (fact and content uploads share the budget). On the hosted Worker, the R2 transaction charges newly notarized guest facts and non-empty authenticated guest uploads; retrying an already receipted fact does not consume another fact allowance. Keep guest access to exported views consistent: if a guest cannot read a delegation roster, a request to prove a range of roster keys must also fail.
+
+For example, the Desktop demo preset lets guests with write access close someone else's ordinary shared window for everyone, while pinned windows still require an administrator, watch-only app windows cannot be closed by guests, closing another person's window leaves their process running, and the process tree enforces signal permissions independently.
+
+### Choose who counts as a decider
+
+Use `derive: 'submitters'` on a page to sign each device's own submissions without turning readers into publishers (in Chronolog, `derive.attest: 'own'`). Configure verification separately, and reserve `attest: true` at session scope for devices that also publish replay results.
+
+A replica's derive policy and the log's `derivation_deciders` rule are distinct: the former chooses execute/verify/trust behavior and quorum, while the latter constrains which signatures can satisfy it. The default allows writer-plus members and no guests, including in wildcard-trust mode. Make guest deciders an explicit choice on a limited demo, not an accidental side effect of open writing.
+
+On an administrator's `LogApplicationSession` for a **public** page:
+
+```js
+await app.setGuestWrites({ who: 'signed-in', topics: ['procs'] });
+await app.setDerivationDeciders({ roles: ['writer'], guests: 'signed-in' });
+// Back to default: writer-plus, no guests.
+await app.setDerivationDeciders(null);
+```
+
+Tightening policy or banning an account invalidates an ineligible cached quorum, including on cold resume. `setDerivationDeciders` does not permit publication, elevate a role, or substitute for replay on a high-assurance page. Test a valid signed-in fact, a forged credential, a signer that loses standing after a claim was cached, and that a guest cannot redirect an existing editor by supplying a process topic in a window command (the manager derives the binding from the process update in the same fact).
 
 ## Decide who can supply a public build
 
-The [Wasm OS integration](https://github.com/werg/tendriller/pull/197) lets a
+The [Wasm OS integration](https://github.com/werg/tendriller/blob/HEAD/docs/WASM_OS_INTEGRATION.md) lets a
 public page keep a separate builders policy on its log (the `$builders` topic;
 there is no `tendril builders` command, so read it with the `page_builders` tool). Choose the builder keys, the
 required number of distinct signatures and any independent auditors. Keep
@@ -140,11 +169,12 @@ impose a sanction. Confirm
 the challenged derivation is excluded from mirror reuse and check the settled
 policy again after a pardon.
 
-## Paranoid mode
+## Paranoid mode, "Only I hold the key", and Verified Pages
 
-Paranoid mode is for pages whose admission should trust no host. `admission.paranoid(true)` (`tendril page paranoid <slug> on`) sets approval mode with scope `every`, so even the owner's own new device waits for an approved device. It also removes every keyring (passkey, invite, Home and central access, rotating the keys), and the host keeps no key. Any admitter may require approval. Only an owner's own device, never an agent, lifts it. Under a quorum, lifting it is a proposal.
-
-Tell the owner what they give up: no instant opening on new devices, no central access, and no management from Home (Home lists the page's requests and sends the owner to the page).
+- **"Only I hold the key":** Choosing **Only I hold the key** in Personal Home turns off central access (`keyring:central`) for Home and every private page of that account (and for new private pages as soon as Home can open them). The host keeps no key to Home or private pages; new devices of the account open private pages through Home (unlocked via a synced passkey or written recovery code).
+- **Paranoid mode:** Paranoid mode is for pages whose admission should trust no host. `admission.paranoid(true, { recoveryCode })` (`tendril page paranoid <slug> on`) sets approval mode with scope `every`, so even the owner's own new device waits for an approved device. It removes central access, Home, passkey, and invite keyrings (rotating the keys) so the host keeps no key, retaining only the optional owner-generated **recovery code** (`admission.recoveryCode.set` / `open`, 64-hex secret never sent to the host, single-use until rotated so losing every approved device need not lock out the owner). Any admitter may require approval. Only an owner's own device, never an agent, lifts it. Under a quorum, lifting it is a proposal. Tell the owner what they give up: no instant opening on new devices, no central access, and no management from Home (Home lists the page's requests and sends the owner to the page).
+- **Sign in with Home:** Personal Home also supports **Sign in with Home** (`chronolog/home-signin/v1`), letting relying parties authenticate a user via a Named seat path proof or a Keyless ZK Pseudonym Facet while keeping raw Home secrets inside Home's window.
+- **Verified Pages (`tendril verify`):** When even the page's UI must be proved against tampering, a Verified Page (`tendril.json` `"verified"`, built in Lean with `chronolog-ledger`) forbids custom JS/HTML, enforces strict CSP, and gates commands through the Guard's own confirmation sheet. Anyone can verify a live host or Verified Page against an independently pinned release log with `tendril verify <url> --require-verified-page --channel-log-id <64-hex> --channel-url <url>`. See [Verified pages](https://github.com/werg/tendriller/blob/HEAD/docs/VERIFIED_PAGES.md).
 
 ## Manage pages from Home
 
@@ -153,7 +183,7 @@ Only the team owner linked to the GitHub repositories can set them up,
 pause them or revoke a release there. Team membership alone gives no say.
 See [release administration](https://github.com/werg/tendriller/blob/HEAD/docs/RELEASE_ADMINISTRATION.md).
 
-Home is the owner's control room for every private page linked to it. Home's keyring is an owner of each linked page's log, so Home's **Access to connected pages** sheet (`mountConnectedPageAccess`, `homePages.*`) works with the page closed. From it the owner can see who holds access, approve or decline join requests, remove a device, create invite links that carry the keys (email-bound when an address is given), and turn central access on or off. Accounts that are members of Home are managed in Home's **Devices & access**. Home publishes its `homeRoster` as a delegation view, and each linked page follows it: the page imports Home's view and lets it give roles up to a cap (administrator by default), checking every cut on its own log. Removing a device there (`admission.removeHomeDevice`) removes it from Home; once the account has no device left on Home, Home's next cut drops it and every page that follows Home takes its roles away (the host moves pages at once, members as they open). The sheet shows whether each page follows Home's list and turns following on or off. A page that follows Home has no default join role, so an account Home does not list asks to join, and the sheet shows the request as not on Home's list; approving a listed account's device inherits Home's role (`tendril page approve <slug> <key> --inherit`). See [Teams and access through Home](../teams-and-cross-log-delegation/COOKBOOK.md).
+Home is the owner's control room for every private page linked to it. Home's keyring is an owner of each linked page's log, so Home's **Access to connected pages** sheet (`mountConnectedPageAccess`, `homePages.*`) works with the page closed. From it the owner can see who holds access, approve or decline join requests, remove a device, create invite links that carry the keys (email-bound when an address is given), and turn central access on or off. Accounts that are members of Home are managed in Home's **Devices & access**. Linked pages declare Home as an authority source (`setSource('home', { logId })`) and grant roles to `from:home/<audience>` up to a per-page cap (administrator by default): joining devices present seat proofs (`seatOf`), and changes or removals propagate incrementally via `hearFrom` / `tellFollowed`, verified against Home's signed authority root on the page's own log. Removing a device there (`admission.removeHomeDevice`) removes it from Home; once the account has no device left on Home, Home's next step drops it and every page that follows Home takes its roles away (the host moves pages at once, members as they open). The sheet shows whether each page follows Home's list and turns following on or off. A page that follows Home has no default join role, so an account Home does not list asks to join, and the sheet shows the request as not on Home's list; approving a listed account's device inherits Home's role (`tendril page approve <slug> <key> --inherit`). See [Teams and access through Home](../teams-and-cross-log-delegation/COOKBOOK.md).
 
 Under a quorum, the changes it gates become proposals from Home too. Home cannot manage a paranoid page.
 
@@ -169,6 +199,4 @@ Guardian recovery is available: an administrator names trusted contacts (`tendri
 2. Set a 2-of-N quorum and make a gated change (the owner grant, removing an owner): it returns `{ proposed }`, changes nothing until a second approver account endorses it, and the proposer can withdraw it (`scripts/test/home-page-access.test.mjs`).
 3. From Home, approve, decline and remove on a linked page with the page closed, and switch its central access, with the copy saying the host could read the page while it is on (`scripts/test/browser/home-access.test.mjs`).
 4. Open a private page with an open `reader` role in a fresh profile: the device gets the keys through central access (`server/test/central-access.public.test.ts`), and the page says that anyone with the link can read it.
-5. Turn paranoid mode on and check that every keyring is gone from Devices and access and that central access shows as unavailable.
-
-## Run the checks
+5. Turn paranoid mode on (with an optional recovery code) and check that central access, Home, passkey, and invite keyrings are gone from Devices and access and that central access shows as unavailable.

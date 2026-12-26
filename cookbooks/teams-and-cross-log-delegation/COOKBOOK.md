@@ -1,14 +1,14 @@
 ---
 id: teams-and-cross-log-delegation
 title: Teams, directory URLs, and access through Home
-summary: Keep Team directory ownership on the host, and let one log decide who holds roles on many others. A Personal Home publishes its people's page roles as a signed delegation view, and a team has a host-kept roster log that publishes the team's members the same way; each linked page log imports them, delegates up to a cap, and verifies every cut itself. The host moves pages to each new cut (for a team removal, before the request returns), members move paranoid pages, and a page's own removal always wins.
-group: Coordinate participants
+summary: Keep Team directory ownership on the host while linked pages follow Home or a team roster via setSource, from:<alias>/<audience> grants, seat proofs, and per-page caps.
+group: "Access, privacy and governance"
 tags: ["teams", "authority", "delegation", "directory-urls", "cross-log", "paranoid", "home"]
 choices: ["Follow Home's list or keep a page's own access only", "Cap what Home may give on a page (administrator by default)", "Host moves pages (central access) or members move them as they open (paranoid)", "Approve unlisted accounts with a fixed role, listed ones to inherit"]
 capabilities: ["Chronolog application session", "Cross-log delegation views"]
-evidence: exercised
+evidence: "explained"
 related: ["upstream-templates-and-cross-log-updates", "coordinate-participants", "boot-and-reconnect-private-pages"]
-sources: ["tendriller:session/log-home-delegation.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-page.mjs", "tendriller:server/src/home-delegation.ts", "tendriller:server/src/log-service.ts", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:scripts/test/home-delegation.test.mjs", "tendriller:server/test/home-delegation.public.test.ts", "tendriller:session/log-admission.mjs", "tendriller:server/src/teams.ts", "tendriller:server/src/team-roster.ts", "tendriller:scripts/bench/home-scale.mjs", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:packages/verify/src/authority-delegation.property.test.ts", "tendriller:docs/WASM_OS_INTEGRATION.md", "chronolog:packages/peer-session/src/log-anchors.ts"]
+sources: ["tendriller:session/log-home-delegation.mjs", "tendriller:session/log-home.mjs", "tendriller:session/log-home-keyring.mjs", "tendriller:session/log-page.mjs", "tendriller:server/src/home-delegation.ts", "tendriller:server/src/log-service.ts", "tendriller:docs/design/HOME_KEYRING.md", "tendriller:docs/tutorial/shared/helpers/home-access.mjs", "tendriller:scripts/test/home-delegation.test.mjs", "tendriller:server/test/home-delegation.public.test.ts", "tendriller:session/log-admission.mjs", "tendriller:server/src/teams.ts", "tendriller:server/src/team-roster.ts", "tendriller:scripts/bench/home-scale.mjs", "tendriller:server/src/access.ts", "tendriller:docs/design/TEAMS_AND_AUTHORITY_DELEGATION.md", "chronolog:docs/ARCHITECTURE.md", "chronolog:packages/peer-session/src/datalog-authority.ts", "chronolog:packages/peer-session/src/log-application.ts", "chronolog:docs/SHOWN.md", "tendriller:docs/WASM_OS_INTEGRATION.md", "chronolog:packages/peer-session/src/log-anchors.ts"]
 ---
 
 # Teams and access through Home
@@ -28,8 +28,8 @@ including pages with no device online.
 
 Use a Team for shared directory ownership, billing and routing that should not depend on one
 person's email. The Team directory is host metadata: by itself it grants no role on a page log. A
-team's Home and the pages that follow its roster log do give its members roles through a signed
-delegation view (below).
+team's Home and the pages that follow its roster log give its members roles by declaring the roster
+log as a `setSource` authority source and granting `from:roster/<audience>` (below).
 
 ## Teams and directory routes
 
@@ -54,15 +54,17 @@ sessions with the membership change. Neither the directory nor an invite admits 
 page log: the page's own log decides that, and it takes a role from a roster only through a view it
 imported and verified. Public guest standing and execution-claim eligibility are separate from
 roster delegation; dropping a delegated role does not close an independently open guest path.
-Choose that policy explicitly using [guest governance](../govern-guests-and-derivations/COOKBOOK.md).
+Choose that policy explicitly using [guest governance](../choose-page-governance/COOKBOOK.md#govern-guest-writes-and-execution-claims-separately).
 
-## Home publishes its list
+## Home as an authority source (`setSource` and `seatOf`)
 
-A Personal Home lists the people who hold access through it: the accounts on Home that hold a Home
-device, each with its Home role, and the owner accounts Home's own log names. Home publishes them as a
-Chronolog delegation view (`chronolog-delegation-view/v1`, view name `delegation`), one entry per
-account, whenever its roster changes; a burst of changes becomes one cut, and an unchanged list
-publishes nothing.
+A Personal Home tracks the people who hold access through it directly in its own authority state
+tree: the accounts on Home that hold a Home device, each with its Home role, and the owner accounts
+Home's own log names. There is no separate published delegation list to rewrite on every edit: a
+following page names Home once via `setSource('home', { logId })` and grants roles to
+`from:home/<audience>` (capped by the page). A joining device proves its seat with `seatOf`, and
+changes or removals propagate incrementally via `hearFrom` / `tellFollowed` carrying only the
+affected state-tree rows (see [showing state across logs](https://github.com/werg/chronolog/blob/HEAD/docs/SHOWN.md)).
 
 | Role on Home | Role Home gives on its pages |
 | --- | --- |
@@ -74,19 +76,17 @@ publishes nothing.
 A delegation never gives `owner`. The owner's account administers its pages through Home; the device
 that created a page stays its owner. Keyrings, agents and devices without an account are not listed:
 a page device has its own key on each page origin, so the account is what a page can recognize.
-Only an owner's or administrator's Home device can publish (`bind` on Home's log). Home's view only
-lists what Home's own log decides: a member whose Home role comes only from a team's roster is not on
-it (the roster is its own view, below).
+Home's authority tree reflects only what Home's own log decides: a member whose Home role comes only
+from a team's roster comes from the `roster` source (below).
 
 A source log holds up to 100,000 seats, so it is not the limit for a household or a company.
-Instead of publishing a separate delegation list, a source log maintains its authority state tree
-directly; a joining device presents its seat proof (`seatOf`), and any member can forward removals
-and changes (`hearFrom` / `tellFollowed`) carrying only the affected rows. Do not read or write a
-whole list to change one person.
+Do not read or write a whole list to change one person.
 
 ```js
-// Home's Worker (session/log-home.mjs does this for you)
-// A page names Home once via `setSource('home', { logId })` and grants `from:home/<audience>`
+// A page names Home once and grants `from:home/<audience>`:
+await page.setSource('home', { logId: homeLogId });
+await page.grant({ subject: 'from:home/writer', role: 'writer' });
+// Joining devices present their seat proof (`seatOf`); changes flow via `hearFrom` / `tellFollowed`.
 ```
 
 ### An organization Home follows the host's roster
@@ -96,23 +96,24 @@ keeps one **team roster log** per team (`server/src/team-roster.ts`), alongside 
 R2-backed service. Its only member is an identity
 the host derives from a separate per-team secret. Whenever the team's roster changes (a member joins through an
 invite, leaves or is removed, changes role or expiry, or the team or a member's account is deleted),
-the host publishes that log's delegation view, named `roster` (entries `account:<id>`), and moves the
-logs that follow it before the change returns:
+the host updates that roster log's authority state tree and pushes the new signed step via
+`tellFollowed` to the logs that follow it before the change returns:
 
-| Roster role | Role in the `roster` view | Role Home and pages give |
+| Roster role | Audience on `roster` | Role Home and pages give |
 | --- | --- | --- |
-| owner | admin | admin |
-| admin | admin | admin |
-| member | writer | writer |
+| owner | `from:roster/admin` | admin |
+| admin | `from:roster/admin` | admin |
+| member | `from:roster/writer` | writer |
 | billing | none (not listed) | none |
 
 Each entry expires with its membership.
 
-- **Followed beside Home.** An organization's Home and each page that follows it import the roster
-  view under the alias `roster` (`delegateToRoster`, set up by `linkPageToHome` next to `home`) and
-  delegate to it up to `admin`; a page's cap applies to the roster as it does to Home. A member holds
-  its roster role on Home and on the team's pages at first sign-in, device or not. `homeRoster` shows
-  the members as Home's log imported them.
+- **Followed beside Home.** An organization's Home and each page that follows it declare the roster
+  log under the source alias `roster` (`setSource('roster', { logId })`, wired by `linkPageToHome`
+  next to `home`) and grant roles to `from:roster/<audience>` up to `admin`; a page's cap applies to
+  the roster as it does to Home. A member holds its roster role on Home and on the team's pages at
+  first sign-in, device or not, presenting its seat proof (`seatOf`). `homeRoster` shows the members
+  as Home's log resolves them.
 - **Removals land first.** A member who leaves, or an account the host deletes, loses the role with
   the next cut, and the host moves Home and every following page to that cut before the removal
   request returns (the answer waits at most about ten seconds; the rest continues and is retried).
@@ -146,12 +147,12 @@ await page.setSource('home', { logId: homeLogId });
 ```
 
 `homeLog` is the page's route to its owner's Home log through the page's own host
-(`_tendril/log/home/*`). A team's page, or the team's Home itself, also imports the roster log's view
-under the alias `roster` through `_tendril/log/roster/*`, and delegates to it the same way. The page
-log verifies the source log creator’s signature over the log, domain, view name, `cutTimeMs`
-and `viewRoot`. It recomputes that root from the
-changes the import carries (only what changed since the cut it holds, in several facts when a change is
-large); nobody, the host included, can hand it a list the source did not publish.
+(`_tendril/log/home/*`). A team's page, or the team's Home itself, also declares the roster log
+under the alias `roster` (`setSource('roster', { logId })`) through `_tendril/log/roster/*`, and
+grants `from:roster/<audience>` the same way. The page log verifies the source log's signed
+authority state root and incremental seat/removal proofs (`seatOf`, `hearFrom`, `tellFollowed`)
+carrying only what changed since the previous step; nobody, the host included, can hand it a seat or
+list the source log did not sign.
 
 - A device of a listed account joins the page and holds the role Home gives, capped at the page's
   limit. A page's own grants still count: the stronger role wins.
@@ -203,7 +204,7 @@ account's devices removed one by one by Home, acting as the page's Home keyring.
 
 ### Follow up on compute access
 
-For a public page using the [Wasm OS integration](https://github.com/werg/tendriller/pull/197),
+For a public page using the [Wasm OS integration](https://github.com/werg/tendriller/blob/HEAD/docs/WASM_OS_INTEGRATION.md),
 review the separate `$builders` policy when someone leaves a team. Check their
 builder, verifier and auditor keys with `page_builders`. A change to the Home
 roster does not edit those lists. Review the managing agent's grant and its
@@ -260,5 +261,3 @@ delegation needs `bind` and `admin`.
 A Personal Home lists accounts that hold a Home device, and owner accounts Home's own log names; an
 organization Home also follows the team's roster log. Delegation by account relies on the host's sign-in attestation, which paranoid mode does not trust for admission;
 delegation by device key works there, but Home does not list device keys today.
-
-## Run the checks

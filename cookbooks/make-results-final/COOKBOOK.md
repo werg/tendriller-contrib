@@ -2,13 +2,13 @@
 id: "make-results-final"
 title: "Make bookings, checkouts and payouts final while editing stays offline"
 summary: "Distinguish a write that shows locally from one the log's anchors made final; release irreversible effects from the final prefix or give agents offline allowances to match the decision."
-group: "Coordinate state"
+group: "Data and state"
 tags: ["settlement", "finality", "anchors", "crdt", "ledger", "allowances", "agents", "effects"]
 choices: ["Show the local outcome or wait for a final one", "Release an external effect only from the log's final prefix", "Offline Escrow CRDT allowances via chronolog/accounts instead of a final check per spend"]
 capabilities: []
 evidence: "explained"
-related: ["choose-page-governance", "safeguard-invariants-and-preview-edits", "remix-and-snapshot-apps"]
-sources: ["tendriller:docs/TIME_AND_FINALITY.md", "tendriller:docs/tutorial/shared/ui/finality.mjs", "chronolog:packages/materializer/src/std/programs/accounts.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:docs/FINALITY.md", "chronolog:packages/peer-session/src/log-anchors.ts", "chronolog:packages/peer-session/src/log-anchors.test.ts"]
+related: ["choose-page-governance", "safeguard-invariants-and-preview-edits", "fork-workspaces-and-processes"]
+sources: ["tendriller:docs/TIME_AND_FINALITY.md", "tendriller:docs/tutorial/shared/ui/finality.mjs", "chronolog:packages/materializer/src/std/programs/accounts.mjs", "chronolog:docs/CRDT_CONTRACT.md", "chronolog:packages/peer-session/src/effect-release.ts", "chronolog:packages/peer-session/src/effect-delivery.ts", "chronolog:docs/FINALITY.md", "chronolog:packages/peer-session/src/log-anchors.ts"]
 ---
 
 # Make bookings, checkouts and payouts final while editing stays offline
@@ -115,8 +115,9 @@ const accounts = (session, command, args) =>
   session.write('accounts', command, { command, arguments: args });
 
 const allowanceId = crypto.randomUUID();
+const agentPrincipalId = agentSession.id; // 64-hex (32-byte) principal ID, not the raw 3,904-hex public key
 const grant = await accounts(adminSession, 'grantAllowance', {
-  allowanceId, fromAccount: 'treasury', grantee: agentPublicKey, amount: 2000,
+  allowanceId, fromAccount: 'treasury', grantee: agentPrincipalId, amount: 2000,
 });
 if ((await grant.materialized()).outcome !== 'accepted') throw Error('Allowance not granted');
 
@@ -146,7 +147,7 @@ protocol; an allowance bounds the amount, not the delivery.
 
 Cross-log observations remain provisional over authenticated finite coverage. An anchor statement or a checkpoint signature cannot substitute for replay or proof verification, and discovering additional source history can invalidate an observation even after target-local checkpointing. Use explicit settlement semantics before irreversible external effects. See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
-A sequence proof establishes a computation over explicit covered operations, not globally complete history or finality. New evidence still requires union reconciliation and can invalidate an older proved result. See [programmable sequence proofs](https://github.com/werg/chronolog/blob/HEAD/docs/SEQUENCE_PROOFS.md).
+A `posix/v1` [WASI process proof](https://github.com/werg/chronolog/blob/HEAD/docs/WASI_PROCESS_PROOFS.md) establishes a single command run's computation over its explicit inputs, not globally complete log history or finality. New evidence still requires union reconciliation and can invalidate a provisional state.
 
 An exact-recipient invitation capsule does not finalize authorization or retract secrets already disclosed. Pending key-receipt permission is separate from target membership; native source revocation and newly learned evidence can invalidate either. Treat successful offline self-admission as provisional and preserve exposure evidence until fresh key rotation removes the risk.
 

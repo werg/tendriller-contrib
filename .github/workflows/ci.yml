@@ -47,10 +47,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+          cache: npm
+          cache-dependency-path: tendriller/package-lock.json
       - run: node scripts/fetch-artifacts.mjs && npm ci --ignore-scripts && npm run build && npm run build:tools
         working-directory: tendriller
       - name: Type-check against the declarations the built packages ship
         run: npm ci --ignore-scripts && node distribution/typecheck.mjs --tendriller ../tendriller
+        working-directory: tendriller-contrib
+      - name: Verify upstream Tendriller sources and links
+        run: node distribution/check-upstream.mjs --tendriller ../tendriller
         working-directory: tendriller-contrib
 
   packed-peer:

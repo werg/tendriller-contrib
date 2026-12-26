@@ -2,7 +2,7 @@
 id: "discover-capabilities"
 title: "Discover capabilities and design around them"
 summary: "Distinguish API presence from usable permission and offer a task-completing alternative before requesting access."
-group: "Choose inputs and algorithms"
+group: "Media, sensors and live views"
 tags: ["capabilities", "permissions", "fallbacks"]
 choices: ["No-prompt observation versus a relevant permission request", "API presence, permission, hardware, and actual operation", "Fallbacks that complete the same task"]
 capabilities: []

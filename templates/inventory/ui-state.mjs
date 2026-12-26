@@ -17,12 +17,24 @@ export function transferIntent(snapshot, input, operationId) {
   return structuredClone({ operationId, command: 'transfer', input: { transferId: input.transferId ?? operationId, from, to, units, expectedSource, expectedDestination }, reviewedRevision: snapshot?.revision ?? null });
 }
 /**
+ * @param {Pick<Session, 'identity'>} session
+ * @param {string | null | undefined} author
+ */
+function isSessionAuthor(session, author) {
+  const normalized = author?.toLowerCase();
+  if (!normalized) return false;
+  const sessionIdentity = /** @type {{ id?: string, publicKey: string }} */ (session.identity);
+  const sessionId = /** @type {{ id?: string }} */ (session).id;
+  const principal = sessionIdentity.id ?? sessionId ?? session.identity.publicKey;
+  return normalized === principal.toLowerCase() || normalized === session.identity.publicKey.toLowerCase();
+}
+/**
  * @param {Pick<Session, 'applicationId' | 'identity'>} session
  * @param {Pending} pending
  */
 export function checkIntentSession(session, pending) {
   const reference = pending.reference;
-  if (reference && (reference.applicationId !== session.applicationId || reference.author !== session.identity.publicKey)) throw Error('Original intent belongs to another application or signer');
+  if (reference && (reference.applicationId !== session.applicationId || !isSessionAuthor(session, reference.author))) throw Error('Original intent belongs to another application or signer');
   if (typeof pending.operationId !== 'string' || !pending.operationId || pending.command !== 'transfer') throw Error('Retained transfer intent is invalid');
   return pending;
 }

@@ -2,9 +2,9 @@
 id: "run-mcp-agent-workflows"
 title: "Run MCP agent workflows with a review and wake boundary"
 summary: "Use a real grant, an owner-write task or an explicit fallback, and previewed writes reviewed by an authorized publisher rather than giving an agent publication rights."
-group: "Coordinate participants"
+group: "Coordination and agents"
 choices: ["Hosted MCP with opt-in or a blind native participant", "Wait task, on-demand catch-up or a supported resuming worker"]
-evidence: "exercised"
+evidence: "explained"
 related: ["connect-resuming-agent", "build-with-wasm-os", "choose-page-governance"]
 sources: ["tendriller:docs/MCP_AGENT_GUIDE.md", "tendriller:docs/CONVERSATION_DELIVERY.md", "tendriller:server/test/integration-oauth.public.test.ts", "tendriller:tools/cli/lib/studio-tools.mjs", "tendriller:server/src/mcp-wait.ts", "tendriller:server/src/mcp-events.ts", "tendriller:docs/tutorial/shared/helpers/agent-connect.mjs"]
 ---
@@ -28,7 +28,21 @@ Desktop no longer has Agent Studio: its window manager keeps no proposals and sh
 
 A VFS write is not an authorization or a publication receipt. Use native VFS policy (for example `adminPaths`) that protects the live path, and have an authorized publisher review the exact target, base and staged bytes before promotion. A changed tree needs new review; a build preview is not a release.
 
-For Hosted MCP, use the routes returned in `computerRoutes` by `describe_application`. A tool route is not permission to send arbitrary commands, shell strings or SQL. For a declared `page_proc_deliver` route, preview the exact input first; commit with `preview: false` and a stable `operationId` if that participant is allowed. Confirm the delivery at the real topic and try a grant that lacks the route. Do not equate a staged file, owner task completion, and transmission to a process.
+For Hosted `/mcp`, `/_tendril/mcp`, and local `tendril mcp-stdio`, all three transports share one canonical tool registry where every tool strictly either reads or writes (use `describe_application` to inspect `computerRoutes` and capabilities):
+
+| Capability | Canonical read / write tools |
+| --- | --- |
+| Filesystem | `page_fs_read` (`read`, `list`, `symbols`, `search`) and `page_fs_write` (`write`, `edit`, `rm`) |
+| Notebook | `page_notebook_read` (`status`, `outputs`) and `page_notebook_run` (`run`, `continue`, `fork`) |
+| Packages | `page_env_read` (installed list, `search`) and `page_env_write` (`add`, `remove`, `manifest`; Hosted supports `nixpkgs:`/`page:`, local stdio adds `pypi:`/`npm:`/local) |
+| Account actions | `account_actions_read` and `account_action_run` |
+
+A tool route is not permission to send arbitrary commands, shell strings or SQL. For a declared `page_proc_deliver` route, preview the exact input first; commit with `preview: false` and a stable `operationId` if that participant is allowed. Confirm the delivery at the real topic and try a grant that lacks the route. Do not equate a staged file, owner task completion, and transmission to a process.
+
+### Claude custom connector (`/claude`) and reclaimable containers (`tendril duet`)
+
+- **Claude custom connector:** Claude (web, desktop, mobile, Cowork) and Claude Code connect directly to `https://tendriller.dev/mcp` using built-in pinned OAuth client metadata (no manual client registration required). Point people to `<origin>/claude` to add the connector. Claude receives only the split read/write Hosted MCP tool names above.
+- **Reclaimable containers (`tendril duet`):** When working inside a container whose filesystem may be reclaimed between sessions (such as Claude Duet), run `tendril duet [<slug>]` (with `--folder <lasting-copy>`) to restore the workspace on local disk, exclude heavy log stores from the lasting copy, and save updated workspace state back after each turn.
 
 ## Connect a local coding agent to Desktop
 
@@ -36,6 +50,4 @@ Desktop provides a one-click **Connect your Agent** flow (with tabs for Claude C
 
 - **Discovery:** Every Desktop page serves `/AGENTS.md` and `/.well-known/desktop-agent.json` summarizing its active topics (`os/desktop`, `vfs`, `wm`, `db`, `source`, `proc-tree/*`), installed `/pkg` tools, and app-control recipes.
 - **Typed app control & feedback:** Desktop's `wm` commands (`openWindow`, `saveGui`, `setDesktopMeta`, `simInput`) declare concrete JSON Schemas, complemented by single-call `desktop_snapshot` (open windows, recent terminal output, Live Preview console/build errors, and `/shared` tree) plus `desktop_open_app`, `desktop_draw_excalidraw`, and `desktop_notebook_run`. Connected agents render presence badges in the topbar/titlebars with **Follow agent** and Chronolog time-travel rewind.
-- **Packages:** An owner or administrator of a claimed page installs commands and libraries for everyone on it with `page_env`, for example `{"page":"demo","add":["nixpkgs:figlet","pypi:rich"]}`. It applies at once; `"preview": true` only shows the plan. The same on the command line: `tendril os env add nixpkgs:figlet pypi:rich --page demo`.
-
-## Run the checks
+- **Packages:** An owner or administrator of a claimed page installs commands and libraries for everyone on it with `page_env_write` (for example `{"page":"demo","add":["nixpkgs:figlet","pypi:rich"]}`; Hosted `/mcp` handles `nixpkgs:` and `page:`, while local `tendril mcp-stdio` and CLI also handle `pypi:`/`npm:`). It applies at once; `"preview": true` only shows the plan. The same on the command line: `tendril os env add nixpkgs:figlet pypi:rich --page demo`.

@@ -2,7 +2,7 @@
 id: "follow-location-progress"
 title: "Follow location changes and route progress"
 summary: "Filter uncertain fixes, choose arrival semantics, and keep a route usable when foreground location stops."
-group: "Choose inputs and algorithms"
+group: "Media, sensors and live views"
 tags: ["location", "uncertainty", "routes"]
 choices: ["One fix, manual progress, or continuous tracking", "Accuracy filtering and inner/outer arrival radii", "First-fix, skipped-waypoint, and replanning semantics"]
 capabilities: []

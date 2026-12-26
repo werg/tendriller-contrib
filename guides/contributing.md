@@ -19,7 +19,7 @@ tags: [evidence, review]
 Optional metadata includes `group`, `tags`, `choices` (two or three consequential
 decisions), `capabilities`, `related` (cookbook IDs), `sources` (files the cookbook
 was written from, as `<repo>:<path>`, e.g. `chronolog:packages/materializer/src/std/admission.ts`;
-the check verifies each path exists), and `evidence`. Keep authoritative descriptions here; the reading
+verify each path against the sibling checkout when updating a cookbook), and `evidence`. Keep authoritative descriptions here; the reading
 catalog, gallery, agent summaries, README index, and prompts are generated from it.
 
 ## Write for adaptation
@@ -90,25 +90,33 @@ recovery transition, migration path or compatibility reader exists to describe.
 Name the four independent facts (stored, materialized and revisable, peer-retained,
 finalized) rather than "saved" or "synced", treat open history (no finality) as the
 default, and describe schema and grant changes as ordinary authorized transactions.
-Explain that a late earlier operation can revise outcomes and that a fact the log's
-anchors did not list in time is refused as `late` without being retimestamped. Preserve operation ID, author time and signed bytes on retry.
+Explain that a late earlier operation can revise outcomes; finality is opt-in
+evidence from the log's settlement signers publishing votes listing entries past
+`quietMs` after their author time, and a pinned or conflicting offline write that
+missed `quietMs` ends as `late` without being retimestamped. Preserve operation ID, author time and signed bytes on retry.
 Call every distributed key a key group: `default` is the log key, other envelope
 groups have opaque ids and bound topics, and private groups live in an encrypted
 registry topic. One account-level agent (one credential, one ML-DSA-65 signer and
 one ML-KEM-768 `wrapKey`) maintains many granted pages; its optional
-program carries control traffic only. Facts reach the host over one sync-v3
-link per session. The host is blind on every path except opt-in hosted MCP,
+program carries control traffic only. Devices boot via `/_tendril/log/boot`,
+sync facts over `/_tendril/log/<method>` (cursor catch-up plus Negentropy), and
+exchange live signals and notices on `_tendril/log/signals`. The host is blind on every path except opt-in hosted MCP,
 which is host-trusted; never describe hosted MCP as blind.
 
-Participant public keys are full 1,952-byte ML-DSA-65 values (3,904 hex
-characters), distinct from 32-byte log/content hashes. The 1,184-byte ML-KEM-768
-`wrapKey` is mandatory; padding and author hiding are separate choices.
+Keep **64-hex (32-byte) principal IDs** (`tx.author`, SQL `actor()`, `session.id`,
+used inside programs, authority and storage) distinct from wire public keys:
+raw ML-DSA-65 signing keys are 1,952 bytes (3,904 hex characters), signatures are
+3,309 bytes (6,618 hex), and the mandatory ML-KEM-768 `wrapKey` is 1,184 bytes
+(2,368 hex); padding and author hiding are separate choices.
 ML-DSA signing uses randomness, so retries must retain the original signed
 bytes instead of signing the same payload again. External OAuth, passkeys,
 Web Push and TLS keep their own cryptographic trust boundaries.
 
 Describe only the current API, in code and prose alike. `npm run check`
-enforces this for executable code and Markdown fences.
+verifies that generated files match source (`check:generated`), frontmatter and
+local reading links are valid (`check:content`), and deterministic unit/snippet
+tests pass (`npm test`). Run `npm run typecheck -- --tendriller <checkout>`
+separately to check JavaScript declarations against Tendriller's packages.
 
 ## Review and maintain
 
