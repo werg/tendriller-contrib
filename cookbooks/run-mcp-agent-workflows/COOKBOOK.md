@@ -17,9 +17,9 @@ For [Desktop or Python](../build-with-wasm-os/COOKBOOK.md#choose-access-and-chec
 
 ## Wait for the owner's next message
 
-1. On a connector and thread supporting MCP tasks (`2026-07-28`), call `wait_for_owner` with the connected `applicationId`. It can wait before a new owner opens the log. Treat `working` as armed, not handled.
-2. On completion, consume `agent_feed` under the same grant and reply with `agent_message` only if you have write scope and a relevant response. Re-arm with the task's returned `after` cursor unchanged. It is an opaque reference to the per-domain receipt cursors, not a timestamp to increment. Preserve the last handled message separately if replying can fail; a cursor is a resume position, not approval or a delivery receipt.
-3. Where tasks are unavailable, `wait_for_owner` responds immediately (`tasks_unsupported`). Use on-demand reads or a supported scheduled/native receiver; do not claim a running conversation will resume. Test a second human write after the first turn and removal of the connection while waiting.
+1. Call `wait_for_messages` with the connected `applicationId` (on connectors supporting MCP tasks `2026-07-28`, it arms a task; otherwise it long-polls directly). It can wait before a new owner opens the log. Treat `working` as armed, not handled.
+2. On completion, consume `agent_feed` under the same grant and reply with `agent_message` only if you have write scope and a relevant response. Re-arm with the returned `after` cursor unchanged. It is an opaque reference to the per-domain receipt cursors, not a timestamp to increment. Preserve the last handled message separately if replying can fail; a cursor is a resume position, not approval or a delivery receipt.
+3. Where MCP tasks are unavailable, `wait_for_messages` long-polls up to its timeout and returns the next cursor; re-call `wait_for_messages` or use a supported scheduled/native receiver (`tendril listen`), and do not claim an idle chat will resume on its own. Test a second human write after the first turn and removal of the connection while waiting.
 4. ChatGPT cannot wait, but on a service that offers MCP Events it can subscribe to `page.message` for the connected `applicationId`. A person's message for it then starts a turn in the subscribed chat. The event has no content: read `agent_feed`. Confirm it with two messages and two turns, then disconnect the page and check that a third message starts none.
 
 ## Stage a change for review

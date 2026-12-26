@@ -25,6 +25,11 @@ export const BANNED_LEGACY_TERMS = Object.freeze([
   'ctx.observe',
   'hpke-tree-mlkem768',
   'chronolog/vaults',
+  'session.observations',
+  'wait_for_owner',
+  'tendril os chat wait',
+  'log-observations',
+  'verified-observations',
 ]);
 
 /**

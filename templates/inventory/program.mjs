@@ -195,7 +195,7 @@ setLabel: ({ id: binId, label }) => ({
         }),
 
 grantBinWrites: ({ publicKey }) => {
-        if (!isSigningPublicKeyHex(publicKey)) throw Error('Invalid recipient key');
+        if (typeof publicKey !== 'string' || !/^[0-9a-f]{64}$/u.test(publicKey)) throw Error('Invalid recipient principal ID');
         return {
             mode: 'admin',
             statements: [{ sql: 'INSERT OR REPLACE INTO bin_grants(grantee, granted_by) VALUES (?, actor())', params: [publicKey] }],

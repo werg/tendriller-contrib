@@ -62,7 +62,7 @@ For separate lines of work, copy the page or branch it; see
 
 ## Separate device, host, and application permissions
 
-1. Create or resume the retained device store. Use `identity.publicKey` as the signing identity.
+1. Create or resume the retained device store. Use `identity.id` (the 64-hex `PrincipalId` derived from `identity.publicKey`) as the member principal, and `identity.publicKey` as the ML-DSA-65 signing key.
 2. Pin the exact genesis from `createLog`: its domains and topics, initial grants and settlement signers. Reducer imports and topic bindings are bound on the log by a holder of `bind`.
 3. On a private log the creator starts each key group's first epoch in the genesis (`initialGroups`), and an administrator admits a reader with `admitMember`, which seals every epoch it holds to that device. Removing a reader or revoking its grant rotates the group. An enrolled device opens its lockbox locally (the session does this). Topics that need a narrower audience get their own [key group](../encrypt-rows-and-scale-group-keys/COOKBOOK.md). Use the selected service’s admission helper for hosted pages.
 4. Reopen the retained identity, genesis, keys and facts before contacting the host or any peer. An offline browser reload also needs the immutable application assets cached.
@@ -178,7 +178,7 @@ No page residency promise implies wake-up of an existing assistant conversation.
 
 ## Verified cross-log sharing
 
-Use `app.show(domain, rows)` (`session.observations.show(...)` on a page) to prove rows from a source log under its signed state root, and attach them as `shown` on a target log write whose domain names the source via `setSource(name, { logId, domain, topics }, { for: domain })`. Target programs read verified rows directly from `tx.shown` (docs/SHOWN.md §2). See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
+Use `app.show(domain, rows)` (or `refs: [{ log, domain, path, ... }]` on `app.write` / `app.submit`) to prove rows from a source log under its signed state root, and attach them as `shown` on a target log write whose domain names the source via `setSource(name, { logId, domain, topics }, { for: domain })`. Target programs read verified rows directly from `tx.shown` (docs/SHOWN.md §2). See [share verified information](https://github.com/werg/tendriller/blob/HEAD/docs/INFORMATION_SHARING.md).
 
 Process proofs verify automatically when a run or proof needs them (Cloudflare Workers install `receipt-verifier-metered.wasm` via `installReceiptVerifierModule` from `@chronolog/peer-session/proofs`). See [WASI process proofs](https://github.com/werg/chronolog/blob/HEAD/docs/WASI_PROCESS_PROOFS.md).
 

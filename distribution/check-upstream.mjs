@@ -9,7 +9,7 @@ import { parseArgs } from 'node:util';
 import { extractMarkdownAnchors, readCookbooks, stripCodeFences, walk } from './catalog.mjs';
 
 const USAGE = 'Usage: node distribution/check-upstream.mjs [--tendriller DIR] [--chronolog DIR] [--chronolog-os DIR]';
-const GH_LINK_RE = /\[[^\]]*\]\((https:\/\/github\.com\/werg\/(tendriller|chronolog|chronolog-os)\/blob\/HEAD\/([^\s)#]+)(?:#([^\s)]+))?)(?:\s+"[^"]*")?\)/g;
+const GH_LINK_RE = /\[[^\]]*\]\((https:\/\/github\.com\/werg\/(tendriller|chronolog|chronolog-os)\/blob\/(?:HEAD|main)\/([^\s)#]+)(?:#([^\s)]+))?)(?:\s+"[^"]*")?\)/g;
 
 /**
  * Verify `sources:` entries and GitHub `blob/HEAD` links for the supplied upstream checkouts.

@@ -95,7 +95,7 @@ const program = pinApplicationInterface(`import memory from '@app/memory-core';
 const applicationProgram = {
   reduce(state, tx, ctx) {
     const { command, arguments: input } = tx.payload ?? {};
-    if (command === 'grantMemoryWrites' && !/^(?:[0-9a-f]{64}|[0-9a-f]{__KEY_LENGTH__})$/.test(input.publicKey)) return { ok: false, code: 'invalid_recipient' };
+    if (command === 'grantMemoryWrites' && !/^[0-9a-f]{64}$/.test(input.publicKey)) return { ok: false, code: 'invalid_recipient' };
     return memory.reduce(state, { ...tx, payload: { ...(input ?? {}), action: command } }, ctx);
   },
   query(state, request, ctx) {

@@ -150,15 +150,15 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "5ba3f16e7bcfa08d715f42189f7c8b1605cca2533e3f1f5e9804fbf5402919d6",
+      "digest": "212abcb27bfa70571c6171d887b590777d45d572c3b7cc4c9c24c9947e58b0a1",
       "files": {
         "README.md": "9805cb94c905452b8ca2bda4cc7dc4f2c5915e05e43385942cd2a6ef7b86500d",
         "demo.mjs": "4f303bffa0466de4a68f07c6b8098d19d883bbed12aa0151a3bfc5f5ff59cf4a",
         "domain.mjs": "5314bf79d20ad52f387893a215154e5becee8e855c7d1ec15673bea2ad8ede76",
         "engine.mjs": "ff9ea3ce9b15f9a15c2b99cb6d66f8509915a127ceab55874b5d22e08093bce8",
         "index.html": "e1258bed933f85f336f1eda0dfac3a9f5e39ad5efa2f87c769ca5c72ee03a19e",
-        "page.mjs": "d91315388a78fa4a8af1dcd9812d8f9bc6ecc684bf54ccf858d815ee8936d14f",
-        "program.mjs": "a6a87d7130b5a9132df60f189bc78702ed1e61f0dda056e91e19c801b38be36f",
+        "page.mjs": "6dd2b32af60986bb16dacf7fdf39ba9406205c5fa5172d1d9cfc825b46223805",
+        "program.mjs": "2119263b13eb9ef55bdea3c8aaec7f84c39f0648c9411ad66ee6529965f4d2e9",
         "template.json": "e8e8e180550233a494888ecfe0bd94f48eac6ce90962848b808d599a226477db",
         "tendril.json": "d908b091c6d1687a0aac676c4579c75fd473d9ec3982ad288f691fb4c585d99f",
         "ui-state.mjs": "1e712846a93be2107591a08600a2a5491b0b0f2348f5f0ca2eff46a8eb92319c"
@@ -188,10 +188,10 @@
         }
       },
       "archive": "knowledge.tgz",
-      "digest": "5c556d25b2bf71659441a749256e32f10a6f01f41dafed7354453462227d522a",
+      "digest": "31fa9c03819ada789621e597dde5c20ca00ce1278435e49ae10e4b89dfb54607",
       "files": {
         "README.md": "42401fa26fdd2216b3a9c6b96aa651e47ddd91b14f4bf9e606ea7f6ba51f1f8f",
-        "domain.mjs": "4a151da712fab254c3d1a00fda47b864ee2180697c381d792044f27c3cda2e02",
+        "domain.mjs": "bf896cac537112dc6f6108a765a10f19251a208b40379675d2e353f16700ace3",
         "index.html": "a4bd641ff4da4c71b6abacb2c2c92afbfc927395c0e5cd3e307dce165c975866",
         "page.mjs": "e0a79d58379e6b6cd8bdd0951d16514e9193c0fe22301aff68376419ea885c9e",
         "template.json": "813913e6323d8dac6fdcbe0c5d3fd0a6c7afd10e63656a39f542818c2b7caa6e",
