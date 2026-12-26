@@ -25,6 +25,7 @@
     "check:content": "node distribution/check.ts",
     "check:upstream": "node distribution/check-upstream.ts",
     "typecheck": "node distribution/typecheck.ts",
+    "lint:types": "node distribution/lint-types.ts --tendriller ../tendriller",
     "test": "node --test test/*.test.ts cookbooks/*/checks/*.test.ts",
     "check": "npm run check:generated && npm run check:content && npm test",
     "test:packed-peer": "node cookbooks/run-a-peer-application/checks/run-packed.ts"

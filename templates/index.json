@@ -78,11 +78,11 @@
         }
       },
       "archive": "decision-log.tgz",
-      "digest": "ed0615944d8f093670373b6c22bf6a7e4e8e58c936ac98e81fc922a3db8da770",
+      "digest": "53299774a066b9b98fbf85b4c7142e3329963ccc1062e786d0bc3b039314b043",
       "files": {
         "domain.ts": "1b5b86570e6ee86f9508b1adac855c9d7ff9d95ed73c678393767a31388464c3",
         "index.html": "d0f382c3d2593a74408b6649537eb38dc5d69f5e71cfe1762cdad101b7d913bd",
-        "page.ts": "f3d38eabd04f8e3cd5c5b2b05ceed2968d072b024733426f55d608f046806412",
+        "page.ts": "04c49989ec95cb8364ce43d0db95df3c52ae3eee8d849ee837701899d4b476ac",
         "template.json": "f9dc3adbdae35a3fa692de45eca6f504218bc128a63f67e873b5461668208a3b",
         "tendril.json": "b84ff03a6fb2e0374fe1d2c02a0a38ee99b785cfc829a1aa19080e8dd87e59bd"
       }
@@ -151,14 +151,14 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "f747280b9efdbbe6187848777aa5a5fc167eaaf101aa62e98398f8bb44e27ef0",
+      "digest": "19c295e15b40c4a3bd0afe67c992154ce49457b0552a40fe73cc4bf46ea27940",
       "files": {
         "README.md": "9805cb94c905452b8ca2bda4cc7dc4f2c5915e05e43385942cd2a6ef7b86500d",
         "demo.ts": "061bab1929c28f54d6ad1fbdd636a3d7b8d20db241a25f5288457dda85960350",
         "domain.ts": "dcd1c06f4f5a1c653948020e1d56e6cae79cfbbf1bab1e1537f7da8ad14df3f5",
         "engine.ts": "1a7aec82f62985c5a4e748bd50d476fb1f5153dbe4ac9a36cbb881edad18c59c",
         "index.html": "e1258bed933f85f336f1eda0dfac3a9f5e39ad5efa2f87c769ca5c72ee03a19e",
-        "page.ts": "d6872035e304ccdf192fc997bc0b3491f15716c353e49414a6fab557e5f17ee3",
+        "page.ts": "2e5fd4c62f16db5599d0bb90d94605cf6aa690c98d31b9920025218a15f8e041",
         "program.ts": "e06377b3fc728ddef7a059f6e827803b03a212e14267122d47b3b5e716198d32",
         "template.json": "e8e8e180550233a494888ecfe0bd94f48eac6ce90962848b808d599a226477db",
         "tendril.json": "d908b091c6d1687a0aac676c4579c75fd473d9ec3982ad288f691fb4c585d99f",
@@ -189,12 +189,12 @@
         }
       },
       "archive": "knowledge.tgz",
-      "digest": "ed4fb170484b119a81d1da2462db30c47b17ed4abd22f715dcbce86bb75e7174",
+      "digest": "c9ae27307f6f00a65989f629d295c320b2a7f3236a8486754fdeb072f28b6089",
       "files": {
         "README.md": "42401fa26fdd2216b3a9c6b96aa651e47ddd91b14f4bf9e606ea7f6ba51f1f8f",
         "domain.ts": "2934ad2cf87b576ee3e30f9f0cd819100338e41d4e3d2d1dc9e1a2eeff9b572b",
         "index.html": "a4bd641ff4da4c71b6abacb2c2c92afbfc927395c0e5cd3e307dce165c975866",
-        "page.ts": "aba7099f44304441c8f511a59b594e1973c57c1c809dc2d46ac0b7de8811d189",
+        "page.ts": "a4a85e89db6f18d27a028de9409d5f844513a2f36bf87b01ca4c8e1e49a044b5",
         "template.json": "813913e6323d8dac6fdcbe0c5d3fd0a6c7afd10e63656a39f542818c2b7caa6e",
         "tendril.json": "0a28273f98408164aa8620768484575967c5c2149924bf6169bad1bb6cab34a5"
       }

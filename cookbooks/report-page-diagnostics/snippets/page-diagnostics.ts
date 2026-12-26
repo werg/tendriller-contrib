@@ -32,7 +32,13 @@ function redactAuthorizationValue(value: string): string {
 }
 
 export function redactDiagnosticText(text: unknown, maxLength = 500): string {
-  let cleaned = String(text ?? '');
+  let cleaned = typeof text === 'string'
+    ? text
+    : text instanceof Error
+      ? text.message
+      : typeof text === 'number' || typeof text === 'boolean' || typeof text === 'bigint'
+        ? String(text)
+        : '';
   for (const [pattern, replacement] of REDACTIONS) {
     // `replace` is typed per kind of replacement, not for their union.
     cleaned = typeof replacement === 'string' ? cleaned.replace(pattern, replacement) : cleaned.replace(pattern, replacement);

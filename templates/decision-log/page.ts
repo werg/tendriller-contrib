@@ -23,6 +23,9 @@ let session: BrowserPageSession | null = null;
 let configuration: PageConfiguration | null = null;
 let decisions: Decision[] = [];
 
+/** Coerce an unknown form or config value to a string without calling Object.prototype.toString. */
+const textOf = (value: unknown, fallback = ''): string => (typeof value === 'string' ? value : fallback);
+
 /** The open session. Sheets can be used while it is still opening. */
 function opened(): BrowserPageSession {
   if (!session) throw Error('Your log is still opening');
@@ -116,11 +119,11 @@ const composeSheet = mountSheet({
         const id = `adr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
         await opened().command('upsert', {
           id,
-          title: String(values.title ?? '').trim(),
-          status: String(values.status ?? 'accepted'),
-          context: String(values.context ?? '').trim(),
-          decision: String(values.decision ?? '').trim(),
-          alternatives: String(values.alternatives ?? '').trim(),
+          title: textOf(values.title).trim(),
+          status: textOf(values.status, 'accepted'),
+          context: textOf(values.context).trim(),
+          decision: textOf(values.decision).trim(),
+          alternatives: textOf(values.alternatives).trim(),
         });
         composeSheet.close();
         toast('Decision saved');
@@ -180,7 +183,8 @@ const attachment = await openBrowserOwner({
   timeoutMs: 30_000,
 });
 session = attachment.session;
-shell.setSubtitle(configuration?.params?.team ? `${configuration.params.team} · Local-first ADR log` : 'Local-first ADR log');
+const team = textOf(configuration?.params?.team);
+shell.setSubtitle(team ? `${team} · Local-first ADR log` : 'Local-first ADR log');
 shell.bindSession(session);
 session.onChange?.(() => void render());
 await render();

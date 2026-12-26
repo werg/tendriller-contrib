@@ -55,7 +55,7 @@ export function exportPaths(directory: string): Record<string, string[]> {
  * A compiler host that resolves `/// <reference types>` of peer-session, which `paths` does not map,
  * from the directory that owns the chosen `@chronolog/peer-session` package.
  */
-function compilerHost(options: ts.CompilerOptions, from: string): ts.CompilerHost {
+export function compilerHost(options: ts.CompilerOptions, from: string): ts.CompilerHost {
   const host = ts.createCompilerHost(options);
   host.resolveTypeReferenceDirectiveReferences = (references, containingFile, redirected, settings, source) =>
     references.map(reference => {
@@ -71,14 +71,19 @@ function compilerHost(options: ts.CompilerOptions, from: string): ts.CompilerHos
  * declarations match the built `@tendriller/*` packages, falling back to this repository only when
  * absent there.
  */
-function resolveSharedPackage(tendriller: string, root: string, name: string): { dir: string; fromUpstream: boolean } {
+export function resolveSharedPackage(tendriller: string, root: string, name: string): { dir: string; fromUpstream: boolean } {
   const upstream = resolve(tendriller, 'node_modules', name);
   const chosen = existsSync(upstream) ? upstream : resolve(root, 'node_modules', name);
   return { dir: realpathSync(chosen), fromUpstream: existsSync(upstream) };
 }
 
 /** Type-check one project with the package mappings added. */
-function check(project: string, paths: Record<string, string[]>, peerFrom: string): { diagnostics: ts.Diagnostic[]; files: string[] } {
+function check(
+  project: string,
+  paths: Record<string, string[]>,
+  peerFrom: string,
+  strictLibs: boolean,
+): { diagnostics: ts.Diagnostic[]; files: string[] } {
   const host: ts.ParseConfigFileHost = {
     ...ts.sys,
     onUnRecoverableConfigFileDiagnostic: (diagnostic: ts.Diagnostic) => {
@@ -87,7 +92,11 @@ function check(project: string, paths: Record<string, string[]>, peerFrom: strin
   };
   const config = ts.getParsedCommandLineOfConfigFile(project, {}, host);
   if (!config) throw new Error(`Cannot read ${project}`);
-  const options: ts.CompilerOptions = { ...config.options, paths };
+  const options: ts.CompilerOptions = {
+    ...config.options,
+    paths,
+    ...(strictLibs ? { skipLibCheck: false } : {}),
+  };
   const program = ts.createProgram({ rootNames: config.fileNames, options, host: compilerHost(options, peerFrom) });
   return {
     diagnostics: [...config.errors, ...ts.getPreEmitDiagnostics(program)],
@@ -96,8 +105,14 @@ function check(project: string, paths: Record<string, string[]>, peerFrom: strin
 }
 
 function main(): void {
-  const { values } = parseArgs({ options: { tendriller: { type: 'string' } } });
+  const { values } = parseArgs({
+    options: {
+      tendriller: { type: 'string' },
+      'strict-libs': { type: 'boolean' },
+    },
+  });
   if (!values.tendriller) throw new Error(USAGE);
+  const strictLibs = values['strict-libs'] === true;
   const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
   const tendriller = resolve(values.tendriller);
   const peerPkg = resolveSharedPackage(tendriller, root, '@chronolog/peer-session');
@@ -112,7 +127,7 @@ function main(): void {
   const checked = new Set<string>();
   let failed = false;
   for (const project of PROJECTS) {
-    const { diagnostics, files } = check(resolve(root, project), paths, peerFrom);
+    const { diagnostics, files } = check(resolve(root, project), paths, peerFrom, strictLibs);
     if (diagnostics.length) {
       process.stderr.write(ts.formatDiagnostics(diagnostics, {
         getCurrentDirectory: () => root, getCanonicalFileName: name => name, getNewLine: () => '\n',

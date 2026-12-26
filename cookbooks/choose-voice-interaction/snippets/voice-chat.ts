@@ -87,7 +87,7 @@ export function createVoiceChatController({
     /** Handle a finalized transcript according to autoSend vs draft-review mode. */
     async handleTranscript(text: unknown): Promise<void> {
       recording = false;
-      const trimmed = String(text ?? '').trim();
+      const trimmed = (typeof text === 'string' ? text : typeof text === 'number' || typeof text === 'boolean' ? String(text) : '').trim();
       notify();
       if (!trimmed) return;
       if (autoSend) await onSend({ text: trimmed, via: 'voice' });
@@ -95,14 +95,15 @@ export function createVoiceChatController({
     },
     /** Speak an incoming agent reply when voice output is enabled. */
     async handleAgentReply(text: unknown, { engine = 'browser' }: { engine?: 'browser' | 'neural' } = {}): Promise<void> {
-      if (disposed || !speakEnabled || !String(text ?? '').trim()) return;
+      const trimmed = (typeof text === 'string' ? text : typeof text === 'number' || typeof text === 'boolean' ? String(text) : '').trim();
+      if (disposed || !speakEnabled || !trimmed) return;
       if (voice.muted) {
         const ok = await voice.enableOutput(engine);
         if (!ok || disposed) return;
       }
       speaking = true;
       notify();
-      voice.speak(String(text).trim());
+      voice.speak(trimmed);
     },
     /** Called when TTS playback finishes; optionally re-opens listening in hands-free mode. */
     async onOutputEnded(): Promise<void> {

@@ -104,7 +104,7 @@ export function mountObservationCard({ container, tendril, session, request, ret
     capturing = true;
     updateControls();
     // capture(event) executes now, not in a Promise callback, preserving activation.
-    capture(event)
+    void capture(event)
       .then(blob => { if (!disposed && ticket === revision) candidate(blob, Date.now()); })
       .catch(failure => { if (ticket === revision) onError(failure as Error); })
       .finally(() => { if (ticket === revision) { capturing = false; updateControls(); } });

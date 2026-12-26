@@ -459,7 +459,12 @@ function forget(id: string): void { delete attention[id]; save('attention', atte
 // ───────────────────────────────────────── commands
 function show(inspection: LogOperationInspection): void {
   submission.update({ observed: inspection });
-  const exact = `Operation ${inspection.operationId}\nOp ID ${inspection.opId ?? ''}\nStored locally: ${inspection.stored}\nMaterialized locally: ${inspection.materialized ? inspection.materialized.outcome + (inspection.materialized.rejectionCode ? ` (${inspection.materialized.rejectionCode})` : '') + ' — revisable' : inspection.excluded ? 'not executed — excluded by verified author-time evidence' : 'pending'}\nFinalized: ${inspection.finalized}\nExcluded: ${inspection.excluded}\n${inspection.pending ? `Waiting for ${inspection.pending}` : ''}`;
+  const pendingText = inspection.pending
+    ? 'message' in inspection.pending && inspection.pending.message
+      ? `${inspection.pending.reason} (${inspection.pending.message})`
+      : inspection.pending.reason
+    : '';
+  const exact = `Operation ${inspection.operationId}\nOp ID ${inspection.opId ?? ''}\nStored locally: ${inspection.stored}\nMaterialized locally: ${inspection.materialized ? inspection.materialized.outcome + (inspection.materialized.rejectionCode ? ` (${inspection.materialized.rejectionCode})` : '') + ' — revisable' : inspection.excluded ? 'not executed — excluded by verified author-time evidence' : 'pending'}\nFinalized: ${inspection.finalized}\nExcluded: ${inspection.excluded}\n${pendingText ? `Waiting for ${pendingText}` : ''}`;
   const m = inspection.materialized;
   const step = (state: string, title: string, note: string | null) =>
     el('li', { dataset: { state } }, el('span.mark', state === 'done' ? '✓' : state === 'bad' ? '✕' : '…'), el('span', el('b', title), note ? el('small', note) : null));
@@ -469,7 +474,7 @@ function show(inspection: LogOperationInspection): void {
       m ? (m.outcome === 'accepted' ? 'Applied here' : 'Turned down here') : inspection.excluded ? 'Left out: it arrived after those edits were made final' : 'Waiting to apply',
       m ? (m.outcome === 'accepted' ? 'Can still change if an earlier edit arrives later.' : rejection(m.rejectionCode)) : null),
     step(inspection.finalized ? 'done' : 'wait', inspection.finalized ? 'Final' : 'Not final', inspection.finalized ? 'It can no longer be revised.' : 'Most pages never need this; see History checks.')),
-    ...(inspection.pending ? [el('p.status-line', `Waiting for ${inspection.pending}.`)] : []),
+    ...(pendingText ? [el('p.status-line', `Waiting for ${pendingText}.`)] : []),
     el('details', el('summary', 'Exact record'), el('pre.dev-pre', exact)));
   if (intents[inspection.operationId]) {
     if (inspection.materialized?.outcome === 'rejected') flag(inspection.operationId, 'rejected', rejection(inspection.materialized.rejectionCode));

@@ -261,7 +261,7 @@ async function findRelated(item: Memory): Promise<Memory[]> {
     const value = await deriveKnowledge(view, { topic, query, mode: 'semantic', limit: 5 });
     if (scopeAtRead !== scopeRevision || !viewReady || !value) return [];
     return value.items.filter(r => r.id !== item.id && r.vectorDistance != null && r.vectorDistance < 1.1).slice(0, 3);
-  } catch { return []; } finally { await view.release(); }
+  } catch { return []; } finally { view.release(); }
 }
 const byId = (id: string): Memory | null => viewReady ? data.items.find(item => item.id === id) ?? allItems.get(id) ?? null : null;
 // Memories seen in the current scope, so search can hide a row without breaking its deep link.
@@ -462,7 +462,7 @@ async function refreshSearch(): Promise<void> {
     const value = await deriveKnowledge(view, queryParams);
     if (ticket === searchRevision && scopeAtRead === scopeRevision) render({ revision: view.revision, value });
   } catch (error) { if (ticket === searchRevision && scopeAtRead === scopeRevision) showViewError(error); }
-  finally { await view?.release(); }
+  finally { view?.release(); }
 }
 function showViewError(error: unknown): void {
   viewError.hidden = false;
