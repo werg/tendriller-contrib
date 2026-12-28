@@ -69,7 +69,7 @@ For an opened `LogApplicationSession`, use `app.branch({ domain, follow: false, 
 
 ## Keep live collaborators scoped to the fork
 
-Select a committed step before forking. Unfinished drafts, cursors and active links stay with the original process. Give the new process its own live topic using its new PID. In shared Desktop windows each person chooses **Join live preview** separately. In a saved simulation the fork starts from the selected input history and needs fresh players.
+Select a committed step before forking. Unfinished drafts, cursors and active links stay with the original process. Give the new process its own live topic using its new PID. In shared Desktop windows each person chooses **Join live preview** separately. A fork of a live game starts from the selected moment and needs fresh players.
 
 For installed Wasm applications, **Fork** pins the original build and committed point. The new window carries no pending run of the source window, and each writer runs its steps in their own browser, even after the launcher has been uninstalled.
 

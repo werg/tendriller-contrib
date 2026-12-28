@@ -158,7 +158,7 @@ release approval with the page publisher. A worker can supply a result without
 gaining permission to publish it.
 
 1. On an administrator device, pass `builders: { builders: [keyA, keyB], threshold: 2 }` to `openNativePage` or `servePageWorker`. Supply distinct ML-DSA public keys. Add independent `verifiers` to resolve disputes, and `auditors` when requiring an audit.
-2. On participating devices, choose `compute: 'worker'` for deferred execution claims or `compute: 'audit'` for an independent replay. Keep credentials on the device. The page refuses these options for private logs.
+2. On participating devices, choose `compute: 'worker'` to sign execution claims for commands that others sent, or `compute: 'audit'` for an independent replay. Keep credentials on the device. The page refuses these options for private logs.
 3. Inspect the policy and challenges with local MCP `page_builders`. Use `page_builder_decide` to simulate a challenge or relay signed votes. A live write needs `preview: false` and a stable `operationId`.
 
 For a governed release, use `publishSandboxBuild` with the claim evidence in `verification`. Test a disputed claim, a missing audit, a changed tree and a builder sanctioned during upload. All four should block the signature. Reopening a page must preserve the existing policy and sanctions.

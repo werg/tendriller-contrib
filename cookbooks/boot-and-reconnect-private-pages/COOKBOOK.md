@@ -90,8 +90,8 @@ first open. Existing bindings keep their original domain.
 Desktop lists shared GUI windows before mounting their contents. An unopened
 background tab can wait until it becomes visible. A spectator can also wait
 for the first saved point before downloading the app. Keep mounted windows
-alive when switching tabs so an unfinished edit survives. Seat-based simulations
-need their controls even before the first save.
+alive when switching tabs so an unfinished edit survives. A live game needs
+its controls even before anything of it is in the log.
 
 Heavy builtins stay off the boot. SQLite-CAS and the Linux machine load the
 first time one of the page's programs needs them (the Worker's

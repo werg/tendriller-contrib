@@ -114,9 +114,8 @@
         "build-local-hybrid-memory"
       ],
       "sources": [
-        "tendriller:docs/tutorial/shared/helpers/native-jets.ts",
         "tendriller:docs/tutorial/shared/helpers/gui-runtime.ts",
-        "tendriller:docs/tutorial/shared/helpers/simulation-runtime.ts",
+        "tendriller:docs/tutorial/templates/desktop/live-games.ts",
         "tendriller:docs/tutorial/shared/helpers/process-scheduler.ts",
         "tendriller:docs/tutorial/shared/helpers/wasm-builder.ts",
         "tendriller:docs/tutorial/shared/helpers/build-plan.ts",
