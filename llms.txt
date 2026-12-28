@@ -32,6 +32,7 @@
 
 ## Data and state
 
+- [Add stateless Page AI Compute to a Tendril](cookbooks/add-page-ai-compute/COOKBOOK.md): Use opt-in /_tendril/ai/* via @tendriller/kit/helpers/ai for structured JSON extraction, decision routing, image generation saved to Chronolog CAS, sqlite-vec embeddings, streaming chat, and speech transcription—with honest offline fallback, reviewed-input UX, and BYOK or cost-proportional Workers AI metering.
 - [Build local-first encrypted AI memory and hybrid search](cookbooks/build-local-hybrid-memory/COOKBOOK.md): Combine chronolog-db FTS5 full-text search, sqlite-vec vector similarity, and write RLS inside Merkle-paged CAS for zero-infrastructure offline semantic search.
 - [Choose the right home for application data](cookbooks/choose-data-model/COOKBOOK.md): Match authority, ordering, lifetime, and privacy to each kind of information instead of putting everything in shared state.
 - [Evolve live schemas, RLS rules, and ES Module reducers without redeploys](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md): Author declarative reducers with defineReducer, package them deterministically with @chronolog/pack, stay inside deterministic fuel, dry-run and simulate before signing, and bind topics to the new module on the page log.
@@ -48,6 +49,7 @@
 
 ## Coordination and agents
 
+- [Configure account-owned cross-tendril Cloud Agents](cookbooks/configure-cloud-agents/COOKBOOK.md): Run durable @earendil-works/pi-durable agents in SQLite-backed Durable Objects with Workers AI or encrypted BYOK keys, scoped per-tendril capabilities and trigger policies, and idempotent /_tendril/agents/cloud/:handle turns.
 - [Connect an agent that actually resumes](cookbooks/connect-resuming-agent/COOKBOOK.md): Route requests into an active turn or resume the intended idle conversation, and acknowledge only handled work.
 - [Coordinate people, views and independent agents](cookbooks/coordinate-participants/COOKBOOK.md): Coordinate people, views and agent runs as an ordinary reducer on the page log: per-tab Workers, independently admitted signers, addressed requests, fenced claims and frozen contribution slots.
 - [Run MCP agent workflows with a review and wake boundary](cookbooks/run-mcp-agent-workflows/COOKBOOK.md): Use a real grant, an owner-write task or an explicit fallback, and previewed writes reviewed by an authorized publisher rather than giving an agent publication rights.

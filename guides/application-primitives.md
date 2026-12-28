@@ -292,9 +292,31 @@ authority view. Payload properties such as `author`, `role` or `instruction` do
 not create credentials. Publisher, writer, DDL, disclosure and external-tool
 permissions remain separate.
 
-Hosted MCP is host-trusted when it holds a page's key material. Make that choice
-clear before a person connects a private page. Browser authoring, encrypted
-transport and blind storage retain their own privacy boundaries.
+Hosted MCP, opt-in **Cloud Agents** (`pi-durable`), and opt-in **Page AI
+Compute** (`/_tendril/ai/*`) are host-trusted surfaces—off by default (or
+explicitly opted in) and **always disabled on Paranoid pages**. Hosted MCP and
+Cloud Agents hold page-scoped key material while active; Page AI Compute
+receives only the specific prompt/input bytes sent by the browser and never
+receives page log encryption keys. Make that choice clear before enabling any
+hosted AI or MCP capability on a private page. Browser authoring, encrypted
+transport, local peer inference, and blind storage retain their own privacy
+boundaries.
+
+## Choose the right AI execution tier
+
+Separate local zero-trust inference from opt-in hosted compute and persistent
+cloud agents:
+
+| Tier | Surface | Trust & Paranoid | Plan & metering |
+| --- | --- | --- | --- |
+| **Local Peer Inference** | `servePeerInference` / `media/inference-client.ts` and local `tendril agent run` | Blind host; works on Paranoid pages | Free on every plan |
+| **Stateless Page AI Compute** | `@tendriller/kit/helpers/ai` (`/_tendril/ai/{chat,decide,image,embed,transcribe}`) | Host-trusted for submitted request bytes only; **always disabled in Paranoid mode** | Pro (500 hosted units/mo), Team (2,500/mo), Self-Hosted (unlimited); **0 hosted units for encrypted BYOK** |
+| **Durable Cloud Agents** | `@earendil-works/pi-durable` (`/dashboard/cloud-agents`, `/_tendril/agents/cloud/:handle`) | Host-trusted (like hosted `/mcp`); **always disabled in Paranoid mode** | Pro (3 agents), Team (15 agents), Self-Hosted (unlimited); shares the monthly hosted units pool + **0 hosted units for encrypted BYOK** |
+
+See [Add stateless Page AI Compute](../cookbooks/add-page-ai-compute/COOKBOOK.md)
+and [Configure account-owned cross-tendril Cloud Agents](../cookbooks/configure-cloud-agents/COOKBOOK.md)
+for capability probing, reviewed-input flows, BYOK key hygiene, and failure
+rehearsals.
 
 ## Derive the interface and preserve drafts
 

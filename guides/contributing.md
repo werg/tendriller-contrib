@@ -101,7 +101,9 @@ one ML-KEM-768 `wrapKey`) maintains many granted pages; its optional
 program carries control traffic only. Devices boot via `/_tendril/log/boot`,
 sync facts over `/_tendril/log/<method>` (cursor catch-up plus Negentropy), and
 exchange live signals and notices on `_tendril/log/signals`. The host is blind on every path except opt-in hosted MCP,
-which is host-trusted; never describe hosted MCP as blind.
+opt-in Cloud Agents (`pi-durable`), and opt-in stateless Page AI Compute
+(`/_tendril/ai/*`), which are host-trusted and always disabled on Paranoid
+pages; never describe them as blind.
 
 Keep **64-hex (32-byte) principal IDs** (`tx.author`, SQL `actor()`, `session.id`,
 used inside programs, authority and storage) distinct from wire public keys:
