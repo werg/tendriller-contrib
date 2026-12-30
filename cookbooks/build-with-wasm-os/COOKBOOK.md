@@ -21,8 +21,7 @@ A private window runs locally. Shared shell, Python, `/src` Git reads/writes,
 `/db` SQLite, and in-log `tendril-build.wasm` builds run natively on **both
 public and private/encrypted domains** — private derivations keep their outputs,
 checkpoints, and `/src` blobs sealed under the domain's key group with zero
-plaintext or private hashes ever sent to the host. (Only public-only
-continuation chains return `DERIVE_PRIVATE_DOMAIN_UNSUPPORTED`.) Every new
+plaintext or private hashes ever sent to the host. Every new
 Tendril includes a lazy full-featured `os/dev` sandbox on its unified `app`
 domain by default (opt out with `"sandbox": false` in `tendril.json`). Never
 widen a private page's access unnecessarily.
@@ -148,7 +147,7 @@ Desktop has no personal Mail inbox. Its Chat is the page's conversation, the `ag
 Inside both ephemeral shell commands and resident `chronolog/proc-tree` jobs, Chronolog's WASI filesystem (`wasi-chronolog-fs`) projects live replicated topics onto POSIX mounts alongside `/mnt` (`chronolog/vfs`):
 
 - **`/src`** → `chronolog/source`: the page's Git source repository (edits commit atomically back to `source`; also browseable in File Explorer and Live Preview).
-- **`/db`** → `chronolog/sql`: `/db/schema.sql`, `/db/tables/*.csv`, `/db/exec`, and `/db/main.sqlite`. Running `/pkg/sqlite3 /db/main.sqlite` (or writing to `/db/exec`) forwards committed transactions directly to the bound `chronolog/sql` topic while discarding rolled-back transactions; opening ordinary `.sqlite` files under `/mnt` still operates on local drive files separately.
+- **`/db`** → `chronolog/sql`: `/db/schema.sql`, `/db/tables/*.csv`, `/db/exec`, and `/db/main.sqlite`. Query `/db/main.sqlite` read-only with nixpkgs `sqlite3 "file:/db/main.sqlite?immutable=1" "SELECT …"`, and apply SQL mutations through `/db/exec` or `tendril data sql` (which forwards committed transactions to the bound `chronolog/sql` topic while discarding rollbacks); opening ordinary `.sqlite` files under `/mnt` operates on local drive files separately. The OS shell also exposes `/pkg/tendril` directly so mixed `tendril | shell` pipelines run in one shell session.
 - **`/www`** → the page's published release: read-only assets.
 - **`/proc`** → `chronolog/proc-tree` and **`/sys/topics/<topic>`** → structured topic state and control files (such as `/sys/topics/wm/ctl`).
 
