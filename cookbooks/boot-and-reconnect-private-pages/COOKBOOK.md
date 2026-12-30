@@ -274,7 +274,7 @@ The page status adds `extensions.history`: `awaiting-admission` (not a member),
 `catching-up` (member, online, no sync completed yet), `current` (a sync has
 completed) or `unknown` (member, offline, no sync completed yet). Show "Joining, waiting for approval"
 or "Syncing existing records" until `current` (`zeroRecordState` in
-`persisted-view.mjs`) and keep Save available. `current` alone is not enough: a read
+`persisted-view.ts`) and keep Save available. `current` alone is not enough: a read
 that began while the device was still catching up can finish after the status turns
 `current`, and its empty value would then read as an empty page. Create the live view
 over `currentSnapshotReads(session)`, call `reads.updateHistory(status.extensions.history)`

@@ -80,9 +80,9 @@ needs:
    runs on the user's own machine, keeps the host blind, works on Paranoid
    pages, and stays free on every plan.
 2. **Stateless Page AI Compute** (`@tendriller/kit/helpers/ai`, `/_tendril/ai/*`):
-   opt-in single-shot LLM JSON extraction, `decide` classifiers, image
-   generation, `sqlite-vec` embeddings, and audio transcription backed by
-   hosted Workers AI or encrypted account BYOK keys (0 hosted units). See
+   opt-in single-shot LLM JSON extraction, `decide` classifiers, `sqlite-vec`
+   embeddings, vision chat, and audio transcription backed by hosted Workers AI
+   or encrypted account BYOK keys (0 hosted units). See
    [Add stateless Page AI Compute](../cookbooks/add-page-ai-compute/COOKBOOK.md).
 3. **Durable Cloud Agents** (`@earendil-works/pi-durable`, `/dashboard/cloud-agents`):
    account-owned SQLite-backed Durable Object agents attached across multiple

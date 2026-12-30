@@ -81,9 +81,9 @@ test('validateSourcesFormat and scanBannedTerms catch malformed sources and lega
   const root = mkdtempSync(join(tmpdir(), 'cookbook-hygiene-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const doc = join(root, 'doc.md');
-  writeFileSync(doc, 'Line 1 ok\nLine 2 mentions crypto@5 and ctx.observe\n');
+  writeFileSync(doc, 'Line 1 ok\nLine 2 mentions crypto@5 and ctx.observe\nLine 3 calls ai.image(x) via /_tendril/ai/image (PageAiImageInput)\n');
   const termErrors = scanBannedTerms(root, [doc]);
-  assert.equal(termErrors.length, 2);
+  assert.equal(termErrors.length, 5);
   const srcErrors = validateSourcesFormat(root, [{
     id: 'demo',
     title: 'Demo',

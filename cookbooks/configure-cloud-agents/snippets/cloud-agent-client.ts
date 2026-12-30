@@ -51,6 +51,42 @@ export function validateCloudHandle(raw: string): string {
   return handle;
 }
 
+function isPrivateOrLoopbackHost(rawHost: string): boolean {
+  const host = rawHost.toLowerCase();
+  const bare = host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host;
+  if (
+    bare === 'localhost' ||
+    bare.endsWith('.localhost') ||
+    bare.endsWith('.local') ||
+    bare.endsWith('.internal') ||
+    bare === '::' ||
+    bare === '::1'
+  ) {
+    return true;
+  }
+  const isPrivateIpv4 = (ip: string): boolean => (
+    /^0\./.test(ip) ||
+    /^10\./.test(ip) ||
+    /^127\./.test(ip) ||
+    /^169\.254\./.test(ip) ||
+    /^192\.168\./.test(ip) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ||
+    /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(ip)
+  );
+  if (isPrivateIpv4(bare)) return true;
+  if (/^f[cd][0-9a-f]{2}:/i.test(bare) || /^fe[89ab][0-9a-f]:/i.test(bare)) return true;
+  // IPv4-mapped IPv6 (`::ffff:a.b.c.d` or WHATWG-normalized `::ffff:XXYY:ZZWW`).
+  const mappedDotted = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(bare)?.[1];
+  if (mappedDotted && isPrivateIpv4(mappedDotted)) return true;
+  const mappedHex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(bare);
+  if (mappedHex?.[1] && mappedHex[2]) {
+    const hi = parseInt(mappedHex[1], 16);
+    const lo = parseInt(mappedHex[2], 16);
+    return isPrivateIpv4(`${hi >> 8}.${hi & 0xff}.${lo >> 8}.${lo & 0xff}`);
+  }
+  return false;
+}
+
 /** Validate an optional custom BYOK provider `baseUrl` against HTTPS + SSRF rules. */
 export function validateHttpsBaseUrl(raw: string | null | undefined): string | null {
   if (raw === undefined || raw === null || String(raw).trim() === '') return null;
@@ -60,21 +96,7 @@ export function validateHttpsBaseUrl(raw: string | null | undefined): string | n
   if (parsed.protocol !== 'https:') {
     throw new RangeError('Custom provider base URLs must use https://.');
   }
-  const host = parsed.hostname.toLowerCase();
-  if (
-    host === 'localhost' ||
-    host.endsWith('.localhost') ||
-    host.endsWith('.local') ||
-    host.endsWith('.internal') ||
-    host === '0.0.0.0' ||
-    host === '::1' ||
-    host === '[::1]' ||
-    /^127\./.test(host) ||
-    /^10\./.test(host) ||
-    /^192\.168\./.test(host) ||
-    /^169\.254\./.test(host) ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(host)
-  ) {
+  if (isPrivateOrLoopbackHost(parsed.hostname)) {
     throw new RangeError('Custom provider base URL cannot target a private, link-local, or loopback host.');
   }
   return parsed.toString().replace(/\/+$/, '');

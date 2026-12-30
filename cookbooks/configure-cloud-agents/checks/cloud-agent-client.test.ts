@@ -21,15 +21,26 @@ test('validateCloudHandle accepts descriptive lowercase handles and rejects rese
 test('validateHttpsBaseUrl blocks HTTP, loopback, RFC1918, link-local, and internal hosts', () => {
   assert.equal(validateHttpsBaseUrl(''), null);
   assert.equal(validateHttpsBaseUrl('https://api.together.xyz/v1/'), 'https://api.together.xyz/v1');
+  assert.equal(validateHttpsBaseUrl('https://[2606:4700:4700::1111]/v1'), 'https://[2606:4700:4700::1111]/v1');
   for (const bad of [
     'http://api.openai.com/v1',
     'https://localhost:8080/v1',
+    'https://0.0.0.1/v1',
     'https://127.0.0.1/v1',
     'https://10.0.0.1/v1',
+    'https://100.64.0.1/v1',
     'https://172.16.0.5/v1',
     'https://192.168.1.10/v1',
     'https://169.254.169.254/latest',
+    'https://[::]/v1',
     'https://[::1]/v1',
+    'https://[fe80::1]/v1',
+    'https://[fd00::1]/v1',
+    'https://[::ffff:127.0.0.1]/v1',
+    'https://[::ffff:169.254.169.254]/v1',
+    'https://[::ffff:10.0.0.1]/v1',
+    'https://[::ffff:192.168.1.1]/v1',
+    'https://[::ffff:172.16.0.1]/v1',
     'https://service.internal/v1',
   ]) {
     assert.throws(() => validateHttpsBaseUrl(bad), /https:\/\/|private/);
@@ -87,7 +98,7 @@ test('createCloudAgentClient preserves requestId across pending reconciliation a
   const client = createCloudAgentClient({
     base: 'https://demo.tendriller.dev/',
     fetch: async (input, init) => {
-      const url = String(input);
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
       const method = init?.method || 'GET';
       const body = typeof init?.body === 'string' ? init.body : null;
       calls.push({ url, method, body });

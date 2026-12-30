@@ -1,19 +1,18 @@
 # Page AI Compute deterministic checks
 
-`npm test` runs `page-ai-flows.test.ts` locally with fake `createPageAi()` and
-`session.content.stage` fixtures.
+`npm test` runs `page-ai-flows.test.ts` locally with fake `createPageAi()`
+fixtures.
 
 ## What this establishes
 
-- `probePageAi` degrades honestly on `offline`, `disabled`, `paranoid_mode`, and
-  `caller_not_permitted` without throwing.
+- `probePageAi` degrades honestly on `offline`, `disabled`, `paranoid_mode`,
+  `caller_not_permitted`, and unknown unavailable reasons without throwing, and
+  reports only the active tasks (`chat`, `decide`, `embed`, `audio`).
 - `triageWithConfidence` partitions high-confidence `decide` answers from
   low-confidence items requiring human review.
-- `generateAndStageImage` stages decoded bytes as indexed 64 KiB chunks,
-  discards the staged upload on cancel, and commits only on explicit confirmation.
-- `embedBatchForHybridSearch` splits batches at `<= 32` texts, enforces the
-  8,192-character text limit, and falls back to local deterministic embeddings
-  with explicit `source: 'local-fallback'` metadata.
+- `embedBatchForHybridSearch` validates string inputs, splits batches at `<= 32`
+  texts, enforces the 8,192-character text limit, and falls back to local
+  deterministic embeddings with explicit `source: 'local-fallback'` metadata.
 - `streamOrCompleteChat` collects the `delta` events of `ai.chatStream` (never
   `thinking` text), rejects on a stream error, and uses the JSON reply of
   `ai.chat()` where a client has no streaming method.

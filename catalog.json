@@ -6,7 +6,7 @@
     {
       "id": "add-page-ai-compute",
       "title": "Add stateless Page AI Compute to a Tendril",
-      "summary": "Use opt-in /_tendril/ai/* via @tendriller/kit/helpers/ai for structured JSON extraction, decision routing, image generation saved to Chronolog CAS, sqlite-vec embeddings, streaming chat, and speech transcription—with honest offline fallback, reviewed-input UX, and BYOK or cost-proportional Workers AI metering.",
+      "summary": "Use opt-in /_tendril/ai/* via @tendriller/kit/helpers/ai for structured JSON extraction, decision routing, sqlite-vec embeddings, streaming chat (including vision input), and speech transcription—with honest offline fallback, reviewed-input UX, and BYOK or cost-proportional Workers AI metering.",
       "group": "Data and state",
       "tags": [
         "ai",
@@ -14,7 +14,6 @@
         "byok",
         "workers-ai",
         "sqlite-vec",
-        "cas",
         "offline"
       ],
       "choices": [
@@ -23,14 +22,12 @@
         "Caller policy (owner_only, members, visitors) and daily circuit breaker"
       ],
       "capabilities": [
-        "application content",
         "durable commands"
       ],
       "related": [
         "configure-cloud-agents",
         "build-local-hybrid-memory",
         "capture-reviewed-evidence",
-        "store-lazy-peer-media",
         "choose-page-governance"
       ],
       "sources": [
@@ -39,7 +36,6 @@
         "tendriller:docs/AI_COMPUTE.md",
         "tendriller:server/src/page-ai/service.ts",
         "tendriller:server/src/page-ai/compute.ts",
-        "tendriller:server/src/page-ai/pricing.ts",
         "tendriller:server/src/page-ai/types.ts",
         "tendriller:server/test/page-ai.public.test.ts",
         "tendriller:docs/PRICING.md"
@@ -50,7 +46,7 @@
       "snippets": [
         "cookbooks/add-page-ai-compute/snippets/page-ai-flows.ts"
       ],
-      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/add-page-ai-compute/COOKBOOK.md. Use opt-in /_tendril/ai/* via @tendriller/kit/helpers/ai for structured JSON extraction, decision routing, image generation saved to Chronolog CAS, sqlite-vec embeddings, streaming chat, and speech transcription—with honest offline fallback, reviewed-input UX, and BYOK or cost-proportional Workers AI metering. Reading this cookbook does not install software or activate a trusted capability."
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/add-page-ai-compute/COOKBOOK.md. Use opt-in /_tendril/ai/* via @tendriller/kit/helpers/ai for structured JSON extraction, decision routing, sqlite-vec embeddings, streaming chat (including vision input), and speech transcription—with honest offline fallback, reviewed-input UX, and BYOK or cost-proportional Workers AI metering. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
       "id": "boot-and-reconnect-private-pages",

@@ -57,7 +57,7 @@ combine unrelated archives or silently use registry latest. Deliberate core
 qualification is separate and records its exact source/byte boundary.
 
 Reuse the starter's actual browser Worker and shared helpers (`shared/helpers/…`)
-when adapting the interaction. Keep the starter's `connection.mjs` owner-facing
+when adapting the interaction. Keep the starter's `connection.ts` owner-facing
 connection component and its browser bootstrap/provisioning helpers together. They
 retain this browser's signer, show honest progress while its own key proof, any
 owner review and key import complete, resume after a reload and bound retries to

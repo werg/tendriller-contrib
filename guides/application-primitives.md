@@ -310,7 +310,7 @@ cloud agents:
 | Tier | Surface | Trust & Paranoid | Plan & metering |
 | --- | --- | --- | --- |
 | **Local Peer Inference** | `servePeerInference` / `media/inference-client.ts` and local `tendril agent run` | Blind host; works on Paranoid pages | Free on every plan |
-| **Stateless Page AI Compute** | `@tendriller/kit/helpers/ai` (`/_tendril/ai/{chat,decide,image,embed,transcribe}`) | Host-trusted for submitted request bytes only; **always disabled in Paranoid mode** | Pro (500 hosted units/mo), Team (2,500/mo), Self-Hosted (unlimited); **0 hosted units for encrypted BYOK** |
+| **Stateless Page AI Compute** | `@tendriller/kit/helpers/ai` (`/_tendril/ai/{chat,decide,embed,transcribe}`) | Host-trusted for submitted request bytes only; **always disabled in Paranoid mode** | Pro (500 hosted units/mo), Team (2,500/mo), Self-Hosted (unlimited); **0 hosted units for encrypted BYOK** |
 | **Durable Cloud Agents** | `@earendil-works/pi-durable` (`/dashboard/cloud-agents`, `/_tendril/agents/cloud/:handle`) | Host-trusted (like hosted `/mcp`); **always disabled in Paranoid mode** | Pro (3 agents), Team (15 agents), Self-Hosted (unlimited); shares the monthly hosted units pool + **0 hosted units for encrypted BYOK** |
 
 See [Add stateless Page AI Compute](../cookbooks/add-page-ai-compute/COOKBOOK.md)

@@ -3,13 +3,12 @@ import assert from 'node:assert/strict';
 import {
   probePageAi,
   triageWithConfidence,
-  generateAndStageImage,
   embedBatchForHybridSearch,
   streamOrCompleteChat,
   transcribeToReviewedDraft,
 } from '../snippets/page-ai-flows.ts';
 
-test('probePageAi degrades cleanly for offline, disabled, paranoid_mode, and caller_not_permitted', async () => {
+test('probePageAi degrades cleanly for offline, disabled, paranoid_mode, caller_not_permitted, and unknown reasons', async () => {
   const offline = await probePageAi({
     async status() { throw new Error('network down'); },
   });
@@ -17,12 +16,31 @@ test('probePageAi degrades cleanly for offline, disabled, paranoid_mode, and cal
   assert.equal(offline.reason, 'offline');
   assert.match(offline.message, /offline/i);
 
+  const disabled = await probePageAi({
+    async status() { return { available: false, reason: 'disabled' }; },
+  });
+  assert.equal(disabled.available, false);
+  assert.equal(disabled.reason, 'disabled');
+  assert.match(disabled.message, /disabled/i);
+
   const paranoid = await probePageAi({
     async status() { return { available: false, reason: 'paranoid_mode' }; },
   });
   assert.equal(paranoid.available, false);
   assert.equal(paranoid.reason, 'paranoid_mode');
   assert.match(paranoid.message, /Paranoid/i);
+
+  const denied = await probePageAi({
+    async status() { return { available: false, reason: 'caller_not_permitted' }; },
+  });
+  assert.equal(denied.available, false);
+  assert.match(denied.message, /restricted/i);
+
+  const unknown = await probePageAi({
+    async status() { return { available: false, reason: 'maintenance' }; },
+  });
+  assert.equal(unknown.available, false);
+  assert.match(unknown.message, /maintenance/);
 
   const ready = await probePageAi({
     async status() {
@@ -33,13 +51,14 @@ test('probePageAi degrades cleanly for offline, disabled, paranoid_mode, and cal
         callerPolicy: 'members',
         dailyUnitCap: 100,
         remainingToday: 97,
-        tasks: { chat: true, decide: true, image: true, embed: true, audio: false },
+        tasks: { chat: true, decide: true, embed: true, audio: false },
       };
     },
   });
   assert.equal(ready.available, true);
   assert.equal(ready.isByok, true);
   assert.equal(ready.tasks.audio, false);
+  assert.deepEqual(Object.keys(ready.tasks).sort(), ['audio', 'chat', 'decide', 'embed']);
   assert.match(ready.message, /0 hosted units/);
 });
 
@@ -74,59 +93,6 @@ test('triageWithConfidence separates high-confidence suggestions from low-confid
   assert.deepEqual(Object.keys(result.accepted).sort(), ['clarity', 'urgency']);
   assert.deepEqual(result.needsReview, ['needsReply']);
   assert.equal(result.unitsCharged, 1);
-});
-
-test('generateAndStageImage writes indexed 64 KiB chunks and supports explicit discard vs commit', async () => {
-  // 150 KiB synthetic image -> 3 chunks (64 KiB + 64 KiB + 22 KiB)
-  const rawBytes = new Uint8Array(150 * 1024);
-  for (let i = 0; i < rawBytes.length; i++) rawBytes[i] = i % 251;
-  const base64 = Buffer.from(rawBytes).toString('base64');
-
-  const staged: Array<{ bytes: number; mediaType?: string }> = [];
-  const chunks: Array<[number, number]> = [];
-  let committed = 0;
-  let discarded = 0;
-  const session = {
-    content: {
-      async stage(options: { bytes: number; mediaType?: string }) {
-        staged.push(options);
-        return {
-          async write(index: number, chunk: Uint8Array) { chunks.push([index, chunk.byteLength]); },
-          async commit() { committed++; return { hash: 'sha256:abc123', size: rawBytes.byteLength }; },
-          async discard() { discarded++; },
-        };
-      },
-    },
-  };
-  const ai = {
-    async image() {
-      return {
-        ok: true,
-        provider: 'workers-ai',
-        model: '@cf/black-forest-labs/flux-1-schnell',
-        isByok: false,
-        unitsCharged: 1,
-        mimeType: 'image/png',
-        imageBase64: base64,
-        dataUrl: `data:image/png;base64,${base64}`,
-        width: 512,
-        height: 512,
-      };
-    },
-  };
-
-  const cand1 = await generateAndStageImage(ai, session, { prompt: 'Sprouting tendril icon', width: 512, height: 512 });
-  assert.deepEqual(staged, [{ bytes: rawBytes.byteLength, mediaType: 'image/png' }]);
-  assert.deepEqual(chunks, [[0, 65536], [1, 65536], [2, 22528]]);
-  assert.equal(committed, 0);
-  await cand1.discard();
-  assert.equal(discarded, 1);
-  await assert.rejects(cand1.commit(), /already committed or discarded/);
-
-  const cand2 = await generateAndStageImage(ai, session, { prompt: 'Confirmed botanical icon', width: 512, height: 512 });
-  const ref = await cand2.commit();
-  assert.equal(committed, 1);
-  assert.deepEqual(ref, { hash: 'sha256:abc123', size: rawBytes.byteLength });
 });
 
 test('embedBatchForHybridSearch batches <= 32 texts and falls back cleanly when offline or capped', async () => {
@@ -173,6 +139,11 @@ test('embedBatchForHybridSearch batches <= 32 texts and falls back cleanly when 
   await assert.rejects(
     embedBatchForHybridSearch({ async embed() { return {}; } }, ['x'.repeat(9000)]),
     /exceeds 8192/,
+  );
+
+  await assert.rejects(
+    embedBatchForHybridSearch({ async embed() { return {}; } }, [42 as unknown as string]),
+    TypeError,
   );
 });
 

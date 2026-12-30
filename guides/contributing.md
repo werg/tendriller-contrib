@@ -118,7 +118,9 @@ Describe only the current API, in code and prose alike. `npm run check`
 verifies that generated files match source (`check:generated`), frontmatter and
 local reading links are valid (`check:content`), and deterministic unit/snippet
 tests pass (`npm test`). Run `npm run typecheck -- --tendriller <checkout>`
-separately to check JavaScript declarations against Tendriller's packages.
+separately to check TypeScript declarations against Tendriller's packages, and
+`npm run lint:types` to run the type-aware lint checks (`no-floating-promises`,
+`await-thenable`, `no-base-to-string`, `no-explicit-any`, `no-suppression`).
 
 ## Review and maintain
 

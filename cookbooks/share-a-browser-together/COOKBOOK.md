@@ -58,6 +58,6 @@ A recording keeps every address, click, typed text and what the page showed, for
 
 ## Add it to another page
 
-Copy `facets/browser.mjs` from the `call` template, add the facet to `facets.json`, and spread `browserImports` and `browserTopics` from `@chronolog/browser/domain` into your `domain.mjs`. Outside the call room, pass the page's direct links yourself: `links: attachment.rtc`. A page that is already deployed needs to be published again so the new topic is bound. Before that the view says it is not set up in this room.
+Copy `facets/browser.ts` from the `call` template, add the facet to `facets.json`, and spread `browserImports` and `browserTopics` from `@chronolog/browser/domain` into your `domain.ts`. Outside the call room, pass the page's direct links yourself: `links: attachment.rtc`. A page that is already deployed needs to be published again so the new topic is bound. Before that the view says it is not set up in this room.
 
 People who cannot connect directly need a TURN server in the page's connection settings, as for video. There is no other way for the page to reach them.

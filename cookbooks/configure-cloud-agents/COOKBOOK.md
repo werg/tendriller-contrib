@@ -35,7 +35,7 @@ Qwen2.5.
 | --- | --- | --- | --- |
 | **Local workspace agent** (`tendril agent run`) | Your laptop or server | Blind host; works on Paranoid pages | Full local codebase access, zero-trust/Paranoid pages, unlimited free local runs |
 | **Durable Cloud Agent** (`/dashboard/cloud-agents`, `/_tendril/agents/cloud/:handle`) | Account-owned `CloudAgent` Durable Object (`pi-durable`) | Host-trusted (like hosted `/mcp`); **always disabled on Paranoid pages** | Persistent multi-turn assistant spanning multiple tendrils even when your laptop is asleep |
-| **Stateless Page AI Compute** (`/_tendril/ai/*`, `@tendriller/kit/helpers/ai`) | Stateless Worker inference call | Host-trusted for submitted input only (never holds log keys); **always disabled on Paranoid pages** | In-page extraction, `decide` classifiers, image generation, `sqlite-vec` embeddings, audio STT |
+| **Stateless Page AI Compute** (`/_tendril/ai/*`, `@tendriller/kit/helpers/ai`) | Stateless Worker inference call | Host-trusted for submitted input only (never holds log keys); **always disabled on Paranoid pages** | In-page extraction, `decide` classifiers, `sqlite-vec` embeddings, audio STT, vision chat |
 
 Keep Cloud Agents strictly opt-in. Never promise that a Cloud Agent runs on a
 Paranoid page—the page refuses invocation and every agent tool call with

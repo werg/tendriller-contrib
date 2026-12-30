@@ -30,6 +30,9 @@ export const BANNED_LEGACY_TERMS = Object.freeze([
   'tendril os chat wait',
   'log-observations',
   'verified-observations',
+  'PageAiImageInput',
+  '/_tendril/ai/image',
+  'ai.image(',
 ] as const);
 
 export interface CookbookMetadata {

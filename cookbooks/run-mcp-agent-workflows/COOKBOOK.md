@@ -24,7 +24,7 @@ For [Desktop or Python](../build-with-wasm-os/COOKBOOK.md#choose-access-and-chec
 
 ## Stage a change for review
 
-Desktop no longer has Agent Studio: its window manager keeps no proposals and shows no review card, so `page_proposal_create`, `page_proposal_list` and `page_proposal_decide` have nothing to act on there. Stage a change as an ordinary file instead. Call `page_vfs_write` without `preview: false` first; it simulates the write and changes nothing. Then write the draft to a path outside the live application with `preview: false` and a stable `operationId`, and point a person at it.
+Desktop no longer has Agent Studio: its window manager keeps no proposals and shows no review card, so `page_proposal_create`, `page_proposal_list` and `page_proposal_decide` have nothing to act on there. Stage a change as an ordinary file instead. Call `page_fs_write` (aliased as `page_vfs_write` in older docs) without `preview: false` first; it simulates the write and changes nothing. Then write the draft to a path outside the live application with `preview: false` and a stable `operationId`, and point a person at it.
 
 A VFS write is not an authorization or a publication receipt. Use native VFS policy (for example `adminPaths`) that protects the live path, and have an authorized publisher review the exact target, base and staged bytes before promotion. A changed tree needs new review; a build preview is not a release.
 
@@ -38,6 +38,12 @@ For Hosted `/mcp`, `/_tendril/mcp`, and local `tendril mcp-stdio`, all three tra
 | Account actions | `account_actions_read` and `account_action_run` |
 
 A tool route is not permission to send arbitrary commands, shell strings or SQL. For a declared `page_proc_deliver` route, preview the exact input first; commit with `preview: false` and a stable `operationId` if that participant is allowed. Confirm the delivery at the real topic and try a grant that lacks the route. Do not equate a staged file, owner task completion, and transmission to a process.
+
+### Access scope, client registration, and shell command tools
+
+- **All my pages vs Only pages I pick:** Pages created with `create_page` over MCP are open to every assistant connected to the owner's account (including ones connected later). For other pages, the owner chooses **All my pages** or **Only pages I pick** at sign-in (changeable at `/oauth/connections` or in Home). Neither reaches Home, team pages, or Paranoid pages, and an assistant taken off a page stays off. `list_tendrils` reports `access` (`picked`, `made_by_assistant`, or `all_pages`), omitting `handle` and `publicKey` until the first call connects the assistant there; until a governing device finishes admitting it, calls answer `page_not_open_yet`.
+- **Dynamic Client Registration (RFC 7591):** MCP clients that publish no Client ID Metadata Document (such as Gemini CLI, Copilot Studio, Mistral's apps, and older versions of Cursor) can register at `/oauth/register` (unverified badge on sign-in, exact callback matching, PKCE S256 required). Set `"clientRegistration": false` in `OAUTH_CONFIG_JSON` to disable it on a self-hosted server.
+- **Shell command tools (`read`, `change`, `manage`):** Where the host deploys the `SHELL_RUNNER` Worker binding, `/mcp` lists `read`, `change`, and `manage` accepting a shell line with `tendril` as a command (for example `rg -l TODO /src | wc -l` or `tendril data query items | jq length`). Only `change` persists file writes and only `manage` handles destructive or access-granting commands. `tendril page check`, `tendril page publish`, `tendril page publish preview`, `tendril page rollback`, `tendril page start`, `tendril page releases`, `tendril page errors`, `tendril people list`, `tendril data export`, `tendril data simulate`, and `tendril data signal` run there; an assistant that may change a page may publish it (`may_publish`; earlier connections wait until allowed at `/oauth/connections`). Without `SHELL_RUNNER`, lines may hold `tendril` commands only.
 
 ### Claude custom connector (`/claude`) and reclaimable containers (`tendril duet`)
 

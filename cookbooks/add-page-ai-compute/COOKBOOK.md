@@ -1,30 +1,31 @@
 ---
 id: "add-page-ai-compute"
 title: "Add stateless Page AI Compute to a Tendril"
-summary: "Use opt-in /_tendril/ai/* via @tendriller/kit/helpers/ai for structured JSON extraction, decision routing, image generation saved to Chronolog CAS, sqlite-vec embeddings, streaming chat, and speech transcription—with honest offline fallback, reviewed-input UX, and BYOK or cost-proportional Workers AI metering."
+summary: "Use opt-in /_tendril/ai/* via @tendriller/kit/helpers/ai for structured JSON extraction, decision routing, sqlite-vec embeddings, streaming chat (including vision input), and speech transcription—with honest offline fallback, reviewed-input UX, and BYOK or cost-proportional Workers AI metering."
 group: "Data and state"
-tags: ["ai", "compute", "byok", "workers-ai", "sqlite-vec", "cas", "offline"]
+tags: ["ai", "compute", "byok", "workers-ai", "sqlite-vec", "offline"]
 choices: ["Local peer inference vs stateless Page AI Compute vs durable Cloud Agents", "Hosted Workers AI shared units vs encrypted BYOK keys (0 hosted units)", "Caller policy (owner_only, members, visitors) and daily circuit breaker"]
-capabilities: ["application content", "durable commands"]
+capabilities: ["durable commands"]
 evidence: "exercised"
-related: ["configure-cloud-agents", "build-local-hybrid-memory", "capture-reviewed-evidence", "store-lazy-peer-media", "choose-page-governance"]
-sources: ["tendriller-contrib:cookbooks/add-page-ai-compute/snippets/page-ai-flows.ts", "tendriller:docs/tutorial/shared/helpers/ai.ts", "tendriller:docs/AI_COMPUTE.md", "tendriller:server/src/page-ai/service.ts", "tendriller:server/src/page-ai/compute.ts", "tendriller:server/src/page-ai/pricing.ts", "tendriller:server/src/page-ai/types.ts", "tendriller:server/test/page-ai.public.test.ts", "tendriller:docs/PRICING.md"]
+related: ["configure-cloud-agents", "build-local-hybrid-memory", "capture-reviewed-evidence", "choose-page-governance"]
+sources: ["tendriller-contrib:cookbooks/add-page-ai-compute/snippets/page-ai-flows.ts", "tendriller:docs/tutorial/shared/helpers/ai.ts", "tendriller:docs/AI_COMPUTE.md", "tendriller:server/src/page-ai/service.ts", "tendriller:server/src/page-ai/compute.ts", "tendriller:server/src/page-ai/types.ts", "tendriller:server/test/page-ai.public.test.ts", "tendriller:docs/PRICING.md"]
 ---
 
 # Add stateless Page AI Compute to a Tendril
 
 Use stateless **Page AI Compute** (`/_tendril/ai/*`) when browser page code needs
 single-shot AI primitives—structured JSON extraction, rubric or routing decisions,
-image generation, dense vector embeddings for `sqlite-vec`, streaming chat, or
-speech-to-text transcription—without running a local inference process or spinning
-up a persistent agent conversation.
+dense vector embeddings for `sqlite-vec`, streaming chat (with inline vision
+images), or speech-to-text transcription—without running a local inference
+process or spinning up a persistent agent conversation. Page AI Compute does
+not generate images.
 
 Page AI Compute is **opt-in per tendril** (off by default on every page) and
 **always disabled on Paranoid pages**. Ordinary local authoring, reading, and
 Chronolog sync never depend on it. Every UI built on top of `/_tendril/ai/*`
 must degrade cleanly offline, keep AI output as an editable suggestion until the
 person confirms, and commit accepted results through ordinary declared Chronolog
-commands and `session.content`.
+commands.
 
 ## Choose the right AI tier first
 
@@ -34,7 +35,7 @@ lifetime, and cost boundaries:
 | Tier | Best for | Privacy & Paranoid | Plan & metering |
 | --- | --- | --- | --- |
 | **Local Peer Inference** (`servePeerInference` / `media/inference-client.ts`) | Private-device or zero-trust inference using a participant's own machine or local Ollama/API keys | Blind host; works on Paranoid pages | Free forever on every plan (0 host units) |
-| **Stateless Page AI Compute** (`/_tendril/ai/*`, `@tendriller/kit/helpers/ai`) | Single-shot JSON extraction, `decide` classifiers, image generation, `sqlite-vec` embeddings, audio STT, and stateless chat | Host-trusted for the submitted prompt/input bytes only (never receives log keys); **always off on Paranoid pages** | Pro (500 hosted units/mo), Team (2,500/mo), Self-Hosted (unlimited); **0 hosted units with encrypted BYOK keys** |
+| **Stateless Page AI Compute** (`/_tendril/ai/*`, `@tendriller/kit/helpers/ai`) | Single-shot JSON extraction, `decide` classifiers, `sqlite-vec` embeddings, audio STT, and stateless/vision chat | Host-trusted for the submitted prompt/input bytes only (never receives log keys); **always off on Paranoid pages** | Pro (500 hosted units/mo), Team (2,500/mo), Self-Hosted (unlimited); **0 hosted units with encrypted BYOK keys** |
 | **Durable Cloud Agents** (`pi-durable`, `/_tendril/agents/cloud/:handle`) | Multi-turn autonomous workflows with Chronolog SQL, Git source, Wasm OS terminal, and Desktop tools across tendrils | Host-trusted (like hosted `/mcp`); **always off on Paranoid pages** | Pro (3 agents), Team (15 agents), Self-Hosted (unlimited); shares the same monthly hosted AI units pool + **0 hosted units for BYOK** |
 
 Choose **Local Peer Inference** when data must never cross the host or the page
@@ -63,7 +64,6 @@ enabling compute.
   "tasks": {
     "chat": true,
     "decide": true,
-    "image": true,
     "embed": true,
     "audio": true
   }
@@ -77,7 +77,7 @@ Choose three settings deliberately before turning it on:
    `cloudflare-ai-gateway`, `openai-compatible`) whose key is sealed at rest
    with AES-256-GCM at `/api/account/llm-keys`. BYOK calls consume **0 hosted
    AI units**. If your selected BYOK provider does not natively serve a
-   non-chat task (for example, Anthropic for `image`, `embed`, or `audio`),
+   non-chat task (for example, Anthropic for `embed` or `audio`),
    Tendriller automatically routes that task to Cloudflare Workers AI using
    your hosted units pool (unless you disable that task in `tasks`).
 2. **Caller policy:** Start at **`owner_only`** (the default). Widen to
@@ -99,7 +99,6 @@ units/mo**, optional PAYG **$1.50 / 100 units**; Free: **0**; Self-Hosted:
 | --- | --- | --- | --- |
 | `chat` / `json` / vision | `@cf/openai/gpt-oss-120b` | 1 unit (scales proportionally for huge contexts) | `claude-sonnet-4-6`, `gpt-5.4-mini`, `gemini-2.5-flash`, OpenRouter, custom HTTPS |
 | `decide` | `@cf/zai-org/glm-4.7-flash` | 1 unit | Any BYOK chat provider |
-| `image` | `@cf/black-forest-labs/flux-1-schnell` | 1 unit (`@cf/leonardo/lucid-origin`: 2 units) | OpenAI `gpt-image-1` or OpenAI-compatible |
 | `embed` | `@cf/baai/bge-m3` (1024-dim; or `bge-small-en-v1.5` 384-dim) | 1 unit (1–32 texts, up to 8,192 chars each) | OpenAI `text-embedding-3-small`, OpenRouter, OpenAI-compatible |
 | `audio` (`transcribe`) | `@cf/openai/whisper-large-v3-turbo` | 1 unit (up to 10 MiB payload) | OpenAI `gpt-4o-mini-transcribe` or OpenAI-compatible |
 
@@ -131,11 +130,11 @@ error:
 - `caller_not_permitted`: "AI helpers on this page are restricted by the owner's caller policy."
 - `premium_required` / `unclaimed_page`: Explain the plan/claim boundary and keep manual flows working.
 
-## Runnable patterns for all five AI primitives
+## Runnable patterns for all four AI primitives
 
-The [page-ai-flows.ts](snippets/page-ai-flows.ts) module packages five
-adaptable client wrappers around `createPageAi()` with bounded sizes,
-`AbortSignal` cancellation, honest draft separation, and fallback behavior. Its
+The [page-ai-flows.ts](snippets/page-ai-flows.ts) module packages adaptable
+client wrappers around `createPageAi()` with bounded sizes, `AbortSignal`
+cancellation, honest draft separation, and fallback behavior. Its
 deterministic unit suite lives in [page-ai-flows.test.ts](checks/page-ai-flows.test.ts).
 
 ### 1. Structured JSON extraction into a reviewed draft
@@ -187,38 +186,7 @@ const triage = await triageWithConfidence(ai, {
 // triage.accepted holds high-confidence suggestions; triage.needsReview lists uncertain keys.
 ```
 
-### 3. Generate an image and commit it to Chronolog CAS
-
-`ai.image()` returns `{ mimeType, imageBase64, dataUrl, width, height, unitsCharged }`.
-Never store base64 image blobs inside a Chronolog command payload. Instead,
-decode the bytes, stage them into the page log's immutable CAS with
-`session.content.stage({ bytes, mediaType })` and `upload.write(index, chunk)`
-(64 KiB per chunk, the last one shorter), preview the candidate, and let the
-person choose **Keep** (commit + submit the compact `contentRef` through a
-declared command) or **Discard** (`upload.discard()`).
-
-```js
-import { generateAndStageImage } from './snippets/page-ai-flows.ts';
-
-const candidate = await generateAndStageImage(ai, session, {
-  prompt: 'Minimalist botanical diagram of a sprouting tendril',
-  width: 512,
-  height: 512,
-  steps: 4,
-});
-previewImg.src = candidate.previewDataUrl;
-
-saveButton.onclick = async () => {
-  const ref = await candidate.commit();
-  await session.command('attachCover', { ref, prompt: candidate.prompt }, { operationId });
-};
-discardButton.onclick = () => candidate.discard();
-```
-
-See [Keep attachments available across devices](../store-lazy-peer-media/COOKBOOK.md)
-for retention and lazy-fetch rules on the committed `contentRef`.
-
-### 4. Dense embeddings for `sqlite-vec` hybrid search
+### 3. Dense embeddings for `sqlite-vec` hybrid search
 
 `ai.embed(texts)` accepts 1–32 non-empty strings (at most 8,192 chars each) and
 returns `{ dimensions, embeddings, model, provider, isByok, unitsCharged }`.
@@ -232,7 +200,7 @@ Always ensure the `vec0(embedding float[D])` table dimension matches the chosen
 embedding model (or keep a separate vector table per model/dimension) and update
 base rows, FTS5, and `vec0` inside one atomic `chronolog/sql` transaction.
 
-### 5. Streaming chat and audio transcription
+### 4. Streaming chat and audio transcription
 
 - **Streaming chat (`streamOrCompleteChat`):** `ai.chatStream(input, onEvent)`
   posts to `/_tendril/ai/chat` with `stream: true` and reports `start`,
@@ -256,7 +224,6 @@ base rows, FTS5, and `vec0` inside one atomic `chronolog/sql` transaction.
 | Non-owner calls an `owner_only` page | `GET /_tendril/ai` returns `{ available: false, reason: 'caller_not_permitted' }`; `POST` returns `403 caller_not_permitted`. |
 | Daily circuit breaker reached | `POST` returns `429 page_ai_daily_cap_exceeded` with `resetsAt` and `Retry-After`; the page preserves unsent drafts and switches to manual/local fallback. |
 | Monthly hosted AI units exhausted | `POST` returns `429 quota_exceeded` (`quota: 'cloud_agent_turns'`) with `localAlternative`; switching the page to a saved BYOK key resumes at 0 hosted units. |
-| User discards a generated image | `candidate.discard()` discards staged CAS bytes; no command or orphan reference is written to the log. |
 | Model returns malformed JSON | Host returns `502 invalid_json_output` and refunds the pre-flight daily reservation; UI keeps the person's input text for manual entry or retry. |
 | User cancels mid-stream or navigates away | `AbortController.abort()` terminates the HTTP request; no partial tokens mutate durable state. |
 
