@@ -1,14 +1,14 @@
 ---
 id: "run-a-peer-application"
 title: "Build a local-first peer application"
-summary: "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/datalog, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare and self-hosted services."
+summary: "Author durable signed facts over @chronolog/kernel, @chronolog/prolly, @chronolog/authority, and @chronolog/derivations—with atomic in-app reducer upgrades and a common page-log protocol for Cloudflare and self-hosted services."
 group: "Verification and operations"
 tags: ["peers", "events", "sql", "offline", "finality", "key-groups"]
 choices: ["Events or permissioned SQL", "Local-only outcome or an outcome the log's anchors made final", "Local durability and the log service's copy"]
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "make-results-final", "encrypt-rows-and-scale-group-keys"]
-sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:examples/playground/peer.ts", "chronolog:examples/playground/policies.ts", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/DATALOG_SPEC.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/src/self-host.ts", "chronolog:packages/peer-session/src/log-application.test.ts"]
+sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:examples/playground/peer.ts", "chronolog:examples/playground/policies.ts", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/AUTHORITY_MODEL.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/src/self-host.ts", "chronolog:packages/peer-session/src/log-application.test.ts"]
 ---
 
 # Build a local-first peer application
@@ -84,14 +84,12 @@ certify a different result.
 
 Four cleanly factored engine packages sit beneath `@chronolog/peer-session`:
 
-- **`@chronolog/prolly`:** Content-defined, history-independent prolly trees for canonical sets, authority roots (`authorityRoot`), exported lookup views, $O(\Delta)$ diffs, and pure-JS selective-disclosure inclusion/absence proofs.
-- **`@chronolog/datalog`:** One stratifiable Biscuit-style Datalog authority engine with two parity-tested evaluators: the Reference Interpreter and the incremental SQL/DBSP + DRed evaluator (for standard and custom rulesets and recursive revocations). A Rust jet was measured against the incremental evaluator and removed.
+- **`@chronolog/prolly`:** Content-defined, history-independent prolly trees for canonical sets, exported lookup views, and $O(\Delta)$ diffs.
+- **`@chronolog/authority` (`rights.wasm`):** Compiled Rust→WASM authority engine evaluating principals, roles, capabilities, keyrings, quorums, invitations, and bans directly over canonical state-tree rows (`docs/AUTHORITY_MODEL.md`).
 - **`@chronolog/kernel`:** Fact/content codecs, flow-rule enforcement, domain fold execution, deterministic fuel (`UsageVector` weighted by the one protocol `CostSchedule` in `SovereignFuelMeter`, identical on every replica), the crypto suite registry (ML-DSA-65 and ML-KEM-768 via `hpke-mlkem768-aes256gcm`, the sole suite), and intrinsic-keyed Negentropy reconciliation. CRDTs live in the standard programs (`chronolog/crdt`, `chronolog/text`).
 - **`@chronolog/derivations`:** Unified ML-DSA-65 signed derivation records, claims, challenges, sanctions, checkpoint ladders, rewraps, and disclosure-scoped clean-fork SQLite-CAS reconstruction.
 
 **Page upgrades.** An atomic upgrade part belongs to the lower-level kernel. A page client should use the declared migration routes and binding tools, verify each result and test with an older client. See [choose the update](../../guides/application-primitives.md#choose-the-update).
-
-**Deterministic pure-WASM reducers:** Pinned WASM modules (custom reducers) pass a build-time determinism gate (no SIMD, no threads, no unlisted imports, no randomly seeded hashers, automatic fuel metering and NaN canonicalization). Fuel boundaries are normative for the Datalog reference only: its from-scratch usage is the counter, and the incremental engine matches it on its first apply.
 
 **Hosting Tendriller page logs:** A stateless Cloudflare Worker runs `LogService`
 against an R2 manifest. A single conditional write publishes the new index

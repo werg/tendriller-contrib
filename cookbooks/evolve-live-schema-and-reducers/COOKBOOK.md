@@ -8,7 +8,7 @@ choices: ["Admin SQL migrations vs non-admin user-owned dynamic tables", "Single
 capabilities: []
 evidence: "explained"
 related: ["choose-data-model", "run-a-peer-application", "safeguard-invariants-and-preview-edits"]
-sources: ["tendriller:docs/STATE_MODELS.md", "chronolog:docs/PACKAGES_AND_DERIVATIONS.md", "chronolog:packages/materializer/src/wasm-sandbox.ts", "chronolog:AGENTS.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/WASI_PROCESSES.md", "chronolog:packages/peer-session/src/definition.ts"]
+sources: ["tendriller:docs/STATE_MODELS.md", "chronolog:docs/PACKAGES_AND_DERIVATIONS.md", "chronolog:AGENTS.md", "chronolog:docs/TEMPLATES.md", "chronolog:docs/VERIFICATION.md", "chronolog:docs/WASI_PROCESSES.md", "chronolog:packages/peer-session/src/definition.ts"]
 ---
 
 # Evolve live schemas, RLS rules, and ES Module reducers without redeploys
@@ -40,10 +40,10 @@ uploading the verification derivation into CAS).
   when both the topic's binding and the package's `builtins` allow it.
 - The derivation link records how the package was built. Replay never needs the
   build sources, and anyone can rebuild and compare the output hash.
-- Pure WASM runs through `chronolog:wasm` or a `runtime: 'wasm-pure'` reducer.
-  Modules are instrumented for fuel with a call depth cap of 1024, must declare a
-  maximum memory, have NaNs canonicalized, and may not use SIMD, threads or
-  non-`chronolog` imports. Rejected modules fail with `vm:module_rejected`.
+- WASI programs run deterministically through `chronolog:derive` (and Wasm OS
+  processes) under fuel metering and memory caps; reducers themselves are ES
+  Modules running in QuickJS-NG with optional `chronolog:sqlite` and
+  `chronolog:crypto` builtins.
 
 Test an unclaimed operation with a fresh reader. With `derive.attest` set to
 `'own'`, a reader that executes the operation on replay should issue no claim
