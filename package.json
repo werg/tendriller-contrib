@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@chronolog/browser": "0.1.1",
-    "@chronolog/peer-session": "0.21.1",
+    "@chronolog/peer-session": "0.21.6",
     "@types/node": "^24.19.5",
     "typescript": "^5.9.3"
   }

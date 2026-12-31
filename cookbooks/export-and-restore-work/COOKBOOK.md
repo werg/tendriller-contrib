@@ -34,8 +34,10 @@ page lost this log (not that it was deleted), that `status.hostRestored` /
 administrator. A device that booted from a checkpoint is not a full replica.
 Compare with independent records if completeness matters: a signed history cannot
 show an omitted write. The restore sends the original signed entries and can
-reseal the restoring device's own lockboxes; it does not reconstruct checkpoints
-or other devices' lockboxes. Reject a changed entry or an unauthorized restorer.
+reseal the restoring device's own lockboxes; reconnecting peers also replenish
+missing declared module or content CAS bodies for already-uploaded entries on a
+restored host. Restore does not reconstruct checkpoints or other devices'
+lockboxes. Reject a changed entry or an unauthorized restorer.
 After repair, reopen a second participant and verify a new write. For a different
 page use a reviewed remix instead.
 
