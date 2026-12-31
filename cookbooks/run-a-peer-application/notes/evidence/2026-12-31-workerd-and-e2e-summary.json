@@ -1,0 +1,159 @@
+{
+  "format": "tendriller-contrib-qualification-summary/v1",
+  "date": "2026-12-31",
+  "measuredSource": {
+    "repo": "werg/tendriller",
+    "commit": "f06b8e7086c3ff034b8e2d7aed0c452e5283a2e4",
+    "sourceTree": "e86897c2d71f274b339bfe5a66eab964a1d3d87b",
+    "coreRelease": "0.3.0-rc.17",
+    "runtimeId": "1d329dce1aece9f2ff0c6ebb6bb7d970c7c55d315aca8600720c7fba32c53285",
+    "compositionId": "671a91b3c0a9bf8cdad118fa891228e187767d96872e14c19cd3b6018f84e35a",
+    "chronologSource": "c1e155dbfc492f7de3069bd58412d1176bd766ad",
+    "chronologPeerSessionVersion": "0.22.0",
+    "node": "24.22.2",
+    "chromium": "158.0.8127.18"
+  },
+  "workerdServerSuites": {
+    "success": true,
+    "passedTests": 117,
+    "totalTests": 117,
+    "failedTests": 0,
+    "files": [
+      {
+        "file": "server/test/asset-cache.public.test.ts",
+        "status": "passed",
+        "passed": 13,
+        "total": 13,
+        "durationMs": 5502
+      },
+      {
+        "file": "server/test/host-cost.public.test.ts",
+        "status": "passed",
+        "passed": 2,
+        "total": 2,
+        "durationMs": 4609
+      },
+      {
+        "file": "server/test/log-service-chaos.public.test.ts",
+        "status": "passed",
+        "passed": 2,
+        "total": 2,
+        "durationMs": 3798
+      },
+      {
+        "file": "server/test/log-service.public.test.ts",
+        "status": "passed",
+        "passed": 24,
+        "total": 24,
+        "durationMs": 29600
+      },
+      {
+        "file": "server/test/member-removal.public.test.ts",
+        "status": "passed",
+        "passed": 5,
+        "total": 5,
+        "durationMs": 49521
+      },
+      {
+        "file": "server/test/notary-log.public.test.ts",
+        "status": "passed",
+        "passed": 27,
+        "total": 27,
+        "durationMs": 45946
+      },
+      {
+        "file": "server/test/page-cost.public.test.ts",
+        "status": "passed",
+        "passed": 17,
+        "total": 17,
+        "durationMs": 6679
+      },
+      {
+        "file": "server/test/page-lifecycle.public.test.ts",
+        "status": "passed",
+        "passed": 8,
+        "total": 8,
+        "durationMs": 13170
+      },
+      {
+        "file": "server/test/realtime.public.test.ts",
+        "status": "passed",
+        "passed": 13,
+        "total": 13,
+        "durationMs": 9439
+      },
+      {
+        "file": "server/test/usage.public.test.ts",
+        "status": "passed",
+        "passed": 6,
+        "total": 6,
+        "durationMs": 6480
+      }
+    ]
+  },
+  "playwrightBrowserE2e": {
+    "expected": 6,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "durationMs": 365010,
+    "specs": [
+      {
+        "file": "browser-storage-chaos.spec.ts",
+        "title": "two real Chromium contexts survive an offline partition across a member removal and epoch rotation: the offline writer rewraps, nothing is lost, and both converge",
+        "ok": true,
+        "durationMs": 7809
+      },
+      {
+        "file": "declared-groups-and-privacy.spec.ts",
+        "title": "knowledge template declared key groups (agents: false): owner personal memories stay hidden from collaborator and agent while shared memories converge",
+        "ok": true,
+        "durationMs": 46636
+      },
+      {
+        "file": "declared-groups-and-privacy.spec.ts",
+        "title": "encrypted private publication (--publication encrypted): zero-leak public shell, multi-browser confidential #~branch switching, phone layout, reload, and post-removal key rotation",
+        "ok": true,
+        "durationMs": 57257
+      },
+      {
+        "file": "offline-branches-and-removal.spec.ts",
+        "title": "offline authoring, multi-tab convergence, and mobile 390px viewport layout work cleanly end to end",
+        "ok": true,
+        "durationMs": 32904
+      },
+      {
+        "file": "offline-branches-and-removal.spec.ts",
+        "title": "published branch view (P~supervisor/), restricted hidden branch 404, and member device removal rotates key",
+        "ok": true,
+        "durationMs": 87718
+      },
+      {
+        "file": "page-restore.spec.ts",
+        "title": "an archived page whose host copy was deleted comes back from its running agent and its owner's device",
+        "ok": true,
+        "durationMs": 86264
+      }
+    ]
+  },
+  "nodeQualificationSuites": [
+    {
+      "command": "node --test scripts/test/groups-and-releases-chaos.test.ts scripts/test/log-service-signals.test.ts scripts/test/page-storage.test.ts scripts/test/turn-seats.test.ts scripts/test/sql-rls-chaos.test.ts scripts/test/multitab-epoch-rewrap.test.ts",
+      "passed": 21,
+      "failed": 0,
+      "durationMs": 18035
+    },
+    {
+      "command": "node --test scripts/test/tunnel-chaos.test.ts scripts/test/signal-request.test.ts scripts/test/open-retry.test.ts scripts/test/opening-watch.test.ts runtime/test/local-copy.test.ts",
+      "passed": 46,
+      "failed": 0,
+      "durationMs": 5301
+    }
+  ],
+  "finalityGuard": {
+    "command": "node scripts/bench/finality-guard.ts",
+    "optInSites": 8,
+    "debtSites": 0,
+    "failed": 0
+  }
+}

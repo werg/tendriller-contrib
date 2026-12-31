@@ -1,0 +1,72 @@
+{
+  "format": "tendriller-log-service-bench/v2",
+  "startedAt": "2026-12-31T19:49:53.178Z",
+  "ok": true,
+  "nodeService": {
+    "createLogMs": 123.7,
+    "admit25Ms": 538.13,
+    "boot1Rtt": {
+      "n": 15,
+      "p50Ms": 91.24,
+      "p95Ms": 148.37,
+      "maxMs": 193.42
+    },
+    "signedSync": {
+      "n": 15,
+      "p50Ms": 30.18,
+      "p95Ms": 49.34,
+      "maxMs": 50.03
+    },
+    "pullAfter": {
+      "n": 15,
+      "p50Ms": 4.88,
+      "p95Ms": 5.9,
+      "maxMs": 7.21
+    },
+    "reconcileUnsequenced": {
+      "n": 15,
+      "p50Ms": 17.7,
+      "p95Ms": 19.49,
+      "maxMs": 19.53
+    },
+    "rotateEpochMs": 14.03
+  },
+  "sqlRls": {
+    "sqlRlsWrite": {
+      "n": 15,
+      "p50Ms": 11.93,
+      "p95Ms": 16.72,
+      "maxMs": 18.93
+    },
+    "sqlFtsQuery": {
+      "n": 15,
+      "p50Ms": 1.64,
+      "p95Ms": 1.93,
+      "maxMs": 5.01
+    }
+  },
+  "groupsAndReleases": {
+    "privateReleasePublishMs": 112.59,
+    "privateReleaseRouteMs": 31.22,
+    "privateReleaseOpenMs": 7.89,
+    "declaredGroupRevokeMs": 23.63
+  },
+  "memory": {
+    "peakRssMiB": 404.89,
+    "heapUsedMiB": 126.16
+  },
+  "budgets": {
+    "boot1RttP95Ms": 250,
+    "signedSyncP95Ms": 250,
+    "pullAfterP95Ms": 100,
+    "reconcileP95Ms": 150,
+    "rotateEpochMs": 500,
+    "sqlRlsWriteP95Ms": 250,
+    "sqlFtsQueryP95Ms": 80,
+    "privateReleasePublishMs": 1500,
+    "privateReleaseOpenMs": 500,
+    "declaredGroupRevokeMs": 1000,
+    "peakRssMiB": 768
+  },
+  "violations": []
+}

@@ -1,0 +1,57 @@
+{
+  "format": "tendriller-live-deployment-probe/v1",
+  "probedAt": "2026-12-31T19:49:38Z",
+  "readOnly": true,
+  "environments": [
+    {
+      "origin": "https://tendriller.dev",
+      "readinessMs": 192,
+      "wellKnownMs": 62,
+      "mode": "open",
+      "creationAvailable": true,
+      "writesAvailable": true,
+      "checkedAt": "2026-12-31T19:49:38.751Z",
+      "build": {
+        "coreRelease": "0.3.0-rc.17",
+        "runtimeId": "826660c56b4a6c8c376c85972f4b743a83588bbc256d48156c0c2a66b00969fc",
+        "platformId": "de21ec93318e0e2ac6b6bbed630e0a7bacdd16d770ac83e979a64e2161db9a1e",
+        "sourceCommit": "e77e1c2c74bfb56434380d7b2332bdfc5eeec3e2",
+        "compositionId": "f308d253d98adaebeda913cd898f405da55c90b79816b3a9f9c26de0f13381cb"
+      }
+    },
+    {
+      "origin": "https://staging.tendriller.dev",
+      "readinessMs": 475,
+      "wellKnownMs": 50,
+      "mode": "open",
+      "creationAvailable": true,
+      "writesAvailable": true,
+      "checkedAt": "2026-12-31T19:49:39.283Z",
+      "build": {
+        "coreRelease": "0.3.0-rc.17",
+        "runtimeId": "826660c56b4a6c8c376c85972f4b743a83588bbc256d48156c0c2a66b00969fc",
+        "platformId": "de21ec93318e0e2ac6b6bbed630e0a7bacdd16d770ac83e979a64e2161db9a1e",
+        "sourceCommit": "e77e1c2c74bfb56434380d7b2332bdfc5eeec3e2",
+        "compositionId": "f308d253d98adaebeda913cd898f405da55c90b79816b3a9f9c26de0f13381cb"
+      }
+    }
+  ],
+  "localBuiltComposition": {
+    "repo": "werg/tendriller",
+    "sourceCommit": "f06b8e7086c3ff034b8e2d7aed0c452e5283a2e4",
+    "sourceTree": "e86897c2d71f274b339bfe5a66eab964a1d3d87b",
+    "coreRelease": "0.3.0-rc.17",
+    "runtimeId": "1d329dce1aece9f2ff0c6ebb6bb7d970c7c55d315aca8600720c7fba32c53285",
+    "compositionId": "671a91b3c0a9bf8cdad118fa891228e187767d96872e14c19cd3b6018f84e35a",
+    "chronologSource": "c1e155dbfc492f7de3069bd58412d1176bd766ad",
+    "packSha256": "827d54e00acdc1af286d3eaab7ceac3fdf01a4588aa34ddd84a3a40ba4d8d4eb",
+    "artifacts": {
+      "engineSha256": "e6091e5e9a86622ca13be92ec9323fb129f03f2aecbb7d471784cdeebf8cc9d0",
+      "firstAppSha256": "b2a31432756f5a9e31c346ac2b9333ad6816c379b62852290e9cc0982efb0790",
+      "sessionSha256": "658dde22959c8e01cd2b89cc0cdfc487aaca8e5cd139824825888df2fbb097f6",
+      "sdkSha256": "916ba709f167ac7c8622062828f722fa0e050f7658ca6167e4e3941a70bb18ac",
+      "kitSha256": "1fd998bb21661e422c65841b511c52315dfa9008753793483c90b5f5a0daa976",
+      "toolsSha256": "5a802c5e17aea10d46efb74f63bd260d60d5558154add4a68934472c93642360"
+    }
+  }
+}

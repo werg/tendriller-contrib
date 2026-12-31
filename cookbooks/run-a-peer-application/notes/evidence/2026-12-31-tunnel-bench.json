@@ -1,0 +1,56 @@
+{
+  "format": "tendriller-bench-tunnel-v2",
+  "timestamp": "2026-12-31T19:50:26.325Z",
+  "smallGet": {
+    "n": 12,
+    "p50Ms": 18.67,
+    "p95Ms": 30.74,
+    "maxMs": 31.23
+  },
+  "get64k": {
+    "n": 12,
+    "p50Ms": 66.44,
+    "p95Ms": 80.73,
+    "maxMs": 95.04
+  },
+  "get256k": {
+    "n": 6,
+    "p50Ms": 198.16,
+    "p95Ms": 210.53,
+    "maxMs": 214.84,
+    "throughputMiBs": 1.26
+  },
+  "post64k": {
+    "n": 12,
+    "p50Ms": 70.02,
+    "p95Ms": 116.4,
+    "maxMs": 131.11
+  },
+  "wsRtt": {
+    "n": 12,
+    "p50Ms": 15.65,
+    "p95Ms": 21.25,
+    "maxMs": 21.27
+  },
+  "directGet256k": {
+    "n": 12,
+    "p50Ms": 2.83,
+    "p95Ms": 4.27,
+    "maxMs": 12.1,
+    "throughputMiBs": 88.34
+  },
+  "directGet1m": {
+    "n": 6,
+    "p50Ms": 7.01,
+    "p95Ms": 7.31,
+    "maxMs": 7.95,
+    "throughputMiBs": 142.65
+  },
+  "directWsRtt": {
+    "n": 12,
+    "p50Ms": 0.15,
+    "p95Ms": 0.25,
+    "maxMs": 0.76
+  },
+  "peakRssMiB": 244.7
+}

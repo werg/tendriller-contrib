@@ -1,0 +1,905 @@
+{
+  "format": "tendriller-bench-mesh-v1",
+  "startedAt": "2026-12-31T20:01:07.599Z",
+  "options": {
+    "sizes": [
+      2,
+      4
+    ],
+    "writes": 5,
+    "signals": 5,
+    "presence": 3,
+    "idleMs": 60000,
+    "activeMs": 60000,
+    "noLinks": false,
+    "block": null,
+    "writeBlock": null
+  },
+  "environment": {
+    "measuredRoot": "/home/werg/.worktrees/tendriller-qual-ro",
+    "cpus": 16,
+    "loadAverageAtStart": [
+      18.8,
+      14.9,
+      10.7
+    ],
+    "freeMemMiBAtStart": 13042,
+    "node": "v24.22.2",
+    "build": {
+      "version": "0.3.0-rc.17",
+      "engineArchive": "/home/werg/.worktrees/tendriller-qual-ro/dist/tendriller-engine-0.3.0-rc.17.tgz",
+      "engineSha256": "e6091e5e9a86622ca13be92ec9323fb129f03f2aecbb7d471784cdeebf8cc9d0",
+      "workerBuiltAt": "2026-12-31T19:51:59.714Z",
+      "engineArchiveBuiltAt": "2026-12-31T19:52:10.102Z",
+      "source": "f06b8e7086c3ff034b8e2d7aed0c452e5283a2e4",
+      "dirty": false
+    },
+    "chromium": "158.0.8127.18"
+  },
+  "sizes": {
+    "2": {
+      "members": 2,
+      "join": {
+        "canAuthorMs": {
+          "n": 2,
+          "median": 5350.9,
+          "p90": 6277.9,
+          "min": 4192,
+          "max": 6509.7
+        },
+        "firstLinkMs": {
+          "n": 2,
+          "median": 10064,
+          "p90": 12750.6,
+          "min": 6705.7,
+          "max": 13422.3
+        },
+        "joinersWithoutLink": 0,
+        "probe": {
+          "signals": true,
+          "presence": true,
+          "session": true,
+          "peersList": true,
+          "self": "ec629cf2c9aec59a"
+        }
+      },
+      "formation": {
+        "expectedLinks": 1,
+        "expectedFrom": "min(8, N-1)",
+        "allFirstLinkMs": 2717,
+        "allExpectedLinksMs": 2717,
+        "timedOut": false,
+        "links": {
+          "n": 2,
+          "median": 1,
+          "p90": 1,
+          "min": 1,
+          "max": 1
+        },
+        "membersShort": 0,
+        "missingLinkEnds": 0,
+        "via": "neighbour+group:2"
+      },
+      "write": {
+        "samples": [
+          {
+            "author": 0,
+            "localMaterializedMs": 313,
+            "remoteMs": [
+              648
+            ]
+          },
+          {
+            "author": 1,
+            "localMaterializedMs": 180,
+            "remoteMs": [
+              188
+            ]
+          },
+          {
+            "author": 0,
+            "localMaterializedMs": 219,
+            "remoteMs": [
+              275
+            ]
+          },
+          {
+            "author": 1,
+            "localMaterializedMs": 191,
+            "remoteMs": [
+              151
+            ]
+          },
+          {
+            "author": 0,
+            "localMaterializedMs": 130,
+            "remoteMs": [
+              126
+            ]
+          }
+        ],
+        "localMaterializedMs": {
+          "n": 5,
+          "median": 191,
+          "p90": 275.4,
+          "min": 130,
+          "max": 313
+        },
+        "remoteMs": {
+          "n": 5,
+          "median": 188,
+          "p90": 498.8,
+          "min": 126,
+          "max": 648
+        },
+        "lastReceiverMs": {
+          "n": 5,
+          "median": 188,
+          "p90": 498.8,
+          "min": 126,
+          "max": 648
+        },
+        "missed": 0,
+        "deliveries": 5,
+        "factsReceivedOverLinks": 2,
+        "factsSentOverLinks": 2,
+        "factCounters": {
+          "before": [
+            {
+              "links": 1,
+              "factsReceived": 0,
+              "factsSent": 0
+            },
+            {
+              "links": 1,
+              "factsReceived": 0,
+              "factsSent": 0
+            }
+          ],
+          "after": [
+            {
+              "links": 1,
+              "factsReceived": 1,
+              "factsSent": 1
+            },
+            {
+              "links": 1,
+              "factsReceived": 1,
+              "factsSent": 1
+            }
+          ]
+        },
+        "blocked": null,
+        "blockedRequests": 0,
+        "hostRequestsPerWrite": 15.6,
+        "pullsPerWritePerReceiver": 0.4,
+        "hostRoutes": [
+          {
+            "endpoint": "GET page /_tendril/shared/roots/:hash",
+            "count": 54
+          },
+          {
+            "endpoint": "POST page /s/:id/_tendril/log/submitEntries",
+            "count": 5
+          },
+          {
+            "endpoint": "GET page /s/:id/_tendril/info",
+            "count": 2
+          },
+          {
+            "endpoint": "POST page /s/:id/_tendril/log/pullAfter",
+            "count": 2
+          },
+          {
+            "endpoint": "GET page /s/:id/_tendril/sw.js",
+            "count": 1
+          },
+          {
+            "endpoint": "GET page /_tendril/runtime/:hash/manifest.json",
+            "count": 1
+          },
+          {
+            "endpoint": "GET page /s/:id/_publications/:n/tendriller-boot.json",
+            "count": 1
+          },
+          {
+            "endpoint": "GET service /_tendril/sdk/chunks/interpreter-in-log-5CAIVQCO-B45874D398.mjs",
+            "count": 1
+          },
+          {
+            "endpoint": "GET page /s/:id/_publications/:n/importmap.json",
+            "count": 1
+          },
+          {
+            "endpoint": "GET page /s/:id/_publications/:n/index.html",
+            "count": 1
+          },
+          {
+            "endpoint": "GET page /_tendril/runtime/:hash/sw.js",
+            "count": 1
+          },
+          {
+            "endpoint": "GET service /_tendril/sdk/chunks/chunk-0918212844.mjs",
+            "count": 1
+          }
+        ]
+      },
+      "writeLinksOnly": {
+        "samples": [
+          {
+            "author": 0,
+            "localMaterializedMs": 167,
+            "remoteMs": [
+              214
+            ]
+          },
+          {
+            "author": 1,
+            "localMaterializedMs": 177,
+            "remoteMs": [
+              185
+            ]
+          },
+          {
+            "author": 0,
+            "localMaterializedMs": 154,
+            "remoteMs": [
+              108
+            ]
+          },
+          {
+            "author": 1,
+            "localMaterializedMs": 224,
+            "remoteMs": [
+              232
+            ]
+          },
+          {
+            "author": 0,
+            "localMaterializedMs": 161,
+            "remoteMs": [
+              175
+            ]
+          }
+        ],
+        "localMaterializedMs": {
+          "n": 5,
+          "median": 167,
+          "p90": 205.2,
+          "min": 154,
+          "max": 224
+        },
+        "remoteMs": {
+          "n": 5,
+          "median": 185,
+          "p90": 224.8,
+          "min": 108,
+          "max": 232
+        },
+        "lastReceiverMs": {
+          "n": 5,
+          "median": 185,
+          "p90": 224.8,
+          "min": 108,
+          "max": 232
+        },
+        "missed": 0,
+        "deliveries": 5,
+        "factsReceivedOverLinks": 0,
+        "factsSentOverLinks": 0,
+        "factCounters": {
+          "before": [
+            {
+              "links": 1,
+              "factsReceived": 1,
+              "factsSent": 1
+            },
+            {
+              "links": 1,
+              "factsReceived": 1,
+              "factsSent": 1
+            }
+          ],
+          "after": [
+            {
+              "links": 1,
+              "factsReceived": 1,
+              "factsSent": 1
+            },
+            {
+              "links": 1,
+              "factsReceived": 1,
+              "factsSent": 1
+            }
+          ]
+        },
+        "blocked": "/_tendril/log/pullAfter",
+        "blockedRequests": 0,
+        "hostRequestsPerWrite": 12.6,
+        "pullsPerWritePerReceiver": 0,
+        "hostRoutes": [
+          {
+            "endpoint": "GET page /_tendril/shared/roots/:hash",
+            "count": 55
+          },
+          {
+            "endpoint": "POST page /s/:id/_tendril/log/submitEntries",
+            "count": 5
+          },
+          {
+            "endpoint": "GET service /_tendril/sdk/chunks/interpreter-in-log-5CAIVQCO-B45874D398.mjs",
+            "count": 1
+          },
+          {
+            "endpoint": "GET service /_tendril/sdk/chunks/chunk-0918212844.mjs",
+            "count": 1
+          },
+          {
+            "endpoint": "GET service /_tendril/sdk/chunks/group-5AE134141E.mjs",
+            "count": 1
+          }
+        ]
+      },
+      "signal": {
+        "joined": 2,
+        "joinErrors": [],
+        "ms": {
+          "n": 5,
+          "median": 8,
+          "p90": 66.4,
+          "min": 3,
+          "max": 102
+        },
+        "missed": 0,
+        "viaPeer": 5,
+        "viaRelay": 0
+      },
+      "presence": {
+        "ms": {
+          "n": 3,
+          "median": 10,
+          "p90": 20.4,
+          "min": 9,
+          "max": 23
+        },
+        "missed": 0
+      },
+      "idle": {
+        "windowMs": 60000,
+        "members": 2,
+        "workerRequests": 73,
+        "objectRequests": 2,
+        "pushCalls": 2,
+        "upgrades": 0,
+        "messagesIn": 0,
+        "messagesOut": 4,
+        "bytesDown": 0,
+        "bytesUp": 92239,
+        "wakeups": 1,
+        "awakeMs": 10658,
+        "openSockets": 4,
+        "socketsPerMember": 2,
+        "requestsPerMinute": 73,
+        "requestsPerMemberMinute": 36.5,
+        "objectRequestsPerMemberMinute": 1,
+        "messagesInPerMemberMinute": 0,
+        "bytesPerMemberMinute": 46120,
+        "wakeupsPerMinute": 1,
+        "awakeFraction": 0.178,
+        "usdPerPageMonth": 1.6957,
+        "usdPerPageMonthBy": {
+          "workerRequests": 0.9461,
+          "objectRequests": 0.013,
+          "objectDuration": 0.7367
+        },
+        "routes": [
+          {
+            "route": "GET page /_tendril/shared/roots/:hash",
+            "count": 62,
+            "object": 0,
+            "bytes": 0
+          },
+          {
+            "route": "POST page /s/:id/_tendril/log/putContent",
+            "count": 3,
+            "object": 0,
+            "bytes": 0
+          },
+          {
+            "route": "POST page /s/:id/_tendril/log/submitEntries",
+            "count": 2,
+            "object": 0,
+            "bytes": 0
+          },
+          {
+            "route": "POST page /s/:id/_tendril/log/publishCheckpoint",
+            "count": 2,
+            "object": 0,
+            "bytes": 0
+          },
+          {
+            "route": "GET service /_tendril/sdk/chunks/builtin-need-NVYS7JVH-BC88F41021.mjs",
+            "count": 1,
+            "object": 0,
+            "bytes": 0
+          },
+          {
+            "route": "GET service /_tendril/sdk/chunks/builtin-in-log-HQK7MWZ7-42B177FB28.mjs",
+            "count": 1,
+            "object": 0,
+            "bytes": 0
+          },
+          {
+            "route": "POST page /s/:id/_tendril/log/holdsContent",
+            "count": 1,
+            "object": 0,
+            "bytes": 0
+          },
+          {
+            "route": "GET service /_tendril/sdk/chunks/group-F16E43185B.mjs",
+            "count": 1,
+            "object": 0,
+            "bytes": 0
+          }
+        ],
+        "assumptions": {
+          "doRequestMs": 5,
+          "hibernateAfterMs": 10000,
+          "price": "Cloudflare Workers Paid list prices, Dec 2026, marginal",
+          "notCounted": [
+            "R2 operations",
+            "D1 statements",
+            "alarms"
+          ]
+        }
+      },
+      "active": {
+        "windowMs": 60000,
+        "members": 2,
+        "workerRequests": 10,
+        "objectRequests": 4,
+        "pushCalls": 4,
+        "upgrades": 0,
+        "messagesIn": 0,
+        "messagesOut": 8,
+        "bytesDown": 0,
+        "bytesUp": 53745,
+        "wakeups": 2,
+        "awakeMs": 20360,
+        "openSockets": 4,
+        "socketsPerMember": 2,
+        "requestsPerMinute": 10,
+        "requestsPerMemberMinute": 5,
+        "objectRequestsPerMemberMinute": 2,
+        "messagesInPerMemberMinute": 0,
+        "bytesPerMemberMinute": 26873,
+        "wakeupsPerMinute": 2,
+        "awakeFraction": 0.339,
+        "usdPerPageMonth": 1.5628,
+        "usdPerPageMonthBy": {
+          "workerRequests": 0.1296,
+          "objectRequests": 0.0259,
+          "objectDuration": 1.4073
+        },
+        "routes": [
+          {
+            "route": "POST page /s/:id/_tendril/log/pullAfter",
+            "count": 8,
+            "object": 0,
+            "bytes": 0
+          },
+          {
+            "route": "POST page /s/:id/_tendril/log/submitEntries",
+            "count": 2,
+            "object": 0,
+            "bytes": 0
+          }
+        ],
+        "assumptions": {
+          "doRequestMs": 5,
+          "hibernateAfterMs": 10000,
+          "price": "Cloudflare Workers Paid list prices, Dec 2026, marginal",
+          "notCounted": [
+            "R2 operations",
+            "D1 statements",
+            "alarms"
+          ]
+        }
+      },
+      "loadAverage": [
+        53.1,
+        32.2,
+        18.2
+      ],
+      "freeMemMiB": 5184
+    },
+    "4": {
+      "members": 4,
+      "join": {
+        "canAuthorMs": {
+          "n": 2,
+          "median": 10177.8,
+          "p90": 10895,
+          "min": 9281.3,
+          "max": 11074.3
+        },
+        "firstLinkMs": {
+          "n": 2,
+          "median": 13627.1,
+          "p90": 13641.5,
+          "min": 13609,
+          "max": 13645.1
+        },
+        "joinersWithoutLink": 0,
+        "probe": {
+          "signals": true,
+          "presence": true,
+          "session": true,
+          "peersList": true,
+          "self": "d7d28289fdcce7e9"
+        }
+      },
+      "formation": {
+        "expectedLinks": 3,
+        "expectedFrom": "min(8, N-1)",
+        "allFirstLinkMs": 2485,
+        "allExpectedLinksMs": 3024,
+        "timedOut": false,
+        "links": {
+          "n": 4,
+          "median": 3,
+          "p90": 3,
+          "min": 3,
+          "max": 3
+        },
+        "membersShort": 0,
+        "missingLinkEnds": 0,
+        "via": "neighbour+group:12"
+      },
+      "write": {
+        "samples": [
+          {
+            "author": 0,
+            "localMaterializedMs": 192,
+            "remoteMs": [
+              178,
+              253,
+              208
+            ]
+          },
+          {
+            "author": 1,
+            "localMaterializedMs": 262,
+            "remoteMs": [
+              374,
+              251,
+              290
+            ]
+          },
+          {
+            "author": 2,
+            "localMaterializedMs": 283,
+            "remoteMs": [
+              203,
+              198,
+              219
+            ]
+          },
+          {
+            "author": 3,
+            "localMaterializedMs": 275,
+            "remoteMs": [
+              220,
+              206,
+              221
+            ]
+          },
+          {
+            "author": 0,
+            "localMaterializedMs": 155,
+            "remoteMs": [
+              221,
+              330,
+              362
+            ]
+          }
+        ],
+        "localMaterializedMs": {
+          "n": 5,
+          "median": 262,
+          "p90": 279.8,
+          "min": 155,
+          "max": 283
+        },
+        "remoteMs": {
+          "n": 15,
+          "median": 221,
+          "p90": 349.2,
+          "min": 178,
+          "max": 374
+        },
+        "lastReceiverMs": {
+          "n": 5,
+          "median": 253,
+          "p90": 369.2,
+          "min": 219,
+          "max": 374
+        },
+        "missed": 0,
+        "deliveries": 15,
+        "factsReceivedOverLinks": 6,
+        "factsSentOverLinks": 21,
+        "factCounters": {
+          "before": [
+            {
+              "links": 3,
+              "factsReceived": 5,
+              "factsSent": 12
+            },
+            {
+              "links": 3,
+              "factsReceived": 7,
+              "factsSent": 10
+            },
+            {
+              "links": 3,
+              "factsReceived": 5,
+              "factsSent": 0
+            },
+            {
+              "links": 3,
+              "factsReceived": 5,
+              "factsSent": 1
+            }
+          ],
+          "after": [
+            {
+              "links": 3,
+              "factsReceived": 6,
+              "factsSent": 22
+            },
+            {
+              "links": 3,
+              "factsReceived": 8,
+              "factsSent": 15
+            },
+            {
+              "links": 3,
+              "factsReceived": 7,
+              "factsSent": 3
+            },
+            {
+              "links": 3,
+              "factsReceived": 7,
+              "factsSent": 4
+            }
+          ]
+        },
+        "blocked": null,
+        "blockedRequests": 0,
+        "hostRequestsPerWrite": 4.6,
+        "pullsPerWritePerReceiver": 0.5,
+        "hostRoutes": [
+          {
+            "endpoint": "POST page /s/:id/_tendril/log/pullAfter",
+            "count": 8
+          },
+          {
+            "endpoint": "POST page /s/:id/_tendril/log/submitEntries",
+            "count": 5
+          },
+          {
+            "endpoint": "GET page /s/:id/_tendril/info",
+            "count": 3
+          },
+          {
+            "endpoint": "GET page /_tendril/runtime/:hash/manifest.json",
+            "count": 1
+          },
+          {
+            "endpoint": "GET page /s/:id/_publications/:n/tendriller-boot.json",
+            "count": 1
+          },
+          {
+            "endpoint": "GET page /s/:id/_publications/:n/importmap.json",
+            "count": 1
+          },
+          {
+            "endpoint": "GET page /s/:id/_publications/:n/index.html",
+            "count": 1
+          },
+          {
+            "endpoint": "GET page /_tendril/runtime/:hash/sw.js",
+            "count": 1
+          },
+          {
+            "endpoint": "GET page /_tendril/runtime/:hash/tendril.js",
+            "count": 1
+          },
+          {
+            "endpoint": "GET page /_tendril/runtime/:hash/utility.mjs",
+            "count": 1
+          }
+        ]
+      },
+      "writeLinksOnly": {
+        "samples": [
+          {
+            "author": 0,
+            "localMaterializedMs": 226,
+            "remoteMs": [
+              229,
+              260,
+              261
+            ]
+          },
+          {
+            "author": 1,
+            "localMaterializedMs": 252,
+            "remoteMs": [
+              187,
+              386,
+              301
+            ]
+          },
+          {
+            "author": 2,
+            "localMaterializedMs": 167,
+            "remoteMs": [
+              207,
+              195,
+              210
+            ]
+          },
+          {
+            "author": 3,
+            "localMaterializedMs": 324,
+            "remoteMs": [
+              250,
+              310,
+              357
+            ]
+          },
+          {
+            "author": 0,
+            "localMaterializedMs": 252,
+            "remoteMs": [
+              158,
+              285,
+              288
+            ]
+          }
+        ],
+        "localMaterializedMs": {
+          "n": 5,
+          "median": 252,
+          "p90": 295.2,
+          "min": 167,
+          "max": 324
+        },
+        "remoteMs": {
+          "n": 15,
+          "median": 260,
+          "p90": 338.2,
+          "min": 158,
+          "max": 386
+        },
+        "lastReceiverMs": {
+          "n": 5,
+          "median": 288,
+          "p90": 374.4,
+          "min": 210,
+          "max": 386
+        },
+        "missed": 0,
+        "deliveries": 15,
+        "factsReceivedOverLinks": 24,
+        "factsSentOverLinks": 26,
+        "factCounters": {
+          "before": [
+            {
+              "links": 3,
+              "factsReceived": 6,
+              "factsSent": 22
+            },
+            {
+              "links": 3,
+              "factsReceived": 8,
+              "factsSent": 15
+            },
+            {
+              "links": 3,
+              "factsReceived": 7,
+              "factsSent": 3
+            },
+            {
+              "links": 3,
+              "factsReceived": 7,
+              "factsSent": 4
+            }
+          ],
+          "after": [
+            {
+              "links": 3,
+              "factsReceived": 11,
+              "factsSent": 32
+            },
+            {
+              "links": 3,
+              "factsReceived": 15,
+              "factsSent": 19
+            },
+            {
+              "links": 3,
+              "factsReceived": 13,
+              "factsSent": 9
+            },
+            {
+              "links": 3,
+              "factsReceived": 13,
+              "factsSent": 10
+            }
+          ]
+        },
+        "blocked": "/_tendril/log/pullAfter",
+        "blockedRequests": 6,
+        "hostRequestsPerWrite": 4.2,
+        "pullsPerWritePerReceiver": 0.4,
+        "hostRoutes": [
+          {
+            "endpoint": "POST page /s/:id/_tendril/log/pullAfter",
+            "count": 6
+          },
+          {
+            "endpoint": "POST page /s/:id/_tendril/log/submitEntries",
+            "count": 5
+          },
+          {
+            "endpoint": "GET service /_tendril/sdk/chunks/interpreter-in-log-5CAIVQCO-B45874D398.mjs",
+            "count": 2
+          },
+          {
+            "endpoint": "GET service /_tendril/sdk/chunks/chunk-0918212844.mjs",
+            "count": 2
+          },
+          {
+            "endpoint": "GET service /_tendril/sdk/chunks/group-5AE134141E.mjs",
+            "count": 2
+          },
+          {
+            "endpoint": "POST page /s/:id/_tendril/log/holdsContent",
+            "count": 2
+          },
+          {
+            "endpoint": "GET service /_tendril/sdk/wasm/quickjs.wasm",
+            "count": 2
+          }
+        ]
+      },
+      "signal": {
+        "joined": 4,
+        "joinErrors": [],
+        "ms": {
+          "n": 15,
+          "median": 9,
+          "p90": 20.2,
+          "min": 3,
+          "max": 23
+        },
+        "missed": 0,
+        "viaPeer": 15,
+        "viaRelay": 0
+      },
+      "presence": {
+        "ms": {
+          "n": 9,
+          "median": 17,
+          "p90": 23.4,
+          "min": 9,
+          "max": 25
+        },
+        "missed": 0
+      }
+    }
+  }
+}

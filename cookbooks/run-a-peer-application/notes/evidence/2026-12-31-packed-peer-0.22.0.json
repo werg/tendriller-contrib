@@ -1,0 +1,17 @@
+{
+  "runtime": {
+    "node": "24.22.2",
+    "openssl": "3.5.9",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "result": {
+    "logId": "8eb51981697dae7e13ca5e1c5fa3e77798302117a956e0b3204350eb21f4ab8f",
+    "stateRoot": "9bd9f4507d5732a7fa4107ae4688f76707fb83a355ea109eaaf8d2882f376dd8",
+    "claimsConverged": true,
+    "exactSignedRetry": true,
+    "certifiedQuery": true,
+    "groupRemovalForwardSecret": true,
+    "reopened": true
+  }
+}
