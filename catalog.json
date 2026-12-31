@@ -1062,7 +1062,11 @@
         "tendriller:server/src/self-host.ts",
         "chronolog:packages/peer-session/src/log-application.test.ts"
       ],
-      "evidence": "explained",
+      "evidence": "exercised",
+      "verifiedBy": [
+        "cookbooks/run-a-peer-application/checks/run-packed.ts",
+        "cookbooks/run-a-peer-application/notes/2026-12-31-architecture-qualification.md"
+      ],
       "path": "cookbooks/run-a-peer-application/COOKBOOK.md",
       "runnable": true,
       "snippets": [

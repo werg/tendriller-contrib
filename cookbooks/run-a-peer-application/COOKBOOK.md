@@ -6,7 +6,8 @@ group: "Verification and operations"
 tags: ["peers", "events", "sql", "offline", "finality", "key-groups"]
 choices: ["Events or permissioned SQL", "Local-only outcome or an outcome the log's anchors made final", "Local durability and the log service's copy"]
 capabilities: []
-evidence: "explained"
+evidence: "exercised"
+verifiedBy: ["cookbooks/run-a-peer-application/checks/run-packed.ts", "cookbooks/run-a-peer-application/notes/2026-12-31-architecture-qualification.md"]
 related: ["choose-data-model", "make-results-final", "encrypt-rows-and-scale-group-keys"]
 sources: ["chronolog:docs/CRDT_CONTRACT.md", "chronolog:docs/POST_QUANTUM_CRYPTOGRAPHY.md", "chronolog:packages/peer-session/src/wrap-keys.ts", "chronolog:examples/playground/peer.ts", "chronolog:examples/playground/policies.ts", "chronolog:packages/peer-session/src/runtime.ts", "chronolog:docs/ARCHITECTURE.md", "chronolog:docs/AUTHORITY_MODEL.md", "chronolog:packages/prolly/src/tree.ts", "chronolog:packages/kernel/src/domain-fold.ts", "chronolog:packages/derivations/src/derivations.ts", "tendriller:server/src/notary-log.ts", "tendriller:server/src/log-r2-store.ts", "tendriller:server/src/self-host.ts", "chronolog:packages/peer-session/src/log-application.test.ts"]
 ---
@@ -168,6 +169,13 @@ native scenario covers competing SQL claims, ML-KEM-768 lockboxes, signed retry,
 Use the selected Tendriller
 composition’s first-app and browser gates for physical transports and host
 publication. Record the actual artifact identities with the observed results.
+
+See the [2026-12-31 architecture qualification report](notes/2026-12-31-architecture-qualification.md)
+and its raw captures under `notes/evidence/` for measured Protocol 10 (`@chronolog/peer-session@0.22.0`)
+route and fallback performance, dated Cloudflare Workers/DO/R2/D1/TURN cost modeling,
+CAS/R2 durability assumptions, real-Chromium key-group rotation/revocation, browser storage
+boundaries, and negative transport verification—along with the explicit boundary between
+automated/local evidence and physical-network or live-billing field checks.
 
 Keep participating pages or native processes open for live synchronization. They
 are not required to save local work. A settlement signer must be online to
