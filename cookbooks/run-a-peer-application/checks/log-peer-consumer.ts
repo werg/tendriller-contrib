@@ -48,7 +48,7 @@ const genesis = await createLog(host, {
   creator: owner, finality, grants: [],
   settings: {
     '/': { readers: { group }, authorTime: 'sealed' },
-    personal: { readers: { group: personalGroup } },
+    personal: { readers: { group: personalGroup }, authorTime: 'shown' },
   },
   initialGroups: [groupEpoch(group, groupKey, [pseudonym.publicKey]), groupEpoch(personalGroup, personalKey)],
   initialAuthority: [{ relation: 'target_policy', target: `keys:${personalGroup}`, inherit: false }],

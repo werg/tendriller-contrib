@@ -503,6 +503,35 @@
       "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/coordinate-participants/COOKBOOK.md. Coordinate people, views and agent runs as an ordinary reducer on the page log: per-tab Workers, independently admitted signers, addressed requests, fenced claims and frozen contribution slots. Reading this cookbook does not install software or activate a trusted capability."
     },
     {
+      "id": "design-seamless-agentic-ux",
+      "title": "Design seamless agentic DX and UX with status protocols, command palettes, mentions and attention queues",
+      "summary": "Adopt OSC 7501/7577 terminal status and resume protocols, universal ⌘K command palettes and interactive pickers, @ entity mentions, local read marks, self-documenting API introspection, and multi-harness skill management without weakening Chronolog's local-first or cryptographic boundaries.",
+      "group": "Coordination and agents",
+      "choices": [
+        "OSC 7501/7577 terminal status & opt-in resume",
+        "⌘K palette prompts (`promptInput`/`promptPick`) vs flat chat asks",
+        "Local read marks & Priority Attention vs log-backed receipts"
+      ],
+      "related": [
+        "run-mcp-agent-workflows",
+        "build-with-wasm-os",
+        "coordinate-participants",
+        "produce-pages-from-templates"
+      ],
+      "sources": [
+        "tendriller:docs/AGENTIC_DX.md",
+        "tendriller:docs/tutorial/shared/helpers/terminal-osc.ts",
+        "tendriller:docs/tutorial/shared/helpers/attention.ts",
+        "tendriller:docs/tutorial/shared/ui/palette.ts",
+        "tendriller:docs/tutorial/shared/ui/mention-composer.ts"
+      ],
+      "evidence": "explained",
+      "path": "cookbooks/design-seamless-agentic-ux/COOKBOOK.md",
+      "runnable": false,
+      "snippets": [],
+      "prompt": "Read https://github.com/werg/tendriller-contrib/blob/main/cookbooks/design-seamless-agentic-ux/COOKBOOK.md. Adopt OSC 7501/7577 terminal status and resume protocols, universal ⌘K command palettes and interactive pickers, @ entity mentions, local read marks, self-documenting API introspection, and multi-harness skill management without weakening Chronolog's local-first or cryptographic boundaries. Reading this cookbook does not install software or activate a trusted capability."
+    },
+    {
       "id": "develop-self-hosted-tendrils-with-git",
       "title": "Develop self-hosted Tendrils with Git, two-way GitHub mirror, or MCP source tools",
       "summary": "Keep a Tendril's own editable source in its `chronolog/source` Git repository with `@tendriller/kit` and `tendril.json`, develop with `git-remote-tendril` or git-less MCP `source_*` tools, map Chronolog forks as Git remotes, and mirror supported Git histories with GitHub.",
