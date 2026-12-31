@@ -85,6 +85,34 @@ node scripts/private-tmp.ts node scripts/bench/mesh.ts \
 | Group signal latency median / p90 | **8 ms** / 66.4 ms (**5/5 via peer, 0 relay**) | **9 ms** / 20.2 ms (**15/15 via peer, 0 relay**) |
 | Presence update latency median / p90 | **10 ms** / 20.4 ms (0 missed) | **17 ms** / 23.4 ms (0 missed) |
 
+#### A2. Quiet-Machine Paired Direct WebRTC Mesh vs. Relay-Only Fallback (`--no-links`)
+
+Raw captures: [2026-12-31-mesh-direct-quiet.json](evidence/2026-12-31-mesh-direct-quiet.json) and [2026-12-31-mesh-nolinks.json](evidence/2026-12-31-mesh-nolinks.json)
+
+Commands (run serially on a quiet machine after initial load cleared, `loadavg` 0.9–6.7, 14–19 GiB free):
+```sh
+node scripts/private-tmp.ts node scripts/bench/mesh.ts \
+  --members 2,4 --writes 5 --signals 5 --idle-minutes 1 --active-minutes 1 --no-links
+node scripts/private-tmp.ts node scripts/bench/mesh.ts \
+  --members 2,4 --writes 5 --signals 5 --idle-minutes 1 --active-minutes 1
+```
+
+| Metric | 2-Member Direct | 2-Member Relay-Only (`--no-links`) | 4-Member Direct | 4-Member Relay-Only (`--no-links`) |
+| --- | ---: | ---: | ---: | ---: |
+| Join `canAuthor` median | 1,867.2 ms | 1,757.4 ms | 3,234.2 ms | 2,125.9 ms |
+| Overlay links formed / expected | **1 / 1 (1,529 ms)** | 0 / 1 (timeout) | **3 / 3 (1,284 ms)** | 0 / 3 (timeout) |
+| Write → all members median (last receiver p90) | **40 ms (109.8 ms)** | 81 ms (175.6 ms) | **37 ms (41.0 ms)** | 171 ms (234.6 ms) |
+| Pulls per write per receiver | **0** | 1.8 | **0** | 1.5 |
+| Links-only (`pullAfter` blocked) median (missed) | **34 ms (0/5)** | null (5/5) | **31 ms (0/15)** | null (15/15) |
+| Group signal median (peer / relay) | **2 ms (5/0)** | 25 ms (0/5) | **3 ms (15/0)** | 28 ms (0/15) |
+| Presence update median | **4 ms** | 26 ms | **4 ms** | 32 ms |
+| Steady-state idle req/member/min | 6 | 6.5 | **0** | 8.25 |
+| Steady-state idle DO wakeups/min (model) | 1 | 1 | **0** | 1 |
+| Steady-state idle USD/page-month (model) | **$0.8752** | $3.7630 | **$0.0000** | $3.9631 |
+| Active USD/page-month (model) | **$1.6553** | $4.4033 | **$3.9303** | $5.1717 |
+
+*Takeaway:* On a quiet machine, direct WebRTC overlay links cut 4-member write propagation latency by **4.6×** (37 ms vs. 171 ms), cut group-signal latency by **9.3–12.5×** (2–3 ms vs. 25–28 ms), reduce steady-state 4-member idle DO cost to **$0.00/page-month** (0 req/min, 0 wakeups vs. $3.96/page-month on relay-only), and cut 2-member active Cloudflare marginal hosting cost by **62%** ($1.66 vs. $4.40/page-month). When WebRTC is unavailable (`--no-links`), the single-WSS + R2 `LogService` fallback delivers 100% of writes (81–171 ms), signals (25–28 ms), and presence (26–32 ms) with 0 missed messages.
+
 #### B. Direct DataChannel vs. Authenticated Signal Relay (E2EE Live Tunnel)
 
 Raw capture: [2026-12-31-tunnel-bench.json](evidence/2026-12-31-tunnel-bench.json)
