@@ -67,7 +67,6 @@ async function exercise(name: string, verify: (context: Exercise) => Promise<voi
   const genesis = await createLog(host, {
     creator: identity,
     grants: [],
-    domains: [{ domain: 'app', isDefaultDomain: true, topics: Object.keys(topics) }],
   });
   const session = await LogApplicationSession.open({ host, genesis, identity, store: new MemoryBytesStore(), syncIntervalMs: 0 });
   const sandbox = new QuickJsSandbox({ builtins: createBuiltinRuntime() });

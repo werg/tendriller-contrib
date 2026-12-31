@@ -11,7 +11,7 @@ import { mountGovernanceBanner } from '@tendriller/kit/helpers/governance';
 import { enableHostedMcp } from '@tendriller/kit/helpers/hosted-mcp';
 import { deriveKnowledge, knowledgeCommandName } from './domain.ts';
 import type { Knowledge, Memory } from './domain.ts';
-import { currentSnapshotReads, liveViewKey, persistedSnapshot, syncState, zeroRecordState } from '@tendriller/kit/helpers/persisted-view';
+import { currentSnapshotReads, syncState, zeroRecordState } from '@tendriller/kit/helpers/persisted-view';
 import { openPageStorage } from '@tendriller/kit/helpers/page-storage';
 import { visibilityLabel } from '@tendriller/kit/helpers/visibility';
 import type { Visibility } from '@tendriller/kit/helpers/visibility';
@@ -42,8 +42,6 @@ const profileId = browserProfileId(configuration.applicationId);
 // Drafts; every write is a no-op once a removal wipe starts.
 const { storage, viewId } = openPageStorage({ profileId });
 const local = createViewStore({ storage, applicationId: configuration.applicationId, profileId, viewId });
-// Persist only the Shared view. Personal queries never enter this snapshot cache.
-const viewKey = liveViewKey('knowledge-shared');
 const readDraft = (k: string, fb: Record<string, unknown> | null): Record<string, unknown> | null => {
   try { return (local.readDraft(k) as Record<string, unknown> | null) ?? fb; } catch { return fb; }
 };
@@ -486,9 +484,6 @@ async function run(name: string, input: { topic?: string; [field: string]: unkno
     return false;
   }
 }
-
-// Stale-while-revalidate first paint: this device's last snapshot, before the Worker opens.
-void persistedSnapshot(viewKey, profileId).then(saved => { if (saved && !live?.snapshot && params.topic === 'memory') try { render(saved as Shown); } catch { /* repainted by the live view */ } });
 
 try {
   attachment = await openBrowserOwner({

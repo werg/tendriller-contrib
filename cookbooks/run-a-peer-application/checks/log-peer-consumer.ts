@@ -46,10 +46,10 @@ const { identity: writer } = bob;
 const finality = notaryPolicy(host.identity.publicKeyHex, { quietMs: 1_000, intervalMs: 0 });
 const genesis = await createLog(host, {
   creator: owner, finality, grants: [],
-  domains: [
-    { domain: 'shared', privacy: { content: { group }, author: 'pseudonym', authorTime: 'sealed' }, isDefaultDomain: true, topics: ['conversation', 'tasks'] },
-    { domain: 'personal', privacy: { content: { group: personalGroup } }, topics: ['personal'] },
-  ],
+  settings: {
+    '/': { readers: { group }, authorTime: 'sealed' },
+    personal: { readers: { group: personalGroup } },
+  },
   initialGroups: [groupEpoch(group, groupKey, [pseudonym.publicKey]), groupEpoch(personalGroup, personalKey)],
   initialAuthority: [{ relation: 'target_policy', target: `keys:${personalGroup}`, inherit: false }],
 });
@@ -101,12 +101,12 @@ try {
   for (const [name, source] of Object.entries({ ...conversationImports, ...taskImports })) {
     imports[name] = `cas:sha256-${await a.cas.put(bytes(source), [], 'public')}`;
   }
-  for (const [domain, topic, module] of [
-    ['shared', 'conversation', 'app/conversation'], ['shared', 'tasks', 'app/tasks'], ['personal', 'personal', 'app/conversation'],
+  for (const [topic, module] of [
+    ['conversation', 'app/conversation'], ['tasks', 'app/tasks'], ['personal', 'app/conversation'],
   ] as const) {
     const moduleRef = imports[module];
     assert.ok(moduleRef, `Missing CAS module for ${module}`);
-    await a.bindTopic({ domain, topic, module: moduleRef, imports });
+    await a.bindTopic({ topic, module: moduleRef, imports });
   }
   await a.admitMember({ principalHex: writer.publicKeyHex, role: 'writer', wrapKeyHex: hex(writer.wrapPublicKey) });
   await a.caughtUp();
@@ -143,7 +143,7 @@ try {
   assert.equal(beforeRetry.facts.length, 1);
   const [firstFact] = beforeRetry.facts;
   assert.ok(firstFact);
-  assert.equal(firstFact.domain, 'shared');
+  assert.equal(firstFact.domain, '/');
   assert.ok(firstFact.entry instanceof Uint8Array && firstFact.entry.length > MLDSA65_SIGNATURE_BYTES);
   const entries = beforeRetry.runs.flatMap(run => run.entries);
   assert.equal(entries.length, 1);
@@ -171,17 +171,18 @@ try {
   assert.deepEqual(board, [{ id: 'shared', title: 'Review the evidence', claimant: winner.id, status: 'done' }]);
   assert.deepEqual(await query(a, 'tasks', 'board'), board);
 
-  const shownA = await a.show('shared', [{ path: ['topic', 'tasks'], taker: null }]);
+  const shownA = await a.show('/', [{ path: ['topic', 'tasks'], taker: null }]);
   assert.ok(shownA && shownA.rows.length === 1);
   const [part] = shownA.rows;
   assert.ok(part);
+  assert.ok(part.proof instanceof Uint8Array);
   const packShown = (row: typeof part) => encodeKernelCbor([['shown/0', row.of, row.root, row.word, row.rows.map(r => [r.path, r.taker]), row.proof], shownA.keys]);
   const verified = checkShown(packShown(part), null);
   assert.equal(verified.given.rows.length, 1);
   assert.notEqual(verified.given.rows[0]?.found, false);
-  await a.publishCheckpoint('shared');
+  await a.publishCheckpoint('/');
   await b.caughtUp();
-  const shownB = await b.show('shared', [{ path: ['topic', 'tasks'], taker: null }]);
+  const shownB = await b.show('/', [{ path: ['topic', 'tasks'], taker: null }]);
   assert.ok(shownB && shownB.rows.length === 1);
   assert.deepEqual(shownB.rows[0]?.root, part.root);
   const badProof = part.proof.slice();
@@ -192,7 +193,7 @@ try {
   assert.ok(badRoot.length > 0);
   badRoot[0] = (badRoot[0] ?? 0) ^ 1;
   assert.throws(() => checkShown(packShown({ ...part, root: badRoot }), null), /shown:word/u);
-  const heldEntries = a.session.heldEntries('shared');
+  const heldEntries = a.session.heldEntries('/');
   assert.ok(heldEntries?.length && decodeKernelCbor(encodeKernelCbor(heldEntries.length)) === heldEntries.length);
 
   await a.grant({ subject: writer.publicKeyHex, role: 'reader', target: `keys:${personalGroup}` });

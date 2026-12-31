@@ -18,7 +18,7 @@ import { renderProposalCard } from '@tendriller/kit/ui/proposal-card';
 import { mountPageRecovery } from '@tendriller/kit/ui/trusted-contacts';
 import { definition, deriveInventory } from './domain.ts';
 import type { Bin, Inventory, Move } from './domain.ts';
-import { currentSnapshotReads, liveViewKey, persistedSnapshot, syncState, zeroRecordState } from '@tendriller/kit/helpers/persisted-view';
+import { currentSnapshotReads, syncState, zeroRecordState } from '@tendriller/kit/helpers/persisted-view';
 import { openPageStorage } from '@tendriller/kit/helpers/page-storage';
 import { loadPublicConfiguration } from '@tendriller/kit/helpers/boot-fetch';
 import { pageElement, untilLocalOpen } from '@tendriller/kit/helpers/page-element';
@@ -65,7 +65,6 @@ const profileId = browserProfileId(configuration.applicationId);
 // Drafts and retained intents; every write is a no-op once a removal wipe starts.
 const { storage, viewId } = openPageStorage({ profileId });
 const local = createViewStore({ storage, applicationId: configuration.applicationId, profileId, viewId });
-const viewKey = liveViewKey('inventory');
 const read = <T>(key: string, fallback: T): T => {
   try { return (local.readDraft(key) as T | null) ?? fallback; } catch { return fallback; }
 };
@@ -600,8 +599,6 @@ $('#sql-grant').addEventListener('click', () => {
 });
 renderOutbox();
 
-// Stale-while-revalidate first paint: this device's last snapshot, before the Worker opens.
-void persistedSnapshot(viewKey, profileId).then(saved => { if (saved && !live?.snapshot) try { render(saved as Shown); } catch { /* repainted by the live view */ } });
 try {
   attachment = await openBrowserOwner({
     workerUrl: new URL('./worker.mjs', import.meta.url), profileId, applicationId: configuration.applicationId, configuration,
@@ -643,7 +640,7 @@ try {
     if (next) { admissionState = next; submission.admission(admissionState); renderConnection(); }
   }).catch(() => {});
 
-  window.tendril.application.install(createApplicationBackend(session));
+  window.tendril.application.install(createApplicationBackend(session as unknown as Parameters<typeof createApplicationBackend>[0]) as unknown as Parameters<typeof window.tendril.application.install>[0]);
   window.tendril.signals.install(session.signals);
   window.tendril.transport.install(session);
   telemetry = mountDevTelemetry({ session, runtime: window.tendril });
