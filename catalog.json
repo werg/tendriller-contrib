@@ -1379,7 +1379,7 @@
         "releases"
       ],
       "choices": [
-        "Fast-forward in-browser build reuse or agent-assisted 3-way Git merge into a preview branch",
+        "Fast-forward in-browser build reuse or an agent-assisted 3-way source merge reviewed on a preview branch",
         "Untrusted host wake-up hints or Paranoid direct client polling",
         "Pinned home bundle or a public Tendril page with explicitly trusted release signers"
       ],
@@ -1402,6 +1402,7 @@
         "tendriller:server/src/log-service.ts",
         "tendriller:server/src/branch-delivery.ts",
         "tendriller:tools/cli/lib/cli.ts",
+        "tendriller:contract/source-upstreams.ts",
         "tendriller:tools/cli/bin/git-remote-tendril.ts",
         "tendriller:scripts/publish-official-templates.ts",
         "tendriller:scripts/test/upstream-upgrades.test.ts",

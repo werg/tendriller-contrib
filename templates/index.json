@@ -129,7 +129,7 @@
     },
     {
       "name": "inventory",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Shared inventory",
       "description": "Declarative SQL (chronolog/sql) with write RLS, preconditions and user-owned tables.",
       "icon": "📦",
@@ -151,23 +151,23 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "7a639b7b899946c507a1cf20763083fe2eee98beb528820c78094068078df8ba",
+      "digest": "b64034ddd5c4625522d08dc006f698129fbb4af9b8a619b6f27a5a3bc1509a5d",
       "files": {
         "README.md": "221315f859ad3608e3a44e0e020eb1e9e7edc4591a902eb29eaad148fb8eda9e",
         "demo.ts": "061bab1929c28f54d6ad1fbdd636a3d7b8d20db241a25f5288457dda85960350",
         "domain.ts": "dcd1c06f4f5a1c653948020e1d56e6cae79cfbbf1bab1e1537f7da8ad14df3f5",
         "engine.ts": "1a7aec82f62985c5a4e748bd50d476fb1f5153dbe4ac9a36cbb881edad18c59c",
-        "index.html": "e1258bed933f85f336f1eda0dfac3a9f5e39ad5efa2f87c769ca5c72ee03a19e",
-        "page.ts": "accc5c05934b84787f7e55751a9219ca62403baeb55eb2539dbb6a008ae0816f",
-        "program.ts": "e06377b3fc728ddef7a059f6e827803b03a212e14267122d47b3b5e716198d32",
-        "template.json": "e8e8e180550233a494888ecfe0bd94f48eac6ce90962848b808d599a226477db",
+        "index.html": "3095216e0bd3a6c465b1ec819bb941276a4d857e2e43b39aa57d61c6462aa493",
+        "page.ts": "13b01f1cd07069f1b509f238bc1e8ab54ac1ed556c1ad3a90da8777078f9bbf1",
+        "program.ts": "d5fc05bdd70132c7f19813c3a351e3d3477ed67eb62d6156b4e49375945f1800",
+        "template.json": "8d2a65c2a16c03b8ab5561c000c86e3c7304aee80781d1832b26d25e05324ad5",
         "tendril.json": "d908b091c6d1687a0aac676c4579c75fd473d9ec3982ad288f691fb4c585d99f",
         "ui-state.ts": "ce4549bb8c64a1e89dd69c65e7190efd44e6acbfa45342d1f509910a4bc6f872"
       }
     },
     {
       "name": "knowledge",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "title": "Knowledge & AI memory",
       "description": "Encrypted local-first FTS5 + sqlite-vec hybrid search memory with write RLS.",
       "icon": "🧠",
@@ -189,13 +189,13 @@
         }
       },
       "archive": "knowledge.tgz",
-      "digest": "5962b9af1634ecab9349c6148278eb50e37fe7b5160f2e265633b642b3ee73a9",
+      "digest": "87b37bb74ab54851e7a649744e8ba6e53eb7cec685443ed5d2f6f325ddafba71",
       "files": {
         "README.md": "42401fa26fdd2216b3a9c6b96aa651e47ddd91b14f4bf9e606ea7f6ba51f1f8f",
-        "domain.ts": "2934ad2cf87b576ee3e30f9f0cd819100338e41d4e3d2d1dc9e1a2eeff9b572b",
+        "domain.ts": "1b7c00f00dd2222c63fd7b870e607043ffac2330503cfc16703374dcdfaad8b7",
         "index.html": "a4bd641ff4da4c71b6abacb2c2c92afbfc927395c0e5cd3e307dce165c975866",
         "page.ts": "42d8f3e32436566b56921615cadd6f0892f2d5e8dbfed306c55ff4fee0e433f7",
-        "template.json": "813913e6323d8dac6fdcbe0c5d3fd0a6c7afd10e63656a39f542818c2b7caa6e",
+        "template.json": "2806e32eb946d2f974329edce1c94e36a7ef49f77a996e0571bfd4f9c88d1c6e",
         "tendril.json": "0a28273f98408164aa8620768484575967c5c2149924bf6169bad1bb6cab34a5"
       }
     }

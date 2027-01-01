@@ -4,11 +4,11 @@ title: Upstream templates, agent-free upgrades, and cross-log awareness
 summary: Follow a pinned home-bundle upstream with SHA-256-verified, agent-free fast-forward upgrades published on the page log, roll back from the log's own release history, review diverged updates on a preview branch, and learn of new releases through untrusted hints or direct polling.
 group: "Build and evolve"
 tags: ["templates", "upstream", "cross-log", "paranoid", "git", "preview-branches", "releases"]
-choices: ["Fast-forward in-browser build reuse or agent-assisted 3-way Git merge into a preview branch", "Untrusted host wake-up hints or Paranoid direct client polling", "Pinned home bundle or a public Tendril page with explicitly trusted release signers"]
+choices: ["Fast-forward in-browser build reuse or an agent-assisted 3-way source merge reviewed on a preview branch", "Untrusted host wake-up hints or Paranoid direct client polling", "Pinned home bundle or a public Tendril page with explicitly trusted release signers"]
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
 evidence: "explained"
 related: ["boot-and-reconnect-private-pages", "run-a-peer-application"]
-sources: ["tendriller:session/log-public-source.ts", "tendriller:session/upstream.ts", "tendriller:session/upstream-proof.ts", "tendriller:session/publication.ts", "tendriller:session/private-publication.ts", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.ts", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.ts", "tendriller:tools/cli/bin/git-remote-tendril.ts", "tendriller:scripts/publish-official-templates.ts", "tendriller:scripts/test/upstream-upgrades.test.ts", "tendriller:scripts/test/upstream-proof.test.ts", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "tendriller:tools/cli/lib/runtime-bundle.ts", "tendriller:session/log-public-reader.ts", "chronolog:docs/SHOWN.md"]
+sources: ["tendriller:session/log-public-source.ts", "tendriller:session/upstream.ts", "tendriller:session/upstream-proof.ts", "tendriller:session/publication.ts", "tendriller:session/private-publication.ts", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.ts", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.ts", "tendriller:contract/source-upstreams.ts", "tendriller:tools/cli/bin/git-remote-tendril.ts", "tendriller:scripts/publish-official-templates.ts", "tendriller:scripts/test/upstream-upgrades.test.ts", "tendriller:scripts/test/upstream-proof.test.ts", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "tendriller:tools/cli/lib/runtime-bundle.ts", "tendriller:session/log-public-reader.ts", "chronolog:docs/SHOWN.md"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
@@ -89,15 +89,37 @@ requires a quorum-signed platform entry. The manifest pin below applies only to 
 (local source commits exist) or `blocked`.
 Only `fast-forward` offers the in-browser upgrade.
 
-## 1. Track an upstream in `tendril.json`
+## 1. Track an upstream
+
+A page that builds on another public page's source lists it in `tendril.json`:
 
 ```sh
-tendril source upstream my-app --set https://tendriller.example/_tendril/home-bundle/manifest.json --branch main --policy prompt
-tendril source upstream my-app --check
+tendril source upstreams my-app add https://template.example/
 ```
 
-`--check` inspects the upstream and reports the status above. `--set` also takes
-`--log-id` to pin a page log (otherwise it is read from the page's address).
+See [Building on other pages](https://github.com/werg/tendriller/blob/HEAD/docs/SELF_HOSTED_SOURCE.md#building-on-other-pages).
+Its newer versions are source to merge (`diverged`), never a fast-forward.
+
+A page that takes an upstream's built release, such as a Home, names it in its
+published configuration, which a page made from a template or a release fork has already:
+
+```json
+{
+  "params": {
+    "upstream": {
+      "name": "Home",
+      "kind": "home-bundle",
+      "url": "https://tendriller.example/_tendril/home-bundle/manifest.json",
+      "branch": "main",
+      "policy": "prompt"
+    }
+  }
+}
+```
+
+A page upstream also takes `logId` to pin its log (otherwise it is read from the
+page's address). An older `tendril.json` may hold this object in `upstream`. It
+still counts, and the page's first source update turns it into a list.
 
 ## 2. Mount the in-browser upgrade banner
 
@@ -128,7 +150,7 @@ const banner = mountUpstreamUpdateBanner(bannerSlot, {
   - A private page seals the files as its key group's private content
     (`privatePub.publish`); only group members read that release record.
 - **Diverged.** **Ask agent to prepare update** opens the page chat about the update
-  (or copying a plain request to the maintainer) and hands off to a 3-way Git merge.
+  (or copying a plain request to the maintainer) and hands off to a 3-way source merge.
 - **Manual pin.** Under developer settings the owner can paste the manifest's
   SHA-256, obtained independently, to verify and apply an unpinned upstream.
 
@@ -158,23 +180,38 @@ from its source.
 
 ## 4. Review a diverged update on a preview branch
 
+Merge the template's newer source, then publish it to the `upgrade-upstream` branch for review:
+
 ```sh
-# Merge upstream into a preview branch and publish P~upgrade-upstream/ for review
-tendril source merge-upstream my-app --preview-branch upgrade-upstream --publish-preview
-tendril source merge-upstream my-app --dry-run
+tendril source upstreams my-app update --check    # only asks for newer versions
+tendril source upstreams my-app update            # merges into the page's source; publishes nothing
+tendril source publish my-app --ref main --branch upgrade-upstream
 ```
 
-`merge-upstream` runs a 3-way Git merge between the page (`tendril://my-app`) and
-the upstream, which is `tendril::<url>` or any Git URL, into the preview branch,
-and reports `up-to-date`, `fast-forward-ready` / `fast-forward-merged`,
-`merge-clean` / `merged-preview` or `conflicts` (with the conflicted files for an
-agent to resolve). The upstream must be readable from the workspace; for another
-Tendril page that currently means a page the workspace holds.
-`--publish-preview` builds and publishes the branch as `P~upgrade-upstream/`
-(`#~upgrade-upstream/` for a private page).
+The commit pins the new version in `tendril.json`, so the page does not offer it again.
+On a conflict the page's branch stays as it was, and the merge waits on the branch the
+command names: resolve it there and push it on.
+
+A private template cannot be listed. A page that holds a copy of one takes its newer
+source with plain Git:
+
+```sh
+git clone tendril://my-app my-app && cd my-app
+git remote add template tendril::https://<template address>
+git fetch template
+git switch -c upgrade-upstream
+git merge template/main                         # resolve conflicts here
+git push -o publish origin upgrade-upstream     # publishes P~upgrade-upstream/ for review
+```
+
+A private template must be a page the workspace holds. A private page's preview opens at `#~upgrade-upstream/`.
+A home bundle is a list of files and not a Git repository: apply its changed
+files on the preview branch instead. The banner's **Developer instructions**
+name `tendril source upstreams <slug> update`, or `tendril source checkout <slug>` for a
+Home.
 
 Anyone who may read a branch may review it: the host's branch delivery applies the
-page's `branch_policy` and routes (`tendril source branch-policy`), the same rule
+page's `branch_policy` and routes (`tendril source branch access`), the same rule
 as every other branch.
 
 On an `upgrade-*` branch the page mounts a sticky preview bar with the offline
@@ -188,14 +225,13 @@ source diff:
 - **Discard preview** withdraws the branch's release (`unpublishRelease`, or
   `privatePub.unpublish` for a private page) and deletes the preview source ref.
 
-On an eligible public page with the [Wasm OS integration](https://github.com/werg/tendriller/blob/HEAD/docs/WASM_OS_INTEGRATION.md),
-omit `--publish-preview` to review a merged branch before sharing it. Use local
-MCP `page_build` on that branch and record `commitSha` and `treeRoot`. Supply
-both to `page_preview` for the same non-default branch. Rebuild and review again
-if the source or output changes. A signed build from a public cache still needs
-the page publisher's approval. Verify that the mirror used the expected
-compiler and SDK. Rebuild locally if a claim is disputed or the page
-requires an independent audit.
+To check a merged branch before sharing it, push it without `-o publish` and run
+`tendril source check <slug> --ref upgrade-upstream`, which builds the committed
+source. Publish it with `tendril source publish <slug> --ref upgrade-upstream
+--branch upgrade-upstream`, then `tendril page verify-build <slug> --branch
+upgrade-upstream` checks the release against a rebuild. A signed build from a
+public cache still needs the page publisher's approval. Rebuild locally if a
+claim is disputed or the page requires an independent audit.
 
 ## 5. Learn of updates without trusting the host
 
@@ -235,20 +271,6 @@ and never trusts a hint payload:
 - **Paranoid:** `poll` (every 5 minutes by default, `pollIntervalMs`). The host
   rejects watches (`403 paranoid_mode_no_host_watches`), `hints` answers
   `paranoid: true` with nothing, and the client checks the upstream directly.
-
-## 6. Audit a workspace
-
-```sh
-tendril source propagate official-hub
-```
-
-`propagate` follows each workspace page's `tendril.json` upstream link through
-every hop (for example official template, team template, project page) and lists
-each downstream page with its status, `ahead` and `behind`, and a recommended
-action: `fast-forward-in-browser`, the `merge-upstream` command above, `none` or
-`inspect`. It reads canonical workspace page records and needs no owner
-attachment. A page whose upstream is a private Tendril page this workspace does not hold
-appears in the graph with an `error` status carrying `UPSTREAM_PRIVATE`.
 
 Maintainers publish the official templates with
 `scripts/publish-official-templates.ts`, which writes a pinned

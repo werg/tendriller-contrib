@@ -1,7 +1,7 @@
 {
   "format": "tendriller-template/v1",
   "name": "knowledge",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "Knowledge & AI memory",
   "description": "Encrypted local-first FTS5 + sqlite-vec hybrid search memory with write RLS.",
   "icon": "🧠",

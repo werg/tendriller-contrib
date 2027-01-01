@@ -594,7 +594,7 @@ $('#add-labels').addEventListener('click', () => void command('addLabels', null)
 $('#initialize').addEventListener('click', () => void command('initialize', null));
 $('#sql-grant').addEventListener('click', () => {
   const key = granteeInput.value.trim().toLowerCase();
-  if (!/^[0-9a-f]{64}$/i.test(key)) { toast('Pick someone above, or paste their 64-character principal ID.', { tone: 'danger' }); return; }
+  if (!/^[0-9a-f]{64}$/.test(key)) { toast('Pick someone above, or paste their 64-character principal ID.', { tone: 'danger' }); return; }
   void command('grantBinWrites', { publicKey: key }).then(ok => { if (ok) toast('They can change counts now.'); });
 });
 renderOutbox();

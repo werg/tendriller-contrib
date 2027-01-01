@@ -4,7 +4,7 @@
 
 ## Start here
 
-- [Connected-app setup on the selected service](connected-app-setup.md) (`tendril hub`, `tendril duet`, `tendril verify`, Claude `/claude` connector)
+- [Connected-app setup on the selected service](connected-app-setup.md) (`tendril hub`, `tendril session`, `tendril verify`, Claude `/claude` connector)
 - [Choose your harness's receive route](connected-app-setup.md#choose-your-harnesss-receive-route)
 - [Choose the update](application-primitives.md#choose-the-update)
 - [Desktop access, Python and the OS image](../cookbooks/build-with-wasm-os/COOKBOOK.md#choose-access-and-check-the-image)

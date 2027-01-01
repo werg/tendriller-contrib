@@ -1,16 +1,12 @@
-import { defineApplication, defineCommand, defineQuery, MLDSA65_PUBLIC_KEY_BYTES } from '@chronolog/peer-session/browser';
+import { defineApplication, defineCommand, defineQuery } from '@chronolog/peer-session/browser';
 import type { ApplicationInputSchema } from '@chronolog/peer-session/browser';
 import type { LogReadView } from '@chronolog/peer-session';
 import { pinApplicationInterface } from '@tendriller/kit/helpers/pinned-interface';
 import { DEFAULT_EMBED_DIMS, HYBRID_MEMORY_REDUCER_SOURCE } from '@tendriller/kit/helpers/hybrid-memory';
 
 const idSchema = { type: 'string', minLength: 1, maxLength: 128 } as const;
-const signerKeySchema = {
-  anyOf: [
-    { type: 'string', minLength: 64, maxLength: 64 },
-    { type: 'string', minLength: MLDSA65_PUBLIC_KEY_BYTES * 2, maxLength: MLDSA65_PUBLIC_KEY_BYTES * 2 },
-  ],
-} as const;
+// A grant names a principal ID: what `actor()` answers in the row rules.
+const principalIdSchema = { type: 'string', minLength: 64, maxLength: 64 } as const;
 const dims = DEFAULT_EMBED_DIMS;
 const commands = {
   initialize: {
@@ -56,7 +52,7 @@ const commands = {
   },
   grantMemoryWrites: {
     description: 'Grant another peer update/delete rights over memories via memory_grants RLS table.',
-    input: { type: 'object', properties: { publicKey: signerKeySchema }, required: ['publicKey'], additionalProperties: false },
+    input: { type: 'object', properties: { publicKey: principalIdSchema }, required: ['publicKey'], additionalProperties: false },
   },
 } as const satisfies Record<string, { readonly description: string; readonly input: ApplicationInputSchema }>;
 const queries = {
@@ -110,8 +106,7 @@ const applicationProgram = {
     }
   },
 };
-`
-  .replace('__KEY_LENGTH__', String(MLDSA65_PUBLIC_KEY_BYTES * 2)), {
+`, {
   topic: 'memory',
   commands: Object.fromEntries(Object.entries(commands).map(([command, contract]) => [command, { ...contract, topic: 'memory', command }])),
   queries: Object.fromEntries(Object.entries(queries).map(([query, contract]) => [query, { ...contract, topic: 'memory', query }])),

@@ -1,14 +1,9 @@
 import { pinApplicationInterface } from '@tendriller/kit/helpers/pinned-interface';
-import { MLDSA65_PUBLIC_KEY_BYTES } from '@chronolog/peer-session/browser';
 import type { ApplicationInputSchema } from '@chronolog/peer-session/browser';
 
 const id = { type: 'string', minLength: 1, maxLength: 128 } as const satisfies ApplicationInputSchema;
-const signerKeySchema = {
-  anyOf: [
-    { type: 'string', minLength: 64, maxLength: 64 },
-    { type: 'string', minLength: MLDSA65_PUBLIC_KEY_BYTES * 2, maxLength: MLDSA65_PUBLIC_KEY_BYTES * 2 },
-  ],
-} as const satisfies ApplicationInputSchema;
+// A grant names a principal ID: what `actor()` answers in the row rules.
+const principalIdSchema = { type: 'string', minLength: 64, maxLength: 64 } as const satisfies ApplicationInputSchema;
 const quantity = { type: 'integer', minimum: 0, maximum: 1_000_000 } as const satisfies ApplicationInputSchema;
 
 export interface InventoryContract {
@@ -53,7 +48,7 @@ export const inventoryCommands = {
   },
   grantBinWrites: {
     description: 'Grant another member bin update rights via the RLS bin_grants table.',
-    input: { type: 'object', properties: { publicKey: signerKeySchema }, required: ['publicKey'], additionalProperties: false },
+    input: { type: 'object', properties: { publicKey: principalIdSchema }, required: ['publicKey'], additionalProperties: false },
   },
   runUserDdl: {
     description: 'Allow any writer to create, index, alter, or drop their own personal SQLite tables safely.',
@@ -86,7 +81,6 @@ export const inventoryQueries = {
 } as const satisfies Record<string, InventoryContract>;
 
 const inventoryProgramSource = `import { sqlDatabaseComponent as sql } from 'chronolog/sql';
-const isSigningPublicKeyHex = value => typeof value === 'string' && /^(?:[0-9a-f]{64}|[0-9a-f]{__KEY_LENGTH__})$/.test(value);
 const commands = {
 initialize: () => ({
           action: 'migrate',
@@ -257,8 +251,7 @@ const applicationProgram = {
     }
   },
 };
-`
-  .replace('__KEY_LENGTH__', String(MLDSA65_PUBLIC_KEY_BYTES * 2));
+`;
 
 export const INVENTORY_REDUCER_SOURCE = pinApplicationInterface(inventoryProgramSource, {
   topic: 'inventory',

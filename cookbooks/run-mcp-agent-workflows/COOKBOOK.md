@@ -46,10 +46,10 @@ Where the host deploys the `SHELL_RUNNER` Worker binding, `read`, `change`, and 
 - **Dynamic Client Registration (RFC 7591):** MCP clients that publish no Client ID Metadata Document (such as Gemini CLI, Copilot Studio, Mistral's apps, and older versions of Cursor) can register at `/oauth/register` (unverified badge on sign-in, exact callback matching, PKCE S256 required). Set `"clientRegistration": false` in `OAUTH_CONFIG_JSON` to disable it on a self-hosted server.
 - **Publish permission:** An assistant that may change a page may publish it (`tendril page publish`, `tendril page publish preview`, `tendril page rollback`, `tendril page releases`, `tendril page errors`, `tendril people list`, `tendril data export`, `tendril data simulate`, `tendril data signal`).
 
-### Claude custom connector (`/claude`) and reclaimable containers (`tendril duet`)
+### Claude custom connector (`/claude`) and reclaimable containers
 
 - **Claude custom connector:** Claude (web, desktop, mobile, Cowork) and Claude Code connect directly to `https://tendriller.dev/mcp` using built-in pinned OAuth client metadata (no manual client registration required). Point people to `<origin>/claude` to add the connector.
-- **Reclaimable containers (`tendril duet`):** When working inside a container whose filesystem may be reclaimed between sessions (such as Claude Duet), run `tendril duet [<slug>]` (with `--folder <lasting-copy>`) to restore the workspace on local disk, exclude heavy log stores from the lasting copy, and save updated workspace state back after each turn.
+- **Reclaimable containers:** When working inside a container whose filesystem may be reclaimed between sessions (such as Claude Duet), run `tendril session start <slug>` to set a page up or take it up, and `tendril listen <slug> --timeout 0` in a later turn or a new container. Both restore the workspace from its lasting copy (`--folder`) onto local disk first, keep heavy log stores out of that copy, and save it again after later commands.
 
 ## Connect a local coding agent to Desktop
 

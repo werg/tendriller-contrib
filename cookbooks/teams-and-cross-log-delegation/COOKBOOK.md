@@ -175,8 +175,8 @@ Any member may move a page to a later cut: it only relays the signed view cut, n
   courier on the page log), carrying only the changes since the cut last pushed. A removal reaches
   pages with no device online. The roster works the same way: the host publishes the roster log's cut,
   moves Home's own log first, and answers the roster change after the followers were told.
-- **Members.** Every member device moves its page as it opens (`followHomeDelegation`,
-  `followRosterDelegation`). On a paranoid page, or with central access off, that is the only way.
+- **Members.** Every member device moves its page as it opens: a sync of the page's log hears the
+  logs it follows. On a paranoid page, or with central access off, that is the only way.
 
 ## Removal
 
@@ -206,7 +206,7 @@ account's devices removed one by one by Home, acting as the page's Home keyring.
 
 For a public page using the [Wasm OS integration](https://github.com/werg/tendriller/blob/HEAD/docs/WASM_OS_INTEGRATION.md),
 review the separate `$builders` policy when someone leaves a team. Check their
-builder, verifier and auditor keys with `page_builders`. A change to the Home
+builder, verifier and auditor keys (`session.query('$builders', {})` in the page or an agent program). A change to the Home
 roster does not edit those lists. Review the managing agent's grant and its
 assigned processes separately. After modifying access, verify the page's
 settled policy before accepting another build.

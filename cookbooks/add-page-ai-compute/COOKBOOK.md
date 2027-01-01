@@ -224,7 +224,7 @@ base rows, FTS5, and `vec0` inside one atomic `chronolog/sql` transaction.
 | Non-owner calls an `owner_only` page | `GET /_tendril/ai` returns `{ available: false, reason: 'caller_not_permitted' }`; `POST` returns `403 caller_not_permitted`. |
 | Daily circuit breaker reached | `POST` returns `429 page_ai_daily_cap_exceeded` with `resetsAt` and `Retry-After`; the page preserves unsent drafts and switches to manual/local fallback. |
 | Monthly hosted AI units exhausted | `POST` returns `429 quota_exceeded` (`quota: 'cloud_agent_turns'`) with `localAlternative`; switching the page to a saved BYOK key resumes at 0 hosted units. |
-| Model returns malformed JSON | Host returns `502 invalid_json_output` and refunds the pre-flight daily reservation; UI keeps the person's input text for manual entry or retry. |
+| Model returns malformed JSON | Host returns `502 invalid_json_output` and charges the units the model used, as it ran; UI keeps the person's input text for manual entry or retry. |
 | User cancels mid-stream or navigates away | `AbortController.abort()` terminates the HTTP request; no partial tokens mutate durable state. |
 
 See [checks/README.md](checks/README.md) for what the deterministic suite in this

@@ -62,9 +62,9 @@ Cloud Agents support two provider modes out of the box:
      (AAD bound to `llm-key:<accountId>:<provider>`), unsealed only in DO RAM
      during turns, and never returned to browsers (listings return only a
      masked `key_hint` like `sk-ant-…4f2a`).
-   - Custom `baseUrl` values must use `https://` and pass the host's SSRF guard
-     (blocking `localhost`, `.local`, `.internal`, `127.0.0.0/8`, `10.0.0.0/8`,
-     `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, and `::1`).
+   - Custom `baseUrl` values must use `https://` and a public DNS name. The
+     host's SSRF guard refuses every IP address literal, single-label names,
+     `localhost`, `.local` and `.internal`.
 
 ```js
 // Owner dashboard or authenticated account API call (Pro/Team/Self-Hosted):
@@ -121,6 +121,11 @@ independently sets its **capabilities** and **trigger policy**:
 | `capabilities` | `read`, `write`, `os`, `source`, `desktop`, `publish`, `createPages` | Defaults enable `read`, `write`, `os`, `source`, `desktop` and keep **`publish: false`** and **`createPages: false`**. Grant read-only (`write: false`) on sensitive audit pages and `createPages` only where explicitly needed. `publish` guards changes to what the page serves; keep it off (the current tool set offers none). |
 | `triggerPolicy` | `members`, `owner_only`, `public_demo` | Use `owner_only` for personal ops or high-privilege agents; `members` (default) for team workspaces; `public_demo` only on open-read public showcase pages with conservative caps. |
 
+The agent has your reach only when you ask it. For a member or visitor it works
+on the page they ask from and on no other, writes or publishes only where their
+own role there allows it too, and creates no pages. Their conversations are kept
+apart from yours: read them with `visitors=1` on the history route.
+
 Once attached, the agent receives these tools, each scoped to its attachments
 and checked against that attachment's capabilities via internal DO-to-DO RPC:
 
@@ -132,9 +137,8 @@ and checked against that attachment's capabilities via internal DO-to-DO RPC:
 - **Self-hosted Git source (`source`):** `source_refs`, `source_branches`, `source_tree`, `source_read`, `source_log`, `source_diff`, `source_commit`, `source_publication`
 - **External OAuth:** `list_external_connections`
 
-Tools that run a program of the page (`page_os_exec`, `page_fork_and_test`,
-`page_build`, `page_test`, `desktop_notebook_run`, `source_check`) are not
-offered: only a device of the page's own runs those.
+Nothing that runs a program of the page is offered (a shell, builds or tests):
+only a device of the page's own runs those.
 
 ## Step 4: Invoke idempotently from a page (`/_tendril/agents/cloud/:handle`)
 

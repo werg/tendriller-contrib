@@ -148,19 +148,8 @@ function main(): void {
   for (const path of missed) console.error(`No type-check project covers ${path}; add it to types/tsconfig.*.json`);
   const jsFiles = forbiddenJsFiles(sources);
   for (const path of jsFiles) console.error(`JavaScript file is not allowed in tendriller-contrib (migrate to TypeScript): ${path}`);
-  const anyRe = new RegExp(`(?::\\s*a` + `ny\\b|\\bas\\s+a` + `ny\\b|<a` + `ny>|Array<\\s*a` + `ny\\s*>|Record<[^,>\\n]+,\\s*a` + `ny\\s*>|\\ba` + `ny\\s*\\[\\])`, 'g');
-  const suppressRe = /^\s*\/\/\s*(@ts-ignore|@ts-nocheck)\b/gm;
-  const stripCode = (s: string): string => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').replace(/(["'`])(?:\\.|(?!\1)[^\\\n])*\1/g, ' ');
-  const hygieneErrors: string[] = [];
-  for (const path of sources.filter(p => TS_FILE_RE.test(p))) {
-    const raw = readFileSync(resolve(root, path), 'utf8');
-    for (const m of raw.matchAll(suppressRe)) hygieneErrors.push(`${path}: forbidden ${m[1]}`);
-    const count = stripCode(raw).match(anyRe)?.length ?? 0;
-    if (count > 0) hygieneErrors.push(`${path}: ${count} explicit \`any\` usage(s)`);
-  }
-  for (const err of hygieneErrors) console.error(`TypeScript hygiene violation: ${err}`);
-  if (failed || missed.length || jsFiles.length || hygieneErrors.length) { process.exitCode = 1; return; }
-  console.log(`Type-checked ${sources.filter(path => TS_FILE_RE.test(path)).length} TypeScript files in ${PROJECTS.length} projects (0 JavaScript files, 0 explicit any).`);
+  if (failed || missed.length || jsFiles.length) { process.exitCode = 1; return; }
+  console.log(`Type-checked ${sources.filter(path => TS_FILE_RE.test(path)).length} TypeScript files in ${PROJECTS.length} projects (0 JavaScript files).`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

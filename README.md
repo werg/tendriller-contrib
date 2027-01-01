@@ -20,7 +20,7 @@ component library, complete starter catalog, or application schema.
 - **[Evolve SQL schemas and ES Module reducers live](cookbooks/evolve-live-schema-and-reducers/COOKBOOK.md)** — dry-run and hot-publish reducers, atomic in-app `upgrade(topic, newProgramHash, migrationInput)` + `verify(before, after)`, `@chronolog/pack` packages and DDL migrations without redeploying, and stay inside deterministic fuel.
 - **[Build a shared Wasm OS workspace](cookbooks/build-with-wasm-os/COOKBOOK.md)** — run shell tools and resumable processes, check native VFS ACLs, use signed Mail and Sudo, and query shared SQLite with FTS5.
 - **[Fork a workspace, split an app, or try it privately](cookbooks/fork-workspaces-and-processes/COOKBOOK.md)** — publish forkable public starters, remix or copy readable data with signed follow/merge, share O(1) process checkpoints, or try locally in an isolated scratchpad.
-- **[Run MCP agent workflows with a review and wake boundary](cookbooks/run-mcp-agent-workflows/COOKBOOK.md)** — connect a scoped agent (Hosted `/mcp`, Claude custom connector `/claude`, `tendril duet`, or local `tendril mcp-stdio`), use owner wait tasks where supported, and preview or review changes before committing them.
+- **[Run MCP agent workflows with a review and wake boundary](cookbooks/run-mcp-agent-workflows/COOKBOOK.md)** — connect a scoped agent (Hosted `/mcp`, Claude custom connector `/claude`, `tendril listen` in a reclaimable container, or local `tendril mcp-stdio`), use owner wait tasks where supported, and preview or review changes before committing them.
 - **[Share a browser in a call or room](cookbooks/share-a-browser-together/COOKBOOK.md)** — share a live website with `tendril share` (`@chronolog/browser`) with optional recording and per-person action controls.
 - **[Follow a verified upstream](cookbooks/upstream-templates-and-cross-log-updates/COOKBOOK.md)** — fast-forward pinned code, preview diverged updates, verify live hosts or Verified Pages with `tendril verify`, and keep rollback separate from restoring application data.
 
@@ -128,9 +128,9 @@ a refused fact's original intent visibly. Irreversible external work needs verif
 final prerequisites and an idempotent effect protocol.
 
 For multi-agent coding repositories, use **Project Hub (`tendril hub`)** for a shared
-command center across harnesses, **`tendril duet`** to resume pages from reclaimable
-containers, **`tendril share`** for collaborative browsing, and **`tendril verify`** to
-verify a live host or Verified Page against a pinned release log.
+command center across harnesses, **`tendril session start`** and **`tendril listen`** to
+resume pages from reclaimable containers, **`tendril share`** for collaborative browsing,
+and **`tendril verify`** to verify a live host or Verified Page against a pinned release log.
 
 The [peer application cookbook](cookbooks/run-a-peer-application/COOKBOOK.md)
 uses the public API directly; its [checks guide](cookbooks/run-a-peer-application/checks/README.md)
