@@ -28,7 +28,6 @@ export default defineReducer({
   initialState: { entries: [] },
   commands: {
     append: {
-      requiredCapability: 'writer',
       input: {
         type: 'object',
         required: ['note'],
@@ -36,7 +35,7 @@ export default defineReducer({
         additionalProperties: false,
       },
       run(state, input, tx, ctx) {
-        if (input.note.length > 500 && !ctx.can('administrator')) {
+        if (input.note.length > 500 && !ctx.can('bind')) {
           ctx.reject('note_too_long', 'only an administrator appends a note over 500 characters');
         }
         return {
@@ -52,7 +51,7 @@ export default defineReducer({
 });
 ```
 
-`ctx.can('scope:...')` is not a capability on a page log and fails as `capability:unknown`: gate on the roles (`writer`, `administrator`) as above, and keep finer rights in the program's own state.
+`ctx.can('scope:...')` is not a capability on a page log and fails as `capability:unknown`: gate on the grant words (`write`, `bind`) as above, and keep finer rights in the program's own state.
 
 ## 2. Give semantic invariants one application owner
 

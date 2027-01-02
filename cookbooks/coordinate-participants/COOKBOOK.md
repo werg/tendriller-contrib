@@ -65,7 +65,6 @@ export default defineReducer({
   initialState: { tasks: {} },
   commands: {
     request: {
-      requiredCapability: 'writer',
       input: { type: 'object', required: ['taskId', 'slots'], additionalProperties: false,
         properties: { taskId: id, slots: { type: 'array', items: id, minItems: 1, maxItems: 32 } } },
       run(state, input, tx, ctx) {
@@ -76,7 +75,6 @@ export default defineReducer({
       },
     },
     claim: {
-      requiredCapability: 'writer',
       input: { type: 'object', required: ['taskId', 'slot'], additionalProperties: false, properties: { taskId: id, slot: id } },
       run(state, input, tx, ctx) {
         const slot = state.tasks[input.taskId]?.slots[input.slot];
@@ -88,7 +86,6 @@ export default defineReducer({
       },
     },
     result: {
-      requiredCapability: 'writer',
       input: { type: 'object', required: ['taskId', 'slot', 'claimOp', 'text'], additionalProperties: false,
         properties: { taskId: id, slot: id, claimOp: id, text: { type: 'string', maxLength: 4000 } } },
       run(state, input, tx, ctx) {
@@ -109,8 +106,8 @@ export default defineReducer({
 
 Bind it as a topic reducer (`"reducers": { "tasks": "tasks.mjs" }` in `tendril.json`, or the
 page's domain) and let the page Worker serve the definition. Page-log programs
-ask only the grammar's capability words (`writer` here, or `administrator`; `scope:<name>`
-is `capability:unknown`), so keep per-slot eligibility in the reducer's own state, for
+ask for the log's grant words (`write`, which every command needs by itself, or `needs: 'bind'`; a
+word the log doesn't know is `capability:unknown`), so keep per-slot eligibility in the reducer's own state, for
 example `eligibleSigners` on each slot, and check it against `tx.author`. Add a `finalize`
 command that names the parent version and the exact accepted result ids when the
 review ends; it records a domain synthesis, not a proof.

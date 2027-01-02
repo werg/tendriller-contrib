@@ -6,7 +6,7 @@ import type { JsonValue, KeyHex } from '@chronolog/peer-session';
 import {
   buildLogGenesis, createLog, createLogIdentity, createPseudonym, decodeLogWire,
   encodeLogWire, generateEpochKey, groupEpoch, LogApplicationSession, LogService, notaryPolicy,
-  seedStandardModules,
+  onlyHere, seedStandardModules,
 } from '@chronolog/peer-session/log-service';
 import { checkShown } from '@chronolog/peer-session/shown';
 import { conversationImports } from './peer-conversation.ts';
@@ -51,7 +51,7 @@ const genesis = await createLog(host, {
     personal: { readers: { group: personalGroup }, authorTime: 'shown' },
   },
   initialGroups: [groupEpoch(group, groupKey, [pseudonym.publicKey]), groupEpoch(personalGroup, personalKey)],
-  initialAuthority: [{ relation: 'target_policy', target: `keys:${personalGroup}`, inherit: false }],
+  initialAuthority: [{ relation: 'rule', ...onlyHere(`keys ${personalGroup}`) }],
 });
 
 const open = (dev: Device, options: Partial<Parameters<typeof LogApplicationSession.open>[0]> = {}) =>

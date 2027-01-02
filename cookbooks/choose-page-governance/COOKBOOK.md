@@ -53,18 +53,18 @@ The standard roles are `owner`, `admin`, `courier`, `writer` and `reader`. An ow
 | `writer` | Writes the page's data | Collaborators; the default role for a signed-in account the log does not name (none on a page that follows Home: such an account asks to join) |
 | `reader` | Reads | Viewers, passkey and invite keyrings |
 
-In Chronolog's `LogApplicationSession` the owner-only checks need the `admin` capability, while the `admin` role holds `admit` and `bind`. Read `app.can('admit')` and similar when you decide which controls to show. Do not work it out from role names.
+In Chronolog's `LogApplicationSession` the owner-only checks need the word `govern`, while the `admin` role holds `admit` and `bind`. Read `app.can('admit')` and similar when you decide which controls to show. Do not work it out from role names.
 
-Programs (a reducer's `ctx.can`, SQL `chronolog_can()`) ask a smaller grammar than the app does: `reader` and `member` hold `read`, `writer` holds `write`, `publisher` holds `bind` (binds programs, publishes releases), `administrator` holds `bind` or `admin` (so the page's admin role administers programs, not only its owner), and `agent` is an agent account's device. `guardian`, `scope:<name>` and the authority's action names are not program words on a page log: asking one throws `capability:unknown`. Gate a command on one of those words, and keep finer rights in the program's own state.
+Programs (a reducer's `ctx.can`, SQL `chronolog_can()`) ask for the same grant words as the app does, at the running topic: `read`, `write`, `bind` (binds programs, publishes releases; the admin role holds it), `admit`, `govern` and so on, and words that the log declares (`crm.sales`). `{ at: '/' }` asks about the whole page and `{ who }` about somebody else. Role names (`writer`, `administrator`) are no words: asking one throws `capability:unknown`. `tx.agent` says that the author is an agent account's device, and `tx.guest` that it is a guest's.
 
 ## Choose how devices join
 
-A page log admits devices in one of two modes: `attested` (the default; the host's sign-in attestations let a device of a signed-in account join) or `approval` (below). A device with no sign-in joins only through an open role or an invite. On top of the mode:
+By default the host's sign-in attestations let a device of a signed-in account join a page log. A rule at `/` can have newcomers approved first (below). A device with no sign-in joins only through an open role or an invite. On top of that:
 
 | Route | Who gets in | Set it with |
 | --- | --- | --- |
 | **Sign-in** (default) | A device of an account the log names joins with that account's role. Any other signed-in account joins as `writer`. The owner account gets the owner grant (`owner` unless changed). | `admission.ownerGrant` / `tendril page owner-grant <slug> admin\|writer\|reader` |
-| **Approval** | Signed-in devices of accounts the log does not name wait in a join request queue until someone who may admit lets them in. Named accounts, such as the owner's, still join on their attestation, so losing every device never locks the owner out. | `app.setAdmissionMode('approval')`; `app.setApprovalScope('every')` holds back named accounts too |
+| **Approval** | Signed-in devices of accounts the log does not name wait in a join request queue until someone who may admit lets them in. Named accounts, such as the owner's, still join on their attestation, so losing every device never locks the owner out. | `app.approveNewcomers('unnamed')`; `app.approveNewcomers('every')` holds back named accounts too, and `null` ends it |
 | **Invite** | Whoever holds the link, with the invite's role, uses and expiry. A link can be one-time, public (up to `max` uses) or email-bound (only that signed-in address). | `admission.invite`, Devices and access, `tendril page invite` |
 | **Access level** ("anyone with the link") | `read`: anyone reads, and a signed-in stranger joins as a `reader`. `write`: signed-in visitors also write, as guests. `write-anonymous`: anyone writes as a guest. Needs a public log (a private page is opened to everyone by publishing a public copy). | `tendril page init <slug> --access read\|write\|write-anonymous`, later `tendril page access <slug> <level>` (MCP `page_access`, `admission.access`) |
 | **Guest writes** (no joining) | On `write` / `write-anonymous`, a visitor the log names nowhere never joins: it sends commands signed by its own key (on `write`, with the host's sign-in attestation), within the guest topics and limits. Programs see `tx.guest`. | `tendril page guests <slug> --topics … --per-account N`; moderate with `tendril page ban` and `tendril page withdraw [--by …]` (MCP `page_guests`, `page_moderate`) |
@@ -95,7 +95,7 @@ Owner management stays signed-in only whatever the page's openness. Hosted MCP g
 
 ## Roles by default, a quorum when an organization needs one
 
-By default an owner's device changes governance on its own. An organization can require M of N approver accounts instead (Chronolog's `setQuorum`; Tendriller's `governance.*` owner extensions and Home's **Approvals for access changes**):
+By default an owner's device changes governance on its own. An organization can require M of N approver accounts instead (a Chronolog rule at `/`, `app.rule`; Tendriller's `governance.*` owner extensions and Home's **Approvals for access changes**):
 
 ```js
 // In a page or in Home: the page owner's extensions
@@ -107,19 +107,19 @@ await call('governance.withdraw', proposalId);                         // the pr
 await call('governance.setQuorum', null);                              // lifting it is itself a proposal
 ```
 
-While a quorum is set, every change that only an owner may make (`app.can('admin')`, Chronolog's `govern`) becomes a proposal. That covers adding or removing an owner, the owner grant, lifting approval or widening its scope, following another log's list, routes, history retention, guest limits, and the quorum itself. What an administrator may do stays direct: joins, admitting, inviting and removing everyone below owner (administrators included), open roles, org group rules, group members and branch read rules, declining requests, requiring approval, and key rotation. So give `admin` only to people who may add another administrator without the approvers.
+While a quorum is set, every change that only an owner may make (`app.can('govern')`) becomes a proposal. That covers adding or removing an owner, the owner grant, lifting approval or widening its scope, following another log's list, routes, history retention, guest limits, and the quorum itself. What an administrator may do stays direct: joins, admitting, inviting and removing everyone below owner (administrators included), open roles, org group rules, group members and branch read rules, declining requests, requiring approval, and key rotation. So give `admin` only to people who may add another administrator without the approvers.
 
-- A direct gated change throws `QuorumRequiredError` (`code: 'AUTHORITY_QUORUM_REQUIRED'`) carrying its assertions. `governed(app, change)` in `session/log-governance.ts` turns that into `app.propose(error.assertions)`, so `admission.approve|remove|removeAccount|paranoid|ownerGrant` and Home's `homePages.*` answer `{ proposed }` instead of failing. Tell the person "Proposed. Other approvers can endorse it", not "Done".
+- A direct gated change is refused with `AUTHORITY_RULE_ASKS` and its assertions. `governed(app, change)` in `session/log-governance.ts` proposes them instead (`app.decided`), so `admission.approve|remove|removeAccount|paranoid|ownerGrant` and Home's `homePages.*` answer `{ proposed }` instead of failing. Tell the person "Proposed. Other approvers can endorse it", not "Done".
 - The proposer's device endorses its own proposal. Distinct accounts count once, so one person's several devices are one approval. The assertions apply atomically at the endorsement that reaches the threshold, as if one administrator signed them.
 - Proposals lapse after a week by default (at most 30 days) and are bounded per log and per account like join requests. A change that would leave fewer eligible approvers than the threshold is refused.
-- Approver `roles` are `owner` or `admin` only. Making a device an approver is a proposal too: binding a key to an approver account directly is refused (`AUTHORITY_QUORUM_REQUIRED`). A device counts for an approver account when the sign-in service attests that account for it (its own sign-in, or an approved join request). The quorum therefore trusts the host's sign-in attestations; to trust no host for votes, name approvers by device key (`principals`). A delegated role makes an approver only of a device signed in with an account.
+- Approver `roles` are `owner` or `admin` only. Making a device an approver is a proposal too: binding a key to an approver account directly is refused (`AUTHORITY_RULE_ASKS`). A device counts for an approver account when the sign-in service attests that account for it (its own sign-in, or an approved join request). The quorum therefore trusts the host's sign-in attestations; to trust no host for votes, name approvers by device key (`principals`). A delegated role makes an approver only of a device signed in with an account.
 - `describeAssertion` gives each proposal a plain sentence. Keep the exact assertions under a **Technical details** disclosure.
 
 ## Govern guest writes and execution claims separately
 
 <a id="govern-guests-and-derivations"></a>
 
-Guest admission does not grant `ctx.can('writer')`, and open guest writes do not enable guest execution claims.
+Guest admission gives the word `write` only where the log lets guests write (`tx.guest` tells them from members), and open guest writes do not enable guest execution claims.
 
 | Actor | Source of standing | Reducer boundary |
 | --- | --- | --- |
@@ -135,18 +135,21 @@ For example, the Desktop demo preset lets guests with write access close someone
 
 Use `derive: 'submitters'` on a page to sign each device's own submissions without turning readers into publishers (in Chronolog, `derive.attest: 'own'`). Configure verification separately, and reserve `attest: true` at session scope for devices that also publish replay results.
 
-A replica's derive policy and the log's `derivation_deciders` rule are distinct: the former chooses execute/verify/trust behavior and quorum, while the latter constrains which signatures can satisfy it. The default allows writer-plus members and no guests, including in wildcard-trust mode. Make guest deciders an explicit choice on a limited demo, not an accidental side effect of open writing.
+A replica's derive policy and the log's grants are distinct: the former chooses execute/verify/trust behavior and quorum, while the latter says whose signatures can satisfy it, by the word `decide`. Members decide by their role (`writer`, `admin` and `owner` hold it), and guests don't, even when they write and a reader trusts every signer. Make guest deciders an explicit choice on a limited demo, not an accidental side effect of open writing.
 
-On an administrator's `LogApplicationSession` for a **public** page:
+On an owner's `LogApplicationSession` for a **public** page:
 
 ```js
-await app.setGuestWrites({ who: 'signed-in', topics: ['procs'] });
-await app.setDerivationDeciders({ roles: ['writer'], guests: 'signed-in' });
-// Back to default: writer-plus, no guests.
-await app.setDerivationDeciders(null);
+import { setAccess, setGuestDeciders, setGuestScope } from '@tendriller/core/log-admission';
+
+await setAccess(app, 'write');                      // signed-in visitors write as guests
+await setGuestScope(app, { topics: ['procs'] });
+await setGuestDeciders(app, 'signed-in');           // their execution claims count too
+// Back to default: members only.
+await setGuestDeciders(app, 'none');
 ```
 
-Tightening policy or banning an account invalidates an ineligible cached quorum, including on cold resume. `setDerivationDeciders` does not permit publication, elevate a role, or substitute for replay on a high-assurance page. Test a valid signed-in fact, a forged credential, a signer that loses standing after a claim was cached, and that a guest cannot redirect an existing editor by supplying a process topic in a window command (the manager derives the binding from the process update in the same fact).
+Tightening policy or banning an account invalidates an ineligible cached quorum, including on cold resume. `setGuestDeciders` does not permit publication, give a member's role, or substitute for replay on a high-assurance page. Test a valid signed-in fact, a forged credential, a signer that loses standing after a claim was cached, and that a guest cannot redirect an existing editor by supplying a process topic in a window command (the manager derives the binding from the process update in the same fact).
 
 ## Decide who can supply a public build
 
@@ -172,7 +175,7 @@ policy again after a pardon.
 ## Paranoid mode, "Only I hold the key", and Verified Pages
 
 - **"Only I hold the key":** Choosing **Only I hold the key** in Personal Home turns off central access (`keyring:central`) for Home and every private page of that account (and for new private pages as soon as Home can open them). The host keeps no key to Home or private pages; new devices of the account open private pages through Home (unlocked via a synced passkey or written recovery code).
-- **Paranoid mode:** Paranoid mode is for pages whose admission should trust no host. `admission.paranoid(true, { recoveryCode })` (`tendril page paranoid <slug> on`) sets approval mode with scope `every`, so even the owner's own new device waits for an approved device. It removes central access, Home, passkey, and invite keyrings (rotating the keys) so the host keeps no key, retaining only the optional owner-generated **recovery code** (`admission.recoveryCode.set` / `open`, 64-hex secret never sent to the host, single-use until rotated so losing every approved device need not lock out the owner). Any admitter may require approval. Only an owner's own device, never an agent, lifts it. Under a quorum, lifting it is a proposal. Tell the owner what they give up: no instant opening on new devices, no central access, no hosted `/mcp`, no Cloud Agents, no stateless Page AI Compute (`/_tendril/ai/*`), and no management from Home (Home lists the page's requests and sends the owner to the page). Local `tendril agent run` and local peer inference (`servePeerInference`) remain available.
+- **Paranoid mode:** Paranoid mode is for pages whose admission should trust no host. `admission.paranoid(true, { recoveryCode })` (`tendril page paranoid <slug> on`) has every newcomer approved first, so even the owner's own new device waits for an approved device. It removes central access, Home, passkey, and invite keyrings (rotating the keys) so the host keeps no key, retaining only the optional owner-generated **recovery code** (`admission.recoveryCode.set` / `open`, 64-hex secret never sent to the host, single-use until rotated so losing every approved device need not lock out the owner). Any admitter may require approval. Only an owner's own device, never an agent, lifts it. Under a quorum, lifting it is a proposal. Tell the owner what they give up: no instant opening on new devices, no central access, no hosted `/mcp`, no Cloud Agents, no stateless Page AI Compute (`/_tendril/ai/*`), and no management from Home (Home lists the page's requests and sends the owner to the page). Local `tendril agent run` and local peer inference (`servePeerInference`) remain available.
 - **Sign in with Home:** Personal Home also supports **Sign in with Home** (`chronolog/home-signin/v1`), letting relying parties authenticate a user via a Named seat path proof or a Keyless ZK Pseudonym Facet while keeping raw Home secrets inside Home's window.
 - **Verified Pages (`tendril verify`):** When even the page's UI must be proved against tampering, a Verified Page (`tendril.json` `"verified"`, built in Lean with `chronolog-ledger`) forbids custom JS/HTML, enforces strict CSP, and gates commands through the Guard's own confirmation sheet. Anyone can verify a live host or Verified Page against an independently pinned release log with `tendril verify <url> --require-verified-page --channel-log-id <64-hex> --channel-url <url>`. See [Verified pages](https://github.com/werg/tendriller/blob/HEAD/docs/VERIFIED_PAGES.md).
 
@@ -195,7 +198,7 @@ Guardian recovery is available: an administrator names trusted contacts (`tendri
 
 ## Verify
 
-1. On an approval-mode page, sign in on a new device of an account the page does not name: it reads `waiting-approval` until an administrator approves it. The owner's account still joins on sign-in (and waits too after `setApprovalScope('every')`). See the paranoid-mode test in `scripts/test/log-page.test.ts`.
+1. On a page that approves newcomers, sign in on a new device of an account the page does not name: it reads `waiting-approval` until an administrator approves it. The owner's account still joins on sign-in (and waits too after `approveNewcomers('every')`). See the paranoid-mode test in `scripts/test/log-page.test.ts`.
 2. Set a 2-of-N quorum and make a gated change (the owner grant, removing an owner): it returns `{ proposed }`, changes nothing until a second approver account endorses it, and the proposer can withdraw it (`scripts/test/home-page-access.test.ts`).
 3. From Home, approve, decline and remove on a linked page with the page closed, and switch its central access, with the copy saying the host could read the page while it is on (`scripts/test/browser/home-access.test.ts`).
 4. Open a private page with an open `reader` role in a fresh profile: the device gets the keys through central access (`server/test/central-access.public.test.ts`), and the page says that anyone with the link can read it.

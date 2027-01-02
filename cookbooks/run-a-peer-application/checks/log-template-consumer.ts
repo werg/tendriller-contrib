@@ -211,7 +211,7 @@ await exercise('inventory', async ({ session, definition, accepted, rejected, qu
 
     // An ordinary writer's insert into bin_grants is refused, so the writer cannot grant itself the administrator's bins...
     await refused('runUserDdl', forged, /^rls_denied:bin_grants:insert(?:$|: )/u);
-    await refused('grantBinWrites', { publicKey: member.id }, /^admin_required$/u);
+    await refused('grantBinWrites', { publicKey: member.id }, /^AUTHORITY_ASK:bind@/u);
     await refused('setUnits', bin, /^rls_denied:inventory:update(?:$|: )/u);
     assert.deepEqual(await grantees(), []);
 

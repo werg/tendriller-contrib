@@ -73,7 +73,7 @@ are gone):
 import { bindLogEffects, createTransactionalEffectSink } from '@chronolog/peer-session/effects';
 
 await bindLogEffects(app, { format: 'chronolog-effect-program/v1',
-  source: { topic: 'orders', query: 'intention' }, capability: 'administrator', destinations: ['provider'] });
+  source: { topic: 'orders', query: 'intention' }, word: 'bind', destinations: ['provider'] });
 await app.effects().request({ effectId, payloadDigest, destination: 'provider' });
 // After the release is final: one bounded, resumable pass with durable delivery records
 await app.deliverEffects({ sink });

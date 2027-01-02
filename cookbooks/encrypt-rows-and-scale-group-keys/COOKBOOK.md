@@ -143,8 +143,6 @@ and are not worth designing around:
   the group, so later facts are sealed to a new epoch, but plaintext already
   read cannot be revoked.
 
-`session.wipeSecrets()` zeroes every held key on a device you are retiring.
-
 ## Verify
 
 1. Declare a group with a bound topic. A device outside the group reads every

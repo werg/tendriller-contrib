@@ -43,7 +43,7 @@
     },
     {
       "name": "decision-log",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "title": "Decision Log (ADR)",
       "description": "Local-first team decision log with context, options considered, status lifecycle, and searchable history.",
       "icon": "🧭",
@@ -78,18 +78,18 @@
         }
       },
       "archive": "decision-log.tgz",
-      "digest": "53299774a066b9b98fbf85b4c7142e3329963ccc1062e786d0bc3b039314b043",
+      "digest": "647fdb548a87de8bc94e8bf373a82a0d2bbbff9caf346116bbc513b113af9b79",
       "files": {
-        "domain.ts": "1b5b86570e6ee86f9508b1adac855c9d7ff9d95ed73c678393767a31388464c3",
+        "domain.ts": "aa0a546528732cba2acbbfc8fd3cfc21ce463b6ef4bbd4c3b5e4505e44c6c9f9",
         "index.html": "d0f382c3d2593a74408b6649537eb38dc5d69f5e71cfe1762cdad101b7d913bd",
         "page.ts": "04c49989ec95cb8364ce43d0db95df3c52ae3eee8d849ee837701899d4b476ac",
-        "template.json": "f9dc3adbdae35a3fa692de45eca6f504218bc128a63f67e873b5461668208a3b",
+        "template.json": "ccd6bc08b44edc203a1fa0cd88ce27964b865b0e66c74f0b07a7b85f080f7a80",
         "tendril.json": "b84ff03a6fb2e0374fe1d2c02a0a38ee99b785cfc829a1aa19080e8dd87e59bd"
       }
     },
     {
       "name": "habit-tracker",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "title": "Daily Habit Tracker",
       "description": "Offline-first personal or shared routine tracker with daily check-ins, streaks, and weekly grid.",
       "icon": "🌿",
@@ -118,18 +118,18 @@
         }
       },
       "archive": "habit-tracker.tgz",
-      "digest": "795d63db20bef2144c7207319646f6fa1e3bee8f3c015921e4ce44502a648669",
+      "digest": "aed34508e30a256b31025bfa8fe37bc3680cf5a892cdf5423f0ed4b02f6dec8b",
       "files": {
-        "domain.ts": "560df89ba7d8af0f2b871255dbb5cd0073ff48aa6c24e4d34802e1e4f56e830e",
+        "domain.ts": "91746b0e56ebbd0e7a0846e8ca59e2d50117a88006bde04bcb98e2eee09908d3",
         "index.html": "124e4baf2214b4951e921fa91de7f71e2ee553c38c0111cc5d7559e72c9d9a86",
         "page.ts": "4ecf07cad176dd8e9c1ef49ca6748ffc9dca6cf3744004a3c2eff3729b6c4317",
-        "template.json": "8d8f2c8a0f5e01c79321955f2c7dae0eb9c39309e3a7b40570ef0c675d0e4961",
+        "template.json": "27ea103f3a109a8c36b12915005a8c0b0fc03f4ed93d1553d052ec16759f487c",
         "tendril.json": "e43c9f85ed1a8604dec9bde62a6c538c3be576227869a8824b743e6fa0c1c164"
       }
     },
     {
       "name": "inventory",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "title": "Shared inventory",
       "description": "Declarative SQL (chronolog/sql) with write RLS, preconditions and user-owned tables.",
       "icon": "📦",
@@ -151,7 +151,7 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "2d5bac5c8dcdd0aef6e596c65b32f3f23cb2b48b0d117623b5128dd75d77d9d1",
+      "digest": "d1bff1da683c01159544e51c9fd780d290b40569f5a6258ca67e0d04f1363f46",
       "files": {
         "README.md": "221315f859ad3608e3a44e0e020eb1e9e7edc4591a902eb29eaad148fb8eda9e",
         "demo.ts": "061bab1929c28f54d6ad1fbdd636a3d7b8d20db241a25f5288457dda85960350",
@@ -159,8 +159,8 @@
         "engine.ts": "1a7aec82f62985c5a4e748bd50d476fb1f5153dbe4ac9a36cbb881edad18c59c",
         "index.html": "3095216e0bd3a6c465b1ec819bb941276a4d857e2e43b39aa57d61c6462aa493",
         "page.ts": "0a597ed673d7059f8241d971ac1faa1b1bbbd414fb69e39382bbd232f25b5a34",
-        "program.ts": "d5fc05bdd70132c7f19813c3a351e3d3477ed67eb62d6156b4e49375945f1800",
-        "template.json": "8d2a65c2a16c03b8ab5561c000c86e3c7304aee80781d1832b26d25e05324ad5",
+        "program.ts": "03b85222a70b77a245bca0b6b073859efe94b7094fe1ec86d230c120253e384e",
+        "template.json": "6dddf051aa3585013931a9b20cef2dee86c699fa3810317e3c1f92c0936aa9e0",
         "tendril.json": "d908b091c6d1687a0aac676c4579c75fd473d9ec3982ad288f691fb4c585d99f",
         "ui-state.ts": "ce4549bb8c64a1e89dd69c65e7190efd44e6acbfa45342d1f509910a4bc6f872"
       }

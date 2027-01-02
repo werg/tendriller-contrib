@@ -62,8 +62,8 @@ On a warm reopen the device may retire expired invite keyrings in the background
    `POST _tendril/log/attest` for a host attestation of its public key and
    calls `app.join`. A guest redeems an invite instead (`admission.redeem`);
    the invite token travels in the URL fragment, which browsers never send to
-   the host. In paranoid mode the log is in approval admission mode and holds
-   every account back (`approval_scope: 'every'`): an attestation admits nobody,
+   the host. In paranoid mode a rule at `/` has every newcomer approved first,
+   named accounts too (`approvesNewcomers: 'every'`): an attestation admits nobody,
    the owner's own account included, the device shows
    `phase: 'waiting-approval'`, and an administrator approves it.
 5. **Keep what was learned.** A successful open stores the host's page info and

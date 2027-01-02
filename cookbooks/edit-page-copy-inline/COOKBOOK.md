@@ -27,12 +27,12 @@ that the Chronolog OS Desktop Welcome page uses in production.
 | Page kind | Recommended storage | Authority boundary | Tradeoff |
 | --- | --- | --- | --- |
 | Chronolog OS / Desktop page | `vfsCopyStorage(os, '/system/welcome-copy.json')` | Enforced by Chronolog VFS (`vfs:admin_only` on `/system/*`) | Zero reducer changes; works immediately on `write-anonymous` pages without letting guests alter copy |
-| Any other Tendriller page | `topicCopyStorage(session)` + `copyTopicProgramSource({ role: 'administrator' })` | Enforced by the topic reducer (`copy:admin_only`) | Self-contained ~60-line topic; keeps copy history independent of app data |
+| Any other Tendriller page | `topicCopyStorage(session)` + `copyTopicProgramSource({ word: 'bind' })` | Enforced by the topic reducer (`copy:admin_only`) | Self-contained ~60-line topic; keeps copy history independent of app data |
 | Static template / repo sync | Either adapter + **Export JSON** (`editor.exportDiffs()`) | Same on-log authority; source repo updated via git/agent | Instant live preview now, clean diff JSON to fold back into git later |
 
 Never store owner-only page copy under `/shared/*` on a public or
 `write-anonymous` page: guests can write to `/shared/*`. Put OS copy under
-`/system/*` or gate a dedicated topic with `ctx.can('administrator', tx.author)`.
+`/system/*` or gate a dedicated topic with `ctx.can('bind')`.
 
 ## Tag copy elements in HTML
 
@@ -84,14 +84,14 @@ welcomeCopy.syncRole();
 ```
 
 For a non-OS page without VFS, bind a `copy` topic using
-`copyTopicProgramSource({ role: 'administrator' })` and pass
+`copyTopicProgramSource({ word: 'bind' })` and pass
 `storage: topicCopyStorage(session)` instead.
 
 ## Preserve safety and editing invariants
 
 - **Authority lives in the reducer, not the DOM:** hiding the **Edit copy**
   button is only UI hygiene. Every replica independently verifies the signer's
-  `administrator` capability (`vfs:admin_only` or `copy:admin_only`) and refuses
+  word `bind` (`vfs:admin_only` or `copy:admin_only`) and refuses
   unauthorized writes.
 - **No raw HTML from copy strings:** `renderCopyHtml` escapes `<`, `>`, `&`, and
   `"` before substituting `{vars}` and rendering `**bold**` and `` `code` ``.

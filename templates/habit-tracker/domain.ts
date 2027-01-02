@@ -91,7 +91,7 @@ function read(db) {
 }
 const applicationProgram = {
   reduce(state, tx, ctx) {
-    if (!ctx.can('writer')) return { ok: false, code: 'writer_required' };
+    if (tx.guest !== undefined || !ctx.can('write')) return { ok: false, code: 'writer_required' };
     try {
       return withDb(state?.dbRoot, db => {
         if (!state?.dbRoot) ensureSchema(db);
