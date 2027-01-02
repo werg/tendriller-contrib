@@ -683,8 +683,7 @@ function shutdown(): void {
   stopOperationObservation(); telemetry?.close(); unregisterFlush?.(); live?.close(); stopAdmission?.(); devices?.close(); pageForks?.close();
   void attachment?.detach().catch(() => {});
 }
-window.addEventListener('pagehide', event => { stopOperationObservation(); if (event.persisted) void attachment?.suspend().catch(report); else shutdown(); });
+window.addEventListener('pagehide', event => { stopOperationObservation(); if (!event.persisted) shutdown(); });
 // A removal wipe (or "Sign out and remove") replaces this document: stop every view and listener first.
 window.tendril?.local?.onClose?.(shutdown);
-// Resume re-sends status and one change notice, so the live view re-derives by itself.
-window.addEventListener('pageshow', event => { if (event.persisted) void attachment?.resume().then(() => { observeSelectedOperation(); }).catch(report); });
+window.addEventListener('pageshow', event => { if (event.persisted) observeSelectedOperation(); });

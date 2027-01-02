@@ -1269,7 +1269,7 @@
         "tendriller:docs/tutorial/shared/helpers/lazy-media.ts",
         "tendriller:session/log-admission.ts",
         "tendriller:scripts/test/lazy-media.test.ts",
-        "tendriller:session/private-publication.ts",
+        "tendriller:contract/private-publication.ts",
         "tendriller:session/publication-blobs.ts",
         "chronolog:packages/peer-session/src/content.ts",
         "tendriller:server/src/log-r2-store.ts"
@@ -1396,7 +1396,7 @@
         "tendriller:session/upstream.ts",
         "tendriller:session/upstream-proof.ts",
         "tendriller:session/publication.ts",
-        "tendriller:session/private-publication.ts",
+        "tendriller:contract/private-publication.ts",
         "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.ts",
         "tendriller:server/src/upstream-hints.ts",
         "tendriller:server/src/log-service.ts",

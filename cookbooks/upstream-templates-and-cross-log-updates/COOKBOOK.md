@@ -8,7 +8,7 @@ choices: ["Fast-forward in-browser build reuse or an agent-assisted 3-way source
 capabilities: ["Chronolog application session", "Self-hosted source topic"]
 evidence: "explained"
 related: ["boot-and-reconnect-private-pages", "run-a-peer-application"]
-sources: ["tendriller:session/log-public-source.ts", "tendriller:session/upstream.ts", "tendriller:session/upstream-proof.ts", "tendriller:session/publication.ts", "tendriller:session/private-publication.ts", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.ts", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.ts", "tendriller:contract/source-upstreams.ts", "tendriller:tools/cli/bin/git-remote-tendril.ts", "tendriller:scripts/publish-official-templates.ts", "tendriller:scripts/test/upstream-upgrades.test.ts", "tendriller:scripts/test/upstream-proof.test.ts", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "tendriller:tools/cli/lib/runtime-bundle.ts", "tendriller:session/log-public-reader.ts", "chronolog:docs/SHOWN.md"]
+sources: ["tendriller:session/log-public-source.ts", "tendriller:session/upstream.ts", "tendriller:session/upstream-proof.ts", "tendriller:session/publication.ts", "tendriller:contract/private-publication.ts", "tendriller:docs/tutorial/shared/helpers/upstream-upgrade.ts", "tendriller:server/src/upstream-hints.ts", "tendriller:server/src/log-service.ts", "tendriller:server/src/branch-delivery.ts", "tendriller:tools/cli/lib/cli.ts", "tendriller:contract/source-upstreams.ts", "tendriller:tools/cli/bin/git-remote-tendril.ts", "tendriller:scripts/publish-official-templates.ts", "tendriller:scripts/test/upstream-upgrades.test.ts", "tendriller:scripts/test/upstream-proof.test.ts", "tendriller:server/test/upstream-hints.public.test.ts", "tendriller:docs/PAGE_FORKS.md", "tendriller:tools/cli/lib/runtime-bundle.ts", "tendriller:session/log-public-reader.ts", "chronolog:docs/SHOWN.md"]
 ---
 
 # Upstream Templates, Agent-Free Fast-Forward Upgrades & Cross-Log Awareness
@@ -94,7 +94,7 @@ Only `fast-forward` offers the in-browser upgrade.
 A page that builds on another public page's source lists it in `tendril.json`:
 
 ```sh
-tendril source upstreams my-app add https://template.example/
+tendril source upstream add my-app https://template.example/
 ```
 
 See [Building on other pages](https://github.com/werg/tendriller/blob/HEAD/docs/SELF_HOSTED_SOURCE.md#building-on-other-pages).
@@ -118,8 +118,7 @@ published configuration, which a page made from a template or a release fork has
 ```
 
 A page upstream also takes `logId` to pin its log (otherwise it is read from the
-page's address). An older `tendril.json` may hold this object in `upstream`. It
-still counts, and the page's first source update turns it into a list.
+page's address).
 
 ## 2. Mount the in-browser upgrade banner
 
@@ -183,8 +182,8 @@ from its source.
 Merge the template's newer source, then publish it to the `upgrade-upstream` branch for review:
 
 ```sh
-tendril source upstreams my-app update --check    # only asks for newer versions
-tendril source upstreams my-app update            # merges into the page's source; publishes nothing
+tendril source upstream update my-app --check    # only asks for newer versions
+tendril source upstream update my-app            # merges into the page's source; publishes nothing
 tendril source publish my-app --ref main --branch upgrade-upstream
 ```
 
@@ -207,7 +206,7 @@ git push -o publish origin upgrade-upstream     # publishes P~upgrade-upstream/ 
 A private template must be a page the workspace holds. A private page's preview opens at `#~upgrade-upstream/`.
 A home bundle is a list of files and not a Git repository: apply its changed
 files on the preview branch instead. The banner's **Developer instructions**
-name `tendril source upstreams <slug> update`, or `tendril source checkout <slug>` for a
+name `tendril source upstream update <slug>`, or `tendril source checkout <slug>` for a
 Home.
 
 Anyone who may read a branch may review it: the host's branch delivery applies the

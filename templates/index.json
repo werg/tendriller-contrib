@@ -151,14 +151,14 @@
         }
       },
       "archive": "inventory.tgz",
-      "digest": "b64034ddd5c4625522d08dc006f698129fbb4af9b8a619b6f27a5a3bc1509a5d",
+      "digest": "2d5bac5c8dcdd0aef6e596c65b32f3f23cb2b48b0d117623b5128dd75d77d9d1",
       "files": {
         "README.md": "221315f859ad3608e3a44e0e020eb1e9e7edc4591a902eb29eaad148fb8eda9e",
         "demo.ts": "061bab1929c28f54d6ad1fbdd636a3d7b8d20db241a25f5288457dda85960350",
         "domain.ts": "dcd1c06f4f5a1c653948020e1d56e6cae79cfbbf1bab1e1537f7da8ad14df3f5",
         "engine.ts": "1a7aec82f62985c5a4e748bd50d476fb1f5153dbe4ac9a36cbb881edad18c59c",
         "index.html": "3095216e0bd3a6c465b1ec819bb941276a4d857e2e43b39aa57d61c6462aa493",
-        "page.ts": "13b01f1cd07069f1b509f238bc1e8ab54ac1ed556c1ad3a90da8777078f9bbf1",
+        "page.ts": "0a597ed673d7059f8241d971ac1faa1b1bbbd414fb69e39382bbd232f25b5a34",
         "program.ts": "d5fc05bdd70132c7f19813c3a351e3d3477ed67eb62d6156b4e49375945f1800",
         "template.json": "8d2a65c2a16c03b8ab5561c000c86e3c7304aee80781d1832b26d25e05324ad5",
         "tendril.json": "d908b091c6d1687a0aac676c4579c75fd473d9ec3982ad288f691fb4c585d99f",
